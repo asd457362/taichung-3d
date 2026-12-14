@@ -23,6 +23,7 @@ button:focus-visible{outline:2px solid #fff}
 #stick{position:fixed;left:22px;bottom:22px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.2);z-index:6;touch-action:none}
 #knob{position:absolute;left:40px;top:40px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.75)}
 #gbar{position:fixed;right:12px;bottom:26px;display:flex;flex-direction:column;gap:8px;z-index:6}#gbar button{background:rgba(22,26,30,.86)}#gbar button.on{background:#e8a33d}
+@media (max-width:520px){#bar{gap:4px;padding:6px}#bar b{display:none}#bar button{padding:0 9px;min-height:36px;font-size:14px;flex:1 1 auto}#help{top:58px!important;font-size:12px}#mini{top:58px!important;width:110px!important;height:110px!important}}
 #mini{position:fixed;right:8px;top:66px;width:130px;height:130px;z-index:5}
 #note{position:fixed;right:8px;bottom:4px;font-size:12px;color:#223;z-index:4;text-shadow:0 0 4px #fff}
 #load{position:fixed;inset:0;display:grid;place-items:center;color:#223;font-size:18px}
@@ -33,7 +34,7 @@ button:focus-visible{outline:2px solid #fff}
 <div id="load">載入 3D 中…</div>
 <header id="bar">
   <b>台中 3D・台中車站＋東區</b>
-  <button id="bTour">導覽</button><button id="bWalk">下去走走</button><button id="bFly" class="on">空拍</button><button id="bNight">夜景</button>
+  <button id="bTour">導覽</button><button id="bWalk">下去走走</button><button id="bFly" class="on">空拍</button><button id="bNight">夜景</button><button id="bQ">畫質</button>
 </header>
 <aside id="card" hidden>
   <h2 id="ct"></h2><p id="cx"></p>
