@@ -11,18 +11,22 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Query Overpass API
+      - name: Download Taiwan extract (Geofabrik) and clip Taichung Station area
         run: |
-          mkdir -p data
-          for host in https://overpass-api.de/api/interpreter https://overpass.kumi.systems/api/interpreter; do
-            if curl -sSf --retry 3 --max-time 300 --data-urlencode data@scripts/osm-query.txt "$host" -o data/osm.json; then break; fi
-          done
-          ls -la data/osm.json && head -c 300 data/osm.json
+          sudo apt-get update -qq && sudo apt-get install -y -qq osmium-tool
+          curl -sSfL --retry 3 -o taiwan.osm.pbf https://download.geofabrik.de/asia/taiwan-latest.osm.pbf
+          osmium extract -b 120.6730,24.1270,120.7030,24.1490 --strategy=smart taiwan.osm.pbf -o area.osm.pbf
+          osmium export area.osm.pbf -f geojsonseq -o area.geojsonseq --overwrite
+          osmium tags-filter taiwan.osm.pbf nwr/name=樂成宮 -o lcg.osm.pbf
+          osmium export lcg.osm.pbf -f geojsonseq -o lcg.geojsonseq --overwrite
+          mkdir -p data && rm -f data/osm.json.gz
+          gzip -9 -c area.geojsonseq > data/area.geojsonseq.gz
+          gzip -9 -c lcg.geojsonseq > data/lcg.geojsonseq.gz
+          ls -la data
       - name: Commit data
         run: |
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
-          gzip -9 -c data/osm.json > data/osm.json.gz && rm data/osm.json
-          git add data/osm.json.gz
-          git commit -m "OSM data for Taichung Station area (© OpenStreetMap contributors, ODbL)" || echo "no changes"
+          git add -A data
+          git commit -m "OSM data for Taichung Station area from Geofabrik (© OpenStreetMap contributors, ODbL)" || echo "no changes"
           git push
