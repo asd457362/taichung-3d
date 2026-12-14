@@ -1,16 +1,50 @@
-<!doctype html><html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no"><link rel="icon" href="data:,"><title>漫遊台中 · 臺中車站</title><link rel="stylesheet" href="/style.css"></head>
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>台中 3D 導覽・第 1 區台中車站</title>
+<meta name="claude:search" content="台中車站周邊的 3D 城市模型，可以空拍、跟著導覽一站站看景點，或用第一人稱在街上和月台上走。有紅磚舊站、高架新站、會動的火車與車流、騎樓街屋與招牌。類似 3D 地圖導覽或城市散步遊戲，手機有搖桿。">
+<style>
+:root{color-scheme:dark}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;overflow:hidden;background:#b9d3e6;color:#fff;font:15px/1.5 "Noto Sans TC",system-ui,sans-serif}
+canvas{display:block;touch-action:none}
+#bar{position:fixed;top:8px;left:8px;right:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 10px;background:rgba(22,26,30,.86);border-radius:10px;z-index:5}
+#bar b{margin-right:auto;font-size:16px}
+button{font:inherit;min-height:40px;padding:0 12px;border:0;border-radius:8px;background:#34404c;color:#fff;cursor:pointer}
+button.on{background:#e8a33d;color:#111}
+button:focus-visible{outline:2px solid #fff}
+#card{position:fixed;left:8px;right:8px;bottom:12px;max-width:540px;margin:auto;padding:14px 16px;background:rgba(22,26,30,.92);border-radius:12px;z-index:5}
+#card h2{margin:0 0 4px;font-size:19px}#card p{margin:0 0 10px;color:#d8dde2}
+.row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}#step{color:#aab4bd;margin:0 4px}
+#help{position:fixed;top:66px;left:8px;max-width:calc(100vw - 160px)!important;background:rgba(0,0,0,.55);padding:5px 12px;border-radius:8px;font-size:13px;text-align:center;z-index:5;width:max-content;max-width:94vw}
+#stick{position:fixed;left:22px;bottom:22px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.2);z-index:6;touch-action:none}
+#knob{position:absolute;left:40px;top:40px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.75)}
+#gbar{position:fixed;right:12px;bottom:26px;display:flex;flex-direction:column;gap:8px;z-index:6}#gbar button{background:rgba(22,26,30,.86)}#gbar button.on{background:#e8a33d}
+#mini{position:fixed;right:8px;top:66px;width:130px;height:130px;z-index:5}
+#note{position:fixed;right:8px;bottom:4px;font-size:12px;color:#223;z-index:4;text-shadow:0 0 4px #fff}
+#load{position:fixed;inset:0;display:grid;place-items:center;color:#223;font-size:18px}
+[hidden]{display:none!important}
+</style>
+</head>
 <body>
-<canvas id="scene"></canvas><div class="shade"></div>
-<header><div class="logo"><svg viewBox="0 0 32 32"><rect x="6" y="4" width="20" height="21" rx="5"/><path d="M6 16h20M16 5v11M11 25l-4 4m14-4 4 4M10 20h2m8 0h2"/></svg></div><div>漫遊台中<small>TAICHUNG WALK</small></div></header>
-<nav>
-<button id="maps"><svg viewBox="0 0 24 24"><path d="M3 5l6-2 6 2 6-2v16l-6 2-6-2-6 2zM9 3v16m6-14v16"/></svg>地圖</button>
-<button id="help" aria-label="操作說明"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4.5 2.6Q12 12 12 14m0 3v.1"/></svg></button>
-<button id="full" aria-label="全螢幕"><svg viewBox="0 0 24 24"><path d="M4 9V4h5m6 0h5v5m0 6v5h-5m-6 0H4v-5"/></svg></button></nav>
-<div id="compass"></div>
-<div id="pins"></div>
-<aside><div class="area"><b>01</b> 臺中車站特區</div><h1 id="title"></h1><button id="tour"><svg viewBox="0 0 24 24"><path d="M3 16v-4a9 9 0 0118 0v4M3 13h4v7H5q-2 0-2-2zm18 0h-4v7h2q2 0 2-2z"/></svg>景點導覽</button></aside>
-<div id="hint"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> 移動　 <svg viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="7"/><path d="M12 6v4"/></svg> 拖曳環視　 <kbd>Shift</kbd> 加速</div>
-<button id="radar" aria-label="開啟地圖"><canvas width="360" height="360" id="mini"></canvas></button>
-<div id="stick"><i></i></div>
-<dialog><button id="close" aria-label="關閉">×</button><main></main></dialog>
-<script type="module" src="/main.js"></script></body></html>
+<div id="load">載入 3D 中…</div>
+<header id="bar">
+  <b>台中 3D・第 1 區 台中車站</b>
+  <button id="bTour">導覽</button><button id="bWalk">下去走走</button><button id="bFly" class="on">空拍</button><button id="bNight">夜景</button>
+</header>
+<aside id="card" hidden>
+  <h2 id="ct"></h2><p id="cx"></p>
+  <div class="row"><button id="prev">上一站</button><span id="step"></span><button id="next">下一站</button><button id="auto">自動播放</button><button id="here">走進這裡</button></div>
+</aside>
+<div id="help" hidden>WASD 移動・Shift 跑・拖曳轉視角｜手機：左下搖桿、拖曳畫面轉視角｜新站穿堂樓梯可上月台</div>
+<div id="gbar" hidden><button id="bRide">騎機車</button><button id="bView">第一人稱</button></div>
+<canvas id="mini" width="260" height="260" hidden></canvas>
+<div id="stick" hidden><div id="knob"></div></div>
+<div id="note">示意模型：比例與位置為估計，非實景掃描</div>
+
+<script type="module" src="/main.js"></script>
+</body>
+</html>
