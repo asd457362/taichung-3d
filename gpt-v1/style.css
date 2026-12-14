@@ -1,0 +1,24 @@
+*{box-sizing:border-box}body{margin:0;font:16px Arial,"Noto Sans TC",sans-serif;overflow:hidden;color:white;user-select:none;background:#aad8f3}#scene,.shade{position:fixed;inset:0;touch-action:none;cursor:grab}.shade{background:linear-gradient(#112d4a33,transparent 22%,transparent 63%,#071b2c99);pointer-events:none}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+header,nav,button,#hint,.area{display:flex;align-items:center;gap:10px}
+header,nav,aside,#hint,#radar,#compass,#stick{position:fixed}
+header{top:28px;left:34px;font-size:23px;font-weight:900;letter-spacing:3px;text-shadow:0 2px 9px #18385175}
+.logo{background:#ff642f;border-radius:15px;padding:9px;display:flex}.logo svg{width:32px;height:32px}
+small{display:block;font-size:10px;letter-spacing:2px;margin-top:3px}
+nav{right:32px;top:30px}button{cursor:pointer;border:0;color:inherit;font:inherit;font-weight:bold;border-radius:50px;padding:0 19px;height:46px;justify-content:center;background:#182e42c9;transition:background .2s;backdrop-filter:blur(10px)}
+button:hover{background:#244961}nav button:not(:first-child),#close{width:46px;padding:0}
+#compass{top:25px;left:50%;transform:translateX(-50%);text-align:center;letter-spacing:2px;font:bold 14px Arial;text-shadow:0 1px 4px #243848}
+#compass:before{content:'▼';color:#ff6029;display:block;margin-bottom:4px}#compass:after{content:'';display:block;width:200px;height:9px;margin-top:6px;background:repeating-linear-gradient(90deg,#fffc 0 2px,transparent 2px 14px);mask-image:linear-gradient(90deg,transparent,black,transparent)}
+aside{bottom:40px;left:40px;text-shadow:0 2px 12px #17243170}.area{letter-spacing:2px;font-weight:bold;font-size:15px}b{background:#ff6127;padding:4px 8px;font-size:14px;border-radius:6px;letter-spacing:1px;text-shadow:none}
+h1{font-size:clamp(34px,3.5vw,58px);letter-spacing:3px;margin:10px 0 21px}
+#tour,.action{background:#fa5a22;height:50px;padding:0 25px;color:white;letter-spacing:1px}#tour:hover,.action:hover{background:#e84811}
+#hint{bottom:42px;left:50%;transform:translateX(-50%);font-size:14px;gap:5px;white-space:nowrap;text-shadow:0 1px 5px #111}kbd{background:#13273766;border:1px solid #fffb;border-radius:6px;padding:5px 7px;font: bold 13px Arial}
+#radar{bottom:36px;right:36px;width:172px;height:172px;padding:0;border-radius:50%;border:4px solid white;overflow:hidden;box-shadow:0 4px 22px #11283f45}#mini{width:100%;height:100%}
+.pin{position:fixed;transform:translate(-50%,-100%);box-shadow:0 3px 12px #17233030;background:#fff;color:#172e41;height:39px;padding:0 14px 0 9px;font-size:14px;white-space:nowrap;gap:6px}.pin:hover{background:#fff3e6}.pin:after{content:'';position:absolute;top:100%;height:27px;width:2px;background:white}.pin:before{content:'';position:absolute;top:calc(100% + 23px);width:10px;height:10px;background:#fc632b;border:3px solid white;border-radius:100%}.pin svg{color:#f65a26;width:19px}.pin span{color:#64768a;font-size:12px;font-weight:500}
+dialog{width:min(470px,92vw);color:#1c3143;border:none;border-radius:24px;padding:32px;max-height:90dvh}dialog::backdrop{background:#10263877;backdrop-filter:blur(5px)}#close{position:absolute;right:14px;top:14px;height:36px;width:36px;background:#eef2f5;font-size:23px}
+h2{margin:6px 0 18px}p{line-height:1.8}main button{width:100%;margin:9px 0}main a{display:block;margin:14px 0;color:#13639a}main canvas{width:100%;border-radius:16px}main small{font-size:13px;letter-spacing:0;color:#596b78;line-height:1.6}#stick{display:none}
+@media(max-width:980px),(pointer:coarse){#hint,#compass{display:none}}
+@media(pointer:coarse){#stick{display:grid;place-items:center;bottom:30px;left:22px;border-radius:50%;background:#2234474d;border:2px solid #fff9;width:98px;height:98px;touch-action:none}i{height:42px;width:42px;background:#fffe;border-radius:100%}aside{bottom:145px!important}}
+@media(max-width:700px),(max-height:540px){header{top:16px;left:15px;font-size:17px;letter-spacing:1px}.logo{padding:6px;border-radius:11px}.logo svg{width:26px;height:26px}small{font-size:8px;letter-spacing:1px}nav{top:16px;right:14px;gap:6px}nav button,nav button:not(:first-child){height:38px;width:38px}#maps{width:auto;padding:0 12px;font-size:14px;gap:4px}#radar{width:108px;height:108px;right:16px;bottom:26px}aside{left:20px;bottom:24px}h1{font-size:26px;margin:6px 0 12px}#tour{height:41px;font-size:14px}.area{font-size:12px}.pin{font-size:12px;height:32px}.pin span{display:none}}
+@media(max-height:540px) and (pointer:coarse){aside{left:145px;bottom:16px!important}.area{display:none}h1{font-size:20px}}
+dialog:has(#googleMap){width:min(960px,94vw)}

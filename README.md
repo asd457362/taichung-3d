@@ -1,16 +1,26 @@
-# 漫遊台中 01
-用 Node 22.12 以上版本執行 npm ci 和 npm run dev。正式預覽用 npm run build，再執行 npm run preview -- --port 3000。啟動後用 npm test 在 Linux Chromium 測試。
+# 台中 3D 街景導覽 · 第 1 區 臺中車站
 
-WASD 行走，拖曳轉向，Shift 加速，E 導覽，M 地圖，R 回起點。手機用左下搖桿。第一版只可在地面行走。
+可以空拍、跟著導覽看景點，或「下去走走」用第三人稱走路、騎機車。有路人、小地圖和夜景模式。
 
-## Google Maps
-預設提供外部空拍與街景連結。若要在地圖選單啟用獨立 3D 視窗，在 .env.local 設定 VITE_GOOGLE_MAPS_API_KEY，重新建置。請使用已開通計費與 Maps JavaScript API 的瀏覽器金鑰，限制允許的網站來源及 API。此金鑰會隨前端送出。Google 3D 依地區、裝置及服務覆蓋提供，另計費。步行場景不使用 Google 圖磚。
+- 新站（2016）：雙拱頂、白色肋條、紅褐色石柱加白色樹狀鋼柱、太陽能月台屋頂；大廳、閘門、穿堂、樓梯、月台都可以走進去
+- 舊站（1917）：紅磚白帶、荷蘭式山牆、鐘塔、長雨庇、車寄
+- 站前廣場、台中轉運中心（2026/11 啟用，外觀為示意）與空橋、舊月台、20 號倉庫、綠川、宮原眼科、第四信用合作社、台灣大道
+
+## 操作
+WASD 移動、Shift 加速、拖曳轉視角；手機用左下搖桿。右下可切換騎機車、第一／第三人稱。
+
+## 開發
+```bash
+npm ci
+npm run dev                         # 開發
+npm run build && npm run preview -- --port 3000
+npm test                            # Playwright 截圖測試（需要 Chrome）
+```
+推到 main 後，GitHub Actions 會自動建置並發佈到 GitHub Pages。
+
+## 檔案
+- `main.js`：整個場景（three.js）
+- `gpt-v1/`：第一版（GPT 製作）的程式，保留參考
 
 ## 參考
-[臺中車站條目](https://zh.wikipedia.org/wiki/臺中車站) 的歷史及出口表，與 Wikimedia Commons 照片
-- Old TRA Taichung station May 2020.jpg
-- 2025.12.18 TRC Taichung Station at night.jpg
-- 20260623 184521 TRA Taichung Exit 5.jpg
-- 20260623 183609 TRA Taichung Label.jpg
-
-照片僅用於目視參考。場景為原創概略模型。地面設施、建築尺寸、標牌、周邊街廓與方位未經測繪，不能用於實際導航。
+[臺中車站條目](https://zh.wikipedia.org/wiki/臺中車站)、Wikimedia Commons 與使用者提供的實景照片，僅作目視參考。場景為原創概略模型，尺寸、方位與周邊街廓未經測繪，不能用於實際導航。
