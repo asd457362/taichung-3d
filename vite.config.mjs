@@ -1,1 +1,1 @@
-export default {base:'./',preview:{allowedHosts:[".preview.chatgpt.site"]}}
+export default {base:'./',build:{target:'es2022'},preview:{allowedHosts:[".preview.chatgpt.site"]}}

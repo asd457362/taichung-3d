@@ -1,0 +1,32 @@
+name: Fetch OpenStreetMap data
+on:
+  push:
+    branches: [claude/osm-data]
+    paths: [scripts/osm-query.txt, .github/workflows/fetch-osm.yml]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Query Overpass mirrors
+        run: |
+          mkdir -p data
+          ok=0
+          for host in https://overpass.private.coffee/api/interpreter https://overpass.kumi.systems/api/interpreter https://maps.mail.ru/osm/tools/overpass/api/interpreter https://overpass.osm.jp/api/interpreter; do
+            echo "trying $host"
+            if curl -sSL --retry 2 --max-time 300 -A "taichung-3d (github.com/asd457362/taichung-3d)" --data-urlencode data@scripts/osm-query.txt "$host" -o data/osm.json && python3 -c "import json,sys;d=json.load(open('data/osm.json'));assert len(d['elements'])>1000;print(len(d['elements']))"; then ok=1; echo "ok from $host"; break; fi
+            head -c 300 data/osm.json || true; echo
+          done
+          test $ok = 1
+          gzip -9 -c data/osm.json > data/osm.json.gz && rm data/osm.json
+          ls -la data
+      - name: Commit data
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add -A data
+          git commit -m "OSM data for Taichung Station area (© OpenStreetMap contributors, ODbL)" || echo "no changes"
+          git push
