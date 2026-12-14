@@ -24,5 +24,8 @@ npm test                            # Playwright 截圖測試（需要 Chrome）
 - `main.js`：整個場景（three.js）
 - `gpt-v1/`：第一版（GPT 製作）的程式，保留參考
 
+## 地圖資料
+道路、建築輪廓、水道、公園來自 [OpenStreetMap](https://www.openstreetmap.org/copyright)（© OpenStreetMap contributors，ODbL）。`scripts/osm-query.txt` 是查詢範圍，改動後 GitHub Actions 會重新抓取到 `data/osm.json.gz`；`python3 scripts/osm2world.py` 轉成 `public/world.json`。
+
 ## 參考
 [臺中車站條目](https://zh.wikipedia.org/wiki/臺中車站)、Wikimedia Commons 與使用者提供的實景照片，僅作目視參考。場景為原創概略模型，尺寸、方位與周邊街廓未經測繪，不能用於實際導航。
