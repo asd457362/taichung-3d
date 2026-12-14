@@ -75,7 +75,7 @@ function gable(x0,x1,z0,z1,y0,y1,col,wallCol,alongZ){const xc=(x0+x1)/2,zc=(z0+z
 // colliders & instancing lists
 const COL=[];const col=(x0,x1,z0,z1,y0=0,y1=60)=>COL.push({x0,x1,z0,z1,y0,y1});
 const TREES=[],LAMPS=[],PARK=[],DASH=[],ZEBRA=[],STRUT=[],BUS=[];
-const RES=[[15,113,-118,-74],[-206,-176,-160,-134],[-126,-100,-160,-138]];
+const RES=[[15,113,-118,-74],[7,243,202,298],[258,392,202,298],[258,392,312,420],[407,473,312,420],[-206,-176,-160,-134],[-126,-100,-160,-138]];
 const hitRes=(a,b,c,d)=>RES.some(r=>a<r[1]&&b>r[0]&&c<r[3]&&d>r[2]);
 
 // ---------- roads ----------
@@ -360,6 +360,66 @@ box(-124,-104,0,10,-158,-140,C(0xe9e0c8),{s:'wall',t:'plain'});col(-124,-104,-15
 for(let z=-156;z<-141;z+=3.4){box(-124.4,-123.8,0,10,z-.3,z+.3,WHITE,'plain');quad('plain',[-124.06,.2,z+3],[-124.06,.2,z+.4],[-124.06,3.8,z+.4],[-124.06,3.8,z+3],[0,0,1,1],C(0xf6dca8));quad('plain',[-124.06,5.4,z+2.6],[-124.06,5.4,z+.8],[-124.06,8.2,z+.8],[-124.06,8.2,z+2.6],[0,0,1,1],C(0x2b3238))}
 box(-124.6,-103.4,9.6,10.6,-158.6,-139.4,WHITE,'plain');textPlane('第四信用合作社',11,1.3,'#20402f','#f6e7c1',-124.7,11.4,-149,-Math.PI/2);
 
+// ---------- 東區 East District: 帝國製糖廠・湧泉公園・LaLaport・iFG遠雄(原新時代)・樂成宮 ----------
+// 帝國製糖廠台中營業所 (1935) + 湧泉公園
+box(7,243,0,.15,202,298,WHITE,{s:'plain',t:'grass'});
+{const sh=new THREE.Shape();for(let i=0;i<=48;i++){const a=i/48*Math.PI*2,r=1+.12*Math.sin(a*3)+.06*Math.cos(a*5);sh[i?'lineTo':'moveTo'](165+Math.cos(a)*55*r,-(252+Math.sin(a)*30*r))}
+ const pond=new THREE.Mesh(new THREE.ShapeGeometry(sh),new THREE.MeshPhongMaterial({color:0x4d8f95,shininess:100,specular:0xaaccdd}));pond.rotation.x=-Math.PI/2;pond.position.y=.2;S.add(pond);
+ const rim=new THREE.Mesh(new THREE.RingGeometry(1.0,1.07,64),new THREE.MeshLambertMaterial({color:0xcfc8b8,side:THREE.DoubleSide}));rim.rotation.x=-Math.PI/2;rim.scale.set(60,34,1);rim.position.set(165,.22,252);S.add(rim);
+ col(120,210,236,268,-1,1.2);for(let i=0;i<40;i++){const a=i/40*6.28;TREES.push([165+Math.cos(a)*72,252+Math.sin(a)*41,.9+rnd()*.4])}}
+for(let x=15;x<240;x+=11)TREES.push([x,206,1]);
+const KHAKI=C(0x9c9168),BASE=C(0xd8cfb6),SLATE=C(0x4b5157);
+box(34,86,0,1.2,221.5,240.5,BASE,'plain');box(34.4,85.6,1.2,7.6,222,240,KHAKI,{s:'wall',t:'plain'});col(34,86,221.5,240.5);
+box(34,86,7.4,7.9,221.6,240.4,BASE,'plain');hip(33.2,86.8,221,241,7.9,13.2,SLATE);
+for(const x of[44,60,76]){box(x-1.2,x+1.2,12,13.6,229.8,231.2,BASE,'plain');hip(x-1.5,x+1.5,229.5,231.5,13.6,14.5,SLATE)}
+for(let x=37;x<84;x+=3.2){if(x>51&&x<69)continue;quadOut('plain',[[x-.7,2,221.95],[x+.7,2,221.95],[x+.7,6.2,221.95],[x-.7,6.2,221.95]],[x,3,225],[0,0,1,1],C(0x2b3238));box(x-.85,x+.85,6.2,6.45,221.7,222,BASE,'plain');box(x-.85,x+.85,1.85,2,221.6,222,BASE,'plain')}
+// porte-cochère with stepped Art-Deco band
+box(51,69,0,.4,212,222,BASE,'plain');for(const x of[52,68])for(const z of[212.6]){box(x-.6,x+.6,.4,5.6,z-.6,z+.6,BASE,'plain');col(x-.7,x+.7,z-.7,z+.7,0,6)}
+box(51,69,5.6,6.6,212,222,BASE,'plain');for(let i=0;i<3;i++)box(53+i*2,67-i*2,6.6+i*.45,7.05+i*.45,212.3,213,KHAKI,'plain');
+quadOut('plain',[[55,.4,221.95],[65,.4,221.95],[65,4.6,221.95],[55,4.6,221.95]],[60,2,226],[0,0,1,1],C(0x3c2a1e));
+textPlane('帝國製糖廠臺中營業所',11,1,'#d8cfb6','#3a3424',60,5.1,211.95,Math.PI);
+for(const x of[54.5,65.5]){box(x-.6,x+.6,0,.9,207.4,208.6,C(0xa9a49a),'plain');box(x-.35,x+.35,.9,1.8,207.6,208.4,C(0x8f8b83),'plain');box(x-.3,x+.3,1.8,2.2,207.4,208,C(0x8f8b83),'plain');col(x-.6,x+.6,207.4,208.6,0,2)}
+// LaLaport 台中 (示意)
+{const W0=258,W1=392,Z0=214,Z1=296;box(W0,W1,0,.12,202,298,WHITE,{s:'plain',t:'plaza'});
+ box(W0+4,W1-4,0,6,Z0,Z1,WHITE,{s:'wall',t:'plain',f:{nz:{g:'shop',uv:[0,0,14,1]}}});col(W0+4,W1-4,Z0,Z1);
+ box(W0+2,W1-2,6,20,Z0+2,Z1-2,C(0xf2f0eb),{s:'wall',t:'plain'});for(let y=8;y<19;y+=4.6)box(W0+1.9,W1-1.9,y,y+1.6,Z0+1.9,Z0+2.1,WHITE,{s:'glass'});
+ box(W0+30,W0+70,6,24,Z0-2,Z0+4,C(0xffffff),{s:'wall',t:'plain'});box(W0+32,W0+68,8,21,Z0-2.1,Z0-1.9,WHITE,{s:'glass'});
+ box(W0+20,W0+80,5,5.6,Z0-8,Z0,C(0xf6f6f4),'plain');for(const x of[W0+22,W0+78])box(x-.4,x+.4,0,5,Z0-7.6,Z0-6.8,C(0xcccccc),'plain');
+ textPlane('LaLaport TAICHUNG',30,3.2,'#ffffff','#1d1d1d',W0+50,22,Z0-2.25,Math.PI);
+ box(W1-40,W1-6,20,32,Z0+20,Z1-10,C(0xb8bcc0),{s:'wall'});textPlane('P',4,4,'#1565c0','#ffffff',W1-23,28,Z0+19.9,Math.PI)}
+// iFG 遠雄台中店（原新時代購物中心）
+{const W0=262,W1=388,Z0=318,Z1=414;box(258,392,0,.12,312,420,WHITE,{s:'plain',t:'plaza'});
+ box(W0,W1,0,7,Z0,Z1,WHITE,{s:'wall',t:'plain',f:{nz:{g:'shop',uv:[0,0,12,1]}}});col(W0,W1,Z0,Z1);
+ box(W0+1,W1-1,7,34,Z0+1,Z1-1,C(0xe4d8c4),{s:'wall',t:'plain'});for(let y=10;y<33;y+=5.4)box(W0+.9,W1-.9,y,y+2,Z0+.9,Z0+1.1,WHITE,{s:'glass'});
+ box(W0+50,W0+76,34,40,Z0+8,Z0+30,C(0xcfc3ae),'plain');
+ textPlane('iFG 遠雄台中店',26,3,'#8b1a1a','#ffffff',(W0+W1)/2,29,Z0+.85,Math.PI);textPlane('原 新時代購物中心',14,1.6,'#e4d8c4','#5a4630',(W0+W1)/2,25.6,Z0+.85,Math.PI)}
+// 樂成宮 旱溪媽祖廟 (1753)
+{const RED=C(0xa3261f),STONE=C(0xb9b1a1),TILE=C(0xc46a2c),GRN=C(0x2f7a4f),GOLD=C(0xd9a520);
+ box(407,473,0,.12,312,420,WHITE,{s:'plain',t:'plaza'});box(414,466,0,.6,322,400,STONE,{s:'plain',t:'plaza'});
+ function swallow(x,y,zc,dir){const pts=[new THREE.Vector3(x,y,zc),new THREE.Vector3(x+dir*1.2,y+.3,zc),new THREE.Vector3(x+dir*2.2,y+1.3,zc),new THREE.Vector3(x+dir*2.6,y+2.6,zc)];for(const dz of[-.18,.18]){const c=new THREE.CatmullRomCurve3(pts.map((p,i)=>new THREE.Vector3(p.x,p.y,p.z+dz*i/3)));const m=new THREE.Mesh(new THREE.TubeGeometry(c,16,.16,6),lmat(0xb5532d));m.castShadow=true;S.add(m)}}
+ function templeRoof(x0,x1,z0,z1,y0,y1){gable(x0,x1,z0,z1,y0,y1,TILE,RED,false);const zc=(z0+z1)/2;box(x0+.3,x1-.3,y1-.1,y1+.55,zc-.3,zc+.3,GRN,'plain');for(let x=x0+1.2;x<x1-1;x+=1.4)box(x-.25,x+.25,y1+.55,y1+.95,zc-.15,zc+.15,C(pick([0xd9a520,0x2f7a4f,0x1d6fa5,0xc0392b])),'plain');swallow(x0+.4,y1+.3,zc,-1);swallow(x1-.4,y1+.3,zc,1);
+  for(const[x,s]of[[(x0+x1)/2-2.2,1],[(x0+x1)/2+2.2,-1]]){const pts=[new THREE.Vector3(x-s*2,y1+.6,zc),new THREE.Vector3(x-s*.8,y1+1.6,zc),new THREE.Vector3(x,y1+1.1,zc),new THREE.Vector3(x+s*.5,y1+1.8,zc)];const d=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),16,.2,6),lmat(0x2f9a5f));d.castShadow=true;S.add(d)}
+  const pg=new THREE.Mesh(new THREE.CylinderGeometry(.25,.4,1.4,8),lmat(0xd9a520));pg.position.set((x0+x1)/2,y1+1.4,zc);S.add(pg);const pb=new THREE.Mesh(new THREE.SphereGeometry(.4,10,8),lmat(0xe0b030));pb.position.set((x0+x1)/2,y1+2.3,zc);S.add(pb)}
+ // 三川殿 front hall
+ box(422,458,.6,6.4,328,338,STONE,'plain');col(422,458,328,338);templeRoof(431,449,325.5,340,8.2,11.2);templeRoof(421,431.5,326.5,339,6.6,9.2);templeRoof(448.5,459,326.5,339,6.6,9.2);
+ box(430.6,449.4,6.4,8.3,325.6,340,RED,'plain');box(420.6,459.4,6.4,6.7,326.4,339.2,RED,'plain');
+ for(let x=424;x<=456;x+=4){const cm=new THREE.Mesh(new THREE.CylinderGeometry(.32,.36,5.8,12),lmat(x===436||x===444?0x9a958a:0xa3261f));cm.position.set(x,3.5,326.4);cm.castShadow=true;S.add(cm);col(x-.4,x+.4,326,326.8,0,7)}
+ for(const x of[436.5,443.5])quadOut('plain',[[x-2.6,.6,327.95],[x+2.6,.6,327.95],[x+2.6,5.4,327.95],[x-2.6,5.4,327.95]],[x,2,332],[0,0,1,1],RED);
+ quadOut('plain',[[437.8,.6,327.95],[442.2,.6,327.95],[442.2,5.6,327.95],[437.8,5.6,327.95]],[440,2,332],[0,0,1,1],C(0x8c1c16));
+ for(const x of[438.9,441.1])for(const y of[1.5,2.5,3.5,4.5])for(const dx of[-.6,0,.6]){const n=new THREE.Mesh(new THREE.SphereGeometry(.08,6,4),lmat(0xd9a520));n.position.set(x+dx*.6,y,327.88);S.add(n)}
+ textPlane('樂成宮',4.2,1.3,'#1d2a5c','#e8c24a',440,6.95,325.5,Math.PI);
+ for(const x of[434,446]){box(x-.8,x+.8,.6,1.6,323,324.6,STONE,'plain');box(x-.55,x+.55,1.6,3,323.2,324.4,C(0x8f8a80),'plain');box(x-.4,x+.4,3,3.6,323.1,323.8,C(0x8f8a80),'plain');col(x-.8,x+.8,323,324.6,0,3.6)}
+ // courtyard: incense burner & lanterns
+ {const b=new THREE.Mesh(new THREE.CylinderGeometry(1.1,1.3,1.6,12),lmat(0x6b5a3a));b.position.set(440,1.4,344);S.add(b);const r=new THREE.Mesh(new THREE.ConeGeometry(1.6,1.2,8),lmat(0xb5532d));r.position.set(440,3.2,344);S.add(r);col(438.7,441.3,342.7,345.3,0,4)}
+ // 正殿 main hall, double eaves
+ box(423,457,.6,6.6,350,370,STONE,'plain');col(423,457,350,370);box(421,459,6.4,6.8,348,372,RED,'plain');hip(420.5,459.5,347.5,372.5,6.8,9,TILE);templeRoof(425,455,350.5,369.5,9,13.4);
+ for(let x=425;x<=455;x+=5){const cm=new THREE.Mesh(new THREE.CylinderGeometry(.36,.4,5.8,12),lmat(0xa3261f));cm.position.set(x,3.5,348.8);S.add(cm);col(x-.45,x+.45,348.3,349.3,0,7)}
+ quadOut('plain',[[432,.6,349.95],[448,.6,349.95],[448,5.6,349.95],[432,5.6,349.95]],[440,2,354],[0,0,1,1],RED);
+ // 後殿 (1991) and 護龍 side wings
+ box(418,462,.6,13,378,396,C(0xc9bfae),{s:'plain'});col(418,462,378,396);for(const y of[4.6,9])box(417.4,462.6,y,y+.5,377.4,396.6,TILE,'plain');templeRoof(419,461,377,397,13,17.2);
+ for(const[x0,x1]of[[412,420],[460,468]]){box(x0,x1,.6,8,326,374,C(0xc9bfae),'plain');col(x0,x1,326,374);for(let z=330;z<372;z+=4)quadOut('plain',[[x0<440?x1+.05:x0-.05,1.5,z],[x0<440?x1+.05:x0-.05,1.5,z+2],[x0<440?x1+.05:x0-.05,3.6,z+2],[x0<440?x1+.05:x0-.05,3.6,z]],[(x0+x1)/2,2,z+1],[0,0,1,1],C(0x3b2e28));gable(x0-.5,x1+.5,325.5,374.5,8,10.2,TILE,RED,true)}
+ for(let x=424;x<=456;x+=4){const l=new THREE.Mesh(new THREE.SphereGeometry(.38,12,10),new THREE.MeshLambertMaterial({color:0xe02a1f,emissive:0x5a0a06}));l.scale.set(1,1.25,1);l.position.set(x+2,5.3,325.9);S.add(l)}}
+
 // ---------- build merged meshes ----------
 const lam=(map,o={})=>new THREE.MeshLambertMaterial({map,vertexColors:true,...o});
 const MAT={res:lam(T.res),wall:lam(T.wall),office:new THREE.MeshPhongMaterial({map:T.office,vertexColors:true,shininess:60,specular:0x445566}),brick:lam(T.brick),plain:lam(null),asph:lam(T.asph),side:lam(T.side),plaza:lam(T.plaza),grass:lam(T.grass),glass:lam(T.glass,{transparent:true,depthWrite:false,side:THREE.DoubleSide}),roofgrid:lam(T.roofgrid),lit:new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide}),goods:lam(T.goods),fridge:lam(T.fridge),books:lam(T.books),plaza2:lam(T.plaza2),floor:new THREE.MeshPhongMaterial({map:T.floor,vertexColors:true,shininess:90,specular:0x666666}),yard:lam(T.yard),gravel:lam(T.gravel),fins:lam(T.fins),shop:lam(T.shop),sign:lam(T.sign)};
@@ -413,18 +473,46 @@ inst(stG,new THREE.MeshLambertMaterial({color:0xf6f6f4}),STRUT,(s,i,m)=>{const a
 
 // ---------- moving traffic ----------
 const MOV=[];
-XR.forEach(r=>{const n=Math.round((r.a1-r.a0)/60);for(let i=0;i<n;i++){const d=rnd()<.5?1:-1,sc=rnd()<.45;MOV.push({ax:'x',c:r.z+d*(sc?r.w/2-1.3:r.w/4),a0:r.a0,a1:r.a1,p:r.a0+rnd()*(r.a1-r.a0),d,v:sc?9+rnd()*4:10+rnd()*6,sc})}});
-ZR.forEach(r=>{if(r.river)return;const n=Math.round((r.a1-r.a0)/(r.big?25:60));for(let i=0;i<n;i++){const d=rnd()<.5?1:-1,sc=rnd()<.45;MOV.push({ax:'z',c:r.x-d*(sc?r.w/2-1.3:(r.big?r.w/2-6-rnd()*8:r.w/4)),a0:r.a0,a1:r.a1,p:r.a0+rnd()*(r.a1-r.a0),d,v:sc?9+rnd()*4:10+rnd()*6,sc})}});
+XR.forEach(r=>{const n=Math.round((r.a1-r.a0)/(r.w>=20?14:24));for(let i=0;i<n;i++){const d=rnd()<.5?1:-1,sc=rnd()<.45;MOV.push({ax:'x',c:r.z+d*(sc?r.w/2-1.3:r.w/4),a0:r.a0,a1:r.a1,p:r.a0+rnd()*(r.a1-r.a0),d,v:sc?9+rnd()*4:10+rnd()*6,sc,big:r.w>=16})}});
+ZR.forEach(r=>{if(r.river)return;const n=Math.round((r.a1-r.a0)/(r.big?9:24));for(let i=0;i<n;i++){const d=rnd()<.5?1:-1,sc=rnd()<.45;MOV.push({ax:'z',c:r.x-d*(sc?r.w/2-1.3:(r.big?r.w/2-6-rnd()*8:r.w/4)),a0:r.a0,a1:r.a1,p:r.a0+rnd()*(r.a1-r.a0),d,v:sc?9+rnd()*4:10+rnd()*6,sc,big:r.w>=16})}});
 const cars=MOV.filter(m=>!m.sc),scs=MOV.filter(m=>m.sc);
-const carG=new THREE.BoxGeometry(1.8,1,4.4);carG.translate(0,.75,0);const cabG=new THREE.BoxGeometry(1.6,.7,2.3);cabG.translate(0,1.6,-.2);
-const CC=[0xf5c518,0xf5c518,0xf5f5f5,0xc0c0c0,0x1c1c1c,0x8b0000,0x1e3a8a,0x9e9e9e];
-const carM=new THREE.InstancedMesh(carG,new THREE.MeshLambertMaterial({color:0xffffff}),cars.length),cabM=new THREE.InstancedMesh(cabG,new THREE.MeshLambertMaterial({color:0x2a333b}),cars.length);
-cars.forEach((c,i)=>carM.setColorAt(i,C(pick(CC))));carM.castShadow=cabM.castShadow=true;S.add(carM,cabM);
-const riderG=new THREE.BoxGeometry(.6,1.7,1.7);riderG.translate(0,.85,0);const scM=new THREE.InstancedMesh(riderG,new THREE.MeshLambertMaterial({color:0xffffff}),scs.length);scs.forEach((c,i)=>scM.setColorAt(i,C(pick(SCC))));scM.castShadow=true;S.add(scM);
+// ---- vehicle geometry (local +z = forward) ----
+function vcol(g,c){g=g.index?g.toNonIndexed():g;const n=g.getAttribute('position').count,a=[],cc=new THREE.Color(c);for(let i=0;i<n;i++)a.push(cc.r,cc.g,cc.b);g.setAttribute('color',new THREE.Float32BufferAttribute(a,3));return g}
+function prof(pts,width,bev=.06){const sh=new THREE.Shape();sh.moveTo(pts[0][0],pts[0][1]);pts.slice(1).forEach(p=>sh.lineTo(p[0],p[1]));const g=new THREE.ExtrudeGeometry(sh,{depth:width-2*bev,bevelEnabled:bev>0,bevelSize:bev,bevelThickness:bev,bevelSegments:2,curveSegments:3});g.translate(0,0,-(width-2*bev)/2);g.rotateY(-Math.PI/2);return g}
+const bx=(w,h,d,x,y,z,c)=>{const g=new THREE.BoxGeometry(w,h,d);g.translate(x,y,z);return vcol(g,c)};
+function wheels(xo,zf,zr,r,w=.24){const out=[];for(const x of[-xo,xo])for(const z of[zf,zr]){const g=new THREE.CylinderGeometry(r,r,w,16);g.rotateZ(Math.PI/2);g.translate(x,r,z);out.push(vcol(g,0x151515));const h=new THREE.CylinderGeometry(r*.55,r*.55,w+.02,12);h.rotateZ(Math.PI/2);h.translate(x,r,z);out.push(vcol(h,0x9aa0a6))}return out}
+const LITE=0xfff3c4,TAIL=0xc81e1e,GLS=0x1b242c,VDK=0x202326;
+function carType(kind){let body,det=[];
+ if(kind==='suv'){body=prof([[-2.3,.42],[2.3,.42],[2.36,.75],[2.25,1.0],[1.35,1.1],[.95,1.72],[-2.2,1.76],[-2.36,1.2],[-2.38,.6]],1.86);
+  det.push(vcol(prof([[1.3,1.12],[.93,1.67],[-2.12,1.7],[-2.18,1.14]],1.9,0),GLS),...wheels(.86,1.5,-1.5,.37));det.push(bx(1.5,.08,.9,0,1.8,-.6,VDK),bx(.32,.12,.05,-.62,.95,2.36,LITE),bx(.32,.12,.05,.62,.95,2.36,LITE),bx(.3,.16,.05,-.7,1.1,-2.38,TAIL),bx(.3,.16,.05,.7,1.1,-2.38,TAIL),bx(1.1,.22,.05,0,.7,2.37,VDK))}
+ else{body=prof([[-2.25,.32],[2.25,.32],[2.32,.62],[2.2,.86],[1.0,.98],[.35,1.42],[-1.1,1.44],[-1.85,1.0],[-2.3,.92],[-2.32,.5]],1.76);
+  det.push(vcol(prof([[.95,1.0],[.38,1.38],[-1.08,1.4],[-1.75,1.02]],1.8,0),GLS),...wheels(.8,1.45,-1.45,.33));det.push(bx(.32,.1,.05,-.6,.74,2.33,LITE),bx(.32,.1,.05,.6,.74,2.33,LITE),bx(.32,.12,.05,-.65,.82,-2.33,TAIL),bx(.32,.12,.05,.65,.82,-2.33,TAIL),bx(.9,.18,.05,0,.55,2.33,VDK),bx(.5,.14,.04,0,.5,-2.34,0xf2f2f2));
+  if(kind==='taxi')det.push(bx(.55,.2,.28,0,1.55,-.35,0xffffff),bx(.4,.1,.3,0,1.48,-.35,0x1d4f9c))}
+ return{body,det:mergeG(det,['position','normal','color'])}}
+function busType(){const body=new THREE.BoxGeometry(2.5,2.9,11.2);body.translate(0,1.85,0);const det=[bx(2.54,1.0,9.4,0,2.35,-.4,GLS),bx(2.3,1.5,.06,0,2.2,5.61,GLS),...wheels(1.1,3.6,-3.4,.5,.3),bx(2.52,.25,11.22,0,.48,0,VDK),bx(1.8,.35,.06,0,3.05,5.62,0x111111),bx(.35,.15,.05,-.9,.9,5.62,LITE),bx(.35,.15,.05,.9,.9,5.62,LITE)];return{body,det:mergeG(det,['position','normal','color'])}}
+function scootType(){const body=prof([[-.85,.3],[.5,.3],[.78,.55],[.7,1.08],[.58,1.1],[.45,.62],[-.1,.62],[-.22,.8],[-.88,.82]],.48,.05);
+ const det=[...wheels(0,.62,-.62,.23,.13),bx(.38,.12,.62,0,.88,-.42,0x1a1a1a),bx(.62,.05,.05,0,1.15,.58,0xb0b4b8),bx(.16,.1,.05,0,1.0,.72,LITE),bx(.14,.08,.05,0,.75,-.9,TAIL)];return{body,det:mergeG(det,['position','normal','color'])}}
+function riderParts(){const sk=0xd8a882,pn=0x2a2d33;const base=[bx(.16,.16,.5,-.12,.88,-.1,pn),bx(.16,.16,.5,.12,.88,-.1,pn),bx(.14,.42,.14,-.12,.62,.18,pn),bx(.14,.42,.14,.12,.62,.18,pn),bx(.15,.08,.26,-.12,.42,.24,0x111111),bx(.15,.08,.26,.12,.42,.24,0x111111)];
+ const hd=new THREE.SphereGeometry(.13,12,10);hd.translate(0,1.62,-.08);base.push(vcol(hd,sk));
+ const torso=new THREE.CylinderGeometry(.2,.17,.62,10);torso.scale(1,1,.7);torso.rotateX(.22);torso.translate(0,1.2,-.12);const arms=[];for(const s of[-1,1]){const a=new THREE.CylinderGeometry(.06,.055,.62,8);a.rotateX(-1.15);a.translate(s*.24,1.27,.2);arms.push(vcol(a,0xffffff))}
+ const helmet=new THREE.SphereGeometry(.165,14,10,0,Math.PI*2,0,Math.PI*.6);helmet.translate(0,1.64,-.08);
+ return{base:mergeG(base,['position','normal','color']),torso:mergeG([vcol(torso,0xffffff),...arms],['position','normal','color']),helmet}}
+// ---- assign types & build instanced meshes ----
+const CC=[0xf5f5f5,0xc0c0c0,0x1c1c1c,0x8b0000,0x1e3a8a,0x9e9e9e,0x2f4f4f,0x6b7a8f];
+cars.forEach(c=>{const r=rnd();c.type=c.big&&r<.14?'bus':r<.3?'taxi':r<.58?'suv':'sedan'});
+const VT={sedan:carType('sedan'),suv:carType('suv'),taxi:carType('taxi'),bus:busType()},vmBody=new THREE.MeshPhongMaterial({color:0xffffff,shininess:80,specular:0x666666}),vmDet=new THREE.MeshLambertMaterial({vertexColors:true});
+const FLEET=Object.entries(VT).map(([k,t])=>{const list=cars.filter(c=>c.type===k);if(!list.length)return null;const b=new THREE.InstancedMesh(t.body,vmBody,list.length),d=new THREE.InstancedMesh(t.det,vmDet,list.length);
+ list.forEach((c,i)=>b.setColorAt(i,C(k==='taxi'?0xf5c518:k==='bus'?pick([0x2e8b57,0xf4f4f4,0x1f5fa8]):pick(CC))));[b,d].forEach(m=>{m.castShadow=true;m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);S.add(m)});return{list,meshes:[b,d]}}).filter(Boolean);
+const ST=scootType(),RP=riderParts(),SCC2=[0xd32f2f,0x1e88e5,0xfafafa,0x212121,0x9e9e9e,0x43a047,0xfdd835,0x8e24aa,0xf48fb1];
+const scB=new THREE.InstancedMesh(ST.body,vmBody,scs.length),scD=new THREE.InstancedMesh(ST.det,vmDet,scs.length),rB=new THREE.InstancedMesh(RP.base,vmDet,scs.length),rT=new THREE.InstancedMesh(RP.torso,new THREE.MeshLambertMaterial({vertexColors:true}),scs.length),rH=new THREE.InstancedMesh(RP.helmet,new THREE.MeshPhongMaterial({color:0xffffff,shininess:90}),scs.length);
+scs.forEach((c,i)=>{scB.setColorAt(i,C(pick(SCC2)));rT.setColorAt(i,C(pick([0xffffff,0x263238,0x1e88e5,0xe53935,0x8d6e63,0x43a047])));rH.setColorAt(i,C(pick([0xffffff,0xfdd835,0xe53935,0x212121,0x1e88e5,0xf48fb1])))});
+[scB,scD,rB,rT,rH].forEach(m=>{m.castShadow=true;m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);S.add(m)});
+// parked scooters use the same model
+{const pb=new THREE.InstancedMesh(ST.body,vmBody,PARK.length),pd=new THREE.InstancedMesh(ST.det,vmDet,PARK.length);PARK.forEach((p,i)=>{Q.setFromAxisAngle(UP,p[2]+(rnd()-.5)*.3);M4.compose(V.set(p[0],.16,p[1]),Q,SC.set(1,1,1));pb.setMatrixAt(i,M4);pd.setMatrixAt(i,M4);pb.setColorAt(i,C(pick(SCC2)))});[pb,pd].forEach(m=>{m.castShadow=true;S.add(m)})}
 function moveTraffic(dt){const upd=(arr,meshes)=>arr.forEach((m,i)=>{m.p+=m.d*m.v*dt;if(m.p>m.a1)m.p=m.a0;if(m.p<m.a0)m.p=m.a1;
  if(m.ax==='x'){V.set(m.p,0,m.c);Q.setFromAxisAngle(UP,m.d>0?Math.PI/2:-Math.PI/2)}else{V.set(m.c,0,m.p);Q.setFromAxisAngle(UP,m.d>0?0:Math.PI)}
  M4.compose(V,Q,SC.set(1,1,1));meshes.forEach(ms=>ms.setMatrixAt(i,M4))});
- upd(cars,[carM,cabM]);upd(scs,[scM]);carM.instanceMatrix.needsUpdate=cabM.instanceMatrix.needsUpdate=scM.instanceMatrix.needsUpdate=true}
+ FLEET.forEach(f=>{upd(f.list,f.meshes);f.meshes.forEach(m=>m.instanceMatrix.needsUpdate=true)});upd(scs,[scB,scD,rB,rT,rH]);[scB,scD,rB,rT,rH].forEach(m=>m.instanceMatrix.needsUpdate=true)}
 // trains
 const trM=[new THREE.MeshLambertMaterial({color:0xe9ebec}),new THREE.MeshLambertMaterial({color:0xe9ebec}),new THREE.MeshLambertMaterial({color:0x8d9399}),new THREE.MeshLambertMaterial({color:0x444}),new THREE.MeshLambertMaterial({map:T.train}),new THREE.MeshLambertMaterial({map:T.train})];
 const carGeo=new THREE.BoxGeometry(20,3.7,3.05);
@@ -453,6 +541,11 @@ const POIS=[
  {n:'綠川水岸',t:'整治後的綠川，兩岸有步道與行道樹，河道兩側是綠川西街與東街，是舊城散步的主軸線。',cam:[-105,22,-100],look:[-150,-1,-210],walk:[-160,.4,-110,0]},
  {n:'宮原眼科',t:'日治時期的眼科醫院，紅磚老建築改成的冰淇淋與伴手禮店，就在綠川西側。',cam:[-140,15,-118],look:[-192,6,-147],walk:[-170,0,-147,Math.PI/2]},
  {n:'第四信用合作社',t:'由老銀行改成的甜點店，跟宮原眼科同一品牌，隔著綠川在東側。',cam:[-165,13,-120],look:[-114,6,-149],walk:[-132,0,-149,-Math.PI/2]},
+ {n:'帝國製糖廠台中營業所',t:'1935 年落成，原是帝國製糖株式會社的營業所，現在是歷史建築。外牆是國防色面磚加米色洗石子基座，屋頂是五脊四披，車寄上有幾何形飾帶，門口有一對石狛犬。',cam:[100,20,186],look:[60,6,228],walk:[60,0,205,Math.PI]},
+ {n:'湧泉公園',t:'糖廠前的生態公園，中間是一大片湧泉池，可以環湖散步、看魚賞鳥。',cam:[220,26,198],look:[165,0,252],walk:[108,0,252,-Math.PI/2]},
+ {n:'LaLaport 台中',t:'台中車站後站的大型購物中心。（外觀為示意）',cam:[300,36,172],look:[325,10,240],walk:[308,0,203,Math.PI]},
+ {n:'iFG 遠雄台中店',t:'2001 年開幕的老牌購物中心，台中人熟悉的「新時代」，2026 年改由遠雄經營。（外觀為示意）',cam:[325,46,288],look:[325,15,362],walk:[325,0,314,Math.PI]},
+ {n:'樂成宮（旱溪媽祖）',t:'清乾隆 18 年（1753）創建的旱溪媽祖廟，以「遶境十八庄」和月老聞名。實際位置在東區旱溪，比這裡遠，地圖上的距離有縮短。',cam:[452,15,300],look:[440,7,340],walk:[440,0,316,Math.PI]},
  {n:'20 號倉庫',t:'鐵道旁的舊貨運倉庫群改成的藝術村，沿著舊鐵軌就能走回舊站。',cam:[-62,24,22],look:[-121,4,73],walk:[-121,0,56,Math.PI]}];
 function label(txt,x,y,z){const c=document.createElement('canvas'),k=c.getContext('2d');c.width=512;c.height=112;k.fillStyle='rgba(20,24,28,.85)';k.fillRect(4,4,504,104);k.fillStyle='#fff';k.font='bold 50px "Noto Sans TC",sans-serif';k.textAlign='center';k.textBaseline='middle';k.fillText(txt,256,58);
  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false}));s.scale.set(26,5.7,1);s.position.set(x,y,z);s.renderOrder=9;S.add(s);return s}
@@ -524,46 +617,54 @@ addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProje
 // ---------- game layer: player character, scooter, pedestrians, minimap, night ----------
 let tp=true,riding=false,heading=0,phase=0,spd=0;
 const lm=c=>new THREE.MeshLambertMaterial({color:c});
-function makeHuman(shirt,pants,skin=0xe0b48f,hair=0x1b1612){const g=new THREE.Group(),legs=[],arms=[];
- for(const s of[-1,1]){const p=new THREE.Group();p.position.set(s*.11,.92,0);const l=new THREE.Mesh(new THREE.BoxGeometry(.17,.88,.2),lm(pants));l.position.y=-.44;p.add(l);const sh=new THREE.Mesh(new THREE.BoxGeometry(.18,.1,.3),lm(0x222222));sh.position.set(0,-.88,-.04);p.add(sh);g.add(p);legs.push(p)}
- const t=new THREE.Mesh(new THREE.BoxGeometry(.44,.62,.26),lm(shirt));t.position.y=1.23;g.add(t);
- for(const s of[-1,1]){const p=new THREE.Group();p.position.set(s*.29,1.5,0);const a=new THREE.Mesh(new THREE.BoxGeometry(.13,.6,.15),lm(shirt));a.position.y=-.3;p.add(a);const h=new THREE.Mesh(new THREE.SphereGeometry(.07,8,6),lm(skin));h.position.y=-.64;p.add(h);g.add(p);arms.push(p)}
- const hd=new THREE.Mesh(new THREE.SphereGeometry(.14,14,10),lm(skin));hd.position.y=1.72;g.add(hd);
- const hr=new THREE.Mesh(new THREE.SphereGeometry(.152,14,8,0,Math.PI*2,0,Math.PI*.55),lm(hair));hr.position.set(0,1.74,.01);g.add(hr);
+// ---- human geometry (front = -z, feet at y=0) ----
+const HG=(()=>{const tor=new THREE.CylinderGeometry(.2,.17,.64,12);tor.scale(1,1,.68);tor.translate(0,1.2,0);const sh=new THREE.SphereGeometry(.205,12,8);sh.scale(1,.42,.66);sh.translate(0,1.5,0);
+ const sl=[];for(const s of[-1,1]){const g=new THREE.CylinderGeometry(.075,.07,.2,10);g.translate(s*.24,1.43,0);sl.push(g)}
+ const hip=new THREE.CylinderGeometry(.17,.16,.14,12);hip.scale(1,1,.7);hip.translate(0,.9,0);
+ const torso=mergeG([vcol(tor,0xffffff),vcol(sh,0xffffff),...sl.map(g=>vcol(g,0xffffff)),vcol(hip,0x5a5a5a)],['position','normal','color']);
+ const hd=new THREE.SphereGeometry(.125,16,12);hd.scale(1,1.1,1.05);hd.translate(0,1.74,0);const nk=new THREE.CylinderGeometry(.055,.06,.1,8);nk.translate(0,1.6,0);
+ const hr=new THREE.SphereGeometry(.137,16,10,0,Math.PI*2,0,Math.PI*.52);hr.scale(1,1.05,1.05);hr.translate(0,1.755,.012);const hb=new THREE.SphereGeometry(.13,12,8,0,Math.PI,0,Math.PI*.7);hb.rotateY(Math.PI/2);hb.scale(1,1.1,1);hb.translate(0,1.72,.03);
+ const nose=new THREE.BoxGeometry(.03,.05,.04);nose.translate(0,1.72,-.135);
+ const head=mergeG([vcol(hd,0xffffff),vcol(nk,0xffffff),vcol(nose,0xf0d0c0),vcol(hr,0x141210),vcol(hb,0x141210)],['position','normal','color']);
+ const lg=new THREE.CylinderGeometry(.088,.064,.84,10);lg.translate(0,-.43,0);const sho=new THREE.BoxGeometry(.13,.09,.27);sho.translate(0,-.875,-.04);
+ const leg=mergeG([vcol(lg,0xffffff),vcol(sho,0x1a1a1a)],['position','normal','color']);
+ const ar=new THREE.CylinderGeometry(.052,.045,.56,8);ar.translate(0,-.33,0);const hn=new THREE.SphereGeometry(.055,8,6);hn.translate(0,-.63,0);
+ const arm=mergeG([vcol(ar,0xffffff),vcol(hn,0xffffff)],['position','normal','color']);
+ const bag=new THREE.BoxGeometry(.3,.38,.14);bag.translate(0,1.25,.2);
+ return{torso,head,leg,arm,bag}})();
+function makeHuman(shirt,pants,skin=0xe0b48f){const g=new THREE.Group(),legs=[],arms=[],mat=c=>new THREE.MeshLambertMaterial({color:c,vertexColors:true});
+ for(const s of[-1,1]){const p=new THREE.Group();p.position.set(s*.095,.93,0);p.add(new THREE.Mesh(HG.leg,mat(pants)));g.add(p);legs.push(p)}
+ g.add(new THREE.Mesh(HG.torso,mat(shirt)));g.add(new THREE.Mesh(HG.head,mat(skin)));
+ for(const s of[-1,1]){const p=new THREE.Group();p.position.set(s*.26,1.5,0);p.rotation.z=s*.08;p.add(new THREE.Mesh(HG.arm,mat(skin)));g.add(p);arms.push(p)}
  g.traverse(o=>{if(o.isMesh)o.castShadow=true});return{g,legs,arms}}
 const PL=makeHuman(0x2f6fb0,0x30343a);S.add(PL.g);PL.g.visible=false;
-const SCOOT=new THREE.Group();{const red=lm(0xc62828),dk=lm(0x1e1e1e),sv=lm(0xbfc4c8);
- const b=new THREE.Mesh(new THREE.BoxGeometry(.5,.45,1.5),red);b.position.set(0,.5,.1);SCOOT.add(b);
- const st=new THREE.Mesh(new THREE.BoxGeometry(.42,.12,.62),dk);st.position.set(0,.8,.3);SCOOT.add(st);
- const fs=new THREE.Mesh(new THREE.BoxGeometry(.46,.85,.14),red);fs.position.set(0,.75,-.62);SCOOT.add(fs);
- const hb=new THREE.Mesh(new THREE.BoxGeometry(.62,.05,.05),sv);hb.position.set(0,1.17,-.6);SCOOT.add(hb);
- const hl=new THREE.Mesh(new THREE.BoxGeometry(.18,.12,.05),new THREE.MeshBasicMaterial({color:0xfff6d0}));hl.position.set(0,1.05,-.7);SCOOT.add(hl);
- for(const z of[-.62,.62]){const w=new THREE.Mesh(new THREE.CylinderGeometry(.22,.22,.14,14),dk);w.rotation.z=Math.PI/2;w.position.set(0,.22,z);SCOOT.add(w)}
- SCOOT.traverse(o=>{if(o.isMesh)o.castShadow=true});SCOOT.visible=false;S.add(SCOOT)}
+const SCOOT=new THREE.Group();{const b=new THREE.Mesh(ST.body,new THREE.MeshPhongMaterial({color:0xc62828,shininess:80}));const d=new THREE.Mesh(ST.det,vmDet);b.castShadow=d.castShadow=true;SCOOT.add(b,d);SCOOT.visible=false;S.add(SCOOT)}
 
 // pedestrians (instanced, 4 parts each)
-const NPC=[],PATHS=[[-300,-76,300,-76,0],[-75,-47,185,-47,0],[-37,-90,-37,-500,0],[17,-90,17,-500,0],[-60,-26,40,-30,0],[-50,-40,30,-22,0],[50,75,145,96,0],[52,92,140,78,0],[60,95,135,95,0],[0,116,200,116,15.3],[10,136,210,136,15.3],[-70,-23,28,-23,0],[-300,-48,-80,-48,0],[188,-47,400,-47,0],[-160,-60,-160,-500,.4],[-140,-60,-140,-500,.4],[45,-40,45,50,0],[30,30,180,30,0]];
+const NPC=[],PATHS=[[-300,-76,300,-76,0],[-75,-47,185,-47,0],[-37,-90,-37,-500,0],[17,-90,17,-500,0],[-60,-26,40,-30,0],[-50,-40,30,-22,0],[50,75,145,96,0],[52,92,140,78,0],[60,95,135,95,0],[0,116,200,116,15.3],[10,136,210,136,15.3],[-70,-23,28,-23,0],[-300,-48,-80,-48,0],[188,-47,400,-47,0],[-160,-60,-160,-500,.4],[-140,-60,-140,-500,.4],[45,-40,45,50,0],[30,30,180,30,0],[20,210,230,210,0],[100,280,230,280,0],[262,206,390,206,0],[265,316,385,316,0],[415,318,465,318,0],[440,320,440,342,.6],[60,206,60,214,0]];
 for(let i=0;i<90;i++){const p=PATHS[i%PATHS.length];NPC.push({p,t:rnd(),dir:rnd()<.5?1:-1,v:(1.1+rnd()*.6)/Math.hypot(p[2]-p[0],p[3]-p[1]),side:(rnd()-.5)*2.2,ph:rnd()*6})}
-const NN=NPC.length,torsoIM=new THREE.InstancedMesh(new THREE.BoxGeometry(.44,.62,.26),lm(0xffffff),NN),headIM=new THREE.InstancedMesh(new THREE.SphereGeometry(.15,10,8),lm(0xffffff),NN),legIM=new THREE.InstancedMesh(new THREE.BoxGeometry(.17,.9,.2),lm(0xffffff),NN*2);
-const SHIRT=[0xffffff,0xe53935,0x1e88e5,0x43a047,0xfdd835,0x212121,0x8e24aa,0xff7043,0x90a4ae,0xf8bbd0],PANTS=[0x263238,0x1a237e,0x3e2723,0x37474f,0xd7ccc8,0x111111];
-NPC.forEach((n,i)=>{torsoIM.setColorAt(i,C(pick(SHIRT)));headIM.setColorAt(i,C(pick([0xe0b48f,0xd2a07c,0xc68d64])));const pc=C(pick(PANTS));legIM.setColorAt(i*2,pc);legIM.setColorAt(i*2+1,pc)});
-[torsoIM,headIM,legIM].forEach(m=>{m.castShadow=true;m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);S.add(m)});
-const _A=new THREE.Matrix4(),_B=new THREE.Matrix4(),_Q=new THREE.Quaternion(),_E=new THREE.Euler(),_V=new THREE.Vector3(),_S=new THREE.Vector3(1,1,1);
+const NN=NPC.length,hm=()=>new THREE.MeshLambertMaterial({vertexColors:true});
+const torsoIM=new THREE.InstancedMesh(HG.torso,hm(),NN),headIM=new THREE.InstancedMesh(HG.head,hm(),NN),legIM=new THREE.InstancedMesh(HG.leg,hm(),NN*2),armIM=new THREE.InstancedMesh(HG.arm,hm(),NN*2),bagIM=new THREE.InstancedMesh(HG.bag,new THREE.MeshLambertMaterial({color:0xffffff}),NN);
+const SHIRT=[0xffffff,0xe53935,0x1e88e5,0x43a047,0xfdd835,0x212121,0x8e24aa,0xff7043,0x90a4ae,0xf8bbd0,0xbcaaa4,0x4db6ac],PANTS=[0x263238,0x1a237e,0x3e2723,0x37474f,0xd7ccc8,0x111111,0x5d4037,0x455a64],SKIN=[0xe8c0a0,0xd9a77f,0xc68d64,0xf0cdb0];
+NPC.forEach((n,i)=>{n.sc=.93+rnd()*.14;n.bag=rnd()<.35;torsoIM.setColorAt(i,C(pick(SHIRT)));const sk=C(pick(SKIN));headIM.setColorAt(i,sk);armIM.setColorAt(i*2,sk);armIM.setColorAt(i*2+1,sk);const pc=C(pick(PANTS));legIM.setColorAt(i*2,pc);legIM.setColorAt(i*2+1,pc);bagIM.setColorAt(i,C(pick([0x212121,0x5d4037,0x1565c0,0xc62828,0x9e9e9e])))});
+const NIMS=[torsoIM,headIM,legIM,armIM,bagIM];NIMS.forEach(m=>{m.castShadow=true;m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);S.add(m)});
+const _A=new THREE.Matrix4(),_B=new THREE.Matrix4(),_R=new THREE.Matrix4(),_T=new THREE.Matrix4(),_Q=new THREE.Quaternion(),_V=new THREE.Vector3(),_S=new THREE.Vector3(),ZERO=new THREE.Matrix4().makeScale(0,0,0);
 function moveNPC(dt){NPC.forEach((n,i)=>{const p=n.p;n.t+=n.dir*n.v*dt;if(n.t>1){n.t=1;n.dir=-1}if(n.t<0){n.t=0;n.dir=1}
  const dx=(p[2]-p[0])*n.dir,dz=(p[3]-p[1])*n.dir,L=Math.hypot(dx,dz)||1,h=Math.atan2(-dx,-dz),ox=-dz/L*n.side,oz=dx/L*n.side;
- const x=p[0]+(p[2]-p[0])*n.t+ox,z=p[1]+(p[3]-p[1])*n.t+oz,y=p[4];n.ph+=dt*6;const sw=Math.sin(n.ph)*.5;
- _Q.setFromAxisAngle(UP,h);_A.compose(_V.set(x,y,z),_Q,_S);
- _B.makeTranslation(0,1.23,0);torsoIM.setMatrixAt(i,_B.premultiply(_A));_B.makeTranslation(0,1.74,0);headIM.setMatrixAt(i,_B.premultiply(_A));
- for(const[s,k]of[[-1,0],[1,1]]){_B.makeTranslation(0,-.45,0).premultiply(new THREE.Matrix4().makeRotationX(sw*s)).premultiply(new THREE.Matrix4().makeTranslation(s*.11,.92,0)).premultiply(_A);legIM.setMatrixAt(i*2+k,_B)}});
- torsoIM.instanceMatrix.needsUpdate=headIM.instanceMatrix.needsUpdate=legIM.instanceMatrix.needsUpdate=true}
+ const x=p[0]+(p[2]-p[0])*n.t+ox,z=p[1]+(p[3]-p[1])*n.t+oz,y=p[4];n.ph+=dt*6.2;const sw=Math.sin(n.ph)*.5,bob=Math.abs(Math.cos(n.ph))*.03;
+ _Q.setFromAxisAngle(UP,h);_A.compose(_V.set(x,y+bob,z),_Q,_S.set(n.sc,n.sc,n.sc));
+ torsoIM.setMatrixAt(i,_A);headIM.setMatrixAt(i,_A);bagIM.setMatrixAt(i,n.bag?_A:ZERO);
+ for(const[s,k]of[[-1,0],[1,1]]){_B.copy(_A).multiply(_T.makeTranslation(s*.095,.93,0)).multiply(_R.makeRotationX(sw*s));legIM.setMatrixAt(i*2+k,_B);
+  _B.copy(_A).multiply(_T.makeTranslation(s*.26,1.5,0)).multiply(_R.makeRotationX(-sw*s*.8));armIM.setMatrixAt(i*2+k,_B)}});
+ NIMS.forEach(m=>m.instanceMatrix.needsUpdate=true)}
 
 // minimap (pre-rendered, north = up)
 const MM={x0:-520,z0:-420,s:.45},mapC=document.createElement('canvas');mapC.width=Math.round(1080*MM.s);mapC.height=Math.round(840*MM.s);
 {const k=mapC.getContext('2d'),X=x=>(x-MM.x0)*MM.s,Z=z=>(z-MM.z0)*MM.s;k.fillStyle='#3a3f44';k.fillRect(0,0,mapC.width,mapC.height);
  k.fillStyle='#8a8f94';XR.forEach(r=>k.fillRect(X(r.a0),Z(r.z-r.w/2),(r.a1-r.a0)*MM.s,r.w*MM.s));ZR.forEach(r=>{if(!r.river)k.fillRect(X(r.x-r.w/2),Z(r.a0),r.w*MM.s,(r.a1-r.a0)*MM.s)});
  k.fillStyle='#4f8fc0';k.fillRect(X(-156),Z(-420),12*MM.s,370*MM.s);k.fillStyle='#6b6f73';k.fillRect(X(-450),Z(100),1010*MM.s,52*MM.s);
- [[-51,31,-15,1,'#b5553e'],[42,153,70,170,'#e9edf0'],[22,108,-114,-80,'#3aa07a'],[-75,48,-50,-19,'#cfcac0'],[-170,-72,62,84,'#a07c55']].forEach(([a,b,c,d,f])=>{k.fillStyle=f;k.fillRect(X(a),Z(c),(b-a)*MM.s,(d-c)*MM.s)});
- k.fillStyle='#fff';k.font='bold 11px sans-serif';[['舊站',-30,-30],['新站',75,62],['轉運中心',35,-118],['綠川',-185,-200],['台灣大道',-60,-300]].forEach(([t,x,z])=>k.fillText(t,X(x),Z(z)))}
+ [[-51,31,-15,1,'#b5553e'],[42,153,70,170,'#e9edf0'],[22,108,-114,-80,'#3aa07a'],[-75,48,-50,-19,'#cfcac0'],[-170,-72,62,84,'#a07c55'],[7,243,202,298,'#5e8f4e'],[258,392,214,296,'#ecebe6'],[262,388,318,414,'#d9cbb0'],[414,466,322,400,'#c0532d']].forEach(([a,b,c,d,f])=>{k.fillStyle=f;k.fillRect(X(a),Z(c),(b-a)*MM.s,(d-c)*MM.s)});
+ k.fillStyle='#fff';k.font='bold 11px sans-serif';[['舊站',-30,-30],['新站',75,62],['轉運中心',35,-118],['綠川',-185,-200],['台灣大道',-60,-300],['帝國糖廠',30,250],['LaLaport',280,260],['iFG遠雄',280,370],['樂成宮',415,410]].forEach(([t,x,z])=>k.fillText(t,X(x),Z(z)))}
 const mini=$('mini'),mk=mini.getContext('2d');
 function drawMini(){const W=mini.width,H=mini.height,cx=(pos.x-MM.x0)*MM.s,cz=(pos.z-MM.z0)*MM.s;mk.save();mk.clearRect(0,0,W,H);mk.beginPath();mk.arc(W/2,H/2,W/2-2,0,6.28);mk.clip();mk.fillStyle='#2b2f33';mk.fillRect(0,0,W,H);
  mk.translate(W/2,H/2);mk.rotate(yaw);mk.drawImage(mapC,-cx,-cz);mk.restore();
@@ -605,4 +706,4 @@ requestAnimationFrame(loop);
 
 CLERKS.forEach(([x,z,h])=>{const c=makeHuman(pick([0x0a7d3e,0xffffff,0x1d4f9c,0xc62828,0xf2c230]),0x222222);c.g.position.set(x,0,z);c.g.rotation.y=h;S.add(c.g)});
 // test hook used by test.mjs
-window.__t={tour:i=>{setMode('tour');go(i)},walk:i=>{setMode('walk');walkAt(POIS[i].walk)},night:setNight,setMode,cam,view:(p,l)=>{setMode('tour');tween=null;cam.position.set(...p);cam.lookAt(...l)},get POIS(){return POIS}}
+window.__t={tour:i=>{setMode('tour');go(i)},walk:i=>{setMode('walk');walkAt(POIS[i].walk)},night:setNight,setMode,cam,view:(p,l)=>{setMode('shot');tween=null;cam.position.set(...p);cam.lookAt(...l)},get POIS(){return POIS}}
