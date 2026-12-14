@@ -52,7 +52,7 @@ T.plaza2=ctex(512,512,(k)=>{k.fillStyle='#dedbd4';k.fillRect(0,0,512,512);k.stro
 T.train=ctex(512,128,(k)=>{k.fillStyle='#f4f5f6';k.fillRect(0,0,512,128);k.fillStyle='#22303c';for(let i=0;i<6;i++)if(i!==2)k.fillRect(30+i*80,30,60,32);k.fillStyle='#1d4f9c';k.fillRect(0,74,512,14);k.fillStyle='#f2b705';k.fillRect(0,90,512,4);k.fillStyle='#c9ced2';k.fillRect(190,24,50,96);k.fillStyle='#22303c';k.fillRect(196,32,38,30);k.fillStyle='#7a8086';k.fillRect(0,118,512,10)});
 
 // ---------- merged geometry builder ----------
-const G={},TILE={floor:[2.4,2.4],yard:[6,6],gravel:[4,4],plaza2:[36,36],fins:[4,3.6],res:[12,3.3],wall:[2,2],office:[4,3.6],brick:[1.5,1.5],plain:[1,1],asph:[8,8],side:[2,2],plaza:[4,4],grass:[6,6],glass:[3,3],roofgrid:[8,8],shop:[1,1],sign:[1,1]};
+const G={},TILE={lit:[1,1],floor:[2.4,2.4],yard:[6,6],gravel:[4,4],plaza2:[36,36],fins:[4,3.6],res:[12,3.3],wall:[2,2],office:[4,3.6],brick:[1.5,1.5],plain:[1,1],asph:[8,8],side:[2,2],plaza:[4,4],grass:[6,6],glass:[3,3],roofgrid:[8,8],shop:[1,1],sign:[1,1]};
 const gr=n=>G[n]||(G[n]={p:[],n:[],u:[],c:[],i:[]});
 function nrm(a,b,d){const ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],vx=d[0]-a[0],vy=d[1]-a[1],vz=d[2]-a[2];let x=uy*vz-uz*vy,y=uz*vx-ux*vz,z=ux*vy-uy*vx;const l=Math.hypot(x,y,z)||1;return[x/l,y/l,z/l]}
 function quad(n,a,b,c,d,uv,col){const g=gr(n),o=g.p.length/3,nm=nrm(a,b,(d===c?c:d));for(const v of[a,b,c,d]){g.p.push(v[0],v[1],v[2]);g.n.push(nm[0],nm[1],nm[2]);g.c.push(col.r,col.g,col.b)}const[u0,v0,u1,v1]=uv;g.u.push(u0,v0,u1,v0,u1,v1,u0,v1);g.i.push(o,o+1,o+2,o,o+2,o+3)}
@@ -260,11 +260,74 @@ box(132,148,0,1.1,90,92.5,C(0xf2f0ea),'plain');box(131.8,148.2,1.1,1.2,89.8,92.7
 for(const x of[52,58,137,143])for(const z of[80,88]){box(x,x+4,.45,.55,z,z+.6,C(0xc9a26b),'plain');box(x+.2,x+.4,0,.45,z+.1,z+.5,C(0x555),'plain');box(x+3.6,x+3.8,0,.45,z+.1,z+.5,C(0x555),'plain');col(x,x+4,z,z+.6,0,.6)}
 // concourse under the tracks: columns, ceiling lights, shops, platform signs
 for(let x=52;x<150;x+=20)for(const z of[104,146]){box(x-.7,x+.7,0,12.5,z-.7,z+.7,C(0xe9e6df),'plain');col(x-.8,x+.8,z-.8,z+.8,0,12.5)}
-{const lm=new THREE.MeshBasicMaterial({color:0xfffbea});const lg=new THREE.PlaneGeometry(5,.6);const L=[];for(let x=50;x<150;x+=9)for(let z=104;z<156;z+=6)L.push([x,z]);
- const im=new THREE.InstancedMesh(lg,lm,L.length);const _m=new THREE.Matrix4(),_q=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),Math.PI/2);L.forEach(([x,z],i)=>{_m.compose(new THREE.Vector3(x,12.4,z),_q,new THREE.Vector3(1,1,1));im.setMatrixAt(i,_m)});S.add(im)}
-const SHOPS=[['伴手禮','#b71c1c'],['咖啡','#2e5d34'],['麵包坊','#8d5a2b'],['書店','#1d3f7a']];
-SHOPS.forEach(([n,c],i)=>{const x0=46+i*12,x1=x0+11;box(x0,x1,0,4.2,150,157.7,WHITE,{s:'wall',f:{nz:{g:'shop',uv:[i/4,0,(i+1)/4,1]}}});col(x0,x1,150,157.7,0,4.2);textPlane(n,6,1,c,'#ffffff',(x0+x1)/2,4.8,149.9,Math.PI)});
-for(const[i,s]of STAIRS.entries())textPlane(`${i+1}  第${i?'二':'一'}月台  Platform ${i+1}`,8,1,'#1c4f9c','#ffffff',s.x0-.2,4,(s.z0+s.z1)/2,-Math.PI/2);
+const lmat=c=>new THREE.MeshLambertMaterial({color:c});
+// ---------- concourse interior: drop ceiling, shops, escalators, lockers, wayfinding ----------
+const OPEN=[[99,127,113,121],[99,127,133,141]];
+{const cc=C(0xe9e9e6);for(const[x0,x1,z0,z1]of[[42.5,152.5,100.2,113],[42.5,152.5,121,133],[42.5,152.5,141,158],[42.5,99,113,121],[127,152.5,113,121],[42.5,99,133,141],[127,152.5,133,141]])flat(x0,x1,z0,z1,5,'lit',C(0xd9d9d5))}
+{const lm=new THREE.MeshBasicMaterial({color:0xfffbea,side:THREE.DoubleSide});const lg=new THREE.PlaneGeometry(4,.5);const L=[];for(let x=60;x<150;x+=7.5)for(let z=103;z<147;z+=4.5)if(!OPEN.some(o=>x>o[0]-2&&x<o[1]+2&&z>o[2]-1&&z<o[3]+1))L.push([x,z]);
+ const im=new THREE.InstancedMesh(lg,lm,L.length);const _m=new THREE.Matrix4(),_q=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),Math.PI/2);L.forEach(([x,z],i)=>{_m.compose(new THREE.Vector3(x,4.97,z),_q,new THREE.Vector3(1,1,1));im.setMatrixAt(i,_m)});S.add(im)}
+// escalators beside the stairs (walkable like stairs)
+for(const[z0,z1]of[[118.2,119.8],[138.2,139.8]]){const s={x0:100,x1:126,z0,z1,y0:0,y1:15.3};STAIRS.push(s);
+ for(let i=0;i<26;i++){const x=s.x0+i,y=(i+1)/26*15.3;box(x,x+1,y-.25,y,z0,z1,C(0x8a8f94),'plain')}
+ for(const z of[z0-.12,z1])quadOut('plain',[[s.x0,1.0,z],[s.x1,16.3,z],[s.x1,16.3,z+.12],[s.x0,1.0,z+.12]],[113,0,z+5],[0,0,1,1],C(0x1b1b1b));
+ for(const z of[z0-.2,z1+.05])quadOut('plain',[[s.x0,0,z],[s.x1,15.3,z],[s.x1,16.2,z],[s.x0,.9,z]],[113,8,z+(z<z0?-3:3)],[0,0,1,1],C(0xb9c9d3))}
+// product / fridge / book / menu textures
+T.goods=ctex(512,256,(k)=>{k.fillStyle='#e9e9e6';k.fillRect(0,0,512,256);for(let r=0;r<3;r++){const y=r*85;k.fillStyle='#b8bcc0';k.fillRect(0,y+76,512,9);let x=2;while(x<510){const w=10+rnd()*22,h=30+rnd()*40;k.fillStyle=`hsl(${rnd()*360},${50+rnd()*40}%,${40+rnd()*30}%)`;k.fillRect(x,y+76-h,w-2,h);k.fillStyle='rgba(255,255,255,.55)';k.fillRect(x+2,y+76-h*.6,w-6,h*.18);x+=w}}});
+T.fridge=ctex(512,256,(k)=>{k.fillStyle='#2b3036';k.fillRect(0,0,512,256);for(let d=0;d<4;d++){const x0=d*128+6;k.fillStyle='#dfe9ef';k.fillRect(x0,6,116,244);for(let r=0;r<4;r++){const y=r*60+14;k.fillStyle='#9aa3aa';k.fillRect(x0,y+48,116,4);for(let i=0;i<9;i++){k.fillStyle=`hsl(${rnd()*360},70%,${40+rnd()*25}%)`;k.fillRect(x0+4+i*12.5,y+10+rnd()*8,9,38)}}k.fillStyle='rgba(255,255,255,.25)';k.fillRect(x0+8,6,14,244)}});
+T.books=ctex(512,256,(k)=>{k.fillStyle='#6b4a2f';k.fillRect(0,0,512,256);for(let r=0;r<4;r++){const y=r*64;k.fillStyle='#5a3d27';k.fillRect(0,y+58,512,6);let x=2;while(x<510){const w=5+rnd()*9,h=34+rnd()*20;k.fillStyle=`hsl(${rnd()*360},${30+rnd()*50}%,${25+rnd()*45}%)`;k.fillRect(x,y+58-h,w-1,h);x+=w}}});
+TILE.goods=[1,1];TILE.fridge=[1,1];TILE.books=[1,1];
+function menuTex(title,items,bg){const c=document.createElement('canvas');c.width=512;c.height=256;const k=c.getContext('2d');k.fillStyle=bg;k.fillRect(0,0,512,256);k.fillStyle='#fff';k.font='bold 34px "Noto Sans TC",sans-serif';k.fillText(title,20,44);k.font='24px "Noto Sans TC",sans-serif';items.forEach((it,i)=>{k.fillText(it[0],20+(i%2)*250,90+Math.floor(i/2)*40);k.fillText(it[1],180+(i%2)*250,90+Math.floor(i/2)*40)});const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t}
+function boardAt(tex,x,y,z,w,h,ry){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:tex}));m.position.set(x,y,z);m.rotation.y=ry;S.add(m)}
+const CLERKS=[],SHOPR=[];
+const RY={nz:Math.PI,px:Math.PI/2,pz:0,nx:-Math.PI/2};
+function shop(R,dir,name,sc,kind){const W=along(dir)?R.x1-R.x0:R.z1-R.z0,D=along(dir)?R.z1-R.z0:R.x1-R.x0,Lr=(a0,a1,b0,b1)=>L(dir,R,a0,a1,b0,b1),ctr=(a,b)=>{const r=Lr(a,a,b,b);return[r[0],r[2]]};
+ SHOPR.push([R.x0,R.x1,R.z0,R.z1]);flat(R.x0,R.x1,R.z0,R.z1,.11,'floor');
+ const wc=C(0xf4f2ee),bk=Lr(0,W,D-.2,D);box(bk[0],bk[1],0,4.3,bk[2],bk[3],wc,'wall');col(bk[0],bk[1],bk[2],bk[3],0,4.3);
+ for(const[a0,a1]of[[0,.2],[W-.2,W]]){const r=Lr(a0,a1,0,D);box(r[0],r[1],0,4.3,r[2],r[3],wc,'wall');col(r[0],r[1],r[2],r[3],0,4.3)}
+ const d0=W*.3,d1=d0+2;for(const[a0,a1]of[[.2,d0],[d1,W-.2]]){const r=Lr(a0,a1,0,.08);box(r[0],r[1],0,3.2,r[2],r[3],WHITE,{s:'glass',k:'py'});col(r[0],r[1],r[2],r[3],0,3.2)}
+ {const r=Lr(0,W,0,.25);box(r[0],r[1],3.2,4.3,r[2],r[3],C(0x2a2e33),'plain');const[cx,cz]=ctr(W/2,-.02);textPlane(name,Math.min(W*.8,8),.85,sc,'#ffffff',cx,3.75,cz,RY[dir])}
+ flat(R.x0,R.x1,R.z0,R.z1,4.3,'lit',C(0xdedcd6));{const r=Lr(1,W-1,1.5,D-1.5);flat(r[0],r[1],r[2],r[3],4.28,'lit',C(0xfff6dd))}
+ const shelf=(a0,a1,b0,b1,h,tex)=>{const r=Lr(a0,a1,b0,b1),len=a1-a0,uv=[0,0,len/2.2,1],ff=along(dir)?{nz:{g:tex,uv},pz:{g:tex,uv}}:{px:{g:tex,uv},nx:{g:tex,uv}};box(r[0],r[1],0,h,r[2],r[3],C(0xd9d9d6),{s:'plain',f:ff});col(r[0],r[1],r[2],r[3],0,h)};
+ const counter=(a0,a1,b0,b1,c=0x9b7a55)=>{const r=Lr(a0,a1,b0,b1);box(r[0],r[1],0,1.05,r[2],r[3],C(c),'plain');box(r[0]-.05,r[1]+.05,1.05,1.12,r[2]-.05,r[3]+.05,C(0xeeeeee),'plain');col(r[0],r[1],r[2],r[3],0,1.2);const q=Lr(a0+.3,a0+.8,b0+.2,b0+.6);box(q[0],q[1],1.12,1.45,q[2],q[3],C(0x333333),'plain')};
+ const clerk=(a,b)=>{const[x,z]=ctr(a,b);CLERKS.push([x,z,RY[dir]+Math.PI])};
+ const back=(tex,h=2.3)=>{const r=Lr(.4,W-.4,D-.85,D-.2),len=W-.8,uv=[0,0,len/2.2,1];box(r[0],r[1],0,h,r[2],r[3],C(0xd0d0cc),{s:'plain',f:{[dir]:{g:tex,uv}}});col(r[0],r[1],r[2],r[3],0,h)};
+ const menu=(title,items,bg)=>{const[x,z]=ctr(W/2,D-.25);boardAt(menuTex(title,items,bg),x,3.2,z,Math.min(W*.7,6),1.6,RY[dir])};
+ if(kind==='store'||kind==='store2'){back(kind==='store'?'fridge':'goods');shelf(1.2,W-3.2,2.4,3,1.7,'goods');shelf(1.2,W-3.2,4.1,4.7,1.7,'goods');counter(W-2.6,W-.4,.9,1.6);clerk(W-1.5,2.1)}
+ if(kind==='gift'){back('goods');for(let i=0;i<3;i++){const a=1+i*(W-3)/3;const r=Lr(a,a+2,2.6,3.8);box(r[0],r[1],0,.85,r[2],r[3],C(0x8d5a2b),'plain');col(r[0],r[1],r[2],r[3],0,1);for(let j=0;j<6;j++){const q=Lr(a+.15+(j%3)*.6,a+.65+(j%3)*.6,2.75+Math.floor(j/3)*.55,3.2+Math.floor(j/3)*.55);box(q[0],q[1],.85,.85+.18+rnd()*.3,q[2],q[3],C(pick([0xc62828,0xf2c230,0xb71c1c,0xffffff])),'plain')}}counter(W-2.6,W-.4,.9,1.6);clerk(W-1.5,2.1)}
+ if(kind==='drink'){counter(d1+.4,W-.3,1.6,2.3,0x5d3a1a);clerk(W-2,3.2);menu('手搖飲 MENU',[['珍珠奶茶','55'],['四季春','35'],['鮮奶茶','60'],['冬瓜檸檬','50'],['多多綠','50'],['芋頭鮮奶','65']],'#3e2415');back('fridge',1.2)}
+ if(kind==='cafe'){counter(W-4,W-.3,1.4,2.1,0x2e5d34);clerk(W-2,2.9);menu('COFFEE',[['美式','80'],['拿鐵','110'],['卡布奇諾','110'],['手沖','150']],'#1f3b24');
+  for(const a of[1.6,3.6]){const[x,z]=ctr(a,3.4);const t=new THREE.Mesh(new THREE.CylinderGeometry(.45,.45,.75,16),lmat(0x6d4c35));t.position.set(x,.38,z);S.add(t);col(x-.45,x+.45,z-.45,z+.45,0,.8);for(const o of[-.75,.75]){const q=Lr(a+o-.2,a+o+.2,3.2,3.6);box(q[0],q[1],0,.45,q[2],q[3],C(0x3b3b3b),'plain')}}}
+ if(kind==='bakery'){back('goods');for(let i=0;i<2;i++){const a=1+i*3.2,r=Lr(a,a+2.6,2,3);box(r[0],r[1],0,.9,r[2],r[3],C(0xe8dcc4),'plain');col(r[0],r[1],r[2],r[3],0,1.3);const g=Lr(a,a+2.6,2,3);box(g[0],g[1],.9,1.35,g[2],g[3],WHITE,{s:'glass'});for(let j=0;j<8;j++){const q=Lr(a+.2+(j%4)*.6,a+.6+(j%4)*.6,2.15+Math.floor(j/4)*.4,2.45+Math.floor(j/4)*.4);box(q[0],q[1],.9,1.05,q[2],q[3],C(pick([0xc98b4a,0xb5773a,0xe0b070])),'plain')}}counter(W-2.6,W-.4,.9,1.6);clerk(W-1.5,2.1)}
+ if(kind==='bento'){counter(d1+.3,W-.3,1.2,2,0x1d4f9c);clerk(W-2,2.8);menu('鐵路便當',[['排骨便當','100'],['雞腿便當','120'],['素食便當','90'],['紀念便當','150']],'#0d2d5e');for(let j=0;j<6;j++){const q=Lr(d1+.6+j*.55,d1+1.05+j*.55,1.3,1.8);box(q[0],q[1],1.12,1.24,q[2],q[3],C(0xd23b2b),'plain')}}
+ if(kind==='books'){back('books',3);const r=Lr(.25,.85,1,D-1);box(r[0],r[1],0,2.6,r[2],r[3],C(0x6b4a2f),{s:'plain',f:along(dir)?{px:{g:'books',uv:[0,0,2,1]}}:{pz:{g:'books',uv:[0,0,2,1]}}});col(r[0],r[1],r[2],r[3],0,2.6);
+  const t=Lr(W*.45,W*.45+2.4,2.4,3.6);box(t[0],t[1],0,.8,t[2],t[3],C(0x8d6e4f),'plain');col(t[0],t[1],t[2],t[3],0,1);for(let j=0;j<8;j++){const q=Lr(W*.45+.1+(j%4)*.58,W*.45+.6+(j%4)*.58,2.5+Math.floor(j/4)*.55,2.95+Math.floor(j/4)*.55);box(q[0],q[1],.8,.86,q[2],q[3],C(pick(SB.map(h=>parseInt(h.slice(1),16)))),'plain')}counter(W-2.4,W-.4,.9,1.6);clerk(W-1.4,2.1)}
+ if(kind==='tech'){back('goods',2.6);const t=Lr(1.2,W-3.2,2.6,3.6);box(t[0],t[1],0,.85,t[2],t[3],C(0xf5f5f5),'plain');col(t[0],t[1],t[2],t[3],0,1);for(let j=0;j<5;j++){const q=Lr(1.5+j*1.2,2.1+j*1.2,2.9,3.3);box(q[0],q[1],.85,.88,q[2],q[3],C(0x111111),'plain')}counter(W-2.6,W-.4,.9,1.6,0x37474f);clerk(W-1.5,2.1)}}
+const SHOPLIST=[[{x0:43,x1:50,z0:103,z1:114},'px','便利商店','#0a7d3e','store'],[{x0:43,x1:50,z0:115,z1:126},'px','太陽餅 伴手禮','#b71c1c','gift'],[{x0:43,x1:50,z0:127,z1:138},'px','珍珠奶茶','#5d3a1a','drink'],[{x0:43,x1:50,z0:139,z1:147},'px','藥妝','#c2185b','store2'],
+ [{x0:56,x1:68,z0:148.5,z1:157.7},'nz','咖啡','#2e5d34','cafe'],[{x0:69,x1:81,z0:148.5,z1:157.7},'nz','麵包坊','#8d5a2b','bakery'],[{x0:82,x1:94,z0:148.5,z1:157.7},'nz','鐵路便當','#1d4f9c','bento'],[{x0:129,x1:141,z0:148.5,z1:157.7},'nz','書報雜誌','#1d3f7a','books'],[{x0:142,x1:152.5,z0:148.5,z1:157.7},'nz','手機配件','#37474f','tech']];
+SHOPLIST.forEach(s=>shop(...s));
+// lockers, ATMs, restroom on the east wall
+for(let z=104;z<127;z+=1.15){box(151,152.5,0,2.2,z,z+1.1,C(0x9fb3c2),'plain');for(let j=0;j<4;j++)quad('plain',[150.98,.1+j*.53,z+1.02],[150.98,.1+j*.53,z+.08],[150.98,.58+j*.53,z+.08],[150.98,.58+j*.53,z+1.02],[0,0,1,1],C(j%2?0xb9cad6:0xa9bccb));col(151,152.5,z,z+1.1,0,2.2)}
+textPlane('置物櫃 Lockers',5,.7,'#37474f','#ffffff',150.9,2.7,115,-Math.PI/2);
+for(const z of[129,131.2]){box(151.3,152.5,0,1.9,z,z+1.6,C(0x2c3e50),'plain');quad('plain',[151.28,1,z+1.4],[151.28,1,z+.2],[151.28,1.5,z+.2],[151.28,1.5,z+1.4],[0,0,1,1],C(0x8fd3ff));col(151.3,152.5,z,z+1.6,0,1.9)}
+textPlane('ATM',2.4,.6,'#c62828','#ffffff',151.2,2.3,130.8,-Math.PI/2);
+quadOut('plain',[[152.3,0,136],[152.3,0,140],[152.3,2.6,140],[152.3,2.6,136]],[156,1,138],[0,0,1,1],C(0x5c6b77));textPlane('洗手間 Restrooms',5,.7,'#1c4f9c','#ffffff',152.2,3.2,138,-Math.PI/2);
+// seating in the concourse
+for(const x of[60,68,76,84])for(const z of[106,110]){box(x,x+5,.45,.55,z,z+.55,C(0x8fa3b5),'plain');box(x,x+5,.55,1,z+.45,z+.55,C(0x8fa3b5),'plain');col(x,x+5,z,z+.6,0,1)}
+// hanging wayfinding signs (double sided)
+function hang(a,b,x,y,z,w,ry){const h=.75;textPlane(a,w,h,'#1d3557','#ffffff',x,y,z-.03*Math.cos(ry),ry+Math.PI);textPlane(b,w,h,'#1d3557','#ffffff',x,y,z+.03*Math.cos(ry),ry);box(x-w/2,x+w/2,y+h/2,y+h/2+.05,z-.04,z+.04,C(0x333333),'plain')}
+hang('↑ 第一月台 1　↑ 第二月台 2　Platforms','↓ 出口 Exit　→ 置物櫃 Lockers',112,4.2,104,16,0);
+hang('↑ 剪票口 Gates　→ 售票 Tickets','↓ 出口 Exit　↗ 轉運中心 Transfer Center',97.5,7.5,80,22,0);
+// atrium: ticket windows, ad pillars, potted plants
+for(let i=0;i<4;i++){const z=74+i*3.4;box(149.6,152.5,0,1.1,z,z+3,C(0xd8d2c4),'plain');box(149.6,149.7,1.1,2.6,z+.1,z+2.9,WHITE,{s:'glass'});col(149.6,152.5,z,z+3,0,2.6);textPlane(String(i+1),.6,.6,'#1c4f9c','#ffffff',149.55,2.9,z+1.5,-Math.PI/2);CLERKS.push([151.6,z+1.5,Math.PI/2])}
+textPlane('售票 Tickets',6,.9,'#1c4f9c','#ffffff',149.5,3.7,80.8,-Math.PI/2);box(149.6,152.5,3.2,4.2,74,87.6,C(0x2a2e33),'plain');
+const ADS=[['台中 歡迎您','Welcome to Taichung','#0b5d3b'],['太陽餅之都','Sun Cake City','#c62828'],['綠空鐵道','Green Rail Trail','#1d4f9c']];
+ADS.forEach(([a,b,c],i)=>{const x=62+i*35,z=93;box(x-.6,x+.6,0,2.8,z-.6,z+.6,C(0x2a2e33),'plain');col(x-.7,x+.7,z-.7,z+.7,0,3);for(const[ry,dz]of[[Math.PI,-.62],[0,.62]]){const cv2=document.createElement('canvas');cv2.width=256;cv2.height=512;const k=cv2.getContext('2d');const g=k.createLinearGradient(0,0,0,512);g.addColorStop(0,c);g.addColorStop(1,'#111');k.fillStyle=g;k.fillRect(0,0,256,512);k.fillStyle='#fff';k.font='bold 40px "Noto Sans TC",sans-serif';k.textAlign='center';k.fillText(a,128,210);k.font='22px sans-serif';k.fillText(b,128,260);const t=new THREE.CanvasTexture(cv2);t.colorSpace=THREE.SRGBColorSpace;boardAt(t,x,1.5,z+dz,1.05,2.2,ry)}});
+for(const[x,z]of[[47,76],[47,92],[146,96],[80,74.5],[115,74.5]]){const p=new THREE.Mesh(new THREE.CylinderGeometry(.45,.35,.8,14),lmat(0x5b5f63));p.position.set(x,.4,z);S.add(p);const f=new THREE.Mesh(new THREE.IcosahedronGeometry(.75,1),lmat(0x3f7a35));f.position.set(x,1.4,z);f.scale.set(1,1.3,1);f.castShadow=true;S.add(f);col(x-.5,x+.5,z-.5,z+.5,0,2)}
+// platform extras: vending machines, waiting rooms
+for(const[zc,side]of[[116,1],[136,1]]){for(const x of[40,180]){box(x,x+1,15.3,17.2,zc+side*2.2,zc+side*2.2+.8,C(0xc62828),'plain');quad('plain',[x+.1,16,zc+side*2.2-.01],[x+.9,16,zc+side*2.2-.01],[x+.9,17,zc+side*2.2-.01],[x+.1,17,zc+side*2.2-.01],[0,0,1,1],C(0xdfe9ef));col(x,x+1,zc+1.6,zc+3.2,15,18)}
+ box(150,158,15.3,18,zc-2,zc+2,WHITE,{s:'glass'});box(150,158,18,18.15,zc-2,zc+2,C(0xdddddd),'plain');col(150,158,zc-2,zc+2,15,18);textPlane('候車室 Waiting Room',5,.6,'#1d3557','#fff',154,18.6,zc-2.05,Math.PI)}
+
+for(const[i,s]of STAIRS.slice(0,2).entries())textPlane(`${i+1}  第${i?'二':'一'}月台  Platform ${i+1}`,8,1,'#1c4f9c','#ffffff',s.x0-.2,4,(s.z0+s.z1)/2,-Math.PI/2);
 // platform furniture: name boards, benches, signs
 for(const[zc,ry]of[[112.2,Math.PI],[119.8,0],[132.2,Math.PI],[139.8,0]]){for(let x=-80;x<280;x+=60){if(x>90&&x<130)continue;
  const g=textPlane('臺中  Taichung',6,1.1,'#ffffff','#1d3557',x,18.2,zc,ry);box(x-3.1,x-2.95,15.3,18.8,zc-.08,zc+.08,C(0x777d83),'plain');box(x+2.95,x+3.1,15.3,18.8,zc-.08,zc+.08,C(0x777d83),'plain');
@@ -299,7 +362,7 @@ box(-124.6,-103.4,9.6,10.6,-158.6,-139.4,WHITE,'plain');textPlane('第四信用�
 
 // ---------- build merged meshes ----------
 const lam=(map,o={})=>new THREE.MeshLambertMaterial({map,vertexColors:true,...o});
-const MAT={res:lam(T.res),wall:lam(T.wall),office:new THREE.MeshPhongMaterial({map:T.office,vertexColors:true,shininess:60,specular:0x445566}),brick:lam(T.brick),plain:lam(null),asph:lam(T.asph),side:lam(T.side),plaza:lam(T.plaza),grass:lam(T.grass),glass:lam(T.glass,{transparent:true,depthWrite:false,side:THREE.DoubleSide}),roofgrid:lam(T.roofgrid),plaza2:lam(T.plaza2),floor:new THREE.MeshPhongMaterial({map:T.floor,vertexColors:true,shininess:90,specular:0x666666}),yard:lam(T.yard),gravel:lam(T.gravel),fins:lam(T.fins),shop:lam(T.shop),sign:lam(T.sign)};
+const MAT={res:lam(T.res),wall:lam(T.wall),office:new THREE.MeshPhongMaterial({map:T.office,vertexColors:true,shininess:60,specular:0x445566}),brick:lam(T.brick),plain:lam(null),asph:lam(T.asph),side:lam(T.side),plaza:lam(T.plaza),grass:lam(T.grass),glass:lam(T.glass,{transparent:true,depthWrite:false,side:THREE.DoubleSide}),roofgrid:lam(T.roofgrid),lit:new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide}),goods:lam(T.goods),fridge:lam(T.fridge),books:lam(T.books),plaza2:lam(T.plaza2),floor:new THREE.MeshPhongMaterial({map:T.floor,vertexColors:true,shininess:90,specular:0x666666}),yard:lam(T.yard),gravel:lam(T.gravel),fins:lam(T.fins),shop:lam(T.shop),sign:lam(T.sign)};
 MAT.plain.side=THREE.DoubleSide;
 for(const n in G){const g=G[n],geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(g.p,3));geo.setAttribute('normal',new THREE.Float32BufferAttribute(g.n,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(g.u,2));geo.setAttribute('color',new THREE.Float32BufferAttribute(g.c,3));geo.setIndex(g.i);geo.computeBoundingSphere();
  const m=new THREE.Mesh(geo,MAT[n]);if(n!=='glass'){m.castShadow=!['asph','side','plaza','grass','plaza2','floor','yard','gravel'].includes(n);m.receiveShadow=true}else m.renderOrder=2;S.add(m)}
@@ -520,11 +583,13 @@ function setNight(on){night=on;$('bNight').textContent=on?'白天':'夜景';S.ba
 $('bNight').onclick=()=>setNight(!night);
 $('bView').onclick=()=>{tp=!tp;$('bView').textContent=tp?'第一人稱':'第三人稱'};
 $('bRide').onclick=()=>{riding=!riding;$('bRide').textContent=riding?'下車':'騎機車';$('bRide').classList.toggle('on',riding)};
+function ceilAt(x,z){if(SHOPR.some(r=>x>r[0]&&x<r[1]&&z>r[2]&&z<r[3]))return 3.9;if(x>42.5&&x<152.5&&z>100.3&&z<158&&!OPEN.some(o=>x>o[0]&&x<o[1]&&z>o[2]&&z<o[3]))return 4.7;return 1e9}
 function updatePlayer(dt,moving,mvx,mvz,speed){
  if(moving){const th=Math.atan2(-mvx,-mvz);let d=th-heading;d=Math.atan2(Math.sin(d),Math.cos(d));heading+=d*Math.min(1,dt*(riding?4:10))}
  PL.g.visible=tp;SCOOT.visible=tp&&riding;PL.g.position.set(pos.x,pos.y+(riding?.42:0),pos.z);PL.g.rotation.y=heading;SCOOT.position.set(pos.x,pos.y,pos.z);SCOOT.rotation.y=heading;
  if(riding){PL.legs.forEach(l=>l.rotation.x=1.25);PL.arms.forEach(a=>a.rotation.x=1.05)}else{phase+=dt*speed*2.2;const sw=moving?Math.sin(phase)*.65:0;PL.legs[0].rotation.x=sw;PL.legs[1].rotation.x=-sw;PL.arms[0].rotation.x=-sw*.8;PL.arms[1].rotation.x=sw*.8}
- if(tp){const D=riding?7.5:5,cp=Math.max(-.15,Math.min(1.2,.28-pitch)),tx=pos.x,ty=pos.y+1.6,tz=pos.z;cam.position.set(tx+Math.sin(yaw)*Math.cos(cp)*D,ty+Math.sin(cp)*D,tz+Math.cos(yaw)*Math.cos(cp)*D);if(cam.position.y<pos.y+.4)cam.position.y=pos.y+.4;cam.lookAt(tx,ty,tz)}
+ const indoor=pos.y<4&&ceilAt(pos.x,pos.z)<10;
+ if(tp){const D=indoor?3.2:riding?7.5:5,cp=Math.max(-.15,Math.min(1.2,.28-pitch)),tx=pos.x,ty=pos.y+1.6,tz=pos.z;cam.position.set(tx+Math.sin(yaw)*Math.cos(cp)*D,ty+Math.sin(cp)*D,tz+Math.cos(yaw)*Math.cos(cp)*D);if(cam.position.y<pos.y+.4)cam.position.y=pos.y+.4;if(pos.y<4){const c=ceilAt(cam.position.x,cam.position.z);if(cam.position.y>c)cam.position.y=c}cam.lookAt(tx,ty,tz)}
  else{cam.position.set(pos.x,pos.y+1.65,pos.z);cam.rotation.set(pitch,yaw,0,'YXZ')}}
 
 // ---------- loop ----------
@@ -538,5 +603,6 @@ function loop(now){const dt=Math.min(.1,(now-last)/1000);last=now;
  R.render(S,cam);requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 
+CLERKS.forEach(([x,z,h])=>{const c=makeHuman(pick([0x0a7d3e,0xffffff,0x1d4f9c,0xc62828,0xf2c230]),0x222222);c.g.position.set(x,0,z);c.g.rotation.y=h;S.add(c.g)});
 // test hook used by test.mjs
 window.__t={tour:i=>{setMode('tour');go(i)},walk:i=>{setMode('walk');walkAt(POIS[i].walk)},night:setNight,setMode,cam,view:(p,l)=>{setMode('tour');tween=null;cam.position.set(...p);cam.lookAt(...l)},get POIS(){return POIS}}
