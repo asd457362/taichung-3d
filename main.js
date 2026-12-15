@@ -185,7 +185,7 @@ WORLD.buildings.forEach(b=>{let p=b.p;const[cx,cz]=cen(p);if(inHand(cx,cz))retur
  let H=3.6+(b.lv-1)*3.3;const col0=C(pick(BPAL)).offsetHSL(0,0,(rnd()-.5)*.05),roofC=C(0x9b9893),sty=b.lv>=8?pick([1,3,3,1,2,3]):pick([0,0,2,1,0,2,3]),ftint=col0.clone().lerp(WHITE,.6),fuv=(L,v0,v1)=>[sty*100,v0,sty*100+L/12,v1];
  if(b.k==='warehouse'){H=6.5;wallQuads(p,0,H,'wall',C(0xd8cfbf),L=>[0,0,L/2,H/2]);fillPoly(p,H,'plain',C(0x5f5a55))}
  else if(b.k==='mall'){H=Math.max(18,b.lv*4.2);wallQuads(p,0,6,'shop',WHITE,L=>[0,0,L/16,1]);wallQuads(p,6,H,'office',C(b.n?0xe4d8c4:0xf2f0eb),L=>[0,6/3.6,L/4,H/3.6]);fillPoly(p,H,'plain',C(0xb0b3b6));const i=longest(p);(MALLSIGN[b.n||'lala']=MALLSIGN[b.n||'lala']||[]).push({e:edgeOut(p,i),H,A})}
- else if(b.k==='transfer'){H=27;TRANSFER=p}
+ else if(b.k==='transfer'){TRANSFER=p;return}
  else if(b.k==='temple'){H=7;wallQuads(p,0,H,'plain',C(0xa3261f),L=>[0,0,1,1]);fillPoly(p,H,'plain',C(0xc46a2c))}
  else if(b.k==='brick'){H=11;wallQuads(p,0,H,'brick',WHITE,L=>[0,0,L/1.5,H/1.5]);fillPoly(p,H,'plain',C(0x9c4a30));MALLSIGN['宮原眼科']=[{e:edgeOut(p,longest(p)),H,A}]}
  else{const FH=3.2,big=b.lv>=10&&A>800;H=Math.max(FH*2,b.h||b.lv*FH);
@@ -317,7 +317,7 @@ for(const[x0,x1,z0,z1]of[[-70,-46,-46,-43],[-40,-20,-34,-31.5],[22,44,-46,-43],[
 endXF();
 function track(z,x0,x1,y){box(x0,x1,y,y+.25,z-1.6,z+1.6,C(0x77716a),'plain');for(const o of[-.72,.72])box(x0,x1,y+.25,y+.42,z+o-.05,z+o+.05,C(0x9aa0a6),'plain')}
 // ---------- new station 臺中車站 (2016) ----------
-let NSCON=null;const SDX=52.5,SDZ=-85,_st0=STRUT.length;beginXF({tx:SDX,tz:SDZ,ox:0,oz:0,c:1,s:0,k:1});
+let NSCON=null;const SKYB=[105.2,111.6],SKYZ=46.4;const SDX=52.5,SDZ=-85,_st0=STRUT.length;beginXF({tx:SDX,tz:SDZ,ox:0,oz:0,c:1,s:0,k:1});
 const WH=C(0xf4f4f2),CON=C(0xcfc9bc),RUST=C(0x7a4631);
 box(-560,650,12.5,14.5,100,158,CON,{s:'wall',t:'plain'});for(const z of[100,157.4])box(-560,650,14.5,15.8,z,z+.6,CON,'plain');
 for(let x=-550;x<650;x+=25){if(x>30&&x<165)continue;for(const z of[103,155]){box(x-1,x+1,0,12.5,z-1,z+1,CON,'plain');col(x-1,x+1,z-1,z+1,0,12.5)}}
@@ -372,14 +372,18 @@ for(let x=44;x<153;x+=2.8)box(x-.06,x+.06,0,12,71.3,71.7,WH,'plain');
  const mk=(map,nm,o={})=>hi?new THREE.MeshStandardMaterial({map,normalMap:nm||null,roughness:.8,metalness:0,...o}):new THREE.MeshLambertMaterial({map,...o});
  const FM=mk(fC,fN,{side:THREE.DoubleSide}),SM=mk(sC,sN,{side:THREE.DoubleSide});TXTM.push(FM,SM);
  const H=15.8,DOOR=3.4,doors=[[62,70],[90,105],[125,133]];
- // a facade strip on plane z (front/back) or x (ends); pieces skip the real glass doors at ground level so the station stays enterable
- const strip=(mat,a0,a1,b0,b1,fixed,alongX,flip)=>{const pos=[],uv=[],ix=[];const add=(p0,p1,y0,y1)=>{const o=pos.length/3,u=p=>{const t=(p-a0)/(a1-a0);return flip?1-t:t};
-   const P=(p,y)=>alongX?[p,y,fixed]:[fixed,y,p];[[p0,y0],[p1,y0],[p1,y1],[p0,y1]].forEach(([p,y])=>{pos.push(...P(p,y));uv.push(u(p),y/H)});ix.push(o,o+1,o+2,o,o+2,o+3)};
-  add(a0,a1,DOOR,H);let c=a0;(alongX?doors:[]).forEach(([d0,d1])=>{add(c,d0,0,DOOR);c=d1});add(c,a1,0,DOOR);
+ // facade strip on plane z (front/back) or x (ends), cut around holes [p0,p1,y0,y1] so doors and the skybridge stay open
+ const strip=(mat,a0,a1,top,fixed,alongX,flip,holes)=>{const pos=[],uv=[],ix=[],u=p=>{const t=(p-a0)/(a1-a0);return flip?1-t:t},P=(p,y)=>alongX?[p,y,fixed]:[fixed,y,p];
+  const ys=[...new Set([0,top,...holes.flatMap(h=>[h[2],h[3]])])].filter(y=>y>=0&&y<=top).sort((a,b)=>a-b);
+  for(let k=1;k<ys.length;k++){const y0=ys[k-1],y1=ys[k],ym=(y0+y1)/2,hs=holes.filter(h=>h[2]<=ym&&h[3]>=ym).sort((a,b)=>a[0]-b[0]);let c=a0;
+   const seg=(p0,p1)=>{if(p1-p0<.01)return;const o=pos.length/3;[[p0,y0],[p1,y0],[p1,y1],[p0,y1]].forEach(([p,y])=>{pos.push(...P(p,y));uv.push(u(p),y/H)});ix.push(o,o+1,o+2,o,o+2,o+3)};
+   hs.forEach(h=>{seg(c,h[0]);c=Math.max(c,h[1])});seg(c,a1)}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(ix);g.computeVertexNormals();
   const m=new THREE.Mesh(g,mat);m.castShadow=true;m.receiveShadow=true;S.add(m)};
- strip(FM,42,153,0,H,70.9,true,true);strip(FM,42,153,0,H,158.7,true,false);
- strip(SM,71.5,158,0,H,41.4,false,false);strip(SM,71.5,158,0,H,153.6,false,true);
+ const DH=doors.map(([a,b])=>[a,b,0,DOOR]);
+ strip(FM,42,153,H,70.9,true,true,[...DH,[SKYB[0],SKYB[1],8.6,13.6]]);strip(FM,42,153,H,158.7,true,false,DH);
+ // ends stop under the viaduct deck so trains run straight through the station
+ strip(SM,71.5,158,12.3,41.4,false,false,[]);strip(SM,71.5,158,12.3,153.6,false,true,[]);
  // roof: standing-seam metal on top (seams run down the slope), white truss ceiling with skylights underneath
  if(mC){mC.center.set(.5,.5);mC.rotation=Math.PI/2;if(mN){mN.center.set(.5,.5);mN.rotation=Math.PI/2}metalM.map=mC;metalM.color.set(0xffffff);metalM.shininess=60;metalM.needsUpdate=true}
  if(ceC){ceC.repeat.set(.6,.6);underM.map=ceC;underM.needsUpdate=true}
@@ -483,8 +487,11 @@ for(const[z0,z1]of[[109.5,117.5],[126.5,134.5],[141,149.5]])for(let x=-67;x<272;
 endXF();
 for(let i=_st0;i<STRUT.length;i++)for(const k of[0,1]){STRUT[i][k]=[STRUT[i][k][0]+SDX,STRUT[i][k][1],STRUT[i][k][2]+SDZ]}
 CLERKS.forEach(c=>{c[0]+=SDX;c[1]+=SDZ});SHOPR.forEach(r=>{r[0]+=SDX;r[1]+=SDX;r[2]+=SDZ;r[3]+=SDZ});STAIRS.forEach(r=>{r.x0+=SDX;r.x1+=SDX;r.z0+=SDZ;r.z1+=SDZ});OPEN.forEach(r=>{r[0]+=SDX;r[1]+=SDX;r[2]+=SDZ;r[3]+=SDZ});
-// skybridge from the station front to the transfer centre across 建國路
-{const bx0=176,bx1=184;box(bx0,bx1,9,9.5,-40,-14,C(0xdedcd6),'plain');box(bx0,bx1,12.6,13.2,-40,-14,C(0xf4f4f2),'plain');for(const x of[bx0,bx1-.2])box(x,x+.2,9.5,12.6,-40,-14,WHITE,{s:'glass',k:'py'});for(const z of[-30,-20])for(const x of[bx0+.5,bx1-.5]){box(x-.5,x+.5,0,9,z-.5,z+.5,C(0xd9d7d0),'plain');col(x-.6,x+.6,z-.6,z+.6,0,9)}}
+// skybridge from the station's 2F front to the transfer centre's north tip, across 建國路
+{const bx0=SKYB[0]+SDX,bx1=SKYB[1]+SDX,z0=SKYZ+SDZ,z1=70.9+SDZ,G=C(0xdedcd6);box(bx0,bx1,8.6,9.1,z0,z1,G,{s:'plain',t:'floor'});box(bx0-.2,bx1+.2,13.2,13.7,z0,z1,C(0xf4f4f2),'plain');
+ for(const x of[bx0,bx1-.15]){box(x,x+.15,9.1,13.2,z0,z1,WHITE,{s:'glass',k:'py'});box(x,x+.15,9.1,10.2,z0,z1,C(0xc9ccce),'plain')}
+ for(let z=z0+1;z<z1;z+=4)for(const x of[bx0,bx1-.15])box(x,x+.15,9.1,13.2,z-.06,z+.06,C(0xbfc3c6),'plain');
+ for(const z of[z0+7,z1-7])for(const x of[bx0+.6,bx1-.6]){box(x-.45,x+.45,0,8.6,z-.45,z+.45,C(0xd9d7d0),'plain');col(x-.55,x+.55,z-.55,z+.55,0,8.6)}}
 // ---------- 東區 East District: 帝國製糖廠・湧泉公園・LaLaport・iFG遠雄(原新時代)・樂成宮 ----------
 // 帝國製糖廠台中營業所 (1935) + 湧泉公園
 beginXF(fitXF(WORLD.landmarks['帝國製糖廠臺中營業所'],[60,226],52,19,false));
@@ -529,19 +536,29 @@ beginXF(fitXF(WORLD.landmarks['樂成宮'],[440,361],56,78,true));
  for(let x=424;x<=456;x+=4){const l=new THREE.Mesh(new THREE.SphereGeometry(.38,12,10),new THREE.MeshLambertMaterial({color:0xe02a1f,emissive:0x5a0a06}));l.scale.set(1,1.25,1);l.position.set(x+2,5.3,325.9);S.add(l)}}
 
 endXF();
-// ---------- 臺中轉運中心: GPT elevation (refs/transfer_front.jpg) wrapped around the real footprint ----------
+// ---------- 臺中轉運中心: open bus floor on columns, GPT elevation (refs/transfer_front.jpg) above the deck, opening for the skybridge ----------
 if(TRANSFER){const p=TRANSFER,TL=new THREE.TextureLoader(),hi=QN!=='low',ld=(n,srgb)=>new Promise(r=>TL.load('tex/'+n+'.webp',t=>{if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=ANISO;t.wrapS=THREE.RepeatWrapping;r(t)},undefined,()=>r(null)));
- const[c,n]=await Promise.all([ld('tc_front',true),hi?ld('tc_front_n',false):0]),H=29.2,LEN=230,RY=19.5;
+ const[c,n]=await Promise.all([ld('tc_front',true),hi?ld('tc_front_n',false):0]),H=29.2,LEN=230,RY=19.5,DK=8.2,BR=[SKYB[0]+SDX,SKYB[1]+SDX,SKYZ+SDZ];
  const mat=hi?new THREE.MeshStandardMaterial({map:c,normalMap:n||null,roughness:.75,alphaTest:.5,side:THREE.DoubleSide}):new THREE.MeshLambertMaterial({map:c,alphaTest:.5,side:THREE.DoubleSide});TXTM.push(mat);
- const pos=[],uv=[],ix=[];let acc=0;const[cx,cz]=cen(p),sg=pArea(p)>0?1:-1;
- for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<.3)continue;const o=pos.length/3,u0=acc/LEN,u1=(acc+L)/LEN;acc+=L;
-  pos.push(a[0],0,a[1],b[0],0,b[1],b[0],H,b[1],a[0],H,a[1]);uv.push(u0,0,u1,0,u1,1,u0,1);ix.push(o,o+1,o+2,o,o+2,o+3)}
+ const pos=[],uv=[],ix=[];let acc=0;const quad4=(a,b,y0,y1,u0,u1)=>{const o=pos.length/3;pos.push(a[0],y0,a[1],b[0],y0,b[1],b[0],y1,b[1],a[0],y1,a[1]);uv.push(u0,y0/H,u1,y0/H,u1,y1/H,u0,y1/H);ix.push(o,o+1,o+2,o,o+2,o+3)};
+ const colM=new THREE.MeshStandardMaterial({color:0xd6d3cc,roughness:.85}),CP=[];
+ for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<.3)continue;const u0=acc/LEN,u1=(acc+L)/LEN;acc+=L;
+  // does the skybridge land on this edge? then leave a 2F doorway in it
+  const mz=(a[1]+b[1])/2,mx=(a[0]+b[0])/2,land=Math.abs(mz-BR[2])<4&&mx>BR[0]-6&&mx<BR[1]+6;
+  if(land){const t0=Math.max(0,Math.min(1,((BR[0]-.3)-a[0])/(b[0]-a[0]))),t1=Math.max(0,Math.min(1,((BR[1]+.3)-a[0])/(b[0]-a[0]))),lo=Math.min(t0,t1),hi2=Math.max(t0,t1),P=t=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
+   quad4(a,P(lo),DK,H,u0,u0+(u1-u0)*lo);quad4(P(hi2),b,DK,H,u0+(u1-u0)*hi2,u1);quad4(P(lo),P(hi2),13.6,H,u0+(u1-u0)*lo,u0+(u1-u0)*hi2)}
+  else quad4(a,b,DK,H,u0,u1);
+  // bus floor: columns along the edge instead of a wall
+  const nC=Math.max(1,Math.round(L/9));for(let k=0;k<=nC;k++){const t=k/nC;CP.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t])}}
  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(ix);g.computeVertexNormals();
  const m=new THREE.Mesh(g,mat);m.castShadow=true;m.receiveShadow=true;S.add(m);
- // roof deck at the eaves line, bus deck slab inside
+ const cg=new THREE.BoxGeometry(1.1,DK,1.1);cg.translate(0,DK/2,0);const ci=new THREE.InstancedMesh(cg,colM,CP.length),M4=new THREE.Matrix4();
+ CP.forEach((q,i)=>{M4.makeTranslation(q[0],0,q[1]);ci.setMatrixAt(i,M4);col(q[0]-.6,q[0]+.6,q[1]-.6,q[1]+.6,0,DK)});ci.castShadow=true;ci.receiveShadow=true;S.add(ci);
+ // roof deck at the eaves, 2F slab, bus-floor ceiling lights
  const sh=new THREE.Shape(p.map(q=>new THREE.Vector2(q[0],-q[1])));const rg=new THREE.ShapeGeometry(sh);rg.rotateX(-Math.PI/2);
- const roofM=new THREE.MeshStandardMaterial({color:0xd9dcdf,roughness:.5,metalness:.4,side:THREE.DoubleSide});const r=new THREE.Mesh(rg,roofM);r.position.y=RY;r.castShadow=true;r.receiveShadow=true;S.add(r);
- const d=new THREE.Mesh(rg,new THREE.MeshLambertMaterial({color:0xb9b7b0,side:THREE.DoubleSide}));d.position.y=8.2;S.add(d)}
+ const r=new THREE.Mesh(rg,new THREE.MeshStandardMaterial({color:0xd9dcdf,roughness:.5,metalness:.4,side:THREE.DoubleSide}));r.position.y=RY;r.castShadow=true;r.receiveShadow=true;S.add(r);
+ const d=new THREE.Mesh(rg,new THREE.MeshStandardMaterial({color:0xc9c6bf,roughness:.9,side:THREE.DoubleSide}));d.position.y=DK;d.castShadow=true;d.receiveShadow=true;S.add(d);
+ const fl=new THREE.Mesh(rg,new THREE.MeshStandardMaterial({color:0x6d6f72,roughness:.9}));fl.position.y=.05;fl.receiveShadow=true;S.add(fl)}
 // ---------- build merged meshes ----------
 const lam=(map,o={})=>new THREE.MeshLambertMaterial({map,vertexColors:true,...o});
 // ---------- photo-like PBR textures generated by scripts/gentex.py ----------
