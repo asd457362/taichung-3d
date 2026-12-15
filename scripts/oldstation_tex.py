@@ -39,3 +39,13 @@ noise = gaussian_filter(rng.random((N, N)), 6, mode='wrap'); noise = (noise - no
 c = base[None, None] * (.85 + noise[..., None] * .3)
 for x in range(0, N, 64): c[:, x:x + 3] *= .75  # standing seams
 save(c, 'os_copper', 86)
+
+# ---------- new station (2016): lower facade strips + tileable roof metal / concrete / ceiling ----------
+def loadn(n): return np.asarray(Image.open(os.path.join(R, f'new_station_{n}.jpg')).convert('RGB')).astype(np.float32) / 255
+for n, (x0, x1) in (('front', (14, 2160)), ('side', (330, 1840))):
+    a = loadn(n)[358:698, x0:x1]
+    save(a, f'ns_{n}', 88); save(normal(a, 1.5), f'ns_{n}_n', 80)
+for n in ('metal', 'concrete', 'ceiling'):
+    a = np.asarray(Image.open(os.path.join(R, f'new_station_{n}.jpg')).convert('RGB').resize((1024, 1024), Image.LANCZOS)).astype(np.float32) / 255
+    save(a, f'ns_{n}', 86)
+    if n != 'ceiling': save(normal(a, 2.5), f'ns_{n}_n', 80)

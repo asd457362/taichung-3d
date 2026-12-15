@@ -317,7 +317,7 @@ for(const[x0,x1,z0,z1]of[[-70,-46,-46,-43],[-40,-20,-34,-31.5],[22,44,-46,-43],[
 endXF();
 function track(z,x0,x1,y){box(x0,x1,y,y+.25,z-1.6,z+1.6,C(0x77716a),'plain');for(const o of[-.72,.72])box(x0,x1,y+.25,y+.42,z+o-.05,z+o+.05,C(0x9aa0a6),'plain')}
 // ---------- new station 臺中車站 (2016) ----------
-const SDX=52.5,SDZ=-85,_st0=STRUT.length;beginXF({tx:SDX,tz:SDZ,ox:0,oz:0,c:1,s:0,k:1});
+let NSCON=null;const SDX=52.5,SDZ=-85,_st0=STRUT.length;beginXF({tx:SDX,tz:SDZ,ox:0,oz:0,c:1,s:0,k:1});
 const WH=C(0xf4f4f2),CON=C(0xcfc9bc),RUST=C(0x7a4631);
 box(-560,650,12.5,14.5,100,158,CON,{s:'wall',t:'plain'});for(const z of[100,157.4])box(-560,650,14.5,15.8,z,z+.6,CON,'plain');
 for(let x=-550;x<650;x+=25){if(x>30&&x<165)continue;for(const z of[103,155]){box(x-1,x+1,0,12.5,z-1,z+1,CON,'plain');col(x-1,x+1,z-1,z+1,0,12.5)}}
@@ -366,6 +366,24 @@ flat(42,153,70.5,158,.09,'floor');
 for(const[a,b]of[[42.5,62],[70,90],[105,125],[133,152.5]]){box(a,b,0,12,71.4,71.6,WHITE,{s:'glass',k:'py'});col(a,b,71.2,71.8,0,12)}
 for(const[a,b]of[[62,70],[90,105],[125,133]])box(a,b,3.4,12,71.4,71.6,WHITE,{s:'glass',k:'py'});
 for(let x=44;x<153;x+=2.8)box(x-.06,x+.06,0,12,71.3,71.7,WH,'plain');
+// photo facades from the GPT elevations (refs/new_station_*): ground floor + name band, front/back and both ends
+{const TL=new THREE.TextureLoader(),hi=QN!=='low',tx=(n,srgb=true,rep=false)=>new Promise(res=>TL.load('tex/'+n+'.webp',t=>{if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=ANISO;if(rep)t.wrapS=t.wrapT=THREE.RepeatWrapping;res(t)},undefined,()=>res(null)));
+ const[fC,fN,sC,sN,mC,mN,cC,cN,ceC]=await Promise.all([tx('ns_front'),hi?tx('ns_front_n',false):0,tx('ns_side'),hi?tx('ns_side_n',false):0,tx('ns_metal',true,true),hi?tx('ns_metal_n',false,true):0,tx('ns_concrete',true,true),hi?tx('ns_concrete_n',false,true):0,tx('ns_ceiling',true,true)]);
+ const mk=(map,nm,o={})=>hi?new THREE.MeshStandardMaterial({map,normalMap:nm||null,roughness:.8,metalness:0,...o}):new THREE.MeshLambertMaterial({map,...o});
+ const FM=mk(fC,fN,{side:THREE.DoubleSide}),SM=mk(sC,sN,{side:THREE.DoubleSide});TXTM.push(FM,SM);
+ const H=15.8,DOOR=3.4,doors=[[62,70],[90,105],[125,133]];
+ // a facade strip on plane z (front/back) or x (ends); pieces skip the real glass doors at ground level so the station stays enterable
+ const strip=(mat,a0,a1,b0,b1,fixed,alongX,flip)=>{const pos=[],uv=[],ix=[];const add=(p0,p1,y0,y1)=>{const o=pos.length/3,u=p=>{const t=(p-a0)/(a1-a0);return flip?1-t:t};
+   const P=(p,y)=>alongX?[p,y,fixed]:[fixed,y,p];[[p0,y0],[p1,y0],[p1,y1],[p0,y1]].forEach(([p,y])=>{pos.push(...P(p,y));uv.push(u(p),y/H)});ix.push(o,o+1,o+2,o,o+2,o+3)};
+  add(a0,a1,DOOR,H);let c=a0;(alongX?doors:[]).forEach(([d0,d1])=>{add(c,d0,0,DOOR);c=d1});add(c,a1,0,DOOR);
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(ix);g.computeVertexNormals();
+  const m=new THREE.Mesh(g,mat);m.castShadow=true;m.receiveShadow=true;S.add(m)};
+ strip(FM,42,153,0,H,70.9,true,true);strip(FM,42,153,0,H,158.7,true,false);
+ strip(SM,71.5,158,0,H,41.4,false,false);strip(SM,71.5,158,0,H,153.6,false,true);
+ // roof: standing-seam metal on top (seams run down the slope), white truss ceiling with skylights underneath
+ if(mC){mC.center.set(.5,.5);mC.rotation=Math.PI/2;if(mN){mN.center.set(.5,.5);mN.rotation=Math.PI/2}metalM.map=mC;metalM.color.set(0xffffff);metalM.shininess=60;metalM.needsUpdate=true}
+ if(ceC){ceC.repeat.set(.6,.6);underM.map=ceC;underM.needsUpdate=true}
+ if(cC){const cm=mk(cC,cN);cC.repeat.set(1,1);NSCON=cm}}
 box(42,153,3.3,3.6,71.2,71.8,WH,'plain');
 // side & back walls
 for(const x of[42,153]){box(x-.4,x+.4,0,12.5,71.5,158,CON,{s:'wall'});col(x-.6,x+.6,71.5,158,0,12.5)}
