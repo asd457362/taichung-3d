@@ -49,3 +49,7 @@ for n in ('metal', 'concrete', 'ceiling'):
     a = np.asarray(Image.open(os.path.join(R, f'new_station_{n}.jpg')).convert('RGB').resize((1024, 1024), Image.LANCZOS)).astype(np.float32) / 255
     save(a, f'ns_{n}', 86)
     if n != 'ceiling': save(normal(a, 2.5), f'ns_{n}_n', 80)
+
+# ---------- 臺中轉運中心: one long elevation wrapped around the footprint, roof silhouette cut out ----------
+a = np.asarray(Image.open(os.path.join(R, 'transfer_front.jpg')).convert('RGB')).astype(np.float32)[230:500] / 255
+save(np.dstack([a, alpha_white(a)]), 'tc_front', rgba=True); save(normal(a, 1.5), 'tc_front_n', 80)
