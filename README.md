@@ -22,6 +22,7 @@ npm test                            # Playwright 截圖測試（需要 Chrome）
 
 ## 檔案
 - `main.js`：整個場景（three.js）
+- `zones/shops.js`：店家目錄（諧音店名、品牌配色、招牌樣式），全城騎樓的橫招牌與直立招牌都從這裡生成
 - `zones/station.js`：第 1 區的街景佈置資料（鋪面、公車站、計程車招呼站、YouBike、機車格、護欄柱、植栽、指標、轉運中心客運月台）
 - `gpt-v1/`：第一版（GPT 製作）的程式，保留參考
 
