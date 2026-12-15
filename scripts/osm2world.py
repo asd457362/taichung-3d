@@ -92,6 +92,8 @@ for e in els:
             if lv is None:
                 if kind == 'warehouse': lv = 1
                 elif kind == 'mall': lv = 6
+                elif A < 40: lv = random.randint(1, 2)  # kiosks, stair towers, sheds
+                elif A < 120: lv = random.randint(2, 5)
                 else: lv = random.randint(3, 12)
             W['buildings'].append({'p': g, 'lv': lv, 'k': kind, 'n': n, **({'h': hgt} if hgt else {})})
         continue
