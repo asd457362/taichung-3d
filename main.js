@@ -175,7 +175,7 @@ const RSEG=new Map(),rkey=(x,z)=>Math.floor(x/30)+','+Math.floor(z/30),WTANK=[],
 RD.forEach(r=>{for(let i=1;i<r.p.length;i++){const a=r.p[i-1],b=r.p[i],seg={a,b,w:r.w},L=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.ceil(L/15);const ks=new Set();for(let k=0;k<=n;k++)ks.add(rkey(a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n));ks.forEach(k=>{if(!RSEG.has(k))RSEG.set(k,[]);RSEG.get(k).push(seg)})}});
 function roadFacing(e){const mx=e.mx+e.nx,mz=e.mz+e.nz;for(let dx=-1;dx<=1;dx++)for(let dz=-1;dz<=1;dz++){const L=RSEG.get((Math.floor(mx/30)+dx)+','+(Math.floor(mz/30)+dz));if(!L)continue;for(const s2 of L){const ex=s2.b[0]-s2.a[0],ez=s2.b[1]-s2.a[1],l2=ex*ex+ez*ez||1;let t=((mx-s2.a[0])*ex+(mz-s2.a[1])*ez)/l2;t=Math.max(0,Math.min(1,t));const qx=s2.a[0]+ex*t,qz=s2.a[1]+ez*t,d=Math.hypot(qx-mx,qz-mz);if(d<s2.w/2+6&&(qx-e.mx)*e.nx+(qz-e.mz)*e.nz>0)return true}}return false}
 // buildings
-const BLD=[],BGRID=new Map(),gkey=(x,z)=>Math.floor(x/25)+','+Math.floor(z/25);
+let TRANSFER=null;const BLD=[],BGRID=new Map(),gkey=(x,z)=>Math.floor(x/25)+','+Math.floor(z/25);
 const BPAL=[0xf1ede4,0xe6dccb,0xd9d9d6,0xe8d4cc,0xcfd8cf,0xc9b6a0,0xdfe3e8,0xbfae99,0xe3d7c1,0xd4c7b8,0xeae3d2,0xc8ccd0];
 function wallQuads(p,y0,y1,g,col,uvf){const[cx,cz]=cen(p);for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<.2)continue;quadOut(g,[[a[0],y0,a[1]],[b[0],y0,b[1]],[b[0],y1,b[1]],[a[0],y1,a[1]]],[cx,(y0+y1)/2,cz],uvf(L,i),col)}}
 function edgeOut(p,i){const[cx,cz]=cen(p),a=p[i],b=p[(i+1)%p.length],L=Math.hypot(b[0]-a[0],b[1]-a[1]);let nx=-(b[1]-a[1])/L,nz=(b[0]-a[0])/L;const mx=(a[0]+b[0])/2,mz=(a[1]+b[1])/2;if((mx-cx)*nx+(mz-cz)*nz<0){nx=-nx;nz=-nz}return{a,b,L,nx,nz,mx,mz,ry:Math.atan2(nx,nz)}}
@@ -185,7 +185,7 @@ WORLD.buildings.forEach(b=>{let p=b.p;const[cx,cz]=cen(p);if(inHand(cx,cz))retur
  let H=3.6+(b.lv-1)*3.3;const col0=C(pick(BPAL)).offsetHSL(0,0,(rnd()-.5)*.05),roofC=C(0x9b9893),sty=b.lv>=8?pick([1,3,3,1,2,3]):pick([0,0,2,1,0,2,3]),ftint=col0.clone().lerp(WHITE,.6),fuv=(L,v0,v1)=>[sty*100,v0,sty*100+L/12,v1];
  if(b.k==='warehouse'){H=6.5;wallQuads(p,0,H,'wall',C(0xd8cfbf),L=>[0,0,L/2,H/2]);fillPoly(p,H,'plain',C(0x5f5a55))}
  else if(b.k==='mall'){H=Math.max(18,b.lv*4.2);wallQuads(p,0,6,'shop',WHITE,L=>[0,0,L/16,1]);wallQuads(p,6,H,'office',C(b.n?0xe4d8c4:0xf2f0eb),L=>[0,6/3.6,L/4,H/3.6]);fillPoly(p,H,'plain',C(0xb0b3b6));const i=longest(p);(MALLSIGN[b.n||'lala']=MALLSIGN[b.n||'lala']||[]).push({e:edgeOut(p,i),H,A})}
- else if(b.k==='transfer'){H=24;wallQuads(p,0,7,'plain',C(0xd9d7d0),L=>[0,0,1,1]);wallQuads(p,7,H,'fins',WHITE,L=>[0,7/3.6,L/4,H/3.6]);fillPoly(p,H,'grass');let best=0,bz=-1e9;for(let i=0;i<p.length;i++){const e=edgeOut(p,i);if(e.nz*e.L>bz){bz=e.nz*e.L;best=i}}MALLSIGN.transfer=[{e:edgeOut(p,best),H,A}]}
+ else if(b.k==='transfer'){H=27;TRANSFER=p}
  else if(b.k==='temple'){H=7;wallQuads(p,0,H,'plain',C(0xa3261f),L=>[0,0,1,1]);fillPoly(p,H,'plain',C(0xc46a2c))}
  else if(b.k==='brick'){H=11;wallQuads(p,0,H,'brick',WHITE,L=>[0,0,L/1.5,H/1.5]);fillPoly(p,H,'plain',C(0x9c4a30));MALLSIGN['宮原眼科']=[{e:edgeOut(p,longest(p)),H,A}]}
  else{const FH=3.2,big=b.lv>=10&&A>800;H=Math.max(FH*2,b.h||b.lv*FH);
@@ -529,6 +529,19 @@ beginXF(fitXF(WORLD.landmarks['樂成宮'],[440,361],56,78,true));
  for(let x=424;x<=456;x+=4){const l=new THREE.Mesh(new THREE.SphereGeometry(.38,12,10),new THREE.MeshLambertMaterial({color:0xe02a1f,emissive:0x5a0a06}));l.scale.set(1,1.25,1);l.position.set(x+2,5.3,325.9);S.add(l)}}
 
 endXF();
+// ---------- 臺中轉運中心: GPT elevation (refs/transfer_front.jpg) wrapped around the real footprint ----------
+if(TRANSFER){const p=TRANSFER,TL=new THREE.TextureLoader(),hi=QN!=='low',ld=(n,srgb)=>new Promise(r=>TL.load('tex/'+n+'.webp',t=>{if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=ANISO;t.wrapS=THREE.RepeatWrapping;r(t)},undefined,()=>r(null)));
+ const[c,n]=await Promise.all([ld('tc_front',true),hi?ld('tc_front_n',false):0]),H=29.2,LEN=230,RY=19.5;
+ const mat=hi?new THREE.MeshStandardMaterial({map:c,normalMap:n||null,roughness:.75,alphaTest:.5,side:THREE.DoubleSide}):new THREE.MeshLambertMaterial({map:c,alphaTest:.5,side:THREE.DoubleSide});TXTM.push(mat);
+ const pos=[],uv=[],ix=[];let acc=0;const[cx,cz]=cen(p),sg=pArea(p)>0?1:-1;
+ for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<.3)continue;const o=pos.length/3,u0=acc/LEN,u1=(acc+L)/LEN;acc+=L;
+  pos.push(a[0],0,a[1],b[0],0,b[1],b[0],H,b[1],a[0],H,a[1]);uv.push(u0,0,u1,0,u1,1,u0,1);ix.push(o,o+1,o+2,o,o+2,o+3)}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(ix);g.computeVertexNormals();
+ const m=new THREE.Mesh(g,mat);m.castShadow=true;m.receiveShadow=true;S.add(m);
+ // roof deck at the eaves line, bus deck slab inside
+ const sh=new THREE.Shape(p.map(q=>new THREE.Vector2(q[0],-q[1])));const rg=new THREE.ShapeGeometry(sh);rg.rotateX(-Math.PI/2);
+ const roofM=new THREE.MeshStandardMaterial({color:0xd9dcdf,roughness:.5,metalness:.4,side:THREE.DoubleSide});const r=new THREE.Mesh(rg,roofM);r.position.y=RY;r.castShadow=true;r.receiveShadow=true;S.add(r);
+ const d=new THREE.Mesh(rg,new THREE.MeshLambertMaterial({color:0xb9b7b0,side:THREE.DoubleSide}));d.position.y=8.2;S.add(d)}
 // ---------- build merged meshes ----------
 const lam=(map,o={})=>new THREE.MeshLambertMaterial({map,vertexColors:true,...o});
 // ---------- photo-like PBR textures generated by scripts/gentex.py ----------
