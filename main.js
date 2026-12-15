@@ -358,12 +358,18 @@ T.metal=ctex(256,256,(k)=>{k.fillStyle='#5a636c';k.fillRect(0,0,256,256);for(let
 T.under=ctex(256,256,(k)=>{k.fillStyle='#e9ecee';k.fillRect(0,0,256,256);k.strokeStyle='#b9c0c6';k.lineWidth=4;for(let i=0;i<256;i+=32){k.beginPath();k.moveTo(0,i);k.lineTo(256,i);k.stroke()}k.lineWidth=2;for(let i=0;i<256;i+=64){k.beginPath();k.moveTo(i,0);k.lineTo(i+64,256);k.moveTo(i+64,0);k.lineTo(i,256);k.stroke()}});
 T.solar=ctex(256,256,(k)=>{k.fillStyle='#c9cdd1';k.fillRect(0,0,256,256);for(let y=0;y<4;y++)for(let x=0;x<4;x++){k.fillStyle='#284a7c';k.fillRect(x*64+3,y*64+3,58,58);k.strokeStyle='#5a78a8';k.lineWidth=1;for(let i=1;i<4;i++){k.beginPath();k.moveTo(x*64+3+i*14.5,y*64+3);k.lineTo(x*64+3+i*14.5,y*64+61);k.stroke()}}k.fillStyle='#e8eaec';k.fillRect(0,0,256,8)});
 const gt=T.glass.clone();gt.needsUpdate=true;gt.repeat.set(1/3,1/3);const MAT_GLASS=new THREE.MeshPhongMaterial({color:0x7d98a8,transparent:true,opacity:.55,depthWrite:false,side:THREE.DoubleSide,shininess:90,specular:0xffffff});
+// vault shell: white steel lattice (main tubes + V bracing, as in refs/new_station_ceiling.jpg) with open bays, plus a faint glass skin
+T.lattice=ctex(512,512,(k)=>{k.clearRect(0,0,512,512);k.lineCap='round';const tube=(x0,y0,x1,y1,w,c)=>{k.strokeStyle=c;k.lineWidth=w;k.beginPath();k.moveTo(x0,y0);k.lineTo(x1,y1);k.stroke()};
+ for(const y of[0,512])tube(-10,y,522,y,46,'#e9ecee');for(const x of[0,512])tube(x,-10,x,522,22,'#dfe3e6');tube(256,-10,256,522,14,'#dfe3e6');
+ tube(0,0,128,512,18,'#eef0f1');tube(256,0,128,512,18,'#eef0f1');tube(256,0,384,512,18,'#eef0f1');tube(512,0,384,512,18,'#eef0f1');
+ for(const y of[0,512])tube(-10,y-14,522,y-14,4,'rgba(150,158,165,.9)');for(const[x,y]of[[0,0],[256,0],[512,0],[128,512],[384,512]]){k.fillStyle='#cfd4d8';k.fillRect(x-14,y-14,28,28)}},true);
+const latM=new THREE.MeshStandardMaterial({map:T.lattice,alphaTest:.5,side:THREE.DoubleSide,roughness:.55,metalness:.25}),vglassM=new THREE.MeshStandardMaterial({color:0xd8e8f0,transparent:true,opacity:.16,roughness:.05,metalness:.1,depthWrite:false,side:THREE.DoubleSide});
 const metalM=new THREE.MeshPhongMaterial({map:T.metal,shininess:40,specular:0x556070}),underM=new THREE.MeshLambertMaterial({map:T.under,side:THREE.BackSide}),solarM=new THREE.MeshPhongMaterial({map:T.solar,shininess:70,specular:0x667788});
 // main twin vaults (the station's signature roof)
 const VZ0=70,VZ1=170,VH=23;
 const VAULTS=[{xa:42,xb:97.5,ea:12,eb:24},{xa:97.5,xb:153,ea:24,eb:12}];
 const vy=(v,x)=>{const u=(x-v.xa)/(v.xb-v.xa)*2-1;return v.ea+(v.eb-v.ea)*(u+1)/2+VH*Math.pow(Math.max(0,1-u*u),.75)};
-VAULTS.forEach(v=>{surf(40,20,(a,b)=>{const x=v.xa+(v.xb-v.xa)*a,z=VZ0+(VZ1-VZ0)*b;return[x,vy(v,x),z,a*9,b*30]},metalM,underM);
+VAULTS.forEach(v=>{surf(40,20,(a,b)=>{const x=v.xa+(v.xb-v.xa)*a,z=VZ0+(VZ1-VZ0)*b;return[x,vy(v,x),z,a*9,b*30]},latM,vglassM);
  for(const z of[VZ0,VZ1]){const pts=[];for(let i=0;i<=40;i++){const x=v.xa+(v.xb-v.xa)*i/40;pts.push(new THREE.Vector3(x,vy(v,x),z))}
   const tb=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),80,.55,6),new THREE.MeshLambertMaterial({color:0xf6f6f4}));tb.castShadow=true;S.add(tb);
   const s=z===VZ0?1:-1,pts2=pts.map(p=>new THREE.Vector3(p.x,p.y-1.6,z+s*3.2));const tb2=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts2),80,.3,6),tb.material);S.add(tb2);
@@ -1075,9 +1081,9 @@ const glowPts=new THREE.Points(new THREE.BufferGeometry().setAttribute('position
 let night=false,TOD='dusk';
 const TODS={dusk:{hi:1.45,hc:0xc9c8d2,hg:0x5d5048,si:4.3,sc:0xffb46b,sun:[-400,105,-20],lamps:true,win:.3,lab:'黃昏'},
  night:{hi:.85,hc:0x8aa0d0,hg:0x2a2630,si:.35,sc:0x9fb4ff,sun:[-220,380,-160],lamps:true,win:1,lab:'夜晚'},
- day:{hi:2.3,hc:0xe8f1ff,hg:0x6f6a5e,si:3.2,sc:0xfff0d6,sun:[-220,380,-160],lamps:false,win:0,lab:'白天'}};
+ day:{hi:1.25,hc:0xe8f1ff,hg:0x6f6a5e,si:2.4,sc:0xfff0d6,sun:[-220,380,-160],lamps:false,win:0,lab:'白天'}};
 const pmrem=new THREE.PMREMGenerator(R),envS=new THREE.Scene();envS.add(new THREE.Mesh(skyDome.geometry,new THREE.ShaderMaterial({uniforms:{...skyU,rad:{value:50}},vertexShader:skyDome.material.vertexShader,fragmentShader:skyDome.material.fragmentShader,side:THREE.BackSide,depthWrite:false})));
-let envRT=null;function updEnv(t){if(QN==='low')return;const rt=pmrem.fromScene(envS,0,.1,200);if(envRT)envRT.dispose();envRT=rt;S.environment=rt.texture;S.environmentIntensity={dusk:.55,night:.2,day:.75}[t]}
+let envRT=null;function updEnv(t){if(QN==='low')return;const rt=pmrem.fromScene(envS,0,.1,200);if(envRT)envRT.dispose();envRT=rt;S.environment=rt.texture;S.environmentIntensity={dusk:.55,night:.2,day:.4}[t]}
 function setTime(t){TOD=t;const P=TODS[t],K=SKY[t];night=t==='night';$('bNight').textContent=P.lab;
  skyU.top.value.set(K.top);skyU.mid.value.set(K.mid);skyU.hor.value.set(K.hor);skyU.gnd.value.set(K.gnd);skyU.sunC.value.set(K.sun);skyU.glow.value=K.glow;skyU.sunD.value.set(...P.sun).normalize();
  S.background=new THREE.Color(K.fog);S.fog.color.set(K.fog);hemi.intensity=P.hi;hemi.color.set(P.hc);hemi.groundColor.set(P.hg);sun.intensity=P.si;sun.color.set(P.sc);SUN.set(...P.sun);glowPts.visible=P.lamps;
