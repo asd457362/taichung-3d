@@ -33,3 +33,6 @@ npm test                            # Playwright 截圖測試（需要 Chrome）
 
 ## 寫實材質
 `scripts/gentex.py` 以程式產生 PBR 貼圖（顏色／法線／粗糙度／夜間發光）到 `public/tex/`：二丁掛磁磚、馬賽克、油漆水泥、石材新大樓四種立面（含鋁窗、鐵窗、雨遮、窗型冷氣、雨痕）、騎樓店面、柏油、紅磚人行道、頂樓防水漆、玻璃帷幕。改完執行 `python3 scripts/gentex.py` 重新產生。
+
+## 舊臺中驛（照片建模）
+`refs/` 是用 ChatGPT 依真實照片產生的正射立面圖（正面、背面、側面、鐘塔特寫、紅磚與屋瓦無縫貼圖）。`scripts/oldstation_tex.py` 把它們轉成 `public/tex/os_*.webp`，`main.js` 依 OSM 輪廓（58 × 16 m）建出量體並貼上立面。
