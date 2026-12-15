@@ -29,3 +29,7 @@ npm test                            # Playwright 截圖測試（需要 Chrome）
 
 ## 參考
 [臺中車站條目](https://zh.wikipedia.org/wiki/臺中車站)、Wikimedia Commons 與使用者提供的實景照片，僅作目視參考。場景為原創概略模型，尺寸、方位與周邊街廓未經測繪，不能用於實際導航。
+
+
+## 寫實材質
+`scripts/gentex.py` 以程式產生 PBR 貼圖（顏色／法線／粗糙度／夜間發光）到 `public/tex/`：二丁掛磁磚、馬賽克、油漆水泥、石材新大樓四種立面（含鋁窗、鐵窗、雨遮、窗型冷氣、雨痕）、騎樓店面、柏油、紅磚人行道、頂樓防水漆、玻璃帷幕。改完執行 `python3 scripts/gentex.py` 重新產生。
