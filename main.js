@@ -3,6 +3,7 @@ import {EffectComposer} from 'three/examples/jsm/postprocessing/EffectComposer.j
 import {RenderPass} from 'three/examples/jsm/postprocessing/RenderPass.js'
 import {UnrealBloomPass} from 'three/examples/jsm/postprocessing/UnrealBloomPass.js'
 import {OutputPass} from 'three/examples/jsm/postprocessing/OutputPass.js'
+import ZONE from './zones/station.js'
 const WORLD=await (await fetch('world.json')).json();
 
 const $=id=>document.getElementById(id);
@@ -64,10 +65,13 @@ T.grass=ctex(128,128,(k)=>{k.fillStyle='#6f8f4f';k.fillRect(0,0,128,128);for(let
 T.glass=ctex(256,256,(k)=>{k.fillStyle='rgba(170,205,225,.32)';k.fillRect(0,0,256,256);k.fillStyle='rgba(245,245,245,1)';k.fillRect(0,0,256,6);k.fillRect(0,0,6,256);k.fillRect(0,125,256,4)},true);
 T.roofgrid=ctex(256,256,(k)=>{k.fillStyle='#f3f3f1';k.fillRect(0,0,256,256);k.fillStyle='#9fb7c6';k.fillRect(96,0,64,256);k.strokeStyle='#cfd3d6';k.lineWidth=3;for(let i=0;i<=256;i+=32){k.beginPath();k.moveTo(i,0);k.lineTo(i,256);k.stroke()}k.beginPath();k.moveTo(0,128);k.lineTo(256,128);k.stroke()});
 T.plaza2=ctex(512,512,(k)=>{k.fillStyle='#dedbd4';k.fillRect(0,0,512,512);k.strokeStyle='rgba(0,0,0,.025)';for(let i=0;i<512;i+=16){k.beginPath();k.moveTo(i,0);k.lineTo(i,512);k.moveTo(0,i);k.lineTo(512,i);k.stroke()}k.save();k.translate(256,256);k.rotate(-.5);k.fillStyle='#a9aaa6';k.fillRect(-400,-14,800,28);k.fillStyle='#cfcdc6';k.fillRect(-400,120,800,16);k.fillRect(-400,-150,800,10);k.restore()});
+// street-dressing code uses its own generator so adding props never reshuffles the rest of the city
+const zr=(()=>{let a=20261215;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}})();
+T.pave=ctex(512,512,(k)=>{k.fillStyle='#8d8a85';k.fillRect(0,0,512,512);for(let r=0;r<16;r++)for(let c=0;c<16;c++){const l=58+zr()*9,h=30+zr()*20;k.fillStyle=`hsl(${h},${4+zr()*5}%,${l}%)`;k.fillRect(c*32+1,r*32+1,30,30);for(let i=0;i<14;i++){k.fillStyle=`rgba(0,0,0,${zr()*.08})`;k.fillRect(c*32+1+zr()*28,r*32+1+zr()*28,2,2)}}for(let i=0;i<40;i++){k.fillStyle=`rgba(40,35,30,${.04+zr()*.05})`;k.beginPath();k.arc(zr()*512,zr()*512,8+zr()*30,0,6.29);k.fill()}});
 T.train=ctex(512,128,(k)=>{k.fillStyle='#f4f5f6';k.fillRect(0,0,512,128);k.fillStyle='#22303c';for(let i=0;i<6;i++)if(i!==2)k.fillRect(30+i*80,30,60,32);k.fillStyle='#1d4f9c';k.fillRect(0,74,512,14);k.fillStyle='#f2b705';k.fillRect(0,90,512,4);k.fillStyle='#c9ced2';k.fillRect(190,24,50,96);k.fillStyle='#22303c';k.fillRect(196,32,38,30);k.fillStyle='#7a8086';k.fillRect(0,118,512,10)});
 
 // ---------- merged geometry builder ----------
-const G={},TILE={roof:[8,8],fac:[1,1],water:[8,8],lit:[1,1],floor:[2.4,2.4],yard:[6,6],gravel:[4,4],plaza2:[36,36],fins:[4,3.6],res:[12,3.3],wall:[2,2],office:[4,3.6],brick:[1.5,1.5],plain:[1,1],asph:[8,8],side:[2,2],plaza:[4,4],grass:[6,6],glass:[3,3],roofgrid:[8,8],shop:[1,1],sign:[1,1]};
+const G={},TILE={roof:[8,8],fac:[1,1],water:[8,8],lit:[1,1],floor:[2.4,2.4],yard:[6,6],gravel:[4,4],plaza2:[36,36],pave:[4.8,4.8],fins:[4,3.6],res:[12,3.3],wall:[2,2],office:[4,3.6],brick:[1.5,1.5],plain:[1,1],asph:[8,8],side:[2,2],plaza:[4,4],grass:[6,6],glass:[3,3],roofgrid:[8,8],shop:[1,1],sign:[1,1]};
 const gr=(n,p)=>{const k=n+'|'+(p?Math.floor(p[0]/300)+','+Math.floor(p[2]/300):'x');return G[k]||(G[k]={nm:n,p:[],n:[],u:[],c:[],i:[]})};
 function nrm(a,b,d){const ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],vx=d[0]-a[0],vy=d[1]-a[1],vz=d[2]-a[2];let x=uy*vz-uz*vy,y=uz*vx-ux*vz,z=ux*vy-uy*vx;const l=Math.hypot(x,y,z)||1;return[x/l,y/l,z/l]}
 let XF=null;const xfP=p=>XF?[XF.tx+((p[0]-XF.ox)*XF.c-(p[2]-XF.oz)*XF.s)*XF.k,p[1]*XF.k,XF.tz+((p[0]-XF.ox)*XF.s+(p[2]-XF.oz)*XF.c)*XF.k]:p;
@@ -559,6 +563,69 @@ if(TRANSFER){const p=TRANSFER,TL=new THREE.TextureLoader(),hi=QN!=='low',ld=(n,s
  const r=new THREE.Mesh(rg,new THREE.MeshStandardMaterial({color:0xd9dcdf,roughness:.5,metalness:.4,side:THREE.DoubleSide}));r.position.y=RY;r.castShadow=true;r.receiveShadow=true;S.add(r);
  const d=new THREE.Mesh(rg,new THREE.MeshStandardMaterial({color:0xc9c6bf,roughness:.9,side:THREE.DoubleSide}));d.position.y=DK;d.castShadow=true;d.receiveShadow=true;S.add(d);
  const fl=new THREE.Mesh(rg,new THREE.MeshStandardMaterial({color:0x6d6f72,roughness:.9}));fl.position.y=.05;fl.receiveShadow=true;S.add(fl)}
+// ---------- 街景佈置 street dressing, Taipei-Rush style: data in zones/station.js, built here as parametric/instanced props ----------
+const ZB={bollard:[],bench:[],planter:[],pit:[],dock:[],bike:[],island:[],bus:[],totem:[]};
+{const Z=ZONE;
+ // nearest drivable road to a point: curb point on that side, normal toward the point, tangent along the road
+ const curb=(px,pz)=>{let best=null;for(let dx=-2;dx<=2;dx++)for(let dz=-2;dz<=2;dz++){const L=RSEG.get((Math.floor(px/30)+dx)+','+(Math.floor(pz/30)+dz));if(!L)continue;
+   for(const s of L){const ex=s.b[0]-s.a[0],ez=s.b[1]-s.a[1],l2=ex*ex+ez*ez||1;let t=((px-s.a[0])*ex+(pz-s.a[1])*ez)/l2;t=Math.max(0,Math.min(1,t));const qx=s.a[0]+ex*t,qz=s.a[1]+ez*t,d=Math.hypot(px-qx,pz-qz);
+    if(!best||d-s.w/2<best.e){const l=Math.sqrt(l2),tx=ex/l,tz=ez/l;let nx=-tz,nz=tx;if((px-qx)*nx+(pz-qz)*nz<0){nx=-nx;nz=-nz}best={e:d-s.w/2,x:qx+nx*s.w/2,z:qz+nz*s.w/2,nx,nz,tx,tz,w:s.w}}}}return best};
+ const curbGap=(x,z)=>{const c=curb(x,z);return c?c.e:1e9};
+ const inBld=(x,z)=>{const L=BGRID.get(gkey(x,z));return!!L&&L.some(b=>x>b.bb[0]&&x<b.bb[1]&&z>b.bb[2]&&z<b.bb[3]&&inPoly(x,z,b.poly))};
+ const inTr=(x,z)=>!!TRANSFER&&inPoly(x,z,TRANSFER);
+ const free=(x,z,r=.6)=>curbGap(x,z)>r&&!inBld(x,z);
+ // walk a curb from a snapped point: k-th slot along the road, `off` metres onto the sidewalk (negative = into the road)
+ const along=(c,k,gap,off)=>[c.x+c.tx*k*gap+c.nx*off,c.z+c.tz*k*gap+c.nz*off];
+ const rowSlots=(c,n,gap)=>{const out=[];for(let k=0;k<n;k++)out.push(k-(n-1)/2);return out.map(k=>k*gap)};
+ // ground: sidewalk paving under the whole zone, granite forecourt in front of the new station
+ Z.pave.forEach(([x0,x1,z0,z1])=>flat(x0,x1,z0,z1,.035,'pave'));
+ Z.forecourt.forEach(([x0,x1,z0,z1])=>flat(x0,x1,z0,z1,.058,'plaza2'));
+ // tactile paving (導盲磚)
+ Z.tactile.forEach(pl=>{for(let i=1;i<pl.length;i++){const[a,b]=[pl[i-1],pl[i]],dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz);DASH.push([(a[0]+b[0])/2,(a[1]+b[1])/2,.6,L+.6,Math.atan2(dx,dz),1])}});
+ // bollards along the forecourt edge
+ Z.bollards.forEach(pl=>{for(let i=1;i<pl.length;i++){const[a,b]=[pl[i-1],pl[i]],L=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.floor(L/Z.bollardGap);for(let k=0;k<=n;k++){const x=a[0]+(b[0]-a[0])*k/n,z=a[1]+(b[1]-a[1])*k/n;if(!inTr(x,z)&&curbGap(x,z)>.3){ZB.bollard.push([x,z]);col(x-.13,x+.13,z-.13,z+.13,0,1)}}}});
+ Z.treePits.forEach(([x,z])=>{TREES.push([x,z,1.05]);ZB.pit.push([x,z]);col(x-1.4,x+1.4,z-1.4,z+1.4,0,.5)});
+ Z.planters.forEach(([x,z,r])=>{if(!free(x,z))return;ZB.planter.push([x,z,r]);col(x-1.3,x+1.3,z-.7,z+.7,0,.6)});
+ Z.benches.forEach(p=>ZB.bench.push(p));
+ Z.lamps.forEach(([x,z])=>{LAMPS.push([x,z,0]);col(x-.2,x+.2,z-.2,z+.2,0,8)});
+ // signs: multi-line canvas panels that light up at night (TXTM)
+ const panel=(lines,w,h,bg,fg,big=1)=>{const c=document.createElement('canvas');c.width=Math.min(2048,Math.round(256*w/h*Math.max(1,lines.length/2)));c.height=Math.round(c.width*h/w);const k=c.getContext('2d');k.fillStyle=bg;k.fillRect(0,0,c.width,c.height);k.fillStyle=fg;k.textAlign='center';k.textBaseline='middle';
+   const lh=c.height/lines.length;lines.forEach((t,i)=>{let fs=lh*(i===0?.62*big:.5);k.font=`bold ${fs}px "Noto Sans TC",sans-serif`;while(k.measureText(t).width>c.width*.92&&fs>8){fs*=.92;k.font=`bold ${fs}px "Noto Sans TC",sans-serif`}k.fillText(t,c.width/2,lh*(i+.54))});
+   const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=ANISO;const m=new THREE.MeshLambertMaterial({map:t,emissiveMap:t,side:THREE.DoubleSide});TXTM.push(m);return new THREE.Mesh(new THREE.PlaneGeometry(w,h),m)};
+ const steel=new THREE.MeshStandardMaterial({color:0x6c7378,metalness:.6,roughness:.45}),dark=new THREE.MeshStandardMaterial({color:0x2d3236,metalness:.4,roughness:.6}),
+   glassM=new THREE.MeshStandardMaterial({color:0xbfd8e4,metalness:.1,roughness:.08,transparent:true,opacity:.28,depthWrite:false,side:THREE.DoubleSide});
+ const mesh=(g,m,x,y,z,par)=>{const o=new THREE.Mesh(g,m);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;par.add(o);return o};
+ const placeGroup=(g,x,z,ry)=>{g.position.set(x,0,z);g.rotation.y=ry;S.add(g)};
+ const sidePost=(lines,bg,fg,w,h,top,par,x,z)=>{mesh(new THREE.CylinderGeometry(.05,.05,top),steel,x,top/2,z,par);const p=panel(lines,w,h,bg,fg);p.position.set(x,top-h/2,z+.06);par.add(p);return p};
+ // bus stops (Taichung style: steel frame, glass roof and back wall, bench, blue stop sign, route board on the end panel)
+ Z.busStops.forEach(s=>{const c=curb(...s.near);if(!c)return;const[x,z]=along(c,0,0,1.7),ry=Math.atan2(-c.nx,-c.nz),g=new THREE.Group();
+  mesh(new THREE.BoxGeometry(6.4,.12,2.2),glassM,0,2.72,-.15,g);mesh(new THREE.BoxGeometry(6.6,.16,.12),steel,0,2.68,.95,g);mesh(new THREE.BoxGeometry(6.6,.16,.12),steel,0,2.68,-1.25,g);
+  for(const px of[-3.1,3.1]){mesh(new THREE.BoxGeometry(.12,2.7,.12),steel,px,1.35,-1.2,g);mesh(new THREE.BoxGeometry(.1,.1,2.2),steel,px,2.62,-.15,g)}
+  mesh(new THREE.BoxGeometry(6.2,2.1,.04),glassM,0,1.25,-1.22,g);mesh(new THREE.BoxGeometry(3.6,.08,.45),new THREE.MeshStandardMaterial({color:0xb7bcc0,metalness:.7,roughness:.3}),-.6,.48,-.9,g);
+  for(const bx2 of[-2.2,1])mesh(new THREE.BoxGeometry(.06,.45,.4),steel,bx2,.24,-.9,g);
+  const rb=panel([s.name,'路線 Routes  '+s.routes.join('・'),'下一班 Next  '+s.routes[0]+' 號  3 分'],1.4,1.9,'#0f3a6e','#ffffff');rb.position.set(3.16,1.45,-.3);rb.rotation.y=Math.PI/2;g.add(rb);
+  sidePost(['公車站 BUS',s.name],'#1d5fa8','#ffffff',1.1,.75,3.3,g,-3.9,.5);
+  placeGroup(g,x,z,ry);col(x-3.3,x+3.3,z-1.3,z+1.3,0,3)});
+ // taxi stand: yellow curb paint, sign, waiting taxis
+ Z.taxi.forEach(s=>{const c=curb(...s.near);if(!c)return;const L=s.n*5.8,[mx,mz]=along(c,0,0,.05);DASH.push([mx,mz,.2,L,Math.atan2(c.tx,c.tz),1]);
+  rowSlots(c,s.n,5.8).forEach(o=>{const[x,z]=along({...c,x:c.x+c.tx*o,z:c.z+c.tz*o},0,0,-1.3);PCAR.push([x,z,Math.atan2(c.tx,c.tz),'taxi'])});
+  const g=new THREE.Group();sidePost(['計程車招呼站','TAXI'],'#f5c518','#111111',.9,.7,2.9,g,0,0);const[x,z]=along(c,-s.n*2.9,1,.8);placeGroup(g,x,z,Math.atan2(-c.nx,-c.nz))});
+ // YouBike 2.0 docks: a row of posts along the curb, ~70% occupied, kiosk sign at the end
+ Z.youbike.forEach(s=>{const c=curb(...s.near);if(!c)return;const ry=Math.atan2(-c.nx,-c.nz);rowSlots(c,s.n,.8).forEach(o=>{const[x,z]=along(c,0,0,2.9);const px=x+c.tx*o,pz=z+c.tz*o;if(!free(px,pz,.8))return;ZB.dock.push([px,pz,ry]);if(zr()<.7)ZB.bike.push([px-c.nx*.75,pz-c.nz*.75,ry+Math.PI])});
+  const g=new THREE.Group();sidePost(['YouBike 2.0',s.name],'#f39c12','#ffffff',1.2,.7,2.4,g,0,0);const[x,z]=along(c,0,0,2.4);placeGroup(g,x+c.tx*(s.n*.4+.8),z+c.tz*(s.n*.4+.8),ry)});
+ // scooter parking: white bay lines on the sidewalk edge and parked scooters in ~80% of the bays
+ Z.scooterLots.forEach(s=>{const c=curb(...s.near);if(!c)return;rowSlots(c,s.n,.9).forEach((o,k)=>{const[x,z]=along(c,0,0,1.1);const px=x+c.tx*o,pz=z+c.tz*o;if(!free(px,pz,.4))return;
+   DASH.push([px+c.tx*.45,pz+c.tz*.45,.06,1.9,Math.atan2(c.nx,c.nz),0]);if(zr()<.8)PARK.push([px,pz,Math.atan2(c.nx,c.nz)])})});
+ // wayfinding totems (double sided)
+ Z.totems.forEach(t=>{const[x,z,ry]=t.at,g=new THREE.Group();mesh(new THREE.BoxGeometry(.9,2.6,.24),new THREE.MeshStandardMaterial({color:0x1b4f8f,roughness:.6}),0,1.3,0,g);
+  for(const sd of[-1,1]){const p=panel(t.lines,.8,1.5,'#1b4f8f','#ffffff');p.position.set(0,1.65,sd*.125);g.add(p)}placeGroup(g,x,z,ry);col(x-.5,x+.5,z-.2,z+.2,0,2.6)});
+ // 轉運中心 bus floor: island platforms laid out along the building's long axis, numbered bays, parked buses
+ if(TRANSFER&&Z.busBays){const B=Z.busBays;let best=null;for(let a=0;a<180;a+=1){const r=a*Math.PI/180,cs=Math.cos(r),sn=Math.sin(r);let u0=1e9,u1=-1e9,v0=1e9,v1=-1e9;TRANSFER.forEach(([x,z])=>{const u=x*cs+z*sn,v=-x*sn+z*cs;u0=Math.min(u0,u);u1=Math.max(u1,u);v0=Math.min(v0,v);v1=Math.max(v1,v)});const ar=(u1-u0)*(v1-v0);if(!best||ar<best.ar)best={ar,cs,sn,u0,u1,v0,v1}}
+  const{cs,sn,u0,u1,v0,v1}=best,W=(u,v)=>[u*cs-v*sn,u*sn+v*cs],ry=Math.atan2(-sn,cs),ok=(u,v,hw,hl)=>[[-hw,-hl],[hw,-hl],[hw,hl],[-hw,hl],[0,0]].every(([du,dv])=>{const[x,z]=W(u+du,v+dv);return inTr(x,z)&&curbGap(x,z)>.5});
+  let n=0;for(let v=v1-B.islandL/2-6;v>v0+B.islandL/2+6;v-=B.spacing)for(let u=u0+8;u<u1-8;u+=B.islandW+7.6){if(!ok(u,v,B.islandW/2+4,B.islandL/2+.5))continue;const[x,z]=W(u,v);n++;ZB.island.push([x,z,ry,B.islandW,B.islandL]);
+   const g=new THREE.Group();sidePost([String(n),'月台 Bay '+n],'#0b5d3b','#ffffff',.8,.8,3.0,g,0,-B.islandL/2+.8);placeGroup(g,x,z,ry);
+   for(const sd of[-1,1])if(zr()<B.fill){const[bx3,bz3]=W(u+sd*(B.islandW/2+1.75),v);ZB.bus.push([bx3,bz3,ry+(zr()<.5?0:Math.PI)])}}}
+}
 // ---------- build merged meshes ----------
 const lam=(map,o={})=>new THREE.MeshLambertMaterial({map,vertexColors:true,...o});
 // ---------- photo-like PBR textures generated by scripts/gentex.py ----------
@@ -572,12 +639,12 @@ function atlasify(m){m.onBeforeCompile=sh=>{let f=sh.fragmentShader;const sub=(i
  sub('map_fragment','map');sub('normal_fragment_maps','normalMap');sub('roughnessmap_fragment','roughnessMap');sub('metalnessmap_fragment','metalnessMap');sub('emissivemap_fragment','emissiveMap');
  sh.fragmentShader=f.replace('void main() {',ATLAS_GLSL+'void main() {')};m.customProgramCacheKey=()=>'atlas';return m}
 const pbr=(n,o={})=>QN==='low'||!PX[n+'_n']?new THREE.MeshLambertMaterial({map:PX[n+'_c'],vertexColors:true,...o}):new THREE.MeshStandardMaterial({map:PX[n+'_c'],normalMap:PX[n+'_n'],roughnessMap:PX[n+'_r'],metalnessMap:PX[n+'_r'],roughness:1,metalness:1,vertexColors:true,...o});
-const MAT={water:new THREE.MeshPhongMaterial({color:0x3f7f86,vertexColors:true,shininess:90,specular:0x99bbcc}),res:lam(T.res),wall:lam(T.wall),office:new THREE.MeshPhongMaterial({map:T.office,vertexColors:true,shininess:60,specular:0x445566}),brick:lam(T.brick),plain:lam(null),asph:lam(T.asph),side:lam(T.side),plaza:lam(T.plaza),grass:lam(T.grass),glass:lam(T.glass,{transparent:true,depthWrite:false,side:THREE.DoubleSide}),roofgrid:lam(T.roofgrid),lit:new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide}),goods:lam(T.goods),fridge:lam(T.fridge),books:lam(T.books),plaza2:lam(T.plaza2),floor:new THREE.MeshPhongMaterial({map:T.floor,vertexColors:true,shininess:90,specular:0x666666}),yard:lam(T.yard),gravel:lam(T.gravel),fins:lam(T.fins),shop:lam(T.shop),sign:lam(T.sign)};
+const MAT={water:new THREE.MeshPhongMaterial({color:0x3f7f86,vertexColors:true,shininess:90,specular:0x99bbcc}),res:lam(T.res),wall:lam(T.wall),office:new THREE.MeshPhongMaterial({map:T.office,vertexColors:true,shininess:60,specular:0x445566}),brick:lam(T.brick),plain:lam(null),asph:lam(T.asph),side:lam(T.side),plaza:lam(T.plaza),pave:lam(T.pave),grass:lam(T.grass),glass:lam(T.glass,{transparent:true,depthWrite:false,side:THREE.DoubleSide}),roofgrid:lam(T.roofgrid),lit:new THREE.MeshBasicMaterial({vertexColors:true,side:THREE.DoubleSide}),goods:lam(T.goods),fridge:lam(T.fridge),books:lam(T.books),plaza2:lam(T.plaza2),floor:new THREE.MeshPhongMaterial({map:T.floor,vertexColors:true,shininess:90,specular:0x666666}),yard:lam(T.yard),gravel:lam(T.gravel),fins:lam(T.fins),shop:lam(T.shop),sign:lam(T.sign)};
 MAT.plain.side=THREE.DoubleSide;
 MAT.fac=atlasify(pbr('fac'));MAT.shop=pbr('shop');MAT.asph=pbr('asph');MAT.side=pbr('side');MAT.roof=pbr('roof');MAT.office=pbr('office');
 if(MAT.asph.normalScale){MAT.asph.normalScale.set(.6,.6);MAT.side.normalScale.set(.8,.8)}
 const TILES=[];for(const key in G){const g=G[key],n=g.nm,geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(g.p,3));geo.setAttribute('normal',new THREE.Float32BufferAttribute(g.n,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(g.u,2));geo.setAttribute('color',new THREE.Float32BufferAttribute(g.c,3));geo.setIndex(g.i);geo.computeBoundingSphere();
- const m=new THREE.Mesh(geo,MAT[n]);if(!key.endsWith('|x'))TILES.push({m,c:geo.boundingSphere.center.clone(),r:geo.boundingSphere.radius});if(n!=='glass'){m.castShadow=!['asph','side','plaza','grass','plaza2','floor','yard','gravel','water'].includes(n);m.receiveShadow=true}else m.renderOrder=2;S.add(m)}
+ const m=new THREE.Mesh(geo,MAT[n]);if(!key.endsWith('|x'))TILES.push({m,c:geo.boundingSphere.center.clone(),r:geo.boundingSphere.radius});if(n!=='glass'){m.castShadow=!['asph','side','plaza','pave','grass','plaza2','floor','yard','gravel','water'].includes(n);m.receiveShadow=true}else m.renderOrder=2;S.add(m)}
 // ground
 {const gm=new THREE.Mesh(new THREE.PlaneGeometry(7000,7000),new THREE.MeshLambertMaterial({map:(()=>{const t=T.yard.clone();t.needsUpdate=true;t.repeat.set(1100,1100);return t})(),color:0xaaa7a1}));gm.rotation.x=-Math.PI/2;gm.position.y=-.01;gm.receiveShadow=true;S.add(gm)}
 
@@ -696,7 +763,7 @@ const SCF={list:scs,act:scs,meshes:[scB,scD,rB,rT,rH],cols:[[scB,'col'],[rT,'shi
 {const mt=ctex(128,128,(k)=>{k.fillStyle='#3c3b39';k.fillRect(0,0,128,128);k.fillStyle='#5a5853';k.beginPath();k.arc(64,64,60,0,6.29);k.fill();k.strokeStyle='#2a2928';k.lineWidth=3;for(let i=20;i<110;i+=12){k.beginPath();k.moveTo(i,10);k.lineTo(i,118);k.stroke();k.beginPath();k.moveTo(10,i);k.lineTo(118,i);k.stroke()}k.lineWidth=5;k.beginPath();k.arc(64,64,58,0,6.29);k.stroke()});
  const mg=new THREE.CircleGeometry(.36,18);mg.rotateX(-Math.PI/2);inst(mg,new THREE.MeshStandardMaterial({map:mt,metalness:.7,roughness:.45,polygonOffset:true,polygonOffsetFactor:-2}),MANH,(p,i,m)=>{M4.makeTranslation(p[0],.1,p[1]);m.setMatrixAt(i,M4)},false,{r1:QN==='low'?90:160})}
 // parked cars, rooftop water tanks and wall-mounted air-conditioner units
-{const kinds=['sedan','sedan','suv','sedan','taxi'],CC=[0xf2f2f2,0x1d1d1f,0x9aa0a6,0xc62828,0x1565c0,0x8d6e63,0xe0e0e0,0x37474f];PCAR.forEach(p=>{p[3]=pick(kinds);p[4]=C(p[3]==='taxi'?0xfdd835:pick(CC))});
+{const kinds=['sedan','sedan','suv','sedan','taxi'],CC=[0xf2f2f2,0x1d1d1f,0x9aa0a6,0xc62828,0x1565c0,0x8d6e63,0xe0e0e0,0x37474f];PCAR.forEach(p=>{p[3]=p[3]||pick(kinds);p[4]=C(p[3]==='taxi'?0xfdd835:pick(CC))});
  for(const kd of['sedan','suv','taxi']){const L=PCAR.filter(p=>p[3]===kd);if(!L.length)continue;const set=(p,i,m)=>{Q.setFromAxisAngle(UP,p[2]);M4.compose(V.set(p[0],.06,p[1]),Q,SC.set(1,1,1));m.setMatrixAt(i,M4);if(m.material===vmBody)m.setColorAt(i,p[4])};
   const r1=QN==='high'?420:QN==='mid'?260:170;inst(VT[kd].body,vmBody,L,set,QP.sh>0,{r1});inst(VT[kd].det,vmDet,L,set,false,{r1})}}
 {const tg=new THREE.CylinderGeometry(.62,.62,1.5,12);tg.translate(0,1.25,0);const sg=new THREE.BoxGeometry(1.4,.5,1.4);sg.translate(0,.25,0);
@@ -716,6 +783,30 @@ function moveTraffic(dt){const t=performance.now()/1000,grp=new Map();
  [...FLEET,SCF].forEach(f=>{upd(f.act,f.meshes);f.meshes.forEach(m=>{m.count=f.act.length;m.instanceMatrix.needsUpdate=true})})}
 function trafficWindow(fx,fz,Rr){[...FLEET,SCF].forEach(f=>{f.act=f.list.filter(m=>{movePos(m);return Math.abs(V.x-fx)<Rr&&Math.abs(V.z-fz)<Rr});f.act.forEach((m,i)=>f.cols.forEach(([ms,k])=>ms.setColorAt(i,m[k])));f.cols.forEach(([ms])=>{if(ms.instanceColor)ms.instanceColor.needsUpdate=true})})}
 // trains
+// ---- street dressing instances (zones/station.js) ----
+{const lm=new THREE.MeshLambertMaterial({vertexColors:true}),pm=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.75,metalness:.15});
+ const put=(geo,mat,list,f,shadow=true)=>{if(!list.length)return;const m=new THREE.InstancedMesh(geo,mat,list.length);list.forEach((p,i)=>{f(p);m.setMatrixAt(i,M4)});m.castShadow=shadow;m.receiveShadow=true;S.add(m);return m};
+ const at=(x,z,ry=0,sx=1,sy=1,sz=1)=>M4.compose(V.set(x,0,z),Q.setFromAxisAngle(UP,ry),SC.set(sx,sy,sz));
+ const cyl=(r0,r1,h,y,c,n=10)=>{const g=new THREE.CylinderGeometry(r0,r1,h,n);g.translate(0,y,0);return vcol(g,c)};
+ // 護欄柱: dark steel with a reflective band
+ put(mergeG([cyl(.1,.12,.9,.45,0x34383c),cyl(.105,.105,.08,.74,0xe8e8e8),cyl(.06,.1,.06,.93,0x34383c)],['position','normal','color']),pm,ZB.bollard,p=>at(p[0],p[1]));
+ // 長椅: wooden slats on steel legs
+ put(mergeG([bx(1.8,.07,.46,0,.46,0,0x9c6b3f),bx(1.8,.36,.05,0,.72,-.22,0x9c6b3f),bx(.07,.46,.42,-.75,.23,0,0x3a3f44),bx(.07,.46,.42,.75,.23,0,0x3a3f44),bx(.07,.4,.05,-.75,.7,-.22,0x3a3f44),bx(.07,.4,.05,.75,.7,-.22,0x3a3f44)],['position','normal','color']),pm,ZB.bench,p=>at(p[0],p[1],p[2]));
+ // 花台: concrete box with clipped shrubs
+ const shrub=(x)=>{const g=new THREE.IcosahedronGeometry(.42,1);g.scale(1,.7,1);g.translate(x,.78,0);return vcol(g,0x4f7a3a)};
+ put(mergeG([bx(2.4,.55,1.2,0,.275,0,0xb9b4aa),bx(2.2,.04,1.0,0,.56,0,0x4a3a2c),shrub(-.7),shrub(0),shrub(.7)],['position','normal','color']),pm,ZB.planter,p=>at(p[0],p[1],p[2]));
+ // 樹穴座椅: round granite seat around the street tree
+ put(mergeG([cyl(1.4,1.45,.45,.225,0xa9a49b,28),cyl(1.0,1.0,.02,.46,0x5a4632,20)],['position','normal','color']),pm,ZB.pit,p=>at(p[0],p[1]));
+ // YouBike 2.0: dock posts + bikes (yellow step-through frame, white fenders, basket)
+ put(mergeG([bx(.14,.95,.14,0,.475,0,0x9aa3aa),bx(.22,.3,.12,0,.95,0,0xf39c12),bx(.16,.12,.02,0,.98,.065,0x1c1f22)],['position','normal','color']),pm,ZB.dock,p=>at(p[0],p[1],p[2]));
+ {const wh=z=>{const g=new THREE.TorusGeometry(.32,.035,6,18);g.rotateY(Math.PI/2);g.translate(0,.35,z);return vcol(g,0x1b1b1b)},Y=0xf2b705;
+  put(mergeG([wh(-.52),wh(.52),bx(.05,.05,.7,0,.38,0,Y),bx(.05,.5,.05,0,.62,-.22,Y),bx(.05,.55,.06,0,.66,.4,Y),bx(.05,.05,.5,0,.6,.16,Y),bx(.15,.05,.26,0,.9,-.24,0x222222),bx(.56,.04,.04,0,.98,.38,0x333333),bx(.36,.24,.3,0,.86,.62,0xf4f4f4),bx(.1,.04,.5,0,.7,-.5,0xf4f4f4),bx(.1,.04,.4,0,.7,.55,0xf4f4f4)],['position','normal','color']),pm,ZB.bike,p=>at(p[0],p[1],p[2]))}
+ // 島式月台: raised granite islands with yellow safety edges
+ put(mergeG([bx(1,.18,1,0,.09,0,0xc4c0b8),bx(.06,.005,1,-.44,.182,0,0xf2c230),bx(.06,.005,1,.44,.182,0,0xf2c230)],['position','normal','color']),pm,ZB.island,p=>at(p[0],p[1],p[2],p[3],1,p[4]));
+ // parked coaches / city buses at the bays (same model as moving buses)
+ if(ZB.bus.length){const bb=new THREE.InstancedMesh(VT.bus.body,vmBody,ZB.bus.length),bd=new THREE.InstancedMesh(VT.bus.det,vmDet,ZB.bus.length),BC=[0x2e8b57,0xf4f4f4,0x1f5fa8,0xe9a23b,0xc62828];
+  ZB.bus.forEach((p,i)=>{at(p[0],p[1],p[2]);bb.setMatrixAt(i,M4);bd.setMatrixAt(i,M4);bb.setColorAt(i,C(BC[Math.floor(zr()*BC.length)]))});[bb,bd].forEach(m=>{m.castShadow=true;m.receiveShadow=true;S.add(m)})}
+}
 // ---- street lamps v2 ----
 inst(LAMPG,new THREE.MeshLambertMaterial({vertexColors:true}),LAMPS,(l,i,m)=>{Q.setFromAxisAngle(UP,l[2]);M4.compose(V.set(l[0],0,l[1]),Q,SC.set(1,1,1));m.setMatrixAt(i,M4)},true,{r1:QN==='high'?700:350});
 LAMPS.forEach(l=>{if(Math.hypot(l[0],l[1])<1400)col(l[0]-.2,l[0]+.2,l[1]-.2,l[1]+.2,0,8)});
