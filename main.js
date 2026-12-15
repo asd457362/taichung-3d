@@ -359,27 +359,26 @@ T.under=ctex(256,256,(k)=>{k.fillStyle='#e9ecee';k.fillRect(0,0,256,256);k.strok
 T.solar=ctex(256,256,(k)=>{k.fillStyle='#c9cdd1';k.fillRect(0,0,256,256);for(let y=0;y<4;y++)for(let x=0;x<4;x++){k.fillStyle='#284a7c';k.fillRect(x*64+3,y*64+3,58,58);k.strokeStyle='#5a78a8';k.lineWidth=1;for(let i=1;i<4;i++){k.beginPath();k.moveTo(x*64+3+i*14.5,y*64+3);k.lineTo(x*64+3+i*14.5,y*64+61);k.stroke()}}k.fillStyle='#e8eaec';k.fillRect(0,0,256,8)});
 const gt=T.glass.clone();gt.needsUpdate=true;gt.repeat.set(1/3,1/3);const MAT_GLASS=new THREE.MeshPhongMaterial({color:0x7d98a8,transparent:true,opacity:.55,depthWrite:false,side:THREE.DoubleSide,shininess:90,specular:0xffffff});
 // vault shell: white steel lattice (main tubes + V bracing, as in refs/new_station_ceiling.jpg) with open bays, plus a faint glass skin
-T.lattice=ctex(512,512,(k)=>{k.clearRect(0,0,512,512);k.lineCap='round';const tube=(x0,y0,x1,y1,w,c)=>{k.strokeStyle=c;k.lineWidth=w;k.beginPath();k.moveTo(x0,y0);k.lineTo(x1,y1);k.stroke()};
- for(const y of[0,512])tube(-10,y,522,y,46,'#e9ecee');for(const x of[0,512])tube(x,-10,x,522,22,'#dfe3e6');tube(256,-10,256,522,14,'#dfe3e6');
- tube(0,0,128,512,18,'#eef0f1');tube(256,0,128,512,18,'#eef0f1');tube(256,0,384,512,18,'#eef0f1');tube(512,0,384,512,18,'#eef0f1');
- for(const y of[0,512])tube(-10,y-14,522,y-14,4,'rgba(150,158,165,.9)');for(const[x,y]of[[0,0],[256,0],[512,0],[128,512],[384,512]]){k.fillStyle='#cfd4d8';k.fillRect(x-14,y-14,28,28)}},true);
+// vault shell: long aluminium slats running the length of the vault with open gaps between them (see-through, like the real roof), thin purlins across
+T.lattice=ctex(512,512,(k)=>{k.clearRect(0,0,512,512);for(let i=0;i<6;i++){const x=i*85.33+18;const g=k.createLinearGradient(x,0,x+50,0);g.addColorStop(0,'#cfd5da');g.addColorStop(.5,'#f4f6f7');g.addColorStop(1,'#bfc6cc');k.fillStyle=g;k.fillRect(x,0,50,512)}
+ k.fillStyle='#dfe3e6';k.fillRect(0,0,512,14);k.fillStyle='rgba(140,148,155,1)';k.fillRect(0,14,512,3)},true);
 const latM=new THREE.MeshStandardMaterial({map:T.lattice,alphaTest:.5,side:THREE.DoubleSide,roughness:.55,metalness:.25}),vglassM=new THREE.MeshStandardMaterial({color:0xd8e8f0,transparent:true,opacity:.16,roughness:.05,metalness:.1,depthWrite:false,side:THREE.DoubleSide});
 const metalM=new THREE.MeshPhongMaterial({map:T.metal,shininess:40,specular:0x556070}),underM=new THREE.MeshLambertMaterial({map:T.under,side:THREE.BackSide}),solarM=new THREE.MeshPhongMaterial({map:T.solar,shininess:70,specular:0x667788});
 // main twin vaults (the station's signature roof)
-const VZ0=70,VZ1=170,VH=23;
+const VZ0=70,VZ1=170,VH=14,HOOD=7; // HOOD: the vaults run past both ends and flip up slightly into an open visor
 const VAULTS=[{xa:42,xb:97.5,ea:12,eb:24},{xa:97.5,xb:153,ea:24,eb:12}];
-const vy=(v,x)=>{const u=(x-v.xa)/(v.xb-v.xa)*2-1;return v.ea+(v.eb-v.ea)*(u+1)/2+VH*Math.pow(Math.max(0,1-u*u),.75)};
-VAULTS.forEach(v=>{surf(40,20,(a,b)=>{const x=v.xa+(v.xb-v.xa)*a,z=VZ0+(VZ1-VZ0)*b;return[x,vy(v,x),z,a*9,b*30]},latM,vglassM);
- for(const z of[VZ0,VZ1]){const pts=[];for(let i=0;i<=40;i++){const x=v.xa+(v.xb-v.xa)*i/40;pts.push(new THREE.Vector3(x,vy(v,x),z))}
+const vy=(v,x)=>{const u=(x-v.xa)/(v.xb-v.xa)*2-1;return v.ea+(v.eb-v.ea)*(u+1)/2+VH*Math.pow(Math.max(0,1-u*u),.55)};
+const vz0=VZ0-HOOD,vz1=VZ1+HOOD,lip=z=>{const d=Math.max(0,vz0+HOOD-z,z-(vz1-HOOD))/HOOD;return 1.8*d*d};
+VAULTS.forEach(v=>{surf(40,28,(a,b)=>{const x=v.xa+(v.xb-v.xa)*a,z=vz0+(vz1-vz0)*b;return[x,vy(v,x)+lip(z),z,a*9,b*34]},latM,vglassM);
+ for(const z of[vz0,vz1]){const pts=[];for(let i=0;i<=40;i++){const x=v.xa+(v.xb-v.xa)*i/40;pts.push(new THREE.Vector3(x,vy(v,x)+lip(z),z))}
   const tb=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),80,.55,6),new THREE.MeshLambertMaterial({color:0xf6f6f4}));tb.castShadow=true;S.add(tb);
-  const s=z===VZ0?1:-1,pts2=pts.map(p=>new THREE.Vector3(p.x,p.y-1.6,z+s*3.2));const tb2=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts2),80,.3,6),tb.material);S.add(tb2);
+  const s=z===vz0?1:-1,pts2=pts.map(p=>new THREE.Vector3(p.x,p.y-1.6,z+s*3.2));const tb2=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts2),80,.3,6),tb.material);S.add(tb2);
   pts.forEach((p,i)=>{if(i%2)STRUT.push([[p.x,p.y,p.z],[pts2[i].x,pts2[i].y,pts2[i].z],.14])});
-  const sh=new THREE.Shape();sh.moveTo(v.xa,12);pts.forEach(p=>sh.lineTo(p.x,p.y-.3));sh.lineTo(v.xb,12);const gl=new THREE.Mesh(new THREE.ShapeGeometry(sh),MAT_GLASS);gl.position.z=z;gl.renderOrder=2;S.add(gl);
-  for(let x=v.xa+4;x<v.xb-1;x+=5.5)STRUT.push([[x,12,z],[x,vy(v,x)-.2,z],.08])}
+  const hx=(v.xa+v.xb)/2,hz=z+s*HOOD;pts.forEach((p,i)=>{if(i%4===2)STRUT.push([[hx,15.8,hz],[p.x,p.y-.2,p.z],.12])})}
  for(const[x,h]of[[v.xa,v.ea],[v.xb,v.eb]])box(x-.5,x+.5,h-.9,h+.2,VZ0,VZ1,WH,'plain');
- const ribM=new THREE.MeshLambertMaterial({color:0xf2f3f3});for(let z=VZ0+7;z<VZ1-3;z+=7.5){const pts=[];for(let i=0;i<=40;i++){const x=v.xa+(v.xb-v.xa)*i/40;pts.push(new THREE.Vector3(x,vy(v,x)+.35,z))}const rb=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),60,.32,5),ribM);rb.castShadow=true;S.add(rb)}});
+ const ribM=new THREE.MeshLambertMaterial({color:0xf2f3f3});for(let z=vz0+4;z<vz1-2;z+=7.5){const pts=[];for(let i=0;i<=40;i++){const x=v.xa+(v.xb-v.xa)*i/40;pts.push(new THREE.Vector3(x,vy(v,x)+lip(z)+.35,z))}const rb=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),60,.32,5),ribM);rb.castShadow=true;S.add(rb)}});
 box(42,153,11.4,12.4,VZ0-.5,VZ0+.5,WH,'plain');box(42,153,11.4,12.4,VZ1-.5,VZ1+.5,WH,'plain');
-quad('glass',[95,26.5,VZ0],[100,26.5,VZ0],[100,26.5,VZ1],[95,26.5,VZ1],[0,0,2,30],WHITE);
+quad('glass',[95,25.5,vz0],[100,25.5,vz0],[100,25.5,vz1],[95,25.5,vz1],[0,0,2,34],WHITE);
 // tree columns: rust stone pillar + white branching steel
 function treeCol(x,z,top,dirs){box(x-1.2,x+1.2,0,6.5,z-1.2,z+1.2,RUST,{s:'wall',t:'plain'});col(x-1.3,x+1.3,z-1.3,z+1.3,0,7);const tk=Math.max(8,top-5);
  STRUT.push([[x,6.5,z],[x,tk,z],.5]);dirs.forEach(([dx,dz])=>STRUT.push([[x,tk,z],[x+dx,top,z+dz],.28]))}
