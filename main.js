@@ -240,47 +240,75 @@ function fitXF(poly,mc,mw,md,scaleFit){let best=null;for(let a=0;a<180;a+=1){con
  let pick=r;{let bd=1e9;for(const rr of[r,r+Math.PI]){const fx=cx+Math.sin(rr)*d,fz=cz-Math.cos(rr)*d;let m=1e9;RD.forEach(q=>q.p.forEach(([x,z])=>{const dd=Math.hypot(x-fx,z-fz);if(dd<m)m=dd}));if(m<bd){bd=m;pick=rr}}}
  return{tx:cx,tz:cz,ox:mc[0],oz:mc[1],c:Math.cos(pick),s:Math.sin(pick),k}}
 
-// ---------- old station 台中驛 (1917) ----------
+// ---------- old station 台中驛 (1917): photo-textured model built from orthographic elevations (refs/, scripts/oldstation_tex.py) ----------
+// footprint = OSM outline (58 m x 16 m); 1 m = 36.55 px in the front/back elevations; front faces the plaza (-z)
+{const M4=new THREE.Matrix4(),V=new THREE.Vector3(),SC=new THREE.Vector3(),Q4=new THREE.Quaternion(),XA=new THREE.Vector3(1,0,0),OX=-.15,OZ=-.2,PXM=36.55,IW=2172,IH=724,GY=716,TL=new THREE.TextureLoader();
+ const tx=(n,srgb=true,rep=false)=>new Promise(res=>TL.load('tex/'+n+'.webp',t=>{if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=ANISO;if(rep)t.wrapS=t.wrapT=THREE.RepeatWrapping;res(t)},undefined,()=>res(null)));
+ const hi=QN!=='low',[fC,fN,bC,bN,sC,sN,tC,brC,brN,rfC,rfN,cuC]=await Promise.all([tx('os_front'),hi?tx('os_front_n',false):0,tx('os_back'),hi?tx('os_back_n',false):0,tx('os_side'),hi?tx('os_side_n',false):0,tx('os_tower'),tx('os_brick',true,true),hi?tx('os_brick_n',false,true):0,tx('os_roof',true,true),hi?tx('os_roof_n',false,true):0,tx('os_copper',true,true)]);
+ const mk=(map,nm,o={})=>hi?new THREE.MeshStandardMaterial({map,normalMap:nm||null,roughness:.86,metalness:0,...o}):new THREE.MeshLambertMaterial({map,...o});
+ const cut={alphaTest:.5,side:THREE.DoubleSide};
+ const M={f:mk(fC,fN,cut),b:mk(bC,bN,cut),s:mk(sC,sN,cut),t:mk(tC,null),br:mk(brC,brN),rf:mk(rfC,rfN,{roughness:.82,color:new THREE.Color(1.35,1.35,1.4)}),cu:mk(cuC,null,{roughness:.6,metalness:hi?.25:0,side:THREE.DoubleSide,color:new THREE.Color(.95,1.25,1.08)}),
+  un:new THREE.MeshLambertMaterial({color:0xcfc6b2,side:THREE.DoubleSide}),ir:hi?new THREE.MeshStandardMaterial({color:0xe8e0cc,roughness:.5,metalness:.3}):new THREE.MeshLambertMaterial({color:0xe8e0cc})};
+ [M.f,M.b,M.s,M.t].forEach(m=>TXTM.push(m));
+ const GG={},g=k=>GG[k]||(GG[k]={p:[],n:[],u:[],i:[]});
+ // quad with explicit per-vertex uv; winding is fixed so the face points away from ctr
+ function Q(k,V,U,ctr){V=V.map(v=>[v[0]+OX,v[1],v[2]+OZ]);const c=[ctr[0]+OX,ctr[1],ctr[2]+OZ];
+  const e1=V[1].map((v,i)=>v-V[0][i]),e2=V[3].map((v,i)=>v-V[0][i]);let n=[e1[1]*e2[2]-e1[2]*e2[1],e1[2]*e2[0]-e1[0]*e2[2],e1[0]*e2[1]-e1[1]*e2[0]];
+  const m=V.reduce((s,v)=>s.map((a,i)=>a+v[i]/4),[0,0,0]);if(n[0]*(m[0]-c[0])+n[1]*(m[1]-c[1])+n[2]*(m[2]-c[2])<0){V=[V[0],V[3],V[2],V[1]];U=[U[0],U[3],U[2],U[1]];n=n.map(v=>-v)}
+  const l=Math.hypot(...n)||1;n=n.map(v=>v/l);const G=g(k),o=G.p.length/3;V.forEach((v,i)=>{G.p.push(...v);G.n.push(...n);G.u.push(...U[i])});G.i.push(o,o+1,o+2,o,o+2,o+3)}
+ // planar uv in the face's own basis (u along the horizontal edge, v up the face), tile in metres
+ function QT(k,V,ctr,tile){const e1=V[1].map((v,i)=>v-V[0][i]),e2=V[3].map((v,i)=>v-V[0][i]);let n=[e1[1]*e2[2]-e1[2]*e2[1],e1[2]*e2[0]-e1[0]*e2[2],e1[0]*e2[1]-e1[1]*e2[0]];
+  let t=[n[2],0,-n[0]];const lt=Math.hypot(...t);t=lt<1e-6?[1,0,0]:t.map(v=>v/lt);const ln=Math.hypot(...n)||1;n=n.map(v=>v/ln);let s=[n[1]*t[2]-n[2]*t[1],n[2]*t[0]-n[0]*t[2],n[0]*t[1]-n[1]*t[0]];if(s[1]<0||(Math.abs(s[1])<1e-6&&s[2]<0))s=s.map(v=>-v);
+  Q(k,V,V.map(p=>[(p[0]*t[0]+p[1]*t[1]+p[2]*t[2])/tile,(p[0]*s[0]+p[1]*s[1]+p[2]*s[2])/tile]),ctr)}
+ const XF_=px=>29-(px-28)/PXM, XB=px=>(px-28)/PXM-29, Y=py=>(GY-py)/PXM, U=px=>px/IW, Vv=py=>1-py/IH;
+ const ZF=-8,ZB=8,ZP=8.8,cen=[0,4,0];
+ // sections across the facade (front-image px): wing | middle | central pavilion | middle | wing
+ const SEC=[[28,392,470],[392,806,400],[806,1356,300],[1356,1764,400],[1764,2148,470]];
+ SEC.forEach(([p0,p1,top],si)=>{const H=Y(top),z0=si===2?-ZP:ZF,z1=si===2?ZP:ZB;
+  Q('f',[[XF_(p0),0,z0],[XF_(p1),0,z0],[XF_(p1),H,z0],[XF_(p0),H,z0]],[[U(p0),Vv(GY)],[U(p1),Vv(GY)],[U(p1),Vv(top)],[U(p0),Vv(top)]],cen);
+  Q('b',[[XB(p0),0,z1],[XB(p1),0,z1],[XB(p1),H,z1],[XB(p0),H,z1]],[[U(p0),Vv(GY)],[U(p1),Vv(GY)],[U(p1),Vv(top)],[U(p0),Vv(top)]],cen)});
+ // wing end walls from the side elevation (wall spans px 708..1450, ground 710)
+ {const H=Y(470),sp=(H/(710-368)),top=710-H/sp;for(const sx of[1,-1]){const x=29*sx,zA=sx>0?ZB:ZF,zB=-zA;
+   Q('s',[[x,0,zA],[x,0,zB],[x,H,zB],[x,H,zA]],[[708/IW,1-710/IH],[1450/IW,1-710/IH],[1450/IW,1-top/IH],[708/IW,1-top/IH]],cen)}}
+ // brick walls exposed where sections change height, and the pavilion's projection
+ for(const[xm,xp]of[[XF_(392),XF_(806)],[XF_(1764),XF_(1356)]]){QT('br',[[xm,Y(470),ZF],[xm,Y(470),ZB],[xm,Y(400),ZB],[xm,Y(400),ZF]],[0,4,0],.9);
+  QT('br',[[xp,Y(400),-ZP],[xp,Y(400),ZP],[xp,Y(300),ZP],[xp,Y(300),-ZP]],[0,4,0],.9);
+  for(const zz of[[-ZP,ZF],[ZB,ZP]])QT('br',[[xp,0,zz[0]],[xp,0,zz[1]],[xp,Y(400),zz[1]],[xp,Y(400),zz[0]]],[0,4,0],.9)}
+ // roofs (slate): hipped wings, the big hipped middle roof, the pavilion's gable roof
+ function hipR(x0,x1,z0,z1,y0,y1,i0,i1){const zc=(z0+z1)/2,c=[(x0+x1)/2,y0-1,zc],a=[x0,y0,z0],b=[x1,y0,z0],cc=[x1,y0,z1],d=[x0,y0,z1],r0=[x0+i0,y1,zc],r1=[x1-i1,y1,zc];
+  QT('rf',[a,b,r1,r0],c,2.4);QT('rf',[cc,d,r0,r1],c,2.4);QT('rf',[d,a,r0,r0],c,2.4);QT('rf',[b,cc,r1,r1],c,2.4)}
+ const ov=.35;hipR(XF_(392),XF_(28)+ov,ZF-ov,ZB+ov,Y(470),Y(406),.2,3.3);hipR(XF_(2148)-ov,XF_(1764),ZF-ov,ZB+ov,Y(470),Y(406),3.3,.2);
+ hipR(XF_(1764),XF_(392),ZF-ov,ZB+ov,Y(400),Y(222),5.2,5.2);
+ {const y0=Y(300),y1=Y(190),x0=XF_(1356)-.2,x1=XF_(806)+.2,z0=-ZP-.3,z1=ZP+.3,c=[0,y0-1,0];
+  QT('rf',[[x1,y0,z0],[x1,y0,z1],[0,y1,z1],[0,y1,z0]],c,2.4);QT('rf',[[x0,y0,z1],[x0,y0,z0],[0,y1,z0],[0,y1,z1]],c,2.4);
+  // the carved gable itself as a cut-out above the pavilion walls, front and back
+  Q('f',[[XF_(806),y0,-ZP-.02],[XF_(1356),y0,-ZP-.02],[XF_(1356),Y(196),-ZP-.02],[XF_(806),Y(196),-ZP-.02]],[[U(806),Vv(300)],[U(1356),Vv(300)],[U(1356),Vv(196)],[U(806),Vv(196)]],[0,y0,0]);
+  Q('b',[[XB(806),y0,ZP+.02],[XB(1356),y0,ZP+.02],[XB(1356),Y(196),ZP+.02],[XB(806),Y(196),ZP+.02]],[[U(806),Vv(300)],[U(1356),Vv(300)],[U(1356),Vv(196)],[U(806),Vv(196)]],[0,y0,0])}
+ // clock tower: clock stage textured from the close-up on all four sides (131 px/m), copper cap and spire as geometry
+ {const w=400/131,hs=440/131,y0=Y(11)-770/131,y1=y0+hs,d=w/2;
+  for(const[nx,nz]of[[0,-1],[0,1],[1,0],[-1,0]]){const cx=nx*d,cz=nz*d,tx2=-nz,tz2=nx;
+   Q('t',[[cx-tx2*d,y0,cz-tz2*d],[cx+tx2*d,y0,cz+tz2*d],[cx+tx2*d,y1,cz+tz2*d],[cx-tx2*d,y1,cz-tz2*d]],[[nz<0||nx>0?0:1,0],[nz<0||nx>0?1:0,0],[nz<0||nx>0?1:0,1],[nz<0||nx>0?0:1,1]],[0,y0+1,0])}
+  const cu2=hi?new THREE.MeshStandardMaterial({color:0x6f9c86,roughness:.5,metalness:.45}):new THREE.MeshLambertMaterial({color:0x6f9c86});
+  const capG=new THREE.CylinderGeometry(.35,w*.78,1.3,4,1,true);capG.rotateY(Math.PI/4);const cap2=new THREE.Mesh(capG,cu2);cap2.position.set(OX,y1+.65,OZ);
+  const eave=new THREE.Mesh(new THREE.BoxGeometry(w*1.12,.22,w*1.12),cu2);eave.position.set(OX,y1+.05,OZ);
+  const ball=new THREE.Mesh(new THREE.SphereGeometry(.32,12,8),cu2);ball.position.set(OX,y1+1.5,OZ);
+  const sp=new THREE.Mesh(new THREE.CylinderGeometry(.03,.12,Y(11)-(y1+1.5),8),cu2);sp.position.set(OX,(Y(11)+y1+1.5)/2,OZ);
+  [cap2,eave,ball,sp].forEach(o=>{o.castShadow=true;S.add(o)})}
+ // verandas: copper-sheet canopies on cast-iron columns, front (plaza) and back (platforms)
+ const COLS=[56,208,414,620,827,913,1264,1347,1553,1760,1961,2117],cyl=new THREE.CylinderGeometry(.1,.12,1,10),cap=new THREE.BoxGeometry(.5,.25,.5),bra=new THREE.BoxGeometry(.08,.08,1.3),IR=[];
+ for(const sz of[-1,1]){const zw=sz*8,zo=sz*12.25,ya=Y(552),yb=Y(582),x0=-29.6,x1=29.6;
+  QT('cu',[[x0,ya,zw],[x1,ya,zw],[x1,yb,zo],[x0,yb,zo]],[0,0,zw],2);QT('un',[[x0,ya-.12,zw],[x1,ya-.12,zw],[x1,yb-.12,zo],[x0,yb-.12,zo]],[0,99,zw],2);
+  QT('cu',[[x0,yb-.28,zo],[x1,yb-.28,zo],[x1,yb,zo],[x0,yb,zo]],[0,yb,zw],2);
+  for(const px of COLS){const x=(sz<0?XF_(px):XB(px)),z=zo-sz*.3;IR.push([x+OX,z+OZ,yb]);col(x+OX-.2,x+OX+.2,z+OZ-.2,z+OZ+.2,0,4)}}
+ col(-29.2+OX,29.2+OX,-8.9+OZ,8.9+OZ,0,20);
+ box(-29.8+OX,29.8+OX,0,.16,-12.6+OZ,-8+OZ,C(0xbdb6a8),'plain');box(-29.8+OX,29.8+OX,0,.16,8+OZ,12.6+OZ,C(0xbdb6a8),'plain');
+ for(const k in GG){const G=GG[k],geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(G.p,3));geo.setAttribute('normal',new THREE.Float32BufferAttribute(G.n,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(G.u,2));geo.setIndex(G.i);
+  const m=new THREE.Mesh(geo,M[k]);m.castShadow=k!=='un';m.receiveShadow=true;S.add(m)}
+ const im=(geo,mat,f)=>{const m=new THREE.InstancedMesh(geo,mat,IR.length);IR.forEach((p,i)=>{f(p,i,m)});m.castShadow=true;S.add(m)};
+ im(cyl,M.ir,(p,i,m)=>{M4.compose(V.set(p[0],p[2]/2,p[1]),Q4.identity(),SC.set(1,p[2],1));m.setMatrixAt(i,M4)});
+ im(cap,M.ir,(p,i,m)=>{M4.compose(V.set(p[0],p[2]-.1,p[1]),Q4.identity(),SC.set(1,1,1));m.setMatrixAt(i,M4)});
+ im(bra,M.ir,(p,i,m)=>{M4.compose(V.set(p[0],p[2]-.45,p[1]+(p[1]>0?-.5:.5)),Q4.setFromAxisAngle(XA,(p[1]>0?1:-1)*.55),SC.set(1,1,1));m.setMatrixAt(i,M4)})}
 beginXF({tx:10,tz:7.5,ox:0,oz:0,c:1,s:0,k:1});
-const BRK=WHITE,STN=C(0xf1ece0),ROOF=C(0x3a4047),MOSS=C(0x7f7c56),DK=C(0x24303a);
-function bands(x0,x1,z0,z1,ys){ys.forEach(y=>box(x0-.16,x1+.16,y,y+.36,z0-.16,z1+.16,STN,'plain'))}
-function oblock(x0,x1,z0,z1,h,ys){box(x0-.2,x1+.2,0,1,z0-.2,z1+.2,C(0xb9b3a7),'plain');box(x0,x1,1,h,z0,z1,BRK,{s:'brick',t:'plain'});bands(x0,x1,z0,z1,ys.concat([h-.5]));col(x0-.2,x1+.2,z0-.2,z1+.2)}
-// arched window on a z-facing wall (face 'nz' at wall z, or 'pz')
-function owin(x,z,y0,h,w,face){const s=face==='nz'?-1:1,zf=z+s*.05,zr=z+s*.09,r=w/2,yc=y0+h-r,ctr=[x,y0,z-s*2];
- quadOut('plain',[[x-r,y0,zf],[x+r,y0,zf],[x+r,yc,zf],[x-r,yc,zf]],ctr,[0,0,1,1],DK);
- for(let i=0;i<8;i++){const a0=Math.PI*i/8,a1=Math.PI*(i+1)/8,p0=[x+Math.cos(a0)*r,yc+Math.sin(a0)*r,zf],p1=[x+Math.cos(a1)*r,yc+Math.sin(a1)*r,zf];quadOut('plain',[[x,yc,zf],p0,p1,p1],ctr,[0,0,1,1],DK);
-  const R2=r+.32,q0=[x+Math.cos(a0)*R2,yc+Math.sin(a0)*R2,zr],q1=[x+Math.cos(a1)*R2,yc+Math.sin(a1)*R2,zr],o0=[p0[0],p0[1],zr],o1=[p1[0],p1[1],zr];quadOut('plain',[o0,q0,q1,o1],ctr,[0,0,1,1],STN)}
- box(x-r-.2,x+r+.2,y0-.25,y0,Math.min(z,z+s*.3),Math.max(z,z+s*.3),STN,'plain');box(x-.06,x+.06,y0,yc,Math.min(zf,zf+s*.04),Math.max(zf,zf+s*.04),STN,'plain')}
-oblock(-17,-3,-15,0,12,[3.2,5.6,8.4]);oblock(-46,-17,-13,0,8,[4.4]);oblock(-3,26,-13,0,8,[4.4]);oblock(-51,-44,-14,1,9.5,[4.4,7.2]);oblock(24,31,-14,1,9.5,[4.4,7.2]);
-// central Dutch gable
-{const sh=new THREE.Shape();sh.moveTo(-7,0);sh.lineTo(-7,1.2);sh.quadraticCurveTo(-7,3.2,-4.5,3.6);sh.lineTo(-3,3.6);sh.lineTo(-3,5.4);sh.lineTo(3,5.4);sh.lineTo(3,3.6);sh.lineTo(4.5,3.6);sh.quadraticCurveTo(7,3.2,7,1.2);sh.lineTo(7,0);
- const bt=T.brick.clone();bt.needsUpdate=true;bt.repeat.set(1/1.5,1/1.5);const g=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:.8,bevelEnabled:false}),new THREE.MeshLambertMaterial({map:bt}));g.position.set(-10,11.6,-15);g.castShadow=true;S.add(g);
- const w=new THREE.Mesh(new THREE.ExtrudeGeometry(sh,{depth:.6,bevelEnabled:false}),new THREE.MeshLambertMaterial({color:0xf1ece0}));w.scale.set(1.04,1.05,1);w.position.set(-10,11.5,-14.95);S.add(w)}
-// tower + cupola
-box(-12.5,-7.5,12,24,-12,-7,BRK,{s:'brick',t:'plain'});bands(-12.5,-7.5,-12,-7,[15,18.2,23.4]);
-for(const[x,z]of[[-12.7,-12.2],[-8.1,-12.2],[-12.7,-7.6],[-8.1,-7.6]])box(x,x+.8,12,24,z,z+.8,STN,'plain');
-hip(-17.6,-2.4,-15.6,.6,12,18.6,ROOF);hip(-46.6,-16.4,-13.6,.6,8,15.6,ROOF);hip(-3.6,26.6,-13.6,.6,8,15.6,ROOF);hip(-51.6,-43.4,-14.6,1.6,9.5,16.5,ROOF);hip(23.4,31.6,-14.6,1.6,9.5,16.5,ROOF);
-{const cu=new THREE.Mesh(new THREE.CylinderGeometry(2,2.1,2.4,8),new THREE.MeshLambertMaterial({color:0xf1ece0}));cu.position.set(-10,25.2,-9.5);cu.castShadow=true;S.add(cu);
- const cn=new THREE.Mesh(new THREE.ConeGeometry(2.5,3.8,8),new THREE.MeshLambertMaterial({color:0x56756d}));cn.position.set(-10,28.3,-9.5);cn.castShadow=true;S.add(cn);
- const sp=new THREE.Mesh(new THREE.CylinderGeometry(.05,.15,2.8,6),new THREE.MeshLambertMaterial({color:0x2f3a40}));sp.position.set(-10,31.4,-9.5);S.add(sp);
- box(-12.9,-7.1,24,24.5,-12.4,-6.6,STN,'plain');
- const cf=new THREE.CircleGeometry(1.25,32),cm=new THREE.MeshLambertMaterial({color:0xf8f6ef}),hm=new THREE.MeshBasicMaterial({color:0x222222}),rm=new THREE.MeshLambertMaterial({color:0x2b2b2b});
- [[-10,-12.07,Math.PI],[-10,-6.93,0],[-12.57,-9.5,-Math.PI/2],[-7.43,-9.5,Math.PI/2]].forEach(([x,z,r])=>{const g=new THREE.Group();g.position.set(x,20.7,z);g.rotation.y=r;g.add(new THREE.Mesh(new THREE.RingGeometry(1.25,1.45,32),rm));g.add(new THREE.Mesh(cf,cm));const h1=new THREE.Mesh(new THREE.PlaneGeometry(.1,.95),hm);h1.position.set(0,.4,.02);g.add(h1);const h2=new THREE.Mesh(new THREE.PlaneGeometry(.1,.7),hm);h2.rotation.z=1.9;h2.position.set(.3,-.1,.02);g.add(h2);S.add(g)})}
-for(const x of[-38,-31,-24,5,12,19]){box(x-.9,x+.9,9.2,11,-12.2,-10.6,STN,'plain');owin(x,-12.25,9.4,1.4,1,'nz');hip(x-1.1,x+1.1,-12.4,-10.4,11,12.2,ROOF)}
-for(let x=-43;x<-18;x+=3.4){owin(x,-13,1.5,3.1,1.4,'nz');owin(x,-13,5.2,2,1.1,'nz');owin(x,0,1.5,3.1,1.4,'pz')}
-for(let x=-.5;x<25;x+=3.4){owin(x,-13,1.5,3.1,1.4,'nz');owin(x,-13,5.2,2,1.1,'nz');owin(x,0,1.5,3.1,1.4,'pz')}
-for(const x of[-47.5,27.5]){owin(x,-14,1.5,6.2,2,'nz');owin(x,1,1.5,6.2,2,'pz')}
-owin(-10,-15,5.4,6,2.6,'nz');for(const x of[-14.6,-5.4]){owin(x,-15,1.5,3.2,1.4,'nz');owin(x,-15,5.6,4.6,1.4,'nz')}owin(-10,-12,16,1.8,1,'nz');
-textPlane('臺中驛',3.4,.9,'#f1ece0','#3b2a20',-10,4.9,-24.08,Math.PI);
-// front veranda (long canopy along the facade)
-{const z0=-13,z1=-19.4,ya=4.7,yb=3.9;for(const[a,b]of[[-51.5,-15.2],[-4.8,31.5]]){const ctr=[(a+b)/2,0,(z0+z1)/2];quadOut('plain',[[a,ya,z0],[b,ya,z0],[b,yb,z1],[a,yb,z1]],[(a+b)/2,-20,-16],[0,0,1,1],MOSS);box(a,b,yb-.35,yb,z1-.12,z1+.1,C(0xe4ded0),'plain');
-  for(let x=a+.6;x<b;x+=3.6){box(x-.11,x+.11,0,yb,z1+.2,z1+.42,C(0x33413a),'plain');col(x-.2,x+.2,z1+.1,z1+.5,0,4)}}
- box(-52,32,0,.2,z1,z0,C(0xc9c3b8),{s:'plain',t:'plaza'})}
-// central porch
-box(-15.2,-4.8,0,.35,-24,-15,C(0xbfb9ad),'plain');box(-15.2,-4.8,4.6,5.5,-24,-19.4,STN,'plain');box(-15.2,-4.8,5.5,6.3,-24,-23.6,STN,'plain');hip(-15.4,-4.6,-24.2,-19.2,6.3,8.2,ROOF);
-quadOut('plain',[[-12,.35,-15.05],[-8,.35,-15.05],[-8,4,-15.05],[-12,4,-15.05]],[-10,0,-10],[0,0,1,1],C(0x3d2b20));
-{const cylM=new THREE.MeshLambertMaterial({color:0xf1ede2});for(const x of[-14.4,-11.5,-8.5,-5.6]){const m=new THREE.Mesh(new THREE.CylinderGeometry(.3,.36,4.3,12),cylM);m.position.set(x,2.5,-23.4);m.castShadow=true;S.add(m);col(x-.4,x+.4,-23.8,-23,0,5)}}
-
 // ---------- station plaza (站前廣場) ----------
 flat(-75,48,-50,-19.4,.06,'plaza2');
 for(const[x0,x1,z0,z1]of[[-70,-46,-46,-43],[-40,-20,-34,-31.5],[22,44,-46,-43],[0,18,-30,-27.5]])box(x0,x1,0,.25,z0,z1,WHITE,{s:'plain',t:'grass'});
