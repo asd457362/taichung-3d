@@ -593,6 +593,7 @@ const ZB={bollard:[],bench:[],planter:[],pit:[],dock:[],bike:[],island:[],bus:[]
  const inBld=(x,z)=>{const L=BGRID.get(gkey(x,z));return!!L&&L.some(b=>x>b.bb[0]&&x<b.bb[1]&&z>b.bb[2]&&z<b.bb[3]&&inPoly(x,z,b.poly))};
  const inTr=(x,z)=>!!TRANSFER&&inPoly(x,z,TRANSFER);
  const free=(x,z,r=.6)=>curbGap(x,z)>r&&!inBld(x,z);
+ const BLK=[Z.busStation&&Z.busStation.poly,Z.taxiLane&&Z.taxiLane.poly].filter(Boolean),blocked=(x,z)=>BLK.some(P=>inPoly(x,z,P));
  // walk a curb from a snapped point: k-th slot along the road, `off` metres onto the sidewalk (negative = into the road)
  const along=(c,k,gap,off)=>[c.x+c.tx*k*gap+c.nx*off,c.z+c.tz*k*gap+c.nz*off];
  const rowSlots=(c,n,gap)=>{const out=[];for(let k=0;k<n;k++)out.push(k-(n-1)/2);return out.map(k=>k*gap)};
@@ -602,11 +603,11 @@ const ZB={bollard:[],bench:[],planter:[],pit:[],dock:[],bike:[],island:[],bus:[]
  // tactile paving (導盲磚)
  Z.tactile.forEach(pl=>{for(let i=1;i<pl.length;i++){const[a,b]=[pl[i-1],pl[i]],dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz);DASH.push([(a[0]+b[0])/2,(a[1]+b[1])/2,.6,L+.6,Math.atan2(dx,dz),1])}});
  // bollards along the forecourt edge
- Z.bollards.forEach(pl=>{for(let i=1;i<pl.length;i++){const[a,b]=[pl[i-1],pl[i]],L=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.floor(L/Z.bollardGap);for(let k=0;k<=n;k++){const x=a[0]+(b[0]-a[0])*k/n,z=a[1]+(b[1]-a[1])*k/n;if(!inTr(x,z)&&curbGap(x,z)>.3){ZB.bollard.push([x,z]);col(x-.13,x+.13,z-.13,z+.13,0,1)}}}});
- Z.treePits.forEach(([x,z])=>{TREES.push([x,z,1.05]);ZB.pit.push([x,z]);col(x-1.4,x+1.4,z-1.4,z+1.4,0,.5)});
- Z.planters.forEach(([x,z,r])=>{if(!free(x,z))return;ZB.planter.push([x,z,r]);col(x-1.3,x+1.3,z-.7,z+.7,0,.6)});
- Z.benches.forEach(p=>ZB.bench.push(p));
- Z.lamps.forEach(([x,z])=>{LAMPS.push([x,z,0]);col(x-.2,x+.2,z-.2,z+.2,0,8)});
+ Z.bollards.forEach(pl=>{for(let i=1;i<pl.length;i++){const[a,b]=[pl[i-1],pl[i]],L=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.floor(L/Z.bollardGap);for(let k=0;k<=n;k++){const x=a[0]+(b[0]-a[0])*k/n,z=a[1]+(b[1]-a[1])*k/n;if(!inTr(x,z)&&!blocked(x,z)&&curbGap(x,z)>.3){ZB.bollard.push([x,z]);col(x-.13,x+.13,z-.13,z+.13,0,1)}}}});
+ Z.treePits.forEach(([x,z])=>{if(blocked(x,z))return;TREES.push([x,z,1.05]);ZB.pit.push([x,z]);col(x-1.4,x+1.4,z-1.4,z+1.4,0,.5)});
+ Z.planters.forEach(([x,z,r])=>{if(!free(x,z)||blocked(x,z))return;ZB.planter.push([x,z,r]);col(x-1.3,x+1.3,z-.7,z+.7,0,.6)});
+ Z.benches.forEach(p=>{if(!blocked(p[0],p[1]))ZB.bench.push(p)});
+ Z.lamps.forEach(([x,z])=>{if(blocked(x,z))return;LAMPS.push([x,z,0]);col(x-.2,x+.2,z-.2,z+.2,0,8)});
  // signs: multi-line canvas panels that light up at night (TXTM)
  const panel=(lines,w,h,bg,fg,big=1)=>{const c=document.createElement('canvas');c.width=Math.min(2048,Math.round(256*w/h*Math.max(1,lines.length/2)));c.height=Math.round(c.width*h/w);const k=c.getContext('2d');k.fillStyle=bg;k.fillRect(0,0,c.width,c.height);k.fillStyle=fg;k.textAlign='center';k.textBaseline='middle';
    const lh=c.height/lines.length;lines.forEach((t,i)=>{let fs=lh*(i===0?.62*big:.5);k.font=`bold ${fs}px "Noto Sans TC",sans-serif`;while(k.measureText(t).width>c.width*.92&&fs>8){fs*=.92;k.font=`bold ${fs}px "Noto Sans TC",sans-serif`}k.fillText(t,c.width/2,lh*(i+.54))});
@@ -617,7 +618,7 @@ const ZB={bollard:[],bench:[],planter:[],pit:[],dock:[],bike:[],island:[],bus:[]
  const placeGroup=(g,x,z,ry)=>{g.position.set(x,0,z);g.rotation.y=ry;S.add(g)};
  const sidePost=(lines,bg,fg,w,h,top,par,x,z)=>{mesh(new THREE.CylinderGeometry(.05,.05,top),steel,x,top/2,z,par);const p=panel(lines,w,h,bg,fg);p.position.set(x,top-h/2,z+.06);par.add(p);return p};
  // bus stops (Taichung style: steel frame, glass roof and back wall, bench, blue stop sign, route board on the end panel)
- Z.busStops.forEach(s=>{const c=curb(...s.near);if(!c)return;const[x,z]=along(c,0,0,1.7),ry=Math.atan2(-c.nx,-c.nz),g=new THREE.Group();
+ Z.busStops.forEach(s=>{const c=curb(...s.near);if(!c)return;const[x,z]=along(c,0,0,1.4),ry=Math.atan2(-c.nx,-c.nz),g=new THREE.Group();
   mesh(new THREE.BoxGeometry(6.4,.12,2.2),glassM,0,2.72,-.15,g);mesh(new THREE.BoxGeometry(6.6,.16,.12),steel,0,2.68,.95,g);mesh(new THREE.BoxGeometry(6.6,.16,.12),steel,0,2.68,-1.25,g);
   for(const px of[-3.1,3.1]){mesh(new THREE.BoxGeometry(.12,2.7,.12),steel,px,1.35,-1.2,g);mesh(new THREE.BoxGeometry(.1,.1,2.2),steel,px,2.62,-.15,g)}
   mesh(new THREE.BoxGeometry(6.2,2.1,.04),glassM,0,1.25,-1.22,g);mesh(new THREE.BoxGeometry(3.6,.08,.45),new THREE.MeshStandardMaterial({color:0xb7bcc0,metalness:.7,roughness:.3}),-.6,.48,-.9,g);
@@ -625,16 +626,29 @@ const ZB={bollard:[],bench:[],planter:[],pit:[],dock:[],bike:[],island:[],bus:[]
   const rb=panel([s.name,'路線 Routes  '+s.routes.join('・'),'下一班 Next  '+s.routes[0]+' 號  3 分'],1.4,1.9,'#0f3a6e','#ffffff');rb.position.set(3.16,1.45,-.3);rb.rotation.y=Math.PI/2;g.add(rb);
   sidePost(['公車站 BUS',s.name],'#1d5fa8','#ffffff',1.1,.75,3.3,g,-3.9,.5);
   placeGroup(g,x,z,ry);col(x-3.3,x+3.3,z-1.3,z+1.3,0,3)});
- // taxi stand: yellow curb paint, sign, waiting taxis
- Z.taxi.forEach(s=>{const c=curb(...s.near);if(!c)return;const L=s.n*5.8,[mx,mz]=along(c,0,0,.05);DASH.push([mx,mz,.2,L,Math.atan2(c.tx,c.tz),1]);
-  rowSlots(c,s.n,5.8).forEach(o=>{const[x,z]=along({...c,x:c.x+c.tx*o,z:c.z+c.tz*o},0,0,-1.3);PCAR.push([x,z,Math.atan2(c.tx,c.tz),'taxi'])});
-  const g=new THREE.Group();sidePost(['計程車招呼站','TAXI'],'#f5c518','#111111',.9,.7,2.9,g,0,0);const[x,z]=along(c,-s.n*2.9,1,.8);placeGroup(g,x,z,Math.atan2(-c.nx,-c.nz))});
+ // 臺中轉運中心南站 + taxi lane (OSM): asphalt bus and taxi lanes, raised island platforms with canopies, benches, letter signs, buses at the bays, queued taxis
+ if(Z.taxiLane){const T2=Z.taxiLane;fillPoly(T2.poly,.064,'asph');T2.queue.forEach(([x,z,ry])=>PCAR.push([x,z,ry,'taxi']));
+  const g=new THREE.Group();sidePost(['計程車排班','TAXI'],'#f5c518','#111111',.9,.7,2.9,g,0,0);placeGroup(g,T2.sign[0],T2.sign[1],0)}
+ if(Z.busStation){const BS=Z.busStation;fillPoly(BS.poly,.064,'asph');const roofM=new THREE.MeshStandardMaterial({color:0xe8eaec,metalness:.3,roughness:.5,side:THREE.DoubleSide}),wood=new THREE.MeshStandardMaterial({color:0x9c6b3f,roughness:.8});
+  BS.platforms.forEach(pf=>{const P=pf.poly;fillPoly(P,.2,'plaza2');wallQuads(P,0,.2,'plain',C(0xb9b5ad),()=>[0,0,1,1]);
+   // long axis from the polygon's longest edge
+   let L=0,ax=0,az=0,ex=0,ez=0;for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l>L){L=l;ax=a[0];az=a[1];ex=(b[0]-a[0])/l;ez=(b[1]-a[1])/l}}
+   const[cx,cz]=cen(P),ry=Math.atan2(ex,ez),wd=Math.min(...P.map(q=>Math.abs((q[0]-cx)*-ez+(q[1]-cz)*ex)))*2||3;
+   // yellow safety lines along both long edges
+   const nx=-ez,nz=ex,yl=C(0xf2c230);for(const sd of[-1,1]){const o=sd*(wd/2-.3),h=L/2-1.2,P0=[cx+nx*(o-.08)-ex*h,.205,cz+nz*(o-.08)-ez*h],P1=[cx+nx*(o-.08)+ex*h,.205,cz+nz*(o-.08)+ez*h],P2=[cx+nx*(o+.08)+ex*h,.205,cz+nz*(o+.08)+ez*h],P3=[cx+nx*(o+.08)-ex*h,.205,cz+nz*(o+.08)-ez*h];quad('plain',P0,P1,P2,P3,[0,0,1,1],yl)}
+   const g=new THREE.Group(),cl=L-4;mesh(new THREE.BoxGeometry(Math.max(2.4,wd+.8),.14,cl),roofM,0,3.1,0,g);for(let t=-cl/2+2;t<=cl/2-2;t+=7){mesh(new THREE.BoxGeometry(.16,3.1,.16),steel,0,1.55,t,g);if(t+3.5<cl/2){mesh(new THREE.BoxGeometry(.44,.07,1.8),wood,0,.46,t+3.5,g);mesh(new THREE.BoxGeometry(.06,.4,1.8),wood,-.2,.7,t+3.5,g);mesh(new THREE.BoxGeometry(.4,.44,.06),steel,0,.22,t+2.75,g);mesh(new THREE.BoxGeometry(.4,.44,.06),steel,0,.22,t+4.25,g)}}
+   const sg=panel([pf.ref+' 月台',BS.name,(pf.routes||[]).join('・')],1.3,1.3,'#0b5d3b','#ffffff');sg.position.set(0,2.2,-cl/2-.4);g.add(sg);
+   g.position.set(cx,.2,cz);g.rotation.y=ry;S.add(g);
+   pf.axis={cx,cz,ex,ez,ry,wd,L}});
+  // buses: in the lane between the first two platforms, docked on the first platform's south side
+  const A=BS.platforms[0].axis,B2=BS.platforms[1]&&BS.platforms[1].axis;if(A&&B2){const sg=Math.sign((B2.cx-A.cx)*-A.ez+(B2.cz-A.cz)*A.ex)||1,off=(A.wd/2+1.7)*sg;for(let k=0;k<(BS.buses||0);k++){const t=(k-(BS.buses-1)/2)*15;ZB.bus.push([A.cx+A.ex*t-A.ez*off,A.cz+A.ez*t+A.ex*off,A.ry+(zr()<.5?0:Math.PI)])}}}
  // YouBike 2.0 docks: a row of posts along the curb, ~70% occupied, kiosk sign at the end
- Z.youbike.forEach(s=>{const c=curb(...s.near);if(!c)return;const ry=Math.atan2(-c.nx,-c.nz);rowSlots(c,s.n,.8).forEach(o=>{const[x,z]=along(c,0,0,2.9);const px=x+c.tx*o,pz=z+c.tz*o;if(!free(px,pz,.8))return;ZB.dock.push([px,pz,ry]);if(zr()<.7)ZB.bike.push([px-c.nx*.75,pz-c.nz*.75,ry+Math.PI])});
-  const g=new THREE.Group();sidePost(['YouBike 2.0',s.name],'#f39c12','#ffffff',1.2,.7,2.4,g,0,0);const[x,z]=along(c,0,0,2.4);placeGroup(g,x+c.tx*(s.n*.4+.8),z+c.tz*(s.n*.4+.8),ry)});
- // scooter parking: white bay lines on the sidewalk edge and parked scooters in ~80% of the bays
- Z.scooterLots.forEach(s=>{const c=curb(...s.near);if(!c)return;rowSlots(c,s.n,.9).forEach((o,k)=>{const[x,z]=along(c,0,0,1.1);const px=x+c.tx*o,pz=z+c.tz*o;if(!free(px,pz,.4))return;
-   DASH.push([px+c.tx*.45,pz+c.tz*.45,.06,1.9,Math.atan2(c.nx,c.nz),0]);if(zr()<.8)PARK.push([px,pz,Math.atan2(c.nx,c.nz)])})});
+ Z.youbike.forEach(s=>{const pt=s.at||s.near,c=curb(...pt);if(!c)return;const ry=Math.atan2(-c.nx,-c.nz),[x,z]=s.at?(c.e<2.2?[pt[0]+c.nx*(2.2-c.e),pt[1]+c.nz*(2.2-c.e)]:[pt[0],pt[1]]):along(c,0,0,2.9);rowSlots(c,s.n,.8).forEach(o=>{const px=x+c.tx*o,pz=z+c.tz*o;if(inBld(px,pz)||curbGap(px,pz)<.8)return;ZB.dock.push([px,pz,ry]);if(zr()<.7)ZB.bike.push([px-c.nx*.75,pz-c.nz*.75,ry+Math.PI])});
+  const g=new THREE.Group();sidePost(['YouBike 2.0',s.name],'#f39c12','#ffffff',1.2,.7,2.4,g,0,0);placeGroup(g,x+c.tx*(s.n*.4+.8),z+c.tz*(s.n*.4+.8),ry)});
+ // motorcycle parks (OSM): rows of 0.9 m bays along the lot's longest edge, white bay lines, ~80% occupied
+ (Z.scooterParks||[]).forEach(lot=>{const P=lot.poly;let L=0,ex=1,ez=0;for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l>L){L=l;ex=(b[0]-a[0])/l;ez=(b[1]-a[1])/l}}
+  const nx=-ez,nz=ex,us=P.map(q=>q[0]*ex+q[1]*ez),vs=P.map(q=>q[0]*nx+q[1]*nz),u0=Math.min(...us),u1=Math.max(...us),v0=Math.min(...vs),v1=Math.max(...vs),ry=Math.atan2(nx,nz);
+  for(let v=v0+1.3;v<v1-1;v+=4.6)for(const row of[0,1])for(let u=u0+.6;u<u1-.5;u+=.9){const vv=v+row*2.1,x=u*ex+vv*nx,z=u*ez+vv*nz;if(!inPoly(x,z,P)||inBld(x,z))continue;DASH.push([x+ex*.45,z+ez*.45,.06,1.9,ry,0]);if(zr()<.8)PARK.push([x,z,ry+(row?Math.PI:0)])}});
  // wayfinding totems (double sided)
  Z.totems.forEach(t=>{const[x,z,ry]=t.at,g=new THREE.Group();mesh(new THREE.BoxGeometry(.9,2.6,.24),new THREE.MeshStandardMaterial({color:0x1b4f8f,roughness:.6}),0,1.3,0,g);
   for(const sd of[-1,1]){const p=panel(t.lines,.8,1.5,'#1b4f8f','#ffffff');p.position.set(0,1.65,sd*.125);g.add(p)}placeGroup(g,x,z,ry);col(x-.5,x+.5,z-.2,z+.2,0,2.6)});
