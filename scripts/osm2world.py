@@ -78,6 +78,10 @@ for e in els:
             lv = t.get('building:levels')
             try: lv = int(float(lv))
             except Exception: lv = None
+            hgt = None
+            try: hgt = round(float(str(t.get('height', '')).replace('m', '').strip()), 1)
+            except Exception: hgt = None
+            if hgt is not None and lv is None: lv = max(1, round(hgt / 3.2))
             kind = 'house'
             cx = sum(p[0] for p in g) / len(g); cz = sum(p[1] for p in g) / len(g)
             if '倉庫' in n or '20號倉庫' in n: kind = 'warehouse'
@@ -88,11 +92,8 @@ for e in els:
             if lv is None:
                 if kind == 'warehouse': lv = 1
                 elif kind == 'mall': lv = 6
-                elif A < 120: lv = random.choice([2, 3, 3, 4, 4, 5])
-                elif A < 500: lv = random.choice([3, 3, 4, 4, 5, 6])
-                elif A < 2000: lv = random.choice([3, 4, 5, 6, 7])
-                else: lv = random.choice([4, 5, 6, 8])
-            W['buildings'].append({'p': g, 'lv': lv, 'k': kind, 'n': n})
+                else: lv = random.randint(3, 12)
+            W['buildings'].append({'p': g, 'lv': lv, 'k': kind, 'n': n, **({'h': hgt} if hgt else {})})
         continue
     if 'highway' in t and e['type'] == 'way' and t['highway'] in WIDTH:
         g = polys[0]
