@@ -151,7 +151,7 @@ WORLD.parks.forEach(p=>{fillPoly(p,.1,'grass');const a=Math.abs(pArea(p)),n=Math
 // water
 const waterM=new THREE.MeshPhongMaterial({color:0x3f7f86,shininess:90,specular:0x99bbcc});
 {const W=G;const tmp={};WORLD.waterways.forEach(w=>{if(w.c)return;ribbon(w.p,w.w,.04,'water');ribbon(w.p,1.2,.25,'plain',C(0x9a958a),w.w/2+.6);ribbon(w.p,1.2,.25,'plain',C(0x9a958a),-w.w/2-.6);ribbon(w.p,w.w+5,.02,'grass',WHITE)});
- WORLD.water.forEach(p=>{fillPoly(p,.18,'water');ribbon([...p,p[0]],1,.22,'plain',C(0xcfc8b8))})}
+ WORLD.water.forEach(p=>{if(inPoly(600,200,p))return;fillPoly(p,.18,'water');ribbon([...p,p[0]],1,.22,'plain',C(0xcfc8b8))})}
 // roads: real widths, junction-aware markings, raised curbs, medians (分隔島), crosswalks, scooter boxes
 const RD=[],MAJOR=new Set(['primary','trunk','secondary','tertiary']);
 WORLD.roads.forEach(r=>{if(r.t==='footway'||r.t==='path'||r.t==='cycleway'){ribbon(r.p,r.w,ROADY[r.t],'side');return}
@@ -965,6 +965,75 @@ beginXF(fitXF(WORLD.landmarks['帝國製糖廠臺中營業所'],[60,226],52,19,f
   bx(48.2,49.4,0,2.6,207.2,207.8,ST2);const p=new THREE.Mesh(new THREE.PlaneGeometry(1.1,2.4),new THREE.MeshLambertMaterial({map:tx}));p.position.set(48.8,1.35,207.18);p.rotation.y=Math.PI;G.add(p);col(48.2,49.4,207.2,207.8,0,3)}
  {const tm=new THREE.MeshLambertMaterial({color:0x2f5a34});for(const x of[51.2,68.8]){bx(x-.9,x+.9,0,.6,209.4,211.2,ST);const c=new THREE.Mesh(new THREE.ConeGeometry(1.5,4.2,12),tm);c.position.set(x,2.7,210.3);c.castShadow=true;G.add(c);const s2=new THREE.Mesh(new THREE.SphereGeometry(1.35,12,8),tm);s2.position.set(x,1.6,210.3);G.add(s2);col(x-.9,x+.9,209.4,211.2,0,4)}}}
 endXF();
+// ---------- 湧泉公園・星泉湖 (臺糖湖濱生態園區): grey-green spring-fed lake (~3 ha) with aquatic-plant islands, the 滿月指環 ring walk out on the water,
+// boardwalks with railings, 1 km lakeside path, rolling lawns and willows, the rust-steel 文明之基 lookout tower toward LaLaport (refs/park_photos.png, refs/park_gpt_lake.png)
+const LAKEP=(()=>{const WL=WORLD.water.find(p=>inPoly(600,200,p)),PP=[[462,298],[463,204],[466,191],[490,119],[506,99],[534,85],[566,72],[593,66],[634,83],[735,125],[739,134],[726,185],[713,226],[695,282],[680,320],[657,382],[628,376],[600,362],[548,338],[518,336],[482,340],[462,320]];// park area inside the street-side paving band (OSM)if(!WL||!PP)return null;
+ const hsh=(i,j,s)=>{const v=Math.sin(i*127.1+j*311.7+s*74.7)*43758.5453;return v-Math.floor(v)},vn=(x,y,s)=>{const i=Math.floor(x),j=Math.floor(y),fx=x-i,fy=y-j,u=fx*fx*(3-2*fx),w=fy*fy*(3-2*fy);return (hsh(i,j,s)*(1-u)+hsh(i+1,j,s)*u)*(1-w)+(hsh(i,j+1,s)*(1-u)+hsh(i+1,j+1,s)*u)*w};
+ const segD=(x,z,P)=>{let d=1e9;for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length],ex=b[0]-a[0],ez=b[1]-a[1],l2=ex*ex+ez*ez||1;let t=((x-a[0])*ex+(z-a[1])*ez)/l2;t=Math.max(0,Math.min(1,t));d=Math.min(d,Math.hypot(a[0]+ex*t-x,a[1]+ez*t-z))}return d};
+ const SUG=WORLD.landmarks['帝國製糖廠臺中營業所'],sugD=(x,z)=>inPoly(x,z,SUG)?0:segD(x,z,SUG);
+ // closed polygon offset (positive = outward from the lake)
+ const area=WL.reduce((s,p,i)=>{const q=WL[(i+1)%WL.length];return s+p[0]*q[1]-q[0]*p[1]},0)/2,sg=area>0?-1:1;
+ const offP=(P,d)=>P.map((p,i)=>{const a=P[(i-1+P.length)%P.length],b=P[(i+1)%P.length];let nx=-(b[1]-a[1]),nz=b[0]-a[0];const l=Math.hypot(nx,nz)||1;return[p[0]+nx/l*d*sg,p[1]+nz/l*d*sg]});
+ // features on the water
+ const RC=[575,168],RR=16,BR=[[575,RC[1]-RR],[575,104]];// 滿月指環 ring + bridge to the north shore
+ const BW=(()=>{let i0=0,bd=1e9;WL.forEach((p,i)=>{const d=Math.hypot(p[0]-501,p[1]-268);if(d<bd){bd=d;i0=i}});const out=[];for(let k=0;k<6;k++)out.push(WL[(i0+k)%WL.length]);return offP(out.length?out:[],-1.6)})();// boardwalk along the south-west shore, 1.6 m out over the water
+ const onRing=(x,z)=>{const r=Math.hypot(x-RC[0],z-RC[1]);return r>RR-1.3&&r<RR+1.3},onBridge=(x,z)=>Math.abs(x-575)<1.2&&z<BR[0][1]+.5&&z>BR[1][1]-2,polyD=(x,z,P)=>{let d=1e9;for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i],ex=b[0]-a[0],ez=b[1]-a[1],l2=ex*ex+ez*ez||1;let t=Math.max(0,Math.min(1,((x-a[0])*ex+(z-a[1])*ez)/l2));d=Math.min(d,Math.hypot(a[0]+ex*t-x,a[1]+ez*t-z))}return d};
+ const DECK=.6,mound=(x,z)=>.95*(vn(x/38,z/38,3)*.7+vn(x/15,z/15,5)*.3);
+ const ht=(x,z,dl,db,ds)=>{const k=Math.min(1,Math.max(0,(dl-9)/10))*Math.min(1,Math.max(0,(db-5)/10))*Math.min(1,Math.max(0,(ds-12)/8));return .12+k*mound(x,z)};
+ const isGrass=(x,z,dl,db,ds)=>inPoly(x,z,PP)&&!inPoly(x,z,WL)&&ds>12&&((dl<4.3)||(dl>7.7&&db>5));
+ // terrain: lawns with gentle mounds (also used for walking)
+ {const xs=PP.map(p=>p[0]),zs=PP.map(p=>p[1]),x0=Math.min(...xs),x1=Math.max(...xs),z0=Math.min(...zs),z1=Math.max(...zs),S2=2.5,nx=Math.ceil((x1-x0)/S2),nz=Math.ceil((z1-z0)/S2),V=[];
+  for(let j=0;j<=nz;j++)for(let i=0;i<=nx;i++){const x=x0+i*S2,z=z0+j*S2,dl=inPoly(x,z,WL)?0:segD(x,z,WL),db=inPoly(x,z,PP)?segD(x,z,PP):0,ds=sugD(x,z);V.push({x,z,ok:isGrass(x,z,dl,db,ds),y:ht(x,z,dl,db,ds)})}
+  const at=(i,j)=>V[j*(nx+1)+i];for(let j=0;j<nz;j++)for(let i=0;i<nx;i++){const a=at(i,j),b=at(i+1,j),c=at(i+1,j+1),d=at(i,j+1);for(const t of[[a,b,c],[a,c,d]])if(t.every(v=>v.ok)){triW('grass',[t[0].x,t[0].y,t[0].z],[t[1].x,t[1].y,t[1].z],[t[2].x,t[2].y,t[2].z],WHITE)}}}
+ // lake: water surface, stone bank, the 1 km path, gabion steps, stones
+ {const wT=ctex(256,256,(k)=>{k.fillStyle='#657d70';k.fillRect(0,0,256,256);for(let i=0;i<220;i++){k.fillStyle=`rgba(${hsh(i,1,7)>.5?'174,198,205':'68,91,81'},${.12+hsh(i,2,7)*.18})`;k.fillRect(hsh(i,3,7)*256,hsh(i,4,7)*256,10+hsh(i,5,7)*40,1.5)}});wT.repeat.set(1/24,1/24);
+  const sh=new THREE.Shape(WL.map(p=>new THREE.Vector2(p[0],-p[1]))),g=new THREE.ShapeGeometry(sh);g.rotateX(-Math.PI/2);const wm=new THREE.MeshPhongMaterial({map:wT,color:0xffffff,shininess:90,specular:0x6f8a8f});const w=new THREE.Mesh(g,wm);w.position.y=.05;w.receiveShadow=true;S.add(w);
+  for(let i=0;i<WL.length;i++){const a=WL[i],b=WL[(i+1)%WL.length];quadOut('plain',[[a[0],-.6,a[1]],[b[0],-.6,b[1]],[b[0],.12,b[1]],[a[0],.12,a[1]]],[(a[0]+b[0])/2+(RC[0]-a[0])*.01,0,(a[1]+b[1])/2+(RC[1]-a[1])*.01],[0,0,1,1],C(0x858780))}
+  const PR=offP(WL,6);ribbon([...PR,PR[0]],3,.14,'plain',C(0xa6a5a0));ribbon([...PR,PR[0]],.18,.16,'plain',C(0x8d8b84),1.6);ribbon([...PR,PR[0]],.18,.16,'plain',C(0x8d8b84),-1.6);
+  // shore stones on the stretches without boardwalk
+  const st=new THREE.DodecahedronGeometry(.45,0),sm=new THREE.MeshLambertMaterial({color:0x858780}),SP=[];for(let i=0;i<WL.length;i++){const a=WL[i],b=WL[(i+1)%WL.length],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(i%3===1)continue;for(let s=0;s<L;s+=1.1){const t=s/L;SP.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,.5+hsh(i,s,9)*.6])}}
+  const im=new THREE.InstancedMesh(st,sm,SP.length),M4=new THREE.Matrix4(),Qq=new THREE.Quaternion(),E=new THREE.Euler();SP.forEach(([x,z,s],i)=>{M4.compose(new THREE.Vector3(x,-.05,z),Qq.setFromEuler(E.set(s*3,s*7,s*5)),new THREE.Vector3(s*1.4,s*.8,s*1.2));im.setMatrixAt(i,M4)});im.receiveShadow=true;S.add(im)}
+ // aquatic-plant islands (水竹芋・水金英 beds) with reeds
+ {const gm=new THREE.MeshLambertMaterial({color:0x4d793b}),rm=new THREE.MeshLambertMaterial({color:0x6f9a4a}),isl=[],reeds=[];
+  for(let n=0,t=0;n<26&&t<400;t++){const x=480+hsh(t,1,13)*230,z=105+hsh(t,2,13)*200,r=3+hsh(t,3,13)*6;if(!inPoly(x,z,WL)||segD(x,z,WL)<r+2||Math.hypot(x-RC[0],z-RC[1])<RR+r+3||Math.abs(x-575)<r+3&&z<RC[1]||polyD(x,z,BW)<r+3)continue;isl.push([x,z,r]);n++}
+  for(const[x,z,r]of isl){const pts=[];for(let i=0;i<14;i++){const a=i/14*Math.PI*2,rr=r*(.7+hsh(x,i,17)*.5);pts.push(new THREE.Vector2(x+Math.cos(a)*rr,-(z+Math.sin(a)*rr*.8)))}const g=new THREE.ShapeGeometry(new THREE.Shape(pts));g.rotateX(-Math.PI/2);const m=new THREE.Mesh(g,gm);m.position.y=.08;S.add(m);
+   for(let k=0;k<r*5;k++){const a=hsh(k,x,19)*6.3,d=Math.sqrt(hsh(k,z,19))*r*.75;reeds.push([x+Math.cos(a)*d,z+Math.sin(a)*d*.8,.6+hsh(k,r,19)*.9])}}
+  const rg=new THREE.ConeGeometry(.22,1,5),im=new THREE.InstancedMesh(rg,rm,reeds.length),M4=new THREE.Matrix4(),Qq=new THREE.Quaternion();reeds.forEach(([x,z,h],i)=>{M4.compose(new THREE.Vector3(x,.06+h/2,z),Qq,new THREE.Vector3(1,h,1));im.setMatrixAt(i,M4)});S.add(im)}
+ // 滿月指環: horizontal ring walk on slim piers with dark railings and a few tall black posts; straight timber bridge to the north shore
+ {const wood=ctex(128,128,(k)=>{k.fillStyle='#8d7965';k.fillRect(0,0,128,128);for(let y=0;y<128;y+=16){k.fillStyle='#6f5e4d';k.fillRect(0,y,128,2);k.fillStyle='rgba(255,255,255,.06)';k.fillRect(0,y+5,128,3)}}),WM=new THREE.MeshLambertMaterial({map:wood,side:THREE.DoubleSide}),RM=new THREE.MeshLambertMaterial({color:0x4a4d4b});
+  const ring=new THREE.Mesh(new THREE.RingGeometry(RR-1.25,RR+1.25,72,1),WM);ring.rotation.x=-Math.PI/2;ring.position.set(RC[0],DECK,RC[1]);ring.receiveShadow=true;S.add(ring);
+  for(const r of[RR-1.25,RR+1.25]){const t=new THREE.Mesh(new THREE.TorusGeometry(r,.05,4,96),RM);t.rotation.x=Math.PI/2;t.position.set(RC[0],DECK+1.1,RC[1]);S.add(t);const e=new THREE.Mesh(new THREE.CylinderGeometry(r,r,.35,72,1,true),new THREE.MeshLambertMaterial({color:0x6f5e4d,side:THREE.DoubleSide}));e.position.set(RC[0],DECK-.17,RC[1]);S.add(e)}
+  const posts=[];for(let i=0;i<48;i++){const a=i/48*Math.PI*2;for(const r of[RR-1.2,RR+1.2])posts.push([RC[0]+Math.cos(a)*r,RC[1]+Math.sin(a)*r,1.1])}for(let i=0;i<16;i++){const a=i/16*Math.PI*2;posts.push([RC[0]+Math.cos(a)*RR,RC[1]+Math.sin(a)*RR,-DECK-.15])}
+  const pg=new THREE.CylinderGeometry(.04,.04,1,5),pim=new THREE.InstancedMesh(pg,RM,posts.length),M4=new THREE.Matrix4(),Qq=new THREE.Quaternion();posts.forEach(([x,z,h],i)=>{M4.compose(new THREE.Vector3(x,h>0?DECK+h/2:DECK/2-.1,z),Qq,new THREE.Vector3(h>0?1:6,Math.abs(h),h>0?1:6));pim.setMatrixAt(i,M4)});S.add(pim);
+  // bridge to the north shore + the dark "gate" frame on the walk (as in the photos)
+  const L=BR[0][1]-BR[1][1],bg=new THREE.Mesh(new THREE.BoxGeometry(2.4,.25,L),WM);bg.position.set(575,DECK-.12,(BR[0][1]+BR[1][1])/2);S.add(bg);for(const s of[-1,1]){const rl=new THREE.Mesh(new THREE.BoxGeometry(.06,.06,L),RM);rl.position.set(575+s*1.15,DECK+1.1,(BR[0][1]+BR[1][1])/2);S.add(rl);for(let z=BR[1][1];z<BR[0][1];z+=2){const p=new THREE.Mesh(pg,RM);p.scale.y=1.1;p.position.set(575+s*1.15,DECK+.55,z);S.add(p)}}
+  const fm=new THREE.MeshLambertMaterial({color:0x3a3c3c});for(const[dx,w2,h]of[[-1.3,.3,4.2],[1.3,.3,4.2]]){const b2=new THREE.Mesh(new THREE.BoxGeometry(w2,h,.5),fm);b2.position.set(575+dx,DECK+h/2,BR[0][1]-6);S.add(b2)}const tb=new THREE.Mesh(new THREE.BoxGeometry(3,.35,.5),fm);tb.position.set(575,DECK+4.2,BR[0][1]-6);S.add(tb);
+  // south-west boardwalk over the water's edge
+  for(let i=1;i<BW.length;i++){const a=BW[i-1],b=BW[i],L2=Math.hypot(b[0]-a[0],b[1]-a[1]),m=new THREE.Mesh(new THREE.BoxGeometry(2.6,.22,L2+.3),WM);m.position.set((a[0]+b[0])/2,DECK-.11,(a[1]+b[1])/2);m.rotation.y=Math.atan2(b[0]-a[0],b[1]-a[1]);S.add(m);
+   const nx2=-(b[1]-a[1])/L2*sg,nz2=(b[0]-a[0])/L2*sg;for(let s=0;s<=L2;s+=1.8){const x=a[0]+(b[0]-a[0])*s/L2-nx2*1.2,z=a[1]+(b[1]-a[1])*s/L2-nz2*1.2,p=new THREE.Mesh(pg,RM);p.scale.y=1.1;p.position.set(x,DECK+.55,z);S.add(p)}
+   const rl=new THREE.Mesh(new THREE.BoxGeometry(.06,.06,L2),RM);rl.position.set((a[0]+b[0])/2-nx2*1.2,DECK+1.1,(a[1]+b[1])/2-nz2*1.2);rl.rotation.y=m.rotation.y;S.add(rl)}}
+ // 文明之基 lookout: faceted tower of rust perforated panels around an open steel stair, 14 m, lightning rod
+ {const TX=604,TZ=307,pf=ctex(128,256,(k)=>{k.fillStyle='#826b53';k.fillRect(0,0,128,256);k.fillStyle='rgba(0,0,0,1)';for(let y=6;y<256;y+=10)for(let x=6+(y/10%2)*5;x<128;x+=10){k.beginPath();k.arc(x,y,2.6,0,6.3);k.fill()}k.globalCompositeOperation='destination-out';k.fillRect(30,40,68,50);k.fillRect(30,150,68,50)}),PM=new THREE.MeshLambertMaterial({map:pf,alphaTest:.5,side:THREE.DoubleSide,transparent:true});
+  const tw=new THREE.Mesh(new THREE.CylinderGeometry(2.1,2.9,14,6,4,true),PM);tw.position.set(TX,7,TZ);tw.castShadow=true;S.add(tw);const sm=new THREE.MeshLambertMaterial({color:0x444744});
+  for(let i=0;i<40;i++){const a=i*.55,y=.3+i*.33,st=new THREE.Mesh(new THREE.BoxGeometry(1.2,.08,.5),sm);st.position.set(TX+Math.cos(a)*1.1,y,TZ+Math.sin(a)*1.1);st.rotation.y=-a;S.add(st)}
+  const core=new THREE.Mesh(new THREE.CylinderGeometry(.15,.15,14,8),sm);core.position.set(TX,7,TZ);S.add(core);for(const y of[4.6,9.2,13.6]){const pl=new THREE.Mesh(new THREE.CylinderGeometry(2.3,2.3,.15,6),sm);pl.position.set(TX,y,TZ);S.add(pl)}
+  const rod=new THREE.Mesh(new THREE.CylinderGeometry(.03,.05,4,6),sm);rod.position.set(TX,16,TZ);S.add(rod);col(TX-2.6,TX+2.6,TZ-2.6,TZ+2.6,0,14);
+  for(let i=0;i<7;i++){const a=i/7*6.3,x=TX+Math.cos(a)*7,z=TZ+Math.sin(a)*6,c=new THREE.Mesh(new THREE.ConeGeometry(1.1,7+hsh(i,1,23)*3,7),new THREE.MeshLambertMaterial({color:0x71894d}));c.position.set(x,4,z);c.castShadow=true;S.add(c);col(x-.3,x+.3,z-.3,z+.3,0,3)}}
+ // weeping willows round the shore, broadleaf trees on the lawns, lamps and benches on the path
+ {const wl=ctex(64,128,(k)=>{k.clearRect(0,0,64,128);for(let i=0;i<46;i++){const x=hsh(i,1,29)*64,l=50+hsh(i,2,29)*78;k.strokeStyle=['#688c43','#7fa152','#56773a'][i%3];k.lineWidth=2;k.beginPath();k.moveTo(x,0);k.lineTo(x+(hsh(i,3,29)-.5)*6,l);k.stroke()}}),WM2=new THREE.MeshLambertMaterial({map:wl,alphaTest:.4,side:THREE.DoubleSide});
+  const cg=new THREE.CylinderGeometry(1.6,3.2,4.5,10,1,true),tg=new THREE.CylinderGeometry(.18,.26,4,6),capg=new THREE.SphereGeometry(1.8,8,6,0,6.3,0,1.4),tm=new THREE.MeshLambertMaterial({color:0x5a4a3a}),cm=new THREE.MeshLambertMaterial({color:0x688c43}),W2=[];
+  const PR=offP(WL,3.2);for(let i=0;i<PR.length;i++){const a=PR[i],b=PR[(i+1)%PR.length],L=Math.hypot(b[0]-a[0],b[1]-a[1]);for(let s=4;s<L;s+=17){const x=a[0]+(b[0]-a[0])*s/L,z=a[1]+(b[1]-a[1])*s/L;if(sugD(x,z)<8||polyD(x,z,BW)<4||Math.abs(x-575)<4&&z<115)continue;W2.push([x,z])}}
+  const mk=(geo,mat,f)=>{const im=new THREE.InstancedMesh(geo,mat,W2.length),M4=new THREE.Matrix4(),Qq=new THREE.Quaternion();W2.forEach((p,i)=>{f(M4,p,Qq);im.setMatrixAt(i,M4)});im.castShadow=true;S.add(im)};
+  mk(tg,tm,(M,[x,z],Q)=>M.compose(new THREE.Vector3(x,2,z),Q,new THREE.Vector3(1,1,1)));mk(cg,WM2,(M,[x,z],Q)=>M.compose(new THREE.Vector3(x,3.6,z),Q,new THREE.Vector3(1,1,1)));mk(capg,cm,(M,[x,z],Q)=>M.compose(new THREE.Vector3(x,5.2,z),Q,new THREE.Vector3(1,.6,1)));
+  W2.forEach(([x,z])=>col(x-.3,x+.3,z-.3,z+.3,0,3));
+  for(let t=0;t<220;t++){const x=470+hsh(t,5,31)*270,z=70+hsh(t,6,31)*300,dl=inPoly(x,z,WL)?0:segD(x,z,WL);if(!inPoly(x,z,PP)||dl<12||segD(x,z,PP)<18||sugD(x,z)<16)continue;TREES.push([x,z,.8+hsh(t,7,31)*.5])}
+  const PR2=offP(WL,6);for(let i=0;i<PR2.length;i++){const a=PR2[i],b=PR2[(i+1)%PR2.length],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<12)continue;const nx=-(b[1]-a[1])/L*sg,nz=(b[0]-a[0])/L*sg,x=(a[0]+b[0])/2,z=(a[1]+b[1])/2;LAMPS.push([x+nx*2,z+nz*2,Math.atan2(-nx,-nz)]);
+   if(i%2){const bx2=x+nx*2.1+(b[0]-a[0])/L*4,bz2=z+nz*2.1+(b[1]-a[1])/L*4;box(bx2-.25,bx2+.25,.45,.52,bz2-.25,bz2+.25,C(0x8d7965),'plain');const m=new THREE.Mesh(new THREE.BoxGeometry(1.8,.08,.5),new THREE.MeshLambertMaterial({color:0x8d7965}));m.position.set(bx2,.47,bz2);m.rotation.y=Math.atan2(b[0]-a[0],b[1]-a[1])+Math.PI/2;S.add(m);col(bx2-.6,bx2+.6,bz2-.6,bz2+.6,0,.6)}}}
+ // sugarcane patch by the west entrance (甘蔗田 landscape)
+ {const cs=[],x0=482,z0=286;for(let i=0;i<180;i++)cs.push([x0+hsh(i,1,37)*14,z0+hsh(i,2,37)*7,2.2+hsh(i,3,37)*1]);const g=new THREE.CylinderGeometry(.03,.04,1,4),m=new THREE.MeshLambertMaterial({color:0x8fae5a}),im=new THREE.InstancedMesh(g,m,cs.length),M4=new THREE.Matrix4(),Qq=new THREE.Quaternion();cs.forEach(([x,z,h],i)=>{M4.compose(new THREE.Vector3(x,h/2+.12,z),Qq,new THREE.Vector3(1,h,1));im.setMatrixAt(i,M4)});S.add(im);
+  textPlane('甘蔗田 Sugarcane',3,.5,'#6b4f2a','#f3e6c8',x0+7,1.1,z0-.6,Math.PI)}
+ // walking: decks on the water, lawn mounds; wading elsewhere in the lake
+ return{WL,PP,RC,RR,ground:(x,z)=>{if(x<450||x>760||z<55||z>395)return null;if(onRing(x,z)||onBridge(x,z)||polyD(x,z,BW)<1.3)return DECK;if(inPoly(x,z,WL))return -.35;if(!inPoly(x,z,PP))return null;const dl=segD(x,z,WL),db=segD(x,z,PP),ds=sugD(x,z);return isGrass(x,z,dl,db,ds)?ht(x,z,dl,db,ds):null}}})();
 // 樂成宮 旱溪媽祖廟 (1753)
 beginXF(fitXF(WORLD.landmarks['樂成宮'],[440,361],56,78,true));
 {const RED=C(0xa3261f),STONE=C(0xb9b1a1),TILE=C(0xc46a2c),GRN=C(0x2f7a4f),GOLD=C(0xd9a520);
@@ -1374,7 +1443,7 @@ const POIS=[];{
   poi('大魯閣新時代 / iFG 遠雄台中店','台中人熟悉的「新時代」購物中心，就在車站後站，2026 年改由遠雄經營。',[ifg[0],15,ifg[1]],[-60,40,-60],60),
   poi('帝國製糖廠台中營業所','1935 年落成，原是帝國製糖株式會社的營業所，現在是歷史建築。外牆是國防色面磚加米色洗石子基座，屋頂是五脊四披，車寄上有幾何形飾帶。',[sug[0],5,sug[1]],[-30,18,-40],30)
  );
- if(pond)POIS.push(poi('湧泉公園','糖廠前的生態公園，中間是一大片湧泉池，可以環湖散步、看魚賞鳥。',[pond[0],0,pond[1]],[50,26,-40],25));
+ if(pond)POIS.push(poi('湧泉公園・星泉湖','糖廠旁的湧泉生態湖，約 3 公頃的灰綠色湖面上有水生植物島，可以環湖一公里散步、走上木棧道和湖中的「滿月指環」。',[590,1,190],[-60,30,-70],60));
  if(lala)POIS.push(poi('LaLaport 台中','2023 年開幕的三井購物中心：北館綠色像素立面取自湧泉公園，南館橘色像素立面呼應建國市場紅磚，兩館以雙層空橋相連。',[555,14,505],[110,45,-40],95));
  HZP.forEach(a=>POIS.push(poi(...a)));POIS.push(poi('精武車站','2018 年啟用的高架車站，在東區南京東路與富貴路口。兩座側式月台夾著雙線軌道，列車從臺中車站往東出發，沿高架橋向東北轉彎後在這裡停靠。',[ELINE.JC[0],16,ELINE.JC[1]],[-95,42,55],40));
  POIS.push(poi('樂成宮（旱溪媽祖）','清乾隆 18 年（1753）創建的旱溪媽祖廟，以「遶境十八庄」和月老聞名。',[tem[0],7,tem[1]],[25,14,-38],28));
@@ -1412,6 +1481,7 @@ function groundAt(x,z,cy){let best=-1e9;for(const w of WALK){const[t,o]=fLoc(w,x
  for(const s of STAIRS)if(x>s.x0&&x<s.x1&&z>s.z0&&z<s.z1){let t=s.ax==='z'?(z-s.z0)/(s.z1-s.z0):(x-s.x0)/(s.x1-s.x0);if(s.rev)t=1-t;const h=(s.y0||0)+t*(s.y1-(s.y0||0));if(Math.abs(h-cy)<1.6)return h}
  if(cy>11.5&&x<340){if(PLAT.some(r=>inR(r,x,z)))return 15.3;return 14.65}
  if(cy>4&&L2R.some(r=>inR(r,x,z))&&!L2H.some(r=>inR(r,x,z)))return L2;
+ if(LAKEP&&cy<3){const g=LAKEP.ground(x,z);if(g!==null)return g}
  return 0}
 function collide(y){const r=.35;for(const c of OCOL){if(y+1.6<c.y0||y+.3>c.y1)continue;const[t,o]=fLoc(c,pos.x,pos.z);if(t<c.t0-r||t>c.t1+r||o<c.o0-r||o>c.o1+r)continue;
   const nt=Math.max(c.t0,Math.min(t,c.t1)),no=Math.max(c.o0,Math.min(o,c.o1));let dt=t-nt,dd=o-no,d=Math.hypot(dt,dd),T=t,O=o;
