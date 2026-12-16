@@ -209,7 +209,7 @@ function wallQuads(p,y0,y1,g,col,uvf){const[cx,cz]=cen(p);for(let i=0;i<p.length
 function edgeOut(p,i){const[cx,cz]=cen(p),a=p[i],b=p[(i+1)%p.length],L=Math.hypot(b[0]-a[0],b[1]-a[1]);let nx=-(b[1]-a[1])/L,nz=(b[0]-a[0])/L;const mx=(a[0]+b[0])/2,mz=(a[1]+b[1])/2;if((mx-cx)*nx+(mz-cz)*nz<0){nx=-nx;nz=-nz}return{a,b,L,nx,nz,mx,mz,ry:Math.atan2(nx,nz)}}
 const longest=p=>{let bi=0,bl=0;for(let i=0;i<p.length;i++){const L=Math.hypot(p[(i+1)%p.length][0]-p[i][0],p[(i+1)%p.length][1]-p[i][1]);if(L>bl){bl=L;bi=i}}return bi};
 const MALLSIGN={};
-WORLD.buildings.forEach(b=>{let p=b.p;const[cx,cz]=cen(p);if(inHand(cx,cz)||b.n==='精武火車站')return;const A=Math.abs(pArea(p));
+WORLD.buildings.forEach(b=>{let p=b.p;const[cx,cz]=cen(p);if(inHand(cx,cz)||b.n==='精武火車站'||b.n==='舊臺中後站')return;const A=Math.abs(pArea(p));
  let H=3.6+(b.lv-1)*3.3;const col0=C(pick(BPAL)).offsetHSL(0,0,(rnd()-.5)*.05),roofC=C(0x9b9893),sty=b.lv>=8?pick([1,3,3,1,2,3]):pick([0,0,2,1,0,2,3]),ftint=col0.clone().lerp(WHITE,.6),fuv=(L,v0,v1)=>[sty*100,v0,sty*100+L/12,v1];
  if(b.k==='warehouse'){H=6.5;wallQuads(p,0,H,'wall',C(0xd8cfbf),L=>[0,0,L/2,H/2]);fillPoly(p,H,'plain',C(0x5f5a55))}
  else if(b.k==='mall'){H=Math.max(18,b.lv*4.2);wallQuads(p,0,6,'shop',WHITE,L=>[0,0,L/16,1]);wallQuads(p,6,H,'office',C(b.n?0xe4d8c4:0xf2f0eb),L=>[0,6/3.6,L/4,H/3.6]);fillPoly(p,H,'plain',C(0xb0b3b6));const i=longest(p);(MALLSIGN[b.n||'lala']=MALLSIGN[b.n||'lala']||[]).push({e:edgeOut(p,i),H,A})}
@@ -349,9 +349,9 @@ let NSCON=null;const SKYB=[105.2,111.6],SKYZ=46.4,NSF=93.5,FASC=7.5,L2=8;// L2: 
 // NSF: ground-floor glass line, set back so 臺中轉運中心南站 platforms C/D fit under the roof; FASC: underside of the front fascia (bus clearance)
 const SDX=52.5,SDZ=-85,_st0=STRUT.length;beginXF({tx:SDX,tz:SDZ,ox:0,oz:0,c:1,s:0,k:1});
 const WH=C(0xf4f4f2),CON=C(0xcfc9bc),RUST=C(0x7a4631);
-box(-560,280,12.5,14.5,100,158,CON,{s:'wall',t:'plain'});for(const z of[100,157.4])box(-560,280,14.5,15.8,z,z+.6,CON,'plain');// east of local x 280 the deck follows the real line (東段高架)
-for(let x=-550;x<280;x+=25){if(x>30&&x<165)continue;for(const z of[103,155]){box(x-1,x+1,0,12.5,z-1,z+1,CON,'plain');col(x-1,x+1,z-1,z+1,0,12.5)}}
-[105,121.8,138.1,154.5].forEach(z=>track(z,-560,280,14.5));
+box(-67,280,12.5,14.5,100,158,CON,{s:'wall',t:'plain'});for(const z of[100,157.4])box(-67,280,14.5,15.8,z,z+.6,CON,'plain');// east of local x 280 the deck follows the real line (東段高架)
+for(let x=-50;x<280;x+=25){if(x>30&&x<165)continue;for(const z of[103,155]){box(x-1,x+1,0,12.5,z-1,z+1,CON,'plain');col(x-1,x+1,z-1,z+1,0,12.5)}}
+[105,121.8,138.1,154.5].forEach(z=>track(z,-67,280,14.5));
 for(const[z0,z1]of[[109.5,117.5],[126.5,134.5],[141,149.5]]){box(-67,272,14.5,15.3,z0,z1,WHITE,{s:'plain',t:'plaza'});for(const z of[z0+.3,z1-.6])box(-67,272,15.3,15.31,z,z+.3,C(0xf2c230),'plain');
  const zc=(z0+z1)/2;for(let x=-60;x<272;x+=30){if(x>40&&x<155)continue;STRUT.push([[x,15.3,zc],[x,18,zc],.35]);for(const[dx,dz]of[[-4,-5],[4,-5],[-4,5],[4,5]])STRUT.push([[x,18,zc],[x+dx,20.5,zc+dz],.16]);col(x-.5,x+.5,zc-.5,zc+.5,15,22)}
  for(let x=-60;x<260;x+=55)box(x,x+1.6,15.3,17.6,zc-.3,zc+.3,C(0x2f3c48),'plain')}
@@ -575,11 +575,16 @@ const ELINE=(()=>{const R0=WORLD.rails[0].p,R1=WORLD.rails[1].p,XE=332,CONC=C(0x
  const dir=(a,b)=>{const L=Math.hypot(b[0]-a[0],b[1]-a[1]);return[(b[0]-a[0])/L,(b[1]-a[1])/L]};
  const r0=clip(R0),r1=clip(R1);
  // track centrelines (world x,z): station straight → S-curve → mainline
- const T1=[[-650,36.8],[XE,36.8],...herm([XE,36.8],[1,0],r0[0],dir(r0[0],r0[1])),...r0],T2=[[-650,53.1],[XE,53.1],...herm([XE,53.1],[1,0],r1[0],dir(r1[0],r1[1])),...r1];
+ // west of the platforms (world x −14.5) the four tracks converge onto the two real mainlines (OSM rails 4 north / 5 south), clear of the 20號倉庫 row
+ const XW=-14.5,R4=WORLD.rails[4].p.filter(p=>p[0]>-1400&&p[0]<=-149),R5=WORLD.rails[5].p.filter(p=>p[0]>-1400&&p[0]<=-102).reverse();
+ const W1=[...R4,...herm(R4[R4.length-1],dir(R4[R4.length-2],R4[R4.length-1]),[XW,36.8],[1,0],16),[XW,36.8]],W2=[...R5,...herm(R5[R5.length-1],dir(R5[R5.length-2],R5[R5.length-1]),[XW,53.1],[1,0],12),[XW,53.1]];
+ const zOn=(P,x)=>{for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i];if((a[0]-x)*(b[0]-x)<=0&&a[0]!==b[0])return a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0])}return null},mrg=(P,x)=>{const z=zOn(P,x),z2=zOn(P,x+1);return[[x,z],dir([x,z],[x+1,z2])]};
+ const W0=(()=>{const[m,d]=mrg(W1,-110);return[m,...herm(m,d,[XW,20],[1,0],12),[XW,20]]})(),W3=(()=>{const[m,d]=mrg(W2,-96);return[m,...herm(m,d,[XW,69.5],[1,0],12),[XW,69.5]]})();
+ const T1=[...W1,[XE,36.8],...herm([XE,36.8],[1,0],r0[0],dir(r0[0],r0[1])),...r0],T2=[...W2,[XE,53.1],...herm([XE,53.1],[1,0],r1[0],dir(r1[0],r1[1])),...r1];
  const cum=P=>{const c=[0];for(let i=1;i<P.length;i++)c.push(c[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]));return c};
  const at=(P,c,s)=>{let i=1;while(i<P.length-1&&c[i]<s)i++;const a=P[i-1],b=P[i],seg=c[i]-c[i-1]||1,t=(s-c[i-1])/seg,dx=(b[0]-a[0])/seg,dz=(b[1]-a[1])/seg;return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,dx,dz]};
  // outer station tracks merge into the mainlines
- const c1=cum(T1),c2=cum(T2),s1=c1[1]+60,s2=c2[1]+60,m1=at(T1,c1,s1),m2=at(T2,c2,s2);
+ const c1=cum(T1),c2=cum(T2),s1=c1[W1.length]+60,s2=c2[W2.length]+60,m1=at(T1,c1,s1),m2=at(T2,c2,s2);
  const T0=[[-650,20],[XE,20],...herm([XE,20],[1,0],[m1[0],m1[1]],[m1[2],m1[3]],10)],T3=[[-650,69.5],[XE,69.5],...herm([XE,69.5],[1,0],[m2[0],m2[1]],[m2[2],m2[3]],10)];
  // ribbon helper: offset a polyline by d (left of travel direction = +normal)
  const norms=P=>P.map((p,i)=>{const a=P[Math.max(0,i-1)],b=P[Math.min(P.length-1,i+1)],L=Math.hypot(b[0]-a[0],b[1]-a[1])||1;return[-(b[1]-a[1])/L,(b[0]-a[0])/L]});
@@ -603,11 +608,18 @@ const ELINE=(()=>{const R0=WORLD.rails[0].p,R1=WORLD.rails[1].p,XE=332,CONC=C(0x
   // piers every ~24 m (two under the wide transition / station)
   for(let i=1;i<DK.length;i+=3){const p=DK[i],h=HW[i],offs=h>9?[-(h-3.5),h-3.5]:[0];if(Math.hypot(p[0]-JC[0],p[1]-JC[1])<102)continue;// 精武 has its own hammerhead piers
   for(const o of offs){const x=p[0]+N[i][0]*o,z=p[1]+N[i][1]*o;box(x-1.1,x+1.1,0,12.5,z-1.1,z+1.1,CONC,'plain');col(x-1.2,x+1.2,z-1.2,z+1.2,0,12.5)}}}
- [T0.slice(1),T1.slice(1),T2.slice(1),T3.slice(1)].forEach(ptrack);
+ [T0.slice(1),T1.slice(W1.length),T2.slice(W2.length),T3.slice(1)].forEach(ptrack);
+ // west deck: spans the outermost tracks at each x, piers under it; beyond x −560 the generic OSM viaduct continues
+ const deckZ=x=>{const zs=[W0,W1,W2,W3].map(P=>zOn(P,x)).filter(z=>z!==null),pad=x>-40?3.2+1.8*(x+40)/25.5:3.2;return zs.length?[Math.min(...zs)-pad,Math.max(...zs)+pad]:null};
+ {let prev=null;for(let x=XW;x>=-566;x-=3){const d=deckZ(x);if(!d)continue;if(prev){const[x0,a]=prev,b=d,q=(xx,z,y)=>[xx,y,z];
+   quadOut('plain',[q(x0,a[0],14.5),q(x,b[0],14.5),q(x,b[1],14.5),q(x0,a[1],14.5)],[x,10,(b[0]+b[1])/2],[0,0,1,1],CONC);quadOut('plain',[q(x0,a[0],12.5),q(x,b[0],12.5),q(x,b[1],12.5),q(x0,a[1],12.5)],[x,20,(b[0]+b[1])/2],[0,0,1,1],C(0xb9b4a9));
+   for(const k of[0,1]){const sg=k?1:-1;quadOut('wall',[q(x0,a[k],12.5),q(x,b[k],12.5),q(x,b[k],15.8),q(x0,a[k],15.8)],[x,13,(b[0]+b[1])/2],[0,0,1,1],CONC);quadOut('plain',[q(x0,a[k]-sg*.6,14.5),q(x,b[k]-sg*.6,14.5),q(x,b[k]-sg*.6,15.8),q(x0,a[k]-sg*.6,15.8)],[x,15,(b[0]+b[1])/2],[0,0,1,1],CONC);quadOut('plain',[q(x0,a[k],15.8),q(x,b[k],15.8),q(x,b[k]-sg*.6,15.8),q(x0,a[k]-sg*.6,15.8)],[x,10,(b[0]+b[1])/2],[0,0,1,1],CONC)}}prev=[x,d]}
+  for(let x=-40;x>-560;x-=24){const d=deckZ(x);if(!d)continue;const offs=d[1]-d[0]>15?[d[0]+3.5,d[1]-3.5]:[(d[0]+d[1])/2];for(const z of offs){box(x-1.1,x+1.1,0,12.5,z-1.1,z+1.1,CONC,'plain');col(x-1.2,x+1.2,z-1.2,z+1.2,0,12.5)}}}
+ [W0,W1,W2,W3].forEach(P=>ptrack(P.filter(p=>p[0]>-570)));
  // 精武車站 (refs: real photos via ChatGPT search + refs/jingwu_gpt_street.jpg), walkable: 1F stair → 2F concourse (tickets, gates) → stairs → 3F side platforms.
  // Local frame: t along the line (JAX), o across (JN); platform A (o<0) beside the north line (eastbound T1), platform B (o>0) beside the south line (westbound T2).
  const ax=JAX,nx=JN,ry=Math.atan2(-ax[1],ax[0]),P2=(t,o,y)=>[JC[0]+ax[0]*t+nx[0]*o,y,JC[1]+ax[1]*t+nx[1]*o],JF={cx:JC[0],cz:JC[1],ax:ax[0],az:ax[1]};
- const Lp=184.4,W2=11.1,HL=Lp/2+9,PA=[-9.95,-4.56],PB=[4.48,9.95],CY=8.9,CC=12.3,ST=[6,19],SA=[-8.6,-6.2],SB=[6.2,8.6],EH=[-14,2,-3,3];
+ const Lp=184.4,SW2=11.1,HL=Lp/2+9,PA=[-9.95,-4.56],PB=[4.48,9.95],CY=8.9,CC=12.3,ST=[6,19],SA=[-8.6,-6.2],SB=[6.2,8.6],EH=[-14,2,-3,3];
  const g=new THREE.Group();g.position.set(JC[0],0,JC[1]);g.rotation.y=ry;S.add(g);
  const MC={};const mat=(c,o={})=>{const k=c+JSON.stringify(o);return MC[k]||(MC[k]=o.glass?new THREE.MeshStandardMaterial({color:c,transparent:true,opacity:.35,roughness:.1,metalness:.2,depthWrite:false}):new THREE.MeshLambertMaterial({color:c}))};
  const jb=(t0,t1,y0,y1,o0,o1,c,o={})=>{const m=new THREE.Mesh(new THREE.BoxGeometry(t1-t0,y1-y0,o1-o0),mat(c,o));m.position.set((t0+t1)/2,(y0+y1)/2,(o0+o1)/2);m.castShadow=!o.glass;m.receiveShadow=true;g.add(m);return m};
@@ -652,14 +664,14 @@ const ELINE=(()=>{const R0=WORLD.rails[0].p,R1=WORLD.rails[1].p,XE=332,CONC=C(0x
  stairs(EH[0],EH[1],EH[2],EH[3],0,CY,0xa7a9ab);stairs(ST[0],ST[1],SA[0],SA[1],CY,15.3,0xa7a9ab);stairs(ST[0],ST[1],SB[0],SB[1],CY,15.3,0xa7a9ab);
  for(const[h,txt]of[[SA,'1 月台 往 太原・豐原'],[SB,'2 月台 往 臺中・彰化']]){const P=P2(ST[0]-.3,(h[0]+h[1])/2,CY+2.7);textPlane(txt,3.6,.55,'#1d3557','#ffffff',P[0],P[1],P[2],Math.atan2(-ax[0],-ax[1]))}
  // shell: arched section over both platforms, ends run past the platforms and curl upward into a rounded nose
- const shY=(w,t)=>{const u=Math.min(1,Math.max(0,(Math.abs(t)-(HL-11))/11));return 19.6+5.2*(1-w*w)+u*u*3.2},shW=t=>{const u=Math.min(1,Math.max(0,(Math.abs(t)-(HL-11))/11));return W2*(1-.25*u*u)};
+ const shY=(w,t)=>{const u=Math.min(1,Math.max(0,(Math.abs(t)-(HL-11))/11));return 19.6+5.2*(1-w*w)+u*u*3.2},shW=t=>{const u=Math.min(1,Math.max(0,(Math.abs(t)-(HL-11))/11));return SW2*(1-.25*u*u)};
  const skyT=ctex(256,512,(k)=>{k.fillStyle='#7d8389';k.fillRect(0,0,256,512);k.fillStyle='#5f656b';for(let y=0;y<512;y+=64)k.fillRect(0,y,256,10);k.fillStyle='#eef4f8';for(let y=32;y<512;y+=128){k.beginPath();k.arc(128,y,34,0,6.3);k.fill()}});
  surf(28,48,(a,b)=>{const w=a*2-1,t=(b-.5)*2*HL;const P=P2(t,w*shW(t),shY(w,t));return[P[0],P[1],P[2],a,b*Math.round(HL*2/16)]},new THREE.MeshStandardMaterial({color:0xd4d8db,roughness:.5,metalness:.18,side:THREE.DoubleSide}),new THREE.MeshLambertMaterial({map:skyT,side:THREE.BackSide}));
  {const rib=new THREE.MeshLambertMaterial({color:0x4d5359});for(let t=-HL+6;t<=HL-6;t+=4.5){const pts=[];for(let i=0;i<=16;i++){const w=i/8-1;pts.push(new THREE.Vector3(t,shY(w,t)-.35,w*shW(t)))}g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),24,.16,5),rib))}
-  const lv=new THREE.MeshStandardMaterial({color:0xe2e5e7,roughness:.45,metalness:.2});for(const sd of[-1,1])for(let k=0;k<9;k++){const m=new THREE.Mesh(new THREE.BoxGeometry(HL*2-26,.2,.08),lv);m.position.set(0,16.2+k*.44,sd*(W2+.15));m.castShadow=true;g.add(m)}
+  const lv=new THREE.MeshStandardMaterial({color:0xe2e5e7,roughness:.45,metalness:.2});for(const sd of[-1,1])for(let k=0;k<9;k++){const m=new THREE.Mesh(new THREE.BoxGeometry(HL*2-26,.2,.08),lv);m.position.set(0,16.2+k*.44,sd*(SW2+.15));m.castShadow=true;g.add(m)}
   for(const t of[-HL,HL]){const pts=[];for(let i=0;i<=20;i++){const w=i/10-1;pts.push(new THREE.Vector3(t,shY(w,t),w*shW(t)))}const m=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),30,.45,8),new THREE.MeshStandardMaterial({color:0xdfe3e6,roughness:.4,metalness:.5}));m.castShadow=true;g.add(m)}}
  // V-braces on the outer platform edges carrying the shell
- for(const sd of[-1,1])for(let t=-Lp/2+3,k=0;t<Lp/2-3;t+=6,k++){const b=P2(t,sd*10.4,15.3),top=P2(t+(k%2?3:-3),sd*(W2-.2),shY(1,t)-.2);STRUT.push([b,top,.14])}
+ for(const sd of[-1,1])for(let t=-Lp/2+3,k=0;t<Lp/2-3;t+=6,k++){const b=P2(t,sd*10.4,15.3),top=P2(t+(k%2?3:-3),sd*(SW2-.2),shY(1,t)-.2);STRUT.push([b,top,.14])}
  // rust-orange girder band below the platforms (both faces, station length)
  for(const sd of[-1,1]){const o=sd*(13.5+.06);quadOut('plain',[P2(-Lp/2-6,o,11),P2(Lp/2+6,o,11),P2(Lp/2+6,o,14.6),P2(-Lp/2-6,o,14.6)],P2(0,0,13),[0,0,1,1],C(0x9b5a34))}
  // hammerhead piers + signage piers beside the street stair (vertical 精武車站 board, blue-white tiles)
@@ -672,7 +684,65 @@ const ELINE=(()=>{const R0=WORLD.rails[0].p,R1=WORLD.rails[1].p,XE=332,CONC=C(0x
  // pedestrians: concourse, both platforms
  const npcPaths=[[P2(-24,-6,0),P2(2,-9,0),CY],[P2(-20,7,0),P2(24,9,0),CY],[P2(-80,(PA[0]+PA[1])/2,0),P2(80,(PA[0]+PA[1])/2,0),15.3],[P2(-70,(PB[0]+PB[1])/2,0),P2(85,(PB[0]+PB[1])/2,0),15.3]].map(([a,b,y])=>[a[0],a[2],b[0],b[2],y]);
  const stations=[{name:'臺中',stop:{T1:240.5,T2:84.5}},{name:'精武',frame:JF,platforms:[{id:1,o:PA,track:'T1',to:'太原・豐原'},{id:2,o:PB,track:'T2',to:'臺中・彰化'}],walk:[...P2(-24,0,0).filter((v,i)=>i!==1),Math.atan2(-ax[0],-ax[1])]}];
- return{T1,T2,cum,at,JC,stopT:[240.5,84.5],frame:JF,stations,npcPaths}})();
+ return{T1,T2,cum,at,JC,stopT:[240.5,84.5],frame:JF,stations,npcPaths,deckZ}})();
+// ---------- 後站: 20號倉庫群 (臺中驛第二貨物倉庫群, 1917–19)・綠空鐵道・舊臺中後站 (refs/houzhan_gpt_warehouse.png, 臺中市文化資產處 survey via ChatGPT) ----------
+const HZP=[];{const NB=name=>WORLD.buildings.find(b=>b.n===name),bbx=p=>[Math.min(...p.map(q=>q[0])),Math.max(...p.map(q=>q[0])),Math.min(...p.map(q=>q[1])),Math.max(...p.map(q=>q[1]))];
+ // textures: one 4 m brick bay (old red brick, mortar, pilaster, barred high window, whitewash patches), dark grey tiles, steel sliding door, cream plaster for the back station
+ const brickT=ctex(256,256,(k)=>{k.fillStyle='#8f4f3a';k.fillRect(0,0,256,256);for(let y=0;y<256;y+=8){for(let x=(y/8%2)*8-8;x<256;x+=16){const v=(Math.sin(x*12.9+y*7.1)*43758)%1,c=130+Math.abs(v)*40|0;k.fillStyle=`rgb(${c+20},${c*.52|0},${c*.38|0})`;k.fillRect(x+1,y+1,14,6)}}
+   k.fillStyle='rgba(225,220,205,.35)';k.fillRect(60,150,120,70);k.fillRect(30,40,40,60);k.fillStyle='#7a3f2e';k.fillRect(0,0,22,256);k.fillStyle='rgba(0,0,0,.25)';k.fillRect(22,0,4,256);
+   k.fillStyle='#b7b2a6';k.fillRect(88,46,86,8);k.fillRect(88,108,86,8);k.fillStyle='#2b2f33';k.fillRect(94,54,74,54);k.fillStyle='#6d7276';for(let x=100;x<168;x+=10)k.fillRect(x,54,3,54);
+   k.fillStyle='#7c7a74';k.fillRect(0,236,256,20)});
+ const tileT=ctex(128,128,(k)=>{k.fillStyle='#57595a';k.fillRect(0,0,128,128);for(let y=0;y<128;y+=16){k.fillStyle='#3f4142';k.fillRect(0,y,128,3);for(let x=(y/16%2)*10;x<128;x+=20){k.fillStyle='#4a4c4d';k.fillRect(x,y+3,2,13)}}});
+ const doorT=ctex(128,128,(k)=>{k.fillStyle='#8a9096';k.fillRect(0,0,128,128);k.fillStyle='#6f757b';for(let x=4;x<128;x+=12)k.fillRect(x,0,3,128);k.fillStyle='rgba(120,70,40,.35)';k.fillRect(0,90,128,38);k.fillStyle='#55595d';k.fillRect(62,0,4,128)});
+ const plasT=ctex(256,128,(k)=>{k.fillStyle='#ebe3cc';k.fillRect(0,0,256,128);k.fillStyle='#9a978f';k.fillRect(0,108,256,20);k.fillStyle='#868379';for(let y=112;y<128;y+=5)k.fillRect(0,y,256,1);
+   k.fillStyle='#f6f2e4';k.fillRect(70,30,116,64);k.fillStyle='#4a5763';k.fillRect(76,36,50,52);k.fillRect(130,36,50,52);k.fillStyle='#dcd6c2';k.fillRect(126,36,4,52)});
+ const MW=new THREE.MeshLambertMaterial({map:brickT,side:THREE.DoubleSide}),MR=new THREE.MeshLambertMaterial({map:tileT,side:THREE.DoubleSide}),MD=new THREE.MeshLambertMaterial({map:doorT,side:THREE.DoubleSide}),MP=new THREE.MeshLambertMaterial({map:plasT,side:THREE.DoubleSide}),MS=new THREE.MeshLambertMaterial({color:0x8e959b,side:THREE.DoubleSide});
+ const B={},buf=m=>B[m.uuid]||(B[m.uuid]={m,p:[],u:[]});
+ const q4=(m,a,b,c,d,U=1,V=1)=>{const o=buf(m);o.p.push(...a,...b,...c,...a,...c,...d);o.u.push(0,0,U,0,U,V,0,0,U,V,0,V)},tri=(m,a,b,c,U,V)=>{const o=buf(m);o.p.push(...a,...b,...c);o.u.push(0,0,U,0,U/2,V)};
+ // walls of an axis-aligned block: brick bays every 4 m
+ const walls=(m,x0,x1,z0,z1,y0,y1,bay=4)=>{const H=(y1-y0)/bay;for(const[a,b]of[[[x0,z0],[x1,z0]],[[x1,z0],[x1,z1]],[[x1,z1],[x0,z1]],[[x0,z1],[x0,z0]]]){const L=Math.hypot(b[0]-a[0],b[1]-a[1]);q4(m,[a[0],y0,a[1]],[b[0],y0,b[1]],[b[0],y1,b[1]],[a[0],y1,a[1]],L/bay,H)}};
+ // gable roof along x or z with eave overhang; gable ends in the wall material
+ const gable=(x0,x1,z0,z1,h,r,alongX,wm,rm=MR,ov=.6)=>{if(alongX){const zc=(z0+z1)/2;for(const[e,s]of[[z0-ov,-1],[z1+ov,1]]){const L=Math.hypot(r-h+ov*.6,(z1-z0)/2+ov);q4(rm,[x0-ov,h-ov*.6,e],[x1+ov,h-ov*.6,e],[x1+ov,r,zc],[x0-ov,r,zc],(x1-x0)/3,L/3)}for(const x of[x0,x1])tri(wm,[x,h,z0],[x,h,z1],[x,r,zc],(z1-z0)/4,(r-h)/4)}
+  else{const xc=(x0+x1)/2;for(const e of[x0-ov,x1+ov]){const L=Math.hypot(r-h+ov*.6,(x1-x0)/2+ov);q4(rm,[e,h-ov*.6,z0-ov],[e,h-ov*.6,z1+ov],[xc,r,z1+ov],[xc,r,z0-ov],(z1-z0)/3,L/3)}for(const z of[z0,z1])tri(wm,[x0,h,z],[x1,h,z],[xc,r,z],(x1-x0)/4,(r-h)/4)}};
+ // north (track-side) face: steel sliding doors, raised loading platform; collider
+ const fittings=(x0,x1,z0,z1,doorStep=8)=>{for(let x=x0+3;x+3.2<x1-1;x+=doorStep)q4(MD,[x,.9,z0-.04],[x+3.2,.9,z0-.04],[x+3.2,3.6,z0-.04],[x,3.6,z0-.04]);
+  box(x0,x1,0,.9,z0-1.3,z0,C(0xa8a49a),'plain');col(x0,x1,z0-1.3,z1,0,7);for(let x=x0+2;x<x1;x+=12)if(x+1.2<x1){q4(MD,[x,.9,z1+.04],[x+2.4,.9,z1+.04],[x+2.4,3.3,z1+.04],[x,3.3,z1+.04])}};
+ const WHS=[];
+ for(let n=20;n<=27;n++){const b=NB(n+'號倉庫');if(!b)continue;const[x0,x1,z0,z1]=bbx(b.p);
+  if(n===20){// L-shaped: main hall along the track (steel trusses, ~40 m) + a shorter wing to the south-east
+   walls(MW,-106.5,-65,56,73.5,0,4);gable(-106.5,-65,56,73.5,4,8.6,true,MW);fittings(-106.5,-65,56,73.5,7);walls(MW,-77.5,-65,73.5,84.4,0,3.6);gable(-77.5,-65,73.5,84.4,3.6,6.6,false,MW);col(-77.5,-65,73.5,84.4,0,7);WHS.push([-85.75,64.75]);continue}
+  if(n===22){// rebuilt as a two-storey steel shed
+   walls(MS,x0,x1,z0,z1,0,7.6);gable(x0,x1,z0,z1,7.6,9.4,true,MS,MS,.4);fittings(x0,x1,z0,z1,6);continue}
+  const w=z1-z0,h=3.6,r=h+w/2*Math.tan(28*Math.PI/180);walls(MW,x0,x1,z0,z1,0,h);gable(x0,x1,z0,z1,h,r,true,MW);fittings(x0,x1,z0,z1,n===26||n===27?8:6.5);WHS.push([(x0+x1)/2,(z0+z1)/2])}
+ // ornamental signs on the 20 號 hall front
+ textPlane('20號倉庫',3.4,.9,'#3b2b22','#f1e6cf',-92,3.1,55.9,Math.PI);textPlane('Stock 20',2.6,.6,'#1f1f1f','#f4f0e6',-72,3.1,57.2,Math.PI);
+ // 舊臺中後站 (中南驛): single storey, 22.4 × 8.2 m, walls 4.25 m, hipped dark-grey tile roof, front portico toward 復興路; additions to the west and north
+ {const x0=-49.6,x1=-27.4,z0=88,z1=96.2,h=4.25,r=6.05,ov=.7;walls(MP,x0,x1,z0,z1,0,h,5.5);
+  const hz=(z1-z0)/2+ov,zc=(z0+z1)/2,rx0=x0+hz,rx1=x1-hz,E=[[x0-ov,z0-ov],[x1+ov,z0-ov],[x1+ov,z1+ov],[x0-ov,z1+ov]],y=h-.4;
+  q4(MR,[E[0][0],y,E[0][1]],[E[1][0],y,E[1][1]],[rx1,r,zc],[rx0,r,zc],8,2);q4(MR,[E[2][0],y,E[2][1]],[E[3][0],y,E[3][1]],[rx0,r,zc],[rx1,r,zc],8,2);tri(MR,[E[1][0],y,E[1][1]],[E[2][0],y,E[2][1]],[rx1,r,zc],3,2);tri(MR,[E[3][0],y,E[3][1]],[E[0][0],y,E[0][1]],[rx0,r,zc],3,2);
+  col(x0,x1,z0,z1,0,7);
+  // portico: posts + flat canopy, blue name board, entrance
+  box(-46,-31,3.3,3.55,z1,z1+3,C(0xe6dfc9),'plain');for(let x=-45.6;x<=-31;x+=3.6){box(x-.18,x+.18,0,3.3,z1+2.7,z1+3.06,C(0xd8d0b8),'plain');col(x-.2,x+.2,z1+2.7,z1+3.1,0,3.3)}
+  box(-41,-35.5,0,3,z1-.02,z1+.02,C(0x3a3f44),'plain');textPlane('臺中後站',5.2,.9,'#1f4e9c','#ffffff',-38.2,4.0,z1+3.08,0);
+  // additions: west wing and north annex, flat roofs
+  walls(MP,-56.9,-49.6,85,98,0,3.6,5.5);box(-57.2,-49.6,3.6,3.8,84.7,98.3,C(0x8b8c88),'plain');col(-56.9,-49.6,85,98,0,4);
+  walls(MP,-39,-30.2,72.4,88,0,3.4,5.5);box(-39.3,-29.9,3.4,3.6,72.1,88,C(0x8b8c88),'plain');col(-39,-30.2,72.4,88,0,4);
+  // forecourt: paving, bike racks
+  fillPoly([[-58,98.5],[-26,98.5],[-26,108],[-58,108]],.07,'plaza');for(let x=-56;x<-48;x+=.9)box(x,x+.06,0,.8,101,102.6,C(0x6b7075),'plain')}
+ // 綠空鐵道 strip between the viaduct and the warehouse lane: preserved track (ballast, sleepers, rails) half under the deck edge, grass with ornamental grasses, weathering-steel fence, lamps, benches
+ {const P=[];for(let x=-250;x<=-62;x+=4){const d=ELINE.deckZ(x);if(d)P.push([x,d[1]-.8])}
+  ribbon(P,3,.1,'gravel');for(const o of[-.54,.54])ribbon(P,.08,.24,'plain',C(0x8a7a6c),o);
+  for(let i=0;i<P.length-1;i++){const[x,z]=P[i],[x2,z2]=P[i+1];for(let t=0;t<1;t+=.17){const sx=x+(x2-x)*t,sz=z+(z2-z)*t;box(sx-.1,sx+.1,.08,.18,sz-1,sz+1,C(0x5d4f43),'plain')}}
+  const lane=x=>x>-214?51.6:60.2;
+  for(let i=0;i<P.length-1;i++){const[x,z]=P[i],[x2,z2]=P[i+1],a=z+1.6,b=lane(x),a2=z2+1.6,b2=lane(x2);if(b-a>.5&&b2-a2>.5)quadOut('grass',[[x,.09,a],[x2,.09,a2],[x2,.09,b2],[x,.09,b]],[x,-5,a],[0,0,1,1],WHITE)}
+  for(let x=-246;x<-64;x+=7){const d=ELINE.deckZ(x);if(!d)continue;const z=d[1]+1.2,b=lane(x);if(b-z<1)continue;TREES.push([x+1.5,z+(b-z)/2,.35+Math.abs(Math.sin(x))*.15])}
+  for(let x=-240;x<-66;x+=26){const d=ELINE.deckZ(x);if(!d||lane(x)-d[1]<5)continue;LAMPS.push([x,lane(x)-1.2,Math.PI])}
+  for(let x=-236;x<-70;x+=34){const z=lane(x)-.9;box(x-.9,x+.9,.42,.5,z-.25,z+.25,C(0x7b5a3c),'plain');for(const dx of[-.75,.75])box(x+dx-.05,x+dx+.05,0,.42,z-.2,z+.2,C(0x3d3f42),'plain');col(x-.9,x+.9,z-.3,z+.3,0,.6)}
+  // low weathering-steel rail fence along the walk
+  ribbon(P,.06,1,'plain',C(0x8a4b2a),1.7)}
+ HZP.push(['舊臺中後站','2016 年新站啟用前的後站站房：一層樓、四坡灰瓦屋頂的戰後小車站，面向復興路，現在是歷史建築。',[-38,3,92],[25,18,45],26]);
+ HZP.push(['綠空鐵道1908','鐵路高架化後，舊平面鐵道改造的線形公園，保留舊鐵軌與枕木，緊鄰 20 號倉庫群。',[-150,1,50],[-30,14,40],34]);
+ for(const k in B){const o=B[k],g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(o.p,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(o.u,2));g.computeVertexNormals();const m=new THREE.Mesh(g,o.m);m.castShadow=m.receiveShadow=true;S.add(m)}}
 // ---------- 東區 East District: 帝國製糖廠・湧泉公園・LaLaport・iFG遠雄(原新時代)・樂成宮 ----------
 // 帝國製糖廠台中營業所 (1935) + 湧泉公園
 beginXF(fitXF(WORLD.landmarks['帝國製糖廠臺中營業所'],[60,226],52,19,false));
@@ -1099,7 +1169,7 @@ const POIS=[];{
  );
  if(pond)POIS.push(poi('湧泉公園','糖廠前的生態公園，中間是一大片湧泉池，可以環湖散步、看魚賞鳥。',[pond[0],0,pond[1]],[50,26,-40],25));
  if(lala)POIS.push(poi('LaLaport 台中','台中車站後站的大型購物中心。（外觀為示意）',[lala[0],10,lala[1]],[-70,40,-60],70));
- POIS.push(poi('精武車站','2018 年啟用的高架車站，在東區南京東路與富貴路口。兩座側式月台夾著雙線軌道，列車從臺中車站往東出發，沿高架橋向東北轉彎後在這裡停靠。',[ELINE.JC[0],16,ELINE.JC[1]],[-95,42,55],40));
+ HZP.forEach(a=>POIS.push(poi(...a)));POIS.push(poi('精武車站','2018 年啟用的高架車站，在東區南京東路與富貴路口。兩座側式月台夾著雙線軌道，列車從臺中車站往東出發，沿高架橋向東北轉彎後在這裡停靠。',[ELINE.JC[0],16,ELINE.JC[1]],[-95,42,55],40));
  POIS.push(poi('樂成宮（旱溪媽祖）','清乾隆 18 年（1753）創建的旱溪媽祖廟，以「遶境十八庄」和月老聞名。',[tem[0],7,tem[1]],[25,14,-38],28));
 }
 function label(txt,x,y,z){const c=document.createElement('canvas'),k=c.getContext('2d');c.width=512;c.height=112;k.fillStyle='rgba(20,24,28,.85)';k.fillRect(4,4,504,104);k.fillStyle='#fff';k.font='bold 50px "Noto Sans TC",sans-serif';k.textAlign='center';k.textBaseline='middle';k.fillText(txt,256,58);
@@ -1147,7 +1217,7 @@ function walk(dt){const f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDo
  const jm=Math.hypot(joy.x,joy.y),run=keys.ShiftLeft||keys.ShiftRight||jm>.95,v=riding?(run?24:15):(run?7.5:4.2),sp=v*dt;
  const mvx=-Math.sin(yaw)*f+Math.cos(yaw)*r,mvz=-Math.cos(yaw)*f-Math.sin(yaw)*r,mv=Math.min(1,Math.hypot(mvx,mvz)),moving=mv>.05;spd=moving?v*mv:0;
  const ox=pos.x,oz=pos.z;pos.x+=mvx*sp;pos.z+=mvz*sp;
- collide(pos.y);collideBld(pos,pos.y,riding?.6:.35);if(pos.y>11.5&&pos.x<340){pos.z=Math.max(101+SDZ,Math.min(157+SDZ,pos.z));pos.x=Math.max(-555+SDX,Math.min(645+SDX,pos.x))}
+ collide(pos.y);collideBld(pos,pos.y,riding?.6:.35);if(pos.y>11.5&&pos.x<340){pos.z=Math.max(101+SDZ,Math.min(157+SDZ,pos.z));pos.x=Math.max(-66+SDX,Math.min(645+SDX,pos.x))}
  pos.x=Math.max(-1300,Math.min(1800,pos.x));pos.z=Math.max(-1300,Math.min(1300,pos.z));
  const g=groundAt(pos.x,pos.z,pos.y);if(g>pos.y+1.0&&!STAIRS.some(s=>pos.x>s.x0&&pos.x<s.x1&&pos.z>s.z0&&pos.z<s.z1)){pos.x=ox;pos.z=oz}else pos.y+=(g-pos.y)*Math.min(1,dt*(g<pos.y-1?4:14));
  updatePlayer(dt,moving,mvx,mvz,spd)}
