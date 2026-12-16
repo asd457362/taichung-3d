@@ -117,6 +117,9 @@ function gable(x0,x1,z0,z1,y0,y1,col,wallCol,alongZ){const xc=(x0+x1)/2,zc=(z0+z
  else{const r1=[x0,y1,zc],r2=[x1,y1,zc];quadOut('plain',[A,B,r2,r1],ctr,[0,0,1,1],col);quadOut('plain',[Cc,D,r1,r2],ctr,[0,0,1,1],col);quadOut('plain',[D,A,r1,r1],ctr,[0,0,1,1],wallCol);quadOut('plain',[B,Cc,r2,r2],ctr,[0,0,1,1],wallCol)}}
 
 // colliders & instancing lists
+// oriented walkable regions (floors/stairs in a rotated frame) and oriented colliders: frame {cx,cz,ax,az} = origin + unit axis; t along ax, o along (-az,ax)
+const WALK=[],OCOL=[];const fLoc=(f,x,z)=>{const dx=x-f.cx,dz=z-f.cz;return[dx*f.ax+dz*f.az,-dx*f.az+dz*f.ax]};
+const walkFloor=(f,t0,t1,o0,o1,y,holes,ceil)=>WALK.push({...f,t0,t1,o0,o1,y,holes,ceil}),walkStair=(f,t0,t1,o0,o1,y0,y1)=>WALK.push({...f,t0,t1,o0,o1,y0,y1,stair:true}),ocol=(f,t0,t1,o0,o1,y0,y1)=>OCOL.push({...f,t0,t1,o0,o1,y0,y1});
 const COL=[];const col=(x0,x1,z0,z1,y0=0,y1=60)=>{if(XF){y0+=YB;y1+=YB;const q=[[x0,0,z0],[x1,0,z0],[x0,0,z1],[x1,0,z1]].map(xfP);x0=Math.min(...q.map(p=>p[0]));x1=Math.max(...q.map(p=>p[0]));z0=Math.min(...q.map(p=>p[2]));z1=Math.max(...q.map(p=>p[2]))}COL.push({x0,x1,z0,z1,y0,y1})};
 const TREES=[],LAMPS=[],PARK=[],PCAR=[],DASH=[],ZEBRA=[],STRUT=[],BUS=[];
 const RES=[[15,113,-118,-74],[7,243,202,298],[258,392,202,298],[258,392,312,420],[407,473,312,420],[-206,-176,-160,-134],[-126,-100,-160,-138]];
@@ -587,10 +590,11 @@ const ELINE=(()=>{const R0=WORLD.rails[0].p,R1=WORLD.rails[1].p,XE=332,CONC=C(0x
  const mid=[];{const cA=cum(r0);for(let s=0;s<cA[cA.length-1];s+=8){const a=at(r0,cA,s);let best=null;for(let i=1;i<r1.length;i++){const p=r1[i-1],q=r1[i],ex=q[0]-p[0],ez=q[1]-p[1],l2=ex*ex+ez*ez||1,t=Math.max(0,Math.min(1,((a[0]-p[0])*ex+(a[1]-p[1])*ez)/l2)),x=p[0]+ex*t,z=p[1]+ez*t,d=Math.hypot(x-a[0],z-a[1]);if(!best||d<best[2])best=[x,z,d]}if(best[2]<8)mid.push([(a[0]+best[0])/2,(a[1]+best[1])/2])}}
  // 精武: platforms from OSM; the deck widens around them
  const JP=[[[1666.3,-639.1],[1762.9,-796.2],[1767.5,-793.4],[1670.9,-636.3]],[[1678.5,-631.4],[1775.2,-788.5],[1779.8,-785.7],[1683.1,-628.6]]],JC=[(1666.3+1779.8)/2,(-639.1+-785.7)/2];
+ const JAX=dir(JP[0][0],JP[0][1]),JN=[-JAX[1],JAX[0]],tAt=p=>(p[0]-JC[0])*JAX[0]+(p[1]-JC[1])*JAX[1],JSK=[1e9,-1e9];
  const hwAt=p=>{const d=Math.hypot(p[0]-JC[0],p[1]-JC[1]);return d<95?13.5:d<125?13.5-(d-95)/30*7.5:6};
  const tr=[];for(let i=0;i<=8;i++){const t=i/8,x=XE+(mid[0][0]-XE)*t,z=44.75+(mid[0][1]-44.75)*t;tr.push([x,z,29-(29-6.5)*t])}
  const DK=[...tr.map(p=>[p[0],p[1]]),...mid.slice(1)],HW=[...tr.map(p=>p[2]),...mid.slice(1).map(hwAt)];
- {const N=norms(DK);for(let i=1;i<DK.length;i++){const q=(k,s,y)=>[DK[k][0]+N[k][0]*HW[k]*s,y,DK[k][1]+N[k][1]*HW[k]*s];
+ {const N=norms(DK);for(let i=1;i<DK.length;i++){{const ta=tAt(DK[i-1]),tb=tAt(DK[i]);if(Math.abs(ta)<96&&Math.abs(tb)<96){JSK[0]=Math.min(JSK[0],ta,tb);JSK[1]=Math.max(JSK[1],ta,tb);continue}}const q=(k,s,y)=>[DK[k][0]+N[k][0]*HW[k]*s,y,DK[k][1]+N[k][1]*HW[k]*s];
    quadOut('plain',[q(i-1,-1,14.5),q(i,-1,14.5),q(i,1,14.5),q(i-1,1,14.5)],[DK[i][0],10,DK[i][1]],[0,0,1,1],CONC);
    quadOut('plain',[q(i-1,-1,12.5),q(i,-1,12.5),q(i,1,12.5),q(i-1,1,12.5)],[DK[i][0],20,DK[i][1]],[0,0,1,1],C(0xb9b4a9));
    for(const s of[-1,1]){quadOut('wall',[q(i-1,s,12.5),q(i,s,12.5),q(i,s,15.8),q(i-1,s,15.8)],[DK[i][0],13,DK[i][1]],[0,0,1,1],CONC);
@@ -600,40 +604,75 @@ const ELINE=(()=>{const R0=WORLD.rails[0].p,R1=WORLD.rails[1].p,XE=332,CONC=C(0x
   for(let i=1;i<DK.length;i+=3){const p=DK[i],h=HW[i],offs=h>9?[-(h-3.5),h-3.5]:[0];if(Math.hypot(p[0]-JC[0],p[1]-JC[1])<102)continue;// 精武 has its own hammerhead piers
   for(const o of offs){const x=p[0]+N[i][0]*o,z=p[1]+N[i][1]*o;box(x-1.1,x+1.1,0,12.5,z-1.1,z+1.1,CONC,'plain');col(x-1.2,x+1.2,z-1.2,z+1.2,0,12.5)}}}
  [T0.slice(1),T1.slice(1),T2.slice(1),T3.slice(1)].forEach(ptrack);
- // 精武車站 (refs: real photos via ChatGPT search + refs/jingwu_gpt_street.jpg): side platforms; one long silver-grey metal shell over both platforms whose ends curl up into a nose;
- // open horizontal louvres along both sides; dark arched ribs with round skylights underneath; V-braces on the platform edges; rust-orange girder band; hammerhead piers; central stair up into the 2F concourse
- const ax=dir(JP[0][0],JP[0][1]),nx=[-ax[1],ax[0]],Lp=Math.hypot(JP[0][1][0]-JP[0][0][0],JP[0][1][1]-JP[0][0][1]),ry=Math.atan2(-ax[1],ax[0]),P2=(t,o,y)=>[JC[0]+ax[0]*t+nx[0]*o,y,JC[1]+ax[1]*t+nx[1]*o];
- const W2=Math.hypot(JP[1][3][0]-JP[0][0][0],JP[1][3][1]-JP[0][0][1])/2+1.2,HL=Lp/2+9,grp=()=>{const g=new THREE.Group();g.position.set(JC[0],0,JC[1]);g.rotation.y=ry;S.add(g);return g};
- JP.forEach(P=>{fillPoly(P,15.3,'plaza');wallQuads(P,14.5,15.3,'plain',C(0xd9d6cf),()=>[0,0,1,1]);const c=[(P[0][0]+P[2][0])/2,(P[0][1]+P[2][1])/2],sd=Math.sign((JC[0]-c[0])*nx[0]+(JC[1]-c[1])*nx[1]);
-  const e=(t,o)=>[c[0]+ax[0]*t+nx[0]*o,15.31,c[1]+ax[1]*t+nx[1]*o];quadOut('plain',[e(-Lp/2+1,sd*1.9),e(Lp/2-1,sd*1.9),e(Lp/2-1,sd*2.2),e(-Lp/2+1,sd*2.2)],[c[0],10,c[1]],[0,0,1,1],C(0xf2c230));
-  for(let t=-Lp/2+20;t<Lp/2-10;t+=45){const x=c[0]+ax[0]*t+nx[0]*sd*1.2,z=c[1]+ax[1]*t+nx[1]*sd*1.2;textPlane('精武  Jingwu',5,1,'#ffffff','#1d3557',x,17.4,z,Math.atan2(sd*nx[0],sd*nx[1]));STRUT.push([[x-ax[0]*2.6,15.3,z-ax[1]*2.6],[x-ax[0]*2.6,16.9,z-ax[1]*2.6],.05]);STRUT.push([[x+ax[0]*2.6,15.3,z+ax[1]*2.6],[x+ax[0]*2.6,16.9,z+ax[1]*2.6],.05])}});
+ // 精武車站 (refs: real photos via ChatGPT search + refs/jingwu_gpt_street.jpg), walkable: 1F stair → 2F concourse (tickets, gates) → stairs → 3F side platforms.
+ // Local frame: t along the line (JAX), o across (JN); platform A (o<0) beside the north line (eastbound T1), platform B (o>0) beside the south line (westbound T2).
+ const ax=JAX,nx=JN,ry=Math.atan2(-ax[1],ax[0]),P2=(t,o,y)=>[JC[0]+ax[0]*t+nx[0]*o,y,JC[1]+ax[1]*t+nx[1]*o],JF={cx:JC[0],cz:JC[1],ax:ax[0],az:ax[1]};
+ const Lp=184.4,W2=11.1,HL=Lp/2+9,PA=[-9.95,-4.56],PB=[4.48,9.95],CY=8.9,CC=12.3,ST=[6,19],SA=[-8.6,-6.2],SB=[6.2,8.6],EH=[-14,2,-3,3];
+ const g=new THREE.Group();g.position.set(JC[0],0,JC[1]);g.rotation.y=ry;S.add(g);
+ const MC={};const mat=(c,o={})=>{const k=c+JSON.stringify(o);return MC[k]||(MC[k]=o.glass?new THREE.MeshStandardMaterial({color:c,transparent:true,opacity:.35,roughness:.1,metalness:.2,depthWrite:false}):new THREE.MeshLambertMaterial({color:c}))};
+ const jb=(t0,t1,y0,y1,o0,o1,c,o={})=>{const m=new THREE.Mesh(new THREE.BoxGeometry(t1-t0,y1-y0,o1-o0),mat(c,o));m.position.set((t0+t1)/2,(y0+y1)/2,(o0+o1)/2);m.castShadow=!o.glass;m.receiveShadow=true;g.add(m);return m};
+ // slab with rectangular holes: split into a grid at the hole edges
+ const slab=(t0,t1,o0,o1,y0,y1,c,holes)=>{const ts=[...new Set([t0,t1,...holes.flatMap(h=>[h[0],h[1]])])].filter(v=>v>=t0&&v<=t1).sort((a,b)=>a-b),os=[...new Set([o0,o1,...holes.flatMap(h=>[h[2],h[3]])])].filter(v=>v>=o0&&v<=o1).sort((a,b)=>a-b);
+  for(let i=1;i<ts.length;i++)for(let j=1;j<os.length;j++){const a=ts[i-1],b=ts[i],c0=os[j-1],c1=os[j];if(holes.some(h=>a>=h[0]&&b<=h[1]&&c0>=h[2]&&c1<=h[3]))continue;jb(a,b,y0,y1,c0,c1,c)}};
+ const rail=(t0,t1,o0,o1,y)=>{jb(t0,t1,y,y+1.1,o0,o1,0xbfd3dd,{glass:true});jb(t0,t1,y+1.1,y+1.16,o0,o1,0x9aa1a7);ocol(JF,t0,t1,o0,o1,y,y+1.2)};
+ const stairs=(t0,t1,o0,o1,y0,y1,c)=>{const n=Math.round((y1-y0)/.17),d=(t1-t0)/n;for(let i=0;i<n;i++){const y=y0+(i+1)/n*(y1-y0);jb(t0+i*d,t0+(i+1)*d,Math.max(y0,y-.35),y,o0,o1,c)}walkStair(JF,t0,t1,o0,o1,y0,y1)};
+ const PH=[[ST[0],ST[1],SA[0],SA[1]],[ST[0],ST[1],SB[0],SB[1]]];
+ // deck inside the station (replaces the ribbon there so it can have stair openings)
+ slab(JSK[0],JSK[1],-13.5,13.5,12.5,14.5,0xcfc9bc,PH);for(const s of[-1,1]){jb(JSK[0],JSK[1],14.5,15.8,s>0?12.9:-13.5,s>0?13.5:-12.9,0xcfc9bc)}
+ // platforms (slab 14.5–15.3) with the stair openings, yellow lines, name/direction boards
+ slab(-92.2,92.2,-10.7,PA[1],14.5,15.3,0xd9d6cf,PH);slab(-92.2,92.2,PB[0],10.7,14.5,15.3,0xd9d6cf,PH);rail(-92.2,92.2,PA[0]-.1,PA[0],15.3);rail(-92.2,92.2,PB[1],PB[1]+.1,15.3);
+ for(const[o,sd]of[[PA[1],-1],[PB[0],1]]){const a=o+sd*.6,b=o+sd*.9;jb(-91,91,15.3,15.31,Math.min(a,b),Math.max(a,b),0xf2c230)}
+ for(const[o0,o1,sd,dirTxt]of[[PA[0],PA[1],-1,'往 太原・豐原'],[PB[0],PB[1],1,'往 臺中・彰化']]){const oc=(o0+o1)/2;
+  for(let t=-70;t<80;t+=45){const P=P2(t,oc,17.4);textPlane('精武  Jingwu',5,1,'#ffffff','#1d3557',P[0],P[1],P[2],Math.atan2(-sd*nx[0],-sd*nx[1]));STRUT.push([P2(t-2.6,oc,15.3),P2(t-2.6,oc,16.9),.05]);STRUT.push([P2(t+2.6,oc,15.3),P2(t+2.6,oc,16.9),.05])}
+  const Q=P2(ST[1]+3,oc,19.1);textPlane(dirTxt,4.2,.7,'#1d3557','#ffffff',Q[0],Q[1],Q[2],Math.atan2(-ax[0],-ax[1]));
+  // railings round each platform stair opening (open toward the top of the stair, +t)
+  const h=sd<0?SA:SB;rail(ST[0]-.1,ST[0],h[0],h[1],15.3);rail(ST[0],ST[1],h[0]-.1,h[0],15.3);rail(ST[0],ST[1],h[1],h[1]+.1,15.3);
+  // benches
+  for(let t=-60;t<70;t+=30){if(t>0&&t<25)continue;jb(t-1,t+1,.45+15.3,.53+15.3,oc-.25,oc+.25,0x2f6fb0);ocol(JF,t-1,t+1,oc-.3,oc+.3,15.3,15.9)}}
+ walkFloor(JF,-92.2,92.2,PA[0],PA[1],15.3,PH);walkFloor(JF,-92.2,92.2,PB[0],PB[1],15.3,PH);walkFloor(JF,-92.2,92.2,PA[1],PB[0],14.65);
+ // keep walkers on the station: louvre sides and platform ends
+ for(const s of[-1,1]){ocol(JF,s>0?92.2:-92.8,s>0?92.8:-92.2,-11.6,11.6,14.5,20)}
+ // 2F concourse: hollow box under the deck, glass band, floor opening for the street stair, gate line, ticketing
+ slab(-28,28,-13,13,CY-.5,CY,0xd8d4cc,[EH]);slab(-28,28,-13,13,CC,CC+.12,0xe9e7e2,PH);
+ for(const s of[-1,1]){jb(-28,28,CY,9.8,s*13-.2,s*13+.2,0xd2cfc8);jb(-28,28,9.8,11.6,s*13-.08,s*13+.08,0x8fb1c4,{glass:true});jb(-28,28,11.6,CC,s*13-.2,s*13+.2,0xd2cfc8);ocol(JF,-28,28,s*13-.3,s*13+.3,CY,CC);
+  jb(s*28-.2,s*28+.2,CY,CC,-13,13,0xd2cfc8);ocol(JF,s*28-.3,s*28+.3,-13,13,CY,CC)}
+ walkFloor(JF,-28,28,-13,13,CY,[EH],CC-.3);
+ {const lm=new THREE.MeshBasicMaterial({color:0xfffbea});for(let t=-24;t<=24;t+=8)for(const o of[-8,0,8]){const l=new THREE.Mesh(new THREE.BoxGeometry(3,.04,.4),lm);l.position.set(t,CC-.03,o);g.add(l)}}
+ // railings round the street-stair opening (open toward the top, +t)
+ rail(EH[0]-.1,EH[0],EH[2],EH[3],CY);rail(EH[0],EH[1],EH[2]-.1,EH[2],CY);rail(EH[0],EH[1],EH[3],EH[3]+.1,CY);
+ // fare gates at t=4: gate cabinets with gaps in the middle, glass barrier to the walls
+ for(let o=-6;o<=6;o+=1.6){jb(3.8,4.6,CY,CY+1.05,o-.2,o+.2,0xbcc4cb);ocol(JF,3.8,4.6,o-.2,o+.2,CY,CY+1.2)}
+ for(const s of[-1,1]){jb(4.1,4.3,CY,CY+1.2,s>0?6.4:-13,s>0?13:-6.4,0xbfd3dd,{glass:true});ocol(JF,4.0,4.4,s>0?6.4:-13,s>0?13:-6.4,CY,CY+1.3)}
+ {const P=P2(4.5,0,CY+2.6);textPlane('剪票口 Gates  ←→  月台 Platforms',10,.8,'#1d3557','#ffffff',P[0],P[1],P[2],Math.atan2(-ax[0],-ax[1]))}
+ // ticket machines along the -t wall and a ticket counter
+ for(let o=-10;o<=-4;o+=1.5){jb(-27.8,-27,CY,CY+1.8,o-.5,o+.5,0x1d4f9c);ocol(JF,-27.9,-26.9,o-.5,o+.5,CY,CY+1.9)}
+ jb(-27.6,-24,CY,CY+1.1,5,11,0xd8d2c4);ocol(JF,-27.6,-24,5,11,CY,CY+1.2);{const P=P2(-23.9,8,CY+2.3);textPlane('售票 Tickets',4,.7,'#1c4f9c','#ffffff',P[0],P[1],P[2],Math.atan2(ax[0],ax[1]))}
+ {const P=P2(-27.7,-7,CY+2.5);textPlane('售票機 Ticket Machines',5,.6,'#1c4f9c','#ffffff',P[0],P[1],P[2],Math.atan2(ax[0],ax[1]))}
+ // stairs: street → concourse (rising +t), concourse → each platform
+ stairs(EH[0],EH[1],EH[2],EH[3],0,CY,0xa7a9ab);stairs(ST[0],ST[1],SA[0],SA[1],CY,15.3,0xa7a9ab);stairs(ST[0],ST[1],SB[0],SB[1],CY,15.3,0xa7a9ab);
+ for(const[h,txt]of[[SA,'1 月台 往 太原・豐原'],[SB,'2 月台 往 臺中・彰化']]){const P=P2(ST[0]-.3,(h[0]+h[1])/2,CY+2.7);textPlane(txt,3.6,.55,'#1d3557','#ffffff',P[0],P[1],P[2],Math.atan2(-ax[0],-ax[1]))}
  // shell: arched section over both platforms, ends run past the platforms and curl upward into a rounded nose
  const shY=(w,t)=>{const u=Math.min(1,Math.max(0,(Math.abs(t)-(HL-11))/11));return 19.6+5.2*(1-w*w)+u*u*3.2},shW=t=>{const u=Math.min(1,Math.max(0,(Math.abs(t)-(HL-11))/11));return W2*(1-.25*u*u)};
- const skyT=ctex(256,512,(k)=>{k.fillStyle='#7d8389';k.fillRect(0,0,256,512);k.fillStyle='#363a3f';for(let y=0;y<512;y+=64)k.fillRect(0,y,256,10);k.fillStyle='#eef4f8';for(let y=32;y<512;y+=128){k.beginPath();k.arc(128,y,34,0,6.3);k.fill()}});
+ const skyT=ctex(256,512,(k)=>{k.fillStyle='#7d8389';k.fillRect(0,0,256,512);k.fillStyle='#5f656b';for(let y=0;y<512;y+=64)k.fillRect(0,y,256,10);k.fillStyle='#eef4f8';for(let y=32;y<512;y+=128){k.beginPath();k.arc(128,y,34,0,6.3);k.fill()}});
  surf(28,48,(a,b)=>{const w=a*2-1,t=(b-.5)*2*HL;const P=P2(t,w*shW(t),shY(w,t));return[P[0],P[1],P[2],a,b*Math.round(HL*2/16)]},new THREE.MeshStandardMaterial({color:0xd4d8db,roughness:.5,metalness:.18,side:THREE.DoubleSide}),new THREE.MeshLambertMaterial({map:skyT,side:THREE.BackSide}));
- {const g=grp(),rib=new THREE.MeshLambertMaterial({color:0x4d5359});for(let t=-HL+6;t<=HL-6;t+=4.5){const pts=[];for(let i=0;i<=16;i++){const w=i/8-1;pts.push(new THREE.Vector3(t,shY(w,t)-.35,-w*shW(t)))}const m=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),24,.16,5),rib);g.add(m)}
-  // open horizontal louvres along both sides (platform level up to the shell edge)
-  const lv=new THREE.MeshStandardMaterial({color:0xe2e5e7,roughness:.45,metalness:.2});for(const sd of[-1,1])for(let k=0;k<9;k++){const y=16.2+k*.44,m=new THREE.Mesh(new THREE.BoxGeometry(HL*2-26,.2,.08),lv);m.position.set(0,y,-sd*(W2+.15));m.castShadow=true;g.add(m)}
-  // nose rings at both ends
-  for(const t of[-HL,HL]){const pts=[];for(let i=0;i<=20;i++){const w=i/10-1;pts.push(new THREE.Vector3(t,shY(w,t),-w*shW(t)))}const m=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),30,.45,8),new THREE.MeshStandardMaterial({color:0xdfe3e6,roughness:.4,metalness:.5}));m.castShadow=true;g.add(m)}}
+ {const rib=new THREE.MeshLambertMaterial({color:0x4d5359});for(let t=-HL+6;t<=HL-6;t+=4.5){const pts=[];for(let i=0;i<=16;i++){const w=i/8-1;pts.push(new THREE.Vector3(t,shY(w,t)-.35,w*shW(t)))}g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),24,.16,5),rib))}
+  const lv=new THREE.MeshStandardMaterial({color:0xe2e5e7,roughness:.45,metalness:.2});for(const sd of[-1,1])for(let k=0;k<9;k++){const m=new THREE.Mesh(new THREE.BoxGeometry(HL*2-26,.2,.08),lv);m.position.set(0,16.2+k*.44,sd*(W2+.15));m.castShadow=true;g.add(m)}
+  for(const t of[-HL,HL]){const pts=[];for(let i=0;i<=20;i++){const w=i/10-1;pts.push(new THREE.Vector3(t,shY(w,t),w*shW(t)))}const m=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),30,.45,8),new THREE.MeshStandardMaterial({color:0xdfe3e6,roughness:.4,metalness:.5}));m.castShadow=true;g.add(m)}}
  // V-braces on the outer platform edges carrying the shell
- for(const sd of[-1,1])for(let t=-Lp/2+3,k=0;t<Lp/2-3;t+=6,k++){const b=P2(t,sd*(W2-.4),15.3),top=P2(t+(k%2?3:-3),sd*(W2-.2),shY(1,t)-.2);STRUT.push([b,top,.14]);col(Math.min(b[0],top[0])-.2,Math.max(b[0],top[0])+.2,Math.min(b[2],top[2])-.2,Math.max(b[2],top[2])+.2,15,20)}
+ for(const sd of[-1,1])for(let t=-Lp/2+3,k=0;t<Lp/2-3;t+=6,k++){const b=P2(t,sd*10.4,15.3),top=P2(t+(k%2?3:-3),sd*(W2-.2),shY(1,t)-.2);STRUT.push([b,top,.14])}
  // rust-orange girder band below the platforms (both faces, station length)
  for(const sd of[-1,1]){const o=sd*(13.5+.06);quadOut('plain',[P2(-Lp/2-6,o,11),P2(Lp/2+6,o,11),P2(Lp/2+6,o,14.6),P2(-Lp/2-6,o,14.6)],P2(0,0,13),[0,0,1,1],C(0x9b5a34))}
- // hammerhead piers under the station + 2F concourse box + central stair entrance
- {const g=grp(),con=new THREE.MeshLambertMaterial({color:0xb9b6ae});for(let t=-Lp/2+8;t<Lp/2;t+=24){if(Math.abs(t)<12)continue;const c1=new THREE.Mesh(new THREE.BoxGeometry(2.6,9,2.6),con);c1.position.set(t,4.5,0);const cap=new THREE.Mesh(new THREE.BoxGeometry(2.6,2.8,22),con);cap.position.set(t,10.1,0);c1.castShadow=cap.castShadow=true;g.add(c1,cap);const p=P2(t,0,0);col(p[0]-1.4,p[0]+1.4,p[2]-1.4,p[2]+1.4,0,9)}
-  const cb=new THREE.Mesh(new THREE.BoxGeometry(56,3.6,17),new THREE.MeshLambertMaterial({color:0xd2cfc8}));cb.position.set(0,10.7,0);g.add(cb);
-  const gw=new THREE.Mesh(new THREE.BoxGeometry(52,1.4,17.2),new THREE.MeshStandardMaterial({color:0x8fb1c4,roughness:.15,metalness:.3}));gw.position.set(0,10.6,0);g.add(gw);
-  const st=new THREE.MeshLambertMaterial({color:0xa7a9ab});for(let i=0;i<40;i++){const y=(i+1)*8.9/40,m=new THREE.Mesh(new THREE.BoxGeometry(.4,y,6),st);m.position.set(-14+i*.4,y/2,0);g.add(m)}
-  for(const s of[-1,1]){const w=new THREE.Mesh(new THREE.BoxGeometry(16,1.1,.12),new THREE.MeshStandardMaterial({color:0xbfd3dd,transparent:true,opacity:.45}));w.position.set(-6,1.1+4.4,s*3.06);w.rotation.z=Math.atan2(8.9,16);g.add(w)}
-  const p0=P2(-14,0,0),p1=P2(2,0,0);col(Math.min(p0[0],p1[0])-.5,Math.max(p0[0],p1[0])+.5,Math.min(p0[2],p1[2])-.5,Math.max(p0[2],p1[2])+.5,9.2,12);
-  // signage on the two piers beside the stair: vertical white board with 精武車站, blue-and-white tile panel
+ // hammerhead piers + signage piers beside the street stair (vertical 精武車站 board, blue-white tiles)
+ {const con=0xb9b6ae;for(let t=-Lp/2+8;t<Lp/2;t+=24){if(Math.abs(t)<30)continue;jb(t-1.3,t+1.3,0,9.2,-1.3,1.3,con);jb(t-1.3,t+1.3,9.2,12.5,-11,11,con);ocol(JF,t-1.4,t+1.4,-1.4,1.4,0,9)}
   const vt=document.createElement('canvas');vt.width=128;vt.height=512;{const k=vt.getContext('2d');k.fillStyle='#f6f7f8';k.fillRect(0,0,128,512);k.fillStyle='#1b8a9a';k.font='bold 92px "Noto Sans TC",sans-serif';k.textAlign='center';k.textBaseline='middle';[...'精武車站'].forEach((ch,i)=>k.fillText(ch,64,70+i*124))}
   const vtx=new THREE.CanvasTexture(vt);vtx.colorSpace=THREE.SRGBColorSpace;const vm=new THREE.MeshLambertMaterial({map:vtx,emissiveMap:vtx,side:THREE.DoubleSide});TXTM.push(vm);
   const tt=ctex(128,256,(k)=>{k.fillStyle='#1f5fa8';k.fillRect(0,0,128,256);k.fillStyle='#ffffff';for(let y=8;y<256;y+=24)for(let x=8;x<128;x+=24){k.beginPath();k.arc(x+6,y+6,5,0,6.3);k.fill()}});
-  for(const[t,kind]of[[-12,'name'],[12,'tile']])for(const s of[-1,1]){const c1=new THREE.Mesh(new THREE.BoxGeometry(2.4,9,2.4),con);c1.position.set(t,4.5,s*4.5);g.add(c1);const pp=P2(t,s*4.5,0);col(pp[0]-1.3,pp[0]+1.3,pp[2]-1.3,pp[2]+1.3,0,9);
-   const pl=new THREE.Mesh(new THREE.PlaneGeometry(1.6,kind==='name'?5.2:4),kind==='name'?vm:new THREE.MeshLambertMaterial({map:tt}));pl.position.set(t+(t<0?1.22:-1.22),4.2,s*4.5);pl.rotation.y=t<0?Math.PI/2:-Math.PI/2;g.add(pl)}}
- return{T1,T2,cum,at,JC,stopT:[240.5,84.5]}})();
+  for(const[t,kind]of[[-17,'name'],[-17,'tile']])for(const s of(kind==='name'?[-1]:[1])){jb(t-1.2,t+1.2,0,CY-.5,s*4.5-1.2,s*4.5+1.2,con);ocol(JF,t-1.3,t+1.3,s*4.5-1.3,s*4.5+1.3,0,CY);
+   const pl=new THREE.Mesh(new THREE.PlaneGeometry(1.6,kind==='name'?5.2:4),kind==='name'?vm:new THREE.MeshLambertMaterial({map:tt}));pl.position.set(t-1.22,4.2,s*4.5);pl.rotation.y=-Math.PI/2;g.add(pl)}}
+ // pedestrians: concourse, both platforms
+ const npcPaths=[[P2(-24,-6,0),P2(2,-9,0),CY],[P2(-20,7,0),P2(24,9,0),CY],[P2(-80,(PA[0]+PA[1])/2,0),P2(80,(PA[0]+PA[1])/2,0),15.3],[P2(-70,(PB[0]+PB[1])/2,0),P2(85,(PB[0]+PB[1])/2,0),15.3]].map(([a,b,y])=>[a[0],a[2],b[0],b[2],y]);
+ const stations=[{name:'臺中',stop:{T1:240.5,T2:84.5}},{name:'精武',frame:JF,platforms:[{id:1,o:PA,track:'T1',to:'太原・豐原'},{id:2,o:PB,track:'T2',to:'臺中・彰化'}],walk:[...P2(-24,0,0).filter((v,i)=>i!==1),Math.atan2(-ax[0],-ax[1])]}];
+ return{T1,T2,cum,at,JC,stopT:[240.5,84.5],frame:JF,stations,npcPaths}})();
 // ---------- 東區 East District: 帝國製糖廠・湧泉公園・LaLaport・iFG遠雄(原新時代)・樂成宮 ----------
 // 帝國製糖廠台中營業所 (1935) + 湧泉公園
 beginXF(fitXF(WORLD.landmarks['帝國製糖廠臺中營業所'],[60,226],52,19,false));
@@ -1089,18 +1128,26 @@ $('here').onclick=()=>{const w=POIS[idx].walk;setMode('walk');walkAt(w)};
 const PLAT=[[109.5,117.5],[126.5,134.5],[141,149.5]].map(([a,b])=>[-67+SDX,272+SDX,a+SDZ,b+SDZ]);
 const inR=(r,x,z)=>x>r[0]&&x<r[1]&&z>r[2]&&z<r[3];
 const L2R=[[42+SDX,153+SDX,71+SDZ,158+SDZ],[SKYB[0]+SDX,SKYB[1]+SDX,SKYZ+SDZ,71.5+SDZ]],L2H=H2.map(h=>[h[0]+SDX,h[1]+SDX,h[2]+SDZ,h[3]+SDZ]);
-function groundAt(x,z,cy){for(const s of STAIRS)if(x>s.x0&&x<s.x1&&z>s.z0&&z<s.z1){let t=s.ax==='z'?(z-s.z0)/(s.z1-s.z0):(x-s.x0)/(s.x1-s.x0);if(s.rev)t=1-t;const h=(s.y0||0)+t*(s.y1-(s.y0||0));if(Math.abs(h-cy)<1.6)return h}
- if(cy>11.5){if(PLAT.some(r=>inR(r,x,z)))return 15.3;return 14.65}
+function groundAt(x,z,cy){let best=-1e9;for(const w of WALK){const[t,o]=fLoc(w,x,z);if(t<w.t0||t>w.t1||o<w.o0||o>w.o1)continue;
+  if(w.stair){const h=w.y0+(t-w.t0)/(w.t1-w.t0)*(w.y1-w.y0);if(Math.abs(h-cy)<1.6)return h;continue}
+  if(w.holes&&w.holes.some(h=>t>h[0]&&t<h[1]&&o>h[2]&&o<h[3]))continue;if(w.y<=cy+1&&w.y>best)best=w.y}
+ if(best>-1e9)return best;
+ for(const s of STAIRS)if(x>s.x0&&x<s.x1&&z>s.z0&&z<s.z1){let t=s.ax==='z'?(z-s.z0)/(s.z1-s.z0):(x-s.x0)/(s.x1-s.x0);if(s.rev)t=1-t;const h=(s.y0||0)+t*(s.y1-(s.y0||0));if(Math.abs(h-cy)<1.6)return h}
+ if(cy>11.5&&x<340){if(PLAT.some(r=>inR(r,x,z)))return 15.3;return 14.65}
  if(cy>4&&L2R.some(r=>inR(r,x,z))&&!L2H.some(r=>inR(r,x,z)))return L2;
  return 0}
-function collide(y){const r=.35;for(const c of COL){if(y+1.6<c.y0||y+.3>c.y1)continue;const nx=Math.max(c.x0,Math.min(pos.x,c.x1)),nz=Math.max(c.z0,Math.min(pos.z,c.z1));let dx=pos.x-nx,dz=pos.z-nz;const d=Math.hypot(dx,dz);
+function collide(y){const r=.35;for(const c of OCOL){if(y+1.6<c.y0||y+.3>c.y1)continue;const[t,o]=fLoc(c,pos.x,pos.z);if(t<c.t0-r||t>c.t1+r||o<c.o0-r||o>c.o1+r)continue;
+  const nt=Math.max(c.t0,Math.min(t,c.t1)),no=Math.max(c.o0,Math.min(o,c.o1));let dt=t-nt,dd=o-no,d=Math.hypot(dt,dd),T=t,O=o;
+  if(d>1e-6){if(d<r){T=nt+dt/d*r;O=no+dd/d*r}}else{const e=[t-c.t0,c.t1-t,o-c.o0,c.o1-o],m=Math.min(...e);if(m===e[0])T=c.t0-r;else if(m===e[1])T=c.t1+r;else if(m===e[2])O=c.o0-r;else O=c.o1+r}
+  pos.x=c.cx+T*c.ax-O*c.az;pos.z=c.cz+T*c.az+O*c.ax}
+ for(const c of COL){if(y+1.6<c.y0||y+.3>c.y1)continue;const nx=Math.max(c.x0,Math.min(pos.x,c.x1)),nz=Math.max(c.z0,Math.min(pos.z,c.z1));let dx=pos.x-nx,dz=pos.z-nz;const d=Math.hypot(dx,dz);
  if(d<r){if(d>1e-6){pos.x=nx+dx/d*r;pos.z=nz+dz/d*r}else{const e=[pos.x-c.x0,c.x1-pos.x,pos.z-c.z0,c.z1-pos.z],m=Math.min(...e);if(m===e[0])pos.x=c.x0-r;else if(m===e[1])pos.x=c.x1+r;else if(m===e[2])pos.z=c.z0-r;else pos.z=c.z1+r}}}}
 function walk(dt){const f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)-joy.y,r=(keys.KeyD?1:0)-(keys.KeyA?1:0)+joy.x;
  if(keys.ArrowLeft)yaw+=1.6*dt;if(keys.ArrowRight)yaw-=1.6*dt;
  const jm=Math.hypot(joy.x,joy.y),run=keys.ShiftLeft||keys.ShiftRight||jm>.95,v=riding?(run?24:15):(run?7.5:4.2),sp=v*dt;
  const mvx=-Math.sin(yaw)*f+Math.cos(yaw)*r,mvz=-Math.cos(yaw)*f-Math.sin(yaw)*r,mv=Math.min(1,Math.hypot(mvx,mvz)),moving=mv>.05;spd=moving?v*mv:0;
  const ox=pos.x,oz=pos.z;pos.x+=mvx*sp;pos.z+=mvz*sp;
- collide(pos.y);collideBld(pos,pos.y,riding?.6:.35);if(pos.y>11.5){pos.z=Math.max(101+SDZ,Math.min(157+SDZ,pos.z));pos.x=Math.max(-555+SDX,Math.min(645+SDX,pos.x))}
+ collide(pos.y);collideBld(pos,pos.y,riding?.6:.35);if(pos.y>11.5&&pos.x<340){pos.z=Math.max(101+SDZ,Math.min(157+SDZ,pos.z));pos.x=Math.max(-555+SDX,Math.min(645+SDX,pos.x))}
  pos.x=Math.max(-1300,Math.min(1800,pos.x));pos.z=Math.max(-1300,Math.min(1300,pos.z));
  const g=groundAt(pos.x,pos.z,pos.y);if(g>pos.y+1.0&&!STAIRS.some(s=>pos.x>s.x0&&pos.x<s.x1&&pos.z>s.z0&&pos.z<s.z1)){pos.x=ox;pos.z=oz}else pos.y+=(g-pos.y)*Math.min(1,dt*(g<pos.y-1?4:14));
  updatePlayer(dt,moving,mvx,mvz,spd)}
@@ -1167,6 +1214,7 @@ const SCOOT=new THREE.Group();{const b=new THREE.Mesh(ST.body,new THREE.MeshPhon
 
 // pedestrians (instanced, 4 parts each)
 const NPC=[],PATHS=[[50+SDX,75+SDZ,145+SDX,92+SDZ,L2],[52+SDX,92+SDZ,140+SDX,78+SDZ,L2],[64+SDX,93.5+SDZ,130+SDX,93.5+SDZ,L2],[0+SDX,113.5+SDZ,200+SDX,113.5+SDZ,15.3],[10+SDX,130.5+SDZ,210+SDX,130.5+SDZ,15.3],[-20+SDX,145+SDZ,200+SDX,145+SDZ,15.3],[55+SDX,106+SDZ,95+SDX,106+SDZ,L2],[60+SDX,140+SDZ,135+SDX,140+SDZ,L2],[-60,-25,55,-25,0],[-50,-38,40,-15,0],[-40,-12,30,-12,0]];
+PATHS.push(...(ELINE.npcPaths||[]));
 RD.forEach(r=>{if(!['primary','trunk','secondary','tertiary'].includes(r.t))return;for(let k=1;k<r.p.length;k++){const[x0,z0]=r.p[k-1],[x1,z1]=r.p[k],L=Math.hypot(x1-x0,z1-z0);if(L<25||Math.hypot((x0+x1)/2-100,(z0+z1)/2)>800||PATHS.length>70)continue;const nx=-(z1-z0)/L,nz=(x1-x0)/L,o=r.w/2+1.6;for(const sd of[-1,1])PATHS.push([x0+nx*o*sd,z0+nz*o*sd,x1+nx*o*sd,z1+nz*o*sd,0])}});
 for(let i=0;i<140;i++){const p=PATHS[i%PATHS.length];NPC.push({p,t:rnd(),dir:rnd()<.5?1:-1,v:(1.1+rnd()*.6)/Math.hypot(p[2]-p[0],p[3]-p[1]),side:(rnd()-.5)*1.6,ph:rnd()*6})}
 const NN=NPC.length,hm=()=>new THREE.MeshLambertMaterial({vertexColors:true});
@@ -1222,7 +1270,7 @@ $('bNight').onclick=()=>setTime({dusk:'night',night:'day',day:'dusk'}[TOD]);setT
 {const lab={high:'畫質:高',mid:'畫質:中',low:'畫質:低'};$('bQ').textContent=lab[QN];$('bQ').onclick=()=>{const nx={high:'mid',mid:'low',low:'high'}[QN];try{localStorage.setItem('tc3dQ',nx)}catch(e){}location.reload()}}
 $('bView').onclick=()=>{tp=!tp;$('bView').textContent=tp?'第一人稱':'第三人稱'};
 $('bRide').onclick=()=>{riding=!riding;$('bRide').textContent=riding?'下車':'騎機車';$('bRide').classList.toggle('on',riding)};
-function ceilAt(x,z,y=0){const sh=SHOPR.find(r=>x>r[0]&&x<r[1]&&z>r[2]&&z<r[3]&&Math.abs((r[4]||0)-y)<3);if(sh)return (sh[4]||0)+3.9;const inS=x>42.5+SDX&&x<152.5+SDX;
+function ceilAt(x,z,y=0){for(const w of WALK){if(!w.ceil||Math.abs(w.y-y)>2)continue;const[t,o]=fLoc(w,x,z);if(t>w.t0&&t<w.t1&&o>w.o0&&o<w.o1)return w.ceil}const sh=SHOPR.find(r=>x>r[0]&&x<r[1]&&z>r[2]&&z<r[3]&&Math.abs((r[4]||0)-y)<3);if(sh)return (sh[4]||0)+3.9;const inS=x>42.5+SDX&&x<152.5+SDX;
  if(inS&&y<4&&z>71+SDZ&&z<158+SDZ&&!L2H.some(r=>inR(r,x,z)))return FASC-.4;
  if(inS&&y>4&&y<11.5&&z>100.3+SDZ&&z<158+SDZ&&!OPEN.some(o=>x>o[0]&&x<o[1]&&z>o[2]&&z<o[3]))return L2+4.1;return 1e9}
 function updatePlayer(dt,moving,mvx,mvz,speed){
