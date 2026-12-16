@@ -365,8 +365,8 @@ T.lattice=ctex(512,512,(k)=>{k.clearRect(0,0,512,512);for(let i=0;i<6;i++){const
 const latM=new THREE.MeshStandardMaterial({map:T.lattice,alphaTest:.5,side:THREE.DoubleSide,roughness:.55,metalness:.25}),vglassM=new THREE.MeshStandardMaterial({color:0xd8e8f0,transparent:true,opacity:.16,roughness:.05,metalness:.1,depthWrite:false,side:THREE.DoubleSide});
 const metalM=new THREE.MeshPhongMaterial({map:T.metal,shininess:40,specular:0x556070}),underM=new THREE.MeshLambertMaterial({map:T.under,side:THREE.BackSide}),solarM=new THREE.MeshPhongMaterial({map:T.solar,shininess:70,specular:0x667788});
 // main twin vaults (the station's signature roof)
-const VZ0=70,VZ1=170,VH=14,HOOD=7; // HOOD: the vaults run past both ends and flip up slightly into an open visor
-const VAULTS=[{xa:42,xb:97.5,ea:12,eb:24},{xa:97.5,xb:153,ea:24,eb:12}];
+const VZ0=70,VZ1=170,VH=11,HOOD=7,EAVE=21; // EAVE: outer spring line above the trains' pantographs (rail 14.65 + 4.8 m) so trains run under the vault edges // HOOD: the vaults run past both ends and flip up slightly into an open visor
+const VAULTS=[{xa:42,xb:97.5,ea:EAVE,eb:24},{xa:97.5,xb:153,ea:24,eb:EAVE}];
 const vy=(v,x)=>{const u=(x-v.xa)/(v.xb-v.xa)*2-1;return v.ea+(v.eb-v.ea)*(u+1)/2+VH*Math.pow(Math.max(0,1-u*u),.55)};
 const vz0=VZ0-HOOD,vz1=VZ1+HOOD,lip=z=>{const d=Math.max(0,vz0+HOOD-z,z-(vz1-HOOD))/HOOD;return 1.8*d*d};
 VAULTS.forEach(v=>{surf(40,28,(a,b)=>{const x=v.xa+(v.xb-v.xa)*a,z=vz0+(vz1-vz0)*b;return[x,vy(v,x)+lip(z),z,a*9,b*34]},latM,vglassM);
@@ -382,8 +382,8 @@ quad('glass',[95,25.5,vz0],[100,25.5,vz0],[100,25.5,vz1],[95,25.5,vz1],[0,0,2,34
 // tree columns: rust stone pillar + white branching steel
 function treeCol(x,z,top,dirs){box(x-1.2,x+1.2,0,6.5,z-1.2,z+1.2,RUST,{s:'wall',t:'plain'});col(x-1.3,x+1.3,z-1.3,z+1.3,0,7);const tk=Math.max(8,top-5);
  STRUT.push([[x,6.5,z],[x,tk,z],.5]);dirs.forEach(([dx,dz])=>STRUT.push([[x,tk,z],[x+dx,top,z+dz],.28]))}
-for(const z of[VZ0,VZ1]){treeCol(42,z,12.2,[[0,0],[3,0],[0,z===VZ0?3:-3]]);treeCol(153,z,12.2,[[0,0],[-3,0],[0,z===VZ0?3:-3]]);treeCol(97.5,z,24,[[-4,0],[4,0],[-2,0],[2,0]])}
-for(const z of[94,156]){treeCol(42,z,12.2,[[0,-4],[0,4],[0,0]]);treeCol(153,z,12.2,[[0,-4],[0,4],[0,0]])}
+for(const z of[VZ0,VZ1]){treeCol(42,z,EAVE+.2,[[0,0],[3,0],[0,z===VZ0?3:-3]]);treeCol(153,z,EAVE+.2,[[0,0],[-3,0],[0,z===VZ0?3:-3]]);treeCol(97.5,z,24,[[-4,0],[4,0],[-2,0],[2,0]])}
+for(const z of[94,156]){treeCol(42,z,EAVE+.2,[[0,-4],[0,4],[0,0]]);treeCol(153,z,EAVE+.2,[[0,-4],[0,4],[0,0]])}
 // side platform roofs with solar panels
 for(const[xa,xb]of[[-67,42],[153,272]]){surf(30,16,(a,b)=>{const x=xa+(xb-xa)*a,z=98+62*b,w=b*2-1;return[x,18.8+3.6*Math.sqrt(Math.max(0,1-w*w)),z,a*(xb-xa)/12,b*4.7]},solarM,underM);
  box(xa,xb,18.2,19,97.6,98.6,WH,'plain');box(xa,xb,18.2,19,159.4,160.4,WH,'plain')}
@@ -901,7 +901,7 @@ function mkTrain(z){const g=new THREE.Group();for(let i=0;i<8;i++){const cab=i==
   for(const s of[-1,1]){const p=new THREE.Mesh(panelG,trPanelM);p.position.set(cab?-1.2:0,1.95,s*1.565);p.rotation.y=s>0?0:Math.PI;c.add(p)}
   if(i===2||i===5)c.add(new THREE.Mesh(TRAING.panto,trDetM));g.add(c)}
  g.position.set(0,14.65,z);S.add(g);return g}
-const trains=[{g:mkTrain(121.8+SDZ),dir:1,ph:0},{g:mkTrain(138.1+SDZ),dir:-1,ph:32}];
+const trains=[{g:mkTrain(121.8+SDZ),dir:1,ph:0},{g:mkTrain(105+SDZ),dir:-1,ph:32}]; // track 105 (platform 3): east of the station the real line narrows, the z 138 track ran through buildings there
 const ease=t=>t<0?0:t>1?1:1-(1-t)**2,easeIn=t=>t<0?0:t>1?1:t*t;
 function moveTrains(time){trains.forEach(tr=>{const t=(time+tr.ph)%64;let x;
  if(tr.dir>0){const st=188;x=t<18?-520+(st+520)*ease(t/18):t<34?st:t<52?st+700*easeIn((t-34)/18):99999;tr.g.rotation.y=0}
