@@ -597,20 +597,42 @@ const ELINE=(()=>{const R0=WORLD.rails[0].p,R1=WORLD.rails[1].p,XE=332,CONC=C(0x
     const r=(k,y)=>[DK[k][0]+N[k][0]*(HW[k]-.6)*s,y,DK[k][1]+N[k][1]*(HW[k]-.6)*s];quadOut('plain',[r(i-1,14.5),r(i,14.5),r(i,15.8),r(i-1,15.8)],[DK[i][0],15,DK[i][1]],[0,0,1,1],CONC);
     quadOut('plain',[q(i-1,s,15.8),q(i,s,15.8),r(i,15.8),r(i-1,15.8)],[DK[i][0],10,DK[i][1]],[0,0,1,1],CONC)}}
   // piers every ~24 m (two under the wide transition / station)
-  for(let i=1;i<DK.length;i+=3){const p=DK[i],h=HW[i],offs=h>9?[-(h-3.5),h-3.5]:[0];for(const o of offs){const x=p[0]+N[i][0]*o,z=p[1]+N[i][1]*o;box(x-1.1,x+1.1,0,12.5,z-1.1,z+1.1,CONC,'plain');col(x-1.2,x+1.2,z-1.2,z+1.2,0,12.5)}}}
+  for(let i=1;i<DK.length;i+=3){const p=DK[i],h=HW[i],offs=h>9?[-(h-3.5),h-3.5]:[0];if(Math.hypot(p[0]-JC[0],p[1]-JC[1])<102)continue;// 精武 has its own hammerhead piers
+  for(const o of offs){const x=p[0]+N[i][0]*o,z=p[1]+N[i][1]*o;box(x-1.1,x+1.1,0,12.5,z-1.1,z+1.1,CONC,'plain');col(x-1.2,x+1.2,z-1.2,z+1.2,0,12.5)}}}
  [T0.slice(1),T1.slice(1),T2.slice(1),T3.slice(1)].forEach(ptrack);
- // 精武 platforms, yellow edge lines, one arched roof over both platforms, glass hall under the deck, name boards
- const ax=dir(JP[0][0],JP[0][1]),nx=[-ax[1],ax[0]],Lp=Math.hypot(JP[0][1][0]-JP[0][0][0],JP[0][1][1]-JP[0][0][1]),ry=Math.atan2(-ax[1],ax[0]);
+ // 精武車站 (refs: real photos via ChatGPT search + refs/jingwu_gpt_street.jpg): side platforms; one long silver-grey metal shell over both platforms whose ends curl up into a nose;
+ // open horizontal louvres along both sides; dark arched ribs with round skylights underneath; V-braces on the platform edges; rust-orange girder band; hammerhead piers; central stair up into the 2F concourse
+ const ax=dir(JP[0][0],JP[0][1]),nx=[-ax[1],ax[0]],Lp=Math.hypot(JP[0][1][0]-JP[0][0][0],JP[0][1][1]-JP[0][0][1]),ry=Math.atan2(-ax[1],ax[0]),P2=(t,o,y)=>[JC[0]+ax[0]*t+nx[0]*o,y,JC[1]+ax[1]*t+nx[1]*o];
+ const W2=Math.hypot(JP[1][3][0]-JP[0][0][0],JP[1][3][1]-JP[0][0][1])/2+1.2,HL=Lp/2+9,grp=()=>{const g=new THREE.Group();g.position.set(JC[0],0,JC[1]);g.rotation.y=ry;S.add(g);return g};
  JP.forEach(P=>{fillPoly(P,15.3,'plaza');wallQuads(P,14.5,15.3,'plain',C(0xd9d6cf),()=>[0,0,1,1]);const c=[(P[0][0]+P[2][0])/2,(P[0][1]+P[2][1])/2],sd=Math.sign((JC[0]-c[0])*nx[0]+(JC[1]-c[1])*nx[1]);
   const e=(t,o)=>[c[0]+ax[0]*t+nx[0]*o,15.31,c[1]+ax[1]*t+nx[1]*o];quadOut('plain',[e(-Lp/2+1,sd*1.9),e(Lp/2-1,sd*1.9),e(Lp/2-1,sd*2.2),e(-Lp/2+1,sd*2.2)],[c[0],10,c[1]],[0,0,1,1],C(0xf2c230));
-  for(let t=-Lp/2+12;t<Lp/2-8;t+=18){const x=c[0]+ax[0]*t,z=c[1]+ax[1]*t;STRUT.push([[x,15.3,z],[x,20.6,z],.3]);col(x-.4,x+.4,z-.4,z+.4,15,21)}
-  for(let t=-Lp/2+20;t<Lp/2-10;t+=45)textPlane('精武  Jingwu',5,1,'#ffffff','#1d3557',c[0]+ax[0]*t+nx[0]*sd*1.2,18,c[1]+ax[1]*t+nx[1]*sd*1.2,Math.atan2(sd*nx[0],sd*nx[1]))});
- {const W2=Math.hypot(JP[1][3][0]-JP[0][0][0],JP[1][3][1]-JP[0][0][1])/2+2.5,o0=[JC[0],JC[1]],Lr=Lp-6;
-  surf(24,30,(a,b)=>{const w=(a*2-1),t=(b-.5)*Lr,x=o0[0]+ax[0]*t+nx[0]*w*W2,z=o0[1]+ax[1]*t+nx[1]*w*W2;return[x,20+3.2*(1-w*w),z,a*6,b*24]},new THREE.MeshStandardMaterial({color:0xe9ecee,roughness:.5,metalness:.35,side:THREE.DoubleSide}),new THREE.MeshLambertMaterial({color:0xdde1e4,side:THREE.BackSide}))}
- {const g=new THREE.Group(),hl=26,hw=7;const gl=new THREE.MeshStandardMaterial({color:0xbcd6e2,transparent:true,opacity:.35,roughness:.1,metalness:.1});
-  for(const s of[-1,1]){const m=new THREE.Mesh(new THREE.BoxGeometry(hl*2,6,.15),gl);m.position.set(0,3,s*hw);g.add(m);const e=new THREE.Mesh(new THREE.BoxGeometry(.4,6.2,hw*2),new THREE.MeshLambertMaterial({color:0xd9d6cf}));e.position.set(s*hl,3.1,0);g.add(e)}
-  const f=new THREE.Mesh(new THREE.BoxGeometry(hl*2+.8,.6,hw*2+.8),new THREE.MeshLambertMaterial({color:0xeeeeea}));f.position.set(0,6.3,0);g.add(f);g.position.set(JC[0],0,JC[1]);g.rotation.y=ry;S.add(g);
-  for(const s of[-1,1])textPlane('精武車站  Jingwu Station',16,1.6,'#1d3557','#ffffff',JC[0]+nx[0]*s*13.6,13.9,JC[1]+nx[1]*s*13.6,Math.atan2(s*nx[0],s*nx[1]))}
+  for(let t=-Lp/2+20;t<Lp/2-10;t+=45){const x=c[0]+ax[0]*t+nx[0]*sd*1.2,z=c[1]+ax[1]*t+nx[1]*sd*1.2;textPlane('精武  Jingwu',5,1,'#ffffff','#1d3557',x,17.4,z,Math.atan2(sd*nx[0],sd*nx[1]));STRUT.push([[x-ax[0]*2.6,15.3,z-ax[1]*2.6],[x-ax[0]*2.6,16.9,z-ax[1]*2.6],.05]);STRUT.push([[x+ax[0]*2.6,15.3,z+ax[1]*2.6],[x+ax[0]*2.6,16.9,z+ax[1]*2.6],.05])}});
+ // shell: arched section over both platforms, ends run past the platforms and curl upward into a rounded nose
+ const shY=(w,t)=>{const u=Math.min(1,Math.max(0,(Math.abs(t)-(HL-11))/11));return 19.6+5.2*(1-w*w)+u*u*3.2},shW=t=>{const u=Math.min(1,Math.max(0,(Math.abs(t)-(HL-11))/11));return W2*(1-.25*u*u)};
+ const skyT=ctex(256,512,(k)=>{k.fillStyle='#7d8389';k.fillRect(0,0,256,512);k.fillStyle='#363a3f';for(let y=0;y<512;y+=64)k.fillRect(0,y,256,10);k.fillStyle='#eef4f8';for(let y=32;y<512;y+=128){k.beginPath();k.arc(128,y,34,0,6.3);k.fill()}});
+ surf(28,48,(a,b)=>{const w=a*2-1,t=(b-.5)*2*HL;const P=P2(t,w*shW(t),shY(w,t));return[P[0],P[1],P[2],a,b*Math.round(HL*2/16)]},new THREE.MeshStandardMaterial({color:0xd4d8db,roughness:.5,metalness:.18,side:THREE.DoubleSide}),new THREE.MeshLambertMaterial({map:skyT,side:THREE.BackSide}));
+ {const g=grp(),rib=new THREE.MeshLambertMaterial({color:0x4d5359});for(let t=-HL+6;t<=HL-6;t+=4.5){const pts=[];for(let i=0;i<=16;i++){const w=i/8-1;pts.push(new THREE.Vector3(t,shY(w,t)-.35,-w*shW(t)))}const m=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),24,.16,5),rib);g.add(m)}
+  // open horizontal louvres along both sides (platform level up to the shell edge)
+  const lv=new THREE.MeshStandardMaterial({color:0xe2e5e7,roughness:.45,metalness:.2});for(const sd of[-1,1])for(let k=0;k<9;k++){const y=16.2+k*.44,m=new THREE.Mesh(new THREE.BoxGeometry(HL*2-26,.2,.08),lv);m.position.set(0,y,-sd*(W2+.15));m.castShadow=true;g.add(m)}
+  // nose rings at both ends
+  for(const t of[-HL,HL]){const pts=[];for(let i=0;i<=20;i++){const w=i/10-1;pts.push(new THREE.Vector3(t,shY(w,t),-w*shW(t)))}const m=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),30,.45,8),new THREE.MeshStandardMaterial({color:0xdfe3e6,roughness:.4,metalness:.5}));m.castShadow=true;g.add(m)}}
+ // V-braces on the outer platform edges carrying the shell
+ for(const sd of[-1,1])for(let t=-Lp/2+3,k=0;t<Lp/2-3;t+=6,k++){const b=P2(t,sd*(W2-.4),15.3),top=P2(t+(k%2?3:-3),sd*(W2-.2),shY(1,t)-.2);STRUT.push([b,top,.14]);col(Math.min(b[0],top[0])-.2,Math.max(b[0],top[0])+.2,Math.min(b[2],top[2])-.2,Math.max(b[2],top[2])+.2,15,20)}
+ // rust-orange girder band below the platforms (both faces, station length)
+ for(const sd of[-1,1]){const o=sd*(13.5+.06);quadOut('plain',[P2(-Lp/2-6,o,11),P2(Lp/2+6,o,11),P2(Lp/2+6,o,14.6),P2(-Lp/2-6,o,14.6)],P2(0,0,13),[0,0,1,1],C(0x9b5a34))}
+ // hammerhead piers under the station + 2F concourse box + central stair entrance
+ {const g=grp(),con=new THREE.MeshLambertMaterial({color:0xb9b6ae});for(let t=-Lp/2+8;t<Lp/2;t+=24){if(Math.abs(t)<12)continue;const c1=new THREE.Mesh(new THREE.BoxGeometry(2.6,9,2.6),con);c1.position.set(t,4.5,0);const cap=new THREE.Mesh(new THREE.BoxGeometry(2.6,2.8,22),con);cap.position.set(t,10.1,0);c1.castShadow=cap.castShadow=true;g.add(c1,cap);const p=P2(t,0,0);col(p[0]-1.4,p[0]+1.4,p[2]-1.4,p[2]+1.4,0,9)}
+  const cb=new THREE.Mesh(new THREE.BoxGeometry(56,3.6,17),new THREE.MeshLambertMaterial({color:0xd2cfc8}));cb.position.set(0,10.7,0);g.add(cb);
+  const gw=new THREE.Mesh(new THREE.BoxGeometry(52,1.4,17.2),new THREE.MeshStandardMaterial({color:0x8fb1c4,roughness:.15,metalness:.3}));gw.position.set(0,10.6,0);g.add(gw);
+  const st=new THREE.MeshLambertMaterial({color:0xa7a9ab});for(let i=0;i<40;i++){const y=(i+1)*8.9/40,m=new THREE.Mesh(new THREE.BoxGeometry(.4,y,6),st);m.position.set(-14+i*.4,y/2,0);g.add(m)}
+  for(const s of[-1,1]){const w=new THREE.Mesh(new THREE.BoxGeometry(16,1.1,.12),new THREE.MeshStandardMaterial({color:0xbfd3dd,transparent:true,opacity:.45}));w.position.set(-6,1.1+4.4,s*3.06);w.rotation.z=Math.atan2(8.9,16);g.add(w)}
+  const p0=P2(-14,0,0),p1=P2(2,0,0);col(Math.min(p0[0],p1[0])-.5,Math.max(p0[0],p1[0])+.5,Math.min(p0[2],p1[2])-.5,Math.max(p0[2],p1[2])+.5,9.2,12);
+  // signage on the two piers beside the stair: vertical white board with 精武車站, blue-and-white tile panel
+  const vt=document.createElement('canvas');vt.width=128;vt.height=512;{const k=vt.getContext('2d');k.fillStyle='#f6f7f8';k.fillRect(0,0,128,512);k.fillStyle='#1b8a9a';k.font='bold 92px "Noto Sans TC",sans-serif';k.textAlign='center';k.textBaseline='middle';[...'精武車站'].forEach((ch,i)=>k.fillText(ch,64,70+i*124))}
+  const vtx=new THREE.CanvasTexture(vt);vtx.colorSpace=THREE.SRGBColorSpace;const vm=new THREE.MeshLambertMaterial({map:vtx,emissiveMap:vtx,side:THREE.DoubleSide});TXTM.push(vm);
+  const tt=ctex(128,256,(k)=>{k.fillStyle='#1f5fa8';k.fillRect(0,0,128,256);k.fillStyle='#ffffff';for(let y=8;y<256;y+=24)for(let x=8;x<128;x+=24){k.beginPath();k.arc(x+6,y+6,5,0,6.3);k.fill()}});
+  for(const[t,kind]of[[-12,'name'],[12,'tile']])for(const s of[-1,1]){const c1=new THREE.Mesh(new THREE.BoxGeometry(2.4,9,2.4),con);c1.position.set(t,4.5,s*4.5);g.add(c1);const pp=P2(t,s*4.5,0);col(pp[0]-1.3,pp[0]+1.3,pp[2]-1.3,pp[2]+1.3,0,9);
+   const pl=new THREE.Mesh(new THREE.PlaneGeometry(1.6,kind==='name'?5.2:4),kind==='name'?vm:new THREE.MeshLambertMaterial({map:tt}));pl.position.set(t+(t<0?1.22:-1.22),4.2,s*4.5);pl.rotation.y=t<0?Math.PI/2:-Math.PI/2;g.add(pl)}}
  return{T1,T2,cum,at,JC,stopT:[240.5,84.5]}})();
 // ---------- 東區 East District: 帝國製糖廠・湧泉公園・LaLaport・iFG遠雄(原新時代)・樂成宮 ----------
 // 帝國製糖廠台中營業所 (1935) + 湧泉公園
