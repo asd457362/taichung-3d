@@ -209,7 +209,7 @@ function wallQuads(p,y0,y1,g,col,uvf){const[cx,cz]=cen(p);for(let i=0;i<p.length
 function edgeOut(p,i){const[cx,cz]=cen(p),a=p[i],b=p[(i+1)%p.length],L=Math.hypot(b[0]-a[0],b[1]-a[1]);let nx=-(b[1]-a[1])/L,nz=(b[0]-a[0])/L;const mx=(a[0]+b[0])/2,mz=(a[1]+b[1])/2;if((mx-cx)*nx+(mz-cz)*nz<0){nx=-nx;nz=-nz}return{a,b,L,nx,nz,mx,mz,ry:Math.atan2(nx,nz)}}
 const longest=p=>{let bi=0,bl=0;for(let i=0;i<p.length;i++){const L=Math.hypot(p[(i+1)%p.length][0]-p[i][0],p[(i+1)%p.length][1]-p[i][1]);if(L>bl){bl=L;bi=i}}return bi};
 const MALLSIGN={};
-WORLD.buildings.forEach(b=>{let p=b.p;const[cx,cz]=cen(p);if(inHand(cx,cz)||b.n==='精武火車站'||b.n==='舊臺中後站')return;const A=Math.abs(pArea(p));
+WORLD.buildings.forEach(b=>{let p=b.p;const[cx,cz]=cen(p);if(inHand(cx,cz)||b.n==='精武火車站'||b.n==='舊臺中後站'||b.n==='大魯閣新時代')return;const A=Math.abs(pArea(p));
  let H=3.6+(b.lv-1)*3.3;const col0=C(pick(BPAL)).offsetHSL(0,0,(rnd()-.5)*.05),roofC=C(0x9b9893),sty=b.lv>=8?pick([1,3,3,1,2,3]):pick([0,0,2,1,0,2,3]),ftint=col0.clone().lerp(WHITE,.6),fuv=(L,v0,v1)=>[sty*100,v0,sty*100+L/12,v1];
  if(b.k==='warehouse'){H=6.5;wallQuads(p,0,H,'wall',C(0xd8cfbf),L=>[0,0,L/2,H/2]);fillPoly(p,H,'plain',C(0x5f5a55))}
  else if(b.k==='mall'){H=Math.max(18,b.lv*4.2);wallQuads(p,0,6,'shop',WHITE,L=>[0,0,L/16,1]);wallQuads(p,6,H,'office',C(b.n?0xe4d8c4:0xf2f0eb),L=>[0,6/3.6,L/4,H/3.6]);fillPoly(p,H,'plain',C(0xb0b3b6));const i=longest(p);(MALLSIGN[b.n||'lala']=MALLSIGN[b.n||'lala']||[]).push({e:edgeOut(p,i),H,A})}
@@ -744,6 +744,47 @@ const HZP=[];{const NB=name=>WORLD.buildings.find(b=>b.n===name),bbx=p=>[Math.mi
  HZP.push(['綠空鐵道1908','鐵路高架化後，舊平面鐵道改造的線形公園，保留舊鐵軌與枕木，緊鄰 20 號倉庫群。',[-150,1,50],[-30,14,40],34]);
  for(const k in B){const o=B[k],g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(o.p,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(o.u,2));g.computeVertexNormals();const m=new THREE.Mesh(g,o.m);m.castShadow=m.receiveShadow=true;S.add(m)}}
 // ---------- 東區 East District: 帝國製糖廠・湧泉公園・LaLaport・iFG遠雄(原新時代)・樂成宮 ----------
+// ---------- iFG 遠雄廣場台中店 (原 大魯閣新時代 TAROKO MALL, 復興路四段186號): 11 floors (~48 m), light-grey panel box, glass drum on the 復興路/大智路 corner,
+// curved glass bulge over a recessed, column-lined entrance on 復興路 (refs/ifg_gpt_street.png + ChatGPT web survey). Same building: only the signage changed in 2026.
+{const b=WORLD.buildings.find(b=>b.n==='大魯閣新時代');if(b){const P=b.p,HM=48,G1=6,EN=12;
+ const panT=ctex(256,256,(k)=>{k.fillStyle='#c8cbcc';k.fillRect(0,0,256,256);k.fillStyle='#b9bdbf';for(let x=0;x<256;x+=64)k.fillRect(x,0,2,256);for(let y=0;y<256;y+=32)k.fillRect(0,y,256,2);
+   k.fillStyle='#626c73';k.fillRect(0,118,256,14);k.fillStyle='rgba(255,255,255,.08)';k.fillRect(0,0,256,40)});
+ const glsT=ctex(256,256,(k)=>{const g=k.createLinearGradient(0,0,0,256);g.addColorStop(0,'#7fb3c6');g.addColorStop(.5,'#4d8298');g.addColorStop(1,'#2f5e72');k.fillStyle=g;k.fillRect(0,0,256,256);
+   k.fillStyle='rgba(255,255,255,.12)';k.beginPath();k.moveTo(0,40);k.lineTo(256,0);k.lineTo(256,30);k.lineTo(0,90);k.fill();k.fillStyle='#a5afb5';for(let x=0;x<256;x+=32)k.fillRect(x,0,3,256);for(let y=0;y<256;y+=64)k.fillRect(0,y,256,5)});
+ const shopT=ctex(256,128,(k)=>{k.fillStyle='#3d4a52';k.fillRect(0,0,256,128);k.fillStyle='#c9d6dc';for(let x=4;x<256;x+=42)k.fillRect(x,14,36,96);k.fillStyle='rgba(255,236,190,.55)';for(let x=4;x<256;x+=42)k.fillRect(x,60,36,50);k.fillStyle='#e4e5e4';k.fillRect(0,0,256,10)});
+ const MP=new THREE.MeshLambertMaterial({map:panT,side:THREE.DoubleSide}),MG=new THREE.MeshLambertMaterial({map:glsT,side:THREE.DoubleSide}),MSH=new THREE.MeshLambertMaterial({map:shopT,side:THREE.DoubleSide}),MC=new THREE.MeshLambertMaterial({color:0xe4e5e4}),MR=new THREE.MeshLambertMaterial({color:0x9a9d9f,side:THREE.DoubleSide});TXTM.push(MG,MSH);
+ const Bf={},buf=m=>Bf[m.uuid]||(Bf[m.uuid]={m,p:[],u:[]}),q4=(m,a,b2,c,d,U=1,V=1,u0=0,v0=0)=>{const o=buf(m);o.p.push(...a,...b2,...c,...a,...c,...d);o.u.push(u0,v0,u0+U,v0,u0+U,v0+V,u0,v0,u0+U,v0+V,u0,v0+V)};
+ const cx=P.reduce((s,p)=>s+p[0],0)/P.length,cz=P.reduce((s,p)=>s+p[1],0)/P.length;
+ // the corner drum replaces the rounded corner of the footprint; the 復興路 front is the two edges between x 159 and 189
+ const DC=[203.4,169.4],DR=5.8,FR=[[159.3,161.7],[171.2,161.6],[188.7,166.6]],isFront=(a,b2)=>FR.some((p,i)=>i&&Math.hypot(p[0]-b2[0],p[1]-b2[1])<.5&&Math.hypot(FR[i-1][0]-a[0],FR[i-1][1]-a[1])<.5);
+ const nrmOut=(a,b2)=>{const L=Math.hypot(b2[0]-a[0],b2[1]-a[1]);let nx=(b2[1]-a[1])/L,nz=-(b2[0]-a[0])/L;const mx=(a[0]+b2[0])/2,mz=(a[1]+b2[1])/2;if((mx+nx-cx)**2+(mz+nz-cz)**2<(mx-cx)**2+(mz-cz)**2){nx=-nx;nz=-nz}return[nx,nz,L]};
+ for(let i=0;i<P.length;i++){const a=P[i],c=P[(i+1)%P.length];if(Math.hypot(a[0]-DC[0],a[1]-DC[1])<DR+.6&&Math.hypot(c[0]-DC[0],c[1]-DC[1])<DR+.6)continue;const[nx,nz,L]=nrmOut(a,c);
+  const W=(y0,y1,m,du,dv,o=0)=>q4(m,[a[0]-nx*o,y0,a[1]-nz*o],[c[0]-nx*o,y0,c[1]-nz*o],[c[0]-nx*o,y1,c[1]-nz*o],[a[0]-nx*o,y1,a[1]-nz*o],L/du,(y1-y0)/dv,0,y0/dv);
+  if(isFront(a,c)){W(0,EN,MSH,8,EN,4);q4(MC,[a[0],EN,a[1]],[c[0],EN,c[1]],[c[0]-nx*4,EN,c[1]-nz*4],[a[0]-nx*4,EN,a[1]-nz*4],1,1);W(EN,HM,MP,16,8.8)}
+  else if(nz<-.5){W(0,G1,MSH,8,G1);W(G1,HM,MP,16,8.8)}else W(0,HM,MP,16,8.8)}
+ // roof slab + parapet + plant rooms
+ fillPoly(P,HM,'plain',C(0x9a9d9f));wallQuads(P,HM,HM+1.2,'plain',C(0xb7babc),L=>[0,0,1,1]);
+ for(const[x0,x1,z0,z1,h]of[[140,170,205,235,5],[178,196,220,244,3.5],[130,150,240,250,2.5]]){box(x0,x1,HM,HM+h,z0,z1,C(0xa6a9ab),'plain')}
+ // glass drum on the corner, taller than the box, with a ring cap
+ {const g=new THREE.CylinderGeometry(DR,DR,HM+7,36,1,true);const uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setXY(i,uv.getX(i)*9,uv.getY(i)*12);const m=new THREE.Mesh(g,MG);m.position.set(DC[0],(HM+7)/2,DC[1]);m.castShadow=true;S.add(m);
+  const cap=new THREE.Mesh(new THREE.CylinderGeometry(DR+.3,DR+.3,1.2,36),MC);cap.position.set(DC[0],HM+7.6,DC[1]);S.add(cap);const top=new THREE.Mesh(new THREE.CircleGeometry(DR,36),MR);top.rotation.x=-Math.PI/2;top.position.set(DC[0],HM+7,DC[1]);S.add(top);col(DC[0]-DR,DC[0]+DR,DC[1]-DR,DC[1]+DR,0,HM)}
+ // curved glass bulge above the entrance (floors 3–7) with a white soffit and roof, big white columns below
+ {const pts=[];let tot=0;const seg=[];for(let i=1;i<FR.length;i++){const L=Math.hypot(FR[i][0]-FR[i-1][0],FR[i][1]-FR[i-1][1]);seg.push([FR[i-1],FR[i],tot,L]);tot+=L}
+  const at=s=>{for(const[a,c,t0,L]of seg)if(s<=t0+L+1e-6){const u=(s-t0)/L,[nx,nz]=nrmOut(a,c);return[a[0]+(c[0]-a[0])*u,a[1]+(c[1]-a[1])*u,nx,nz]}};
+  const N=24,B=3,Y0=EN+.6,Y1=34;for(let i=0;i<=N;i++){const s=tot*i/N,[x,z,nx,nz]=at(Math.min(s,tot-1e-3)),bo=B*Math.sin(Math.PI*i/N)+.3;pts.push([x+nx*bo,z+nz*bo,x,z])}
+  for(let i=1;i<pts.length;i++){const a=pts[i-1],c=pts[i],du=Math.hypot(c[0]-a[0],c[1]-a[1])/4;q4(MG,[a[0],Y0,a[1]],[c[0],Y0,c[1]],[c[0],Y1,c[1]],[a[0],Y1,a[1]],du,(Y1-Y0)/4.4,(i-1)*du);
+   for(const y of[Y0,Y1])q4(MC,[a[2],y,a[3]],[c[2],y,c[3]],[c[0],y,c[1]],[a[0],y,a[1]],1,1)}
+  for(let s=3;s<tot-1;s+=5.6){const[x,z,nx,nz]=at(s),m=new THREE.Mesh(new THREE.CylinderGeometry(.65,.65,EN,16),MC);m.position.set(x+nx*.2,EN/2,z+nz*.2);m.castShadow=true;S.add(m);col(x-.7,x+.7,z-.7,z+.7,0,EN)}
+  const[mx,mz,nx,nz]=at(tot*.5);textPlane('iFG 遠雄廣場  台中店',16,1.9,'#8b1a1a','#ffffff',mx+nx*(B+.45),Y0+1.3,mz+nz*(B+.45),Math.atan2(nx,nz));
+  const[sx,sz,snx,snz]=at(tot*.82);textPlane('iFG',6,2.6,'#8b1a1a','#ffffff',sx+snx*.6,42,sz+snz*.6,Math.atan2(snx,snz))}
+ // tenants and services (generic, 2026 directory: cinema 4F, bowling 10F, batting 7F, skating 6F)
+ textPlane('超市 MARKET  B1',10,1.6,'#0f4c9c','#ffffff',140,8.5,187.5,Math.PI);textPlane('FASHION',6,1.6,'#c8102e','#ffffff',128,8.5,187.5,Math.PI);
+ textPlane('影城 CINEMA 4F',9,1.8,'#1b1b1b','#f2c230',211.7,22,200,Math.PI/2);textPlane('保齡球 BOWLING 10F・打擊場 7F',14,1.4,'#004a7c','#ffffff',211.7,26,226,Math.PI/2);
+ q4(MR,[211.6,0,236],[211.6,0,244],[211.6,4.2,244],[211.6,4.2,236]);textPlane('P 停車場入口',5,1,'#0b4f9e','#ffffff',211.8,5,240,Math.PI/2);
+ for(const k in Bf){const o=Bf[k],g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(o.p,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(o.u,2));g.computeVertexNormals();const m=new THREE.Mesh(g,o.m);m.castShadow=m.receiveShadow=true;S.add(m)}
+ // collision footprint like the generic buildings
+ const bb=[Math.min(...P.map(q=>q[0])),Math.max(...P.map(q=>q[0])),Math.min(...P.map(q=>q[1])),Math.max(...P.map(q=>q[1]))],rec={poly:P,bb,H:HM};BLD.push(rec);
+ for(let gx=Math.floor(bb[0]/25);gx<=Math.floor(bb[1]/25);gx++)for(let gz=Math.floor(bb[2]/25);gz<=Math.floor(bb[3]/25);gz++){const k=gx+','+gz;if(!BGRID.has(k))BGRID.set(k,[]);BGRID.get(k).push(rec)}}}
 // 帝國製糖廠台中營業所 (1935) + 湧泉公園
 beginXF(fitXF(WORLD.landmarks['帝國製糖廠臺中營業所'],[60,226],52,19,false));
 const KHAKI=C(0x9c9168),BASE=C(0xd8cfb6),SLATE=C(0x4b5157);
