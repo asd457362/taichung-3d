@@ -206,7 +206,7 @@ function wallQuads(p,y0,y1,g,col,uvf){const[cx,cz]=cen(p);for(let i=0;i<p.length
 function edgeOut(p,i){const[cx,cz]=cen(p),a=p[i],b=p[(i+1)%p.length],L=Math.hypot(b[0]-a[0],b[1]-a[1]);let nx=-(b[1]-a[1])/L,nz=(b[0]-a[0])/L;const mx=(a[0]+b[0])/2,mz=(a[1]+b[1])/2;if((mx-cx)*nx+(mz-cz)*nz<0){nx=-nx;nz=-nz}return{a,b,L,nx,nz,mx,mz,ry:Math.atan2(nx,nz)}}
 const longest=p=>{let bi=0,bl=0;for(let i=0;i<p.length;i++){const L=Math.hypot(p[(i+1)%p.length][0]-p[i][0],p[(i+1)%p.length][1]-p[i][1]);if(L>bl){bl=L;bi=i}}return bi};
 const MALLSIGN={};
-WORLD.buildings.forEach(b=>{let p=b.p;const[cx,cz]=cen(p);if(inHand(cx,cz))return;const A=Math.abs(pArea(p));
+WORLD.buildings.forEach(b=>{let p=b.p;const[cx,cz]=cen(p);if(inHand(cx,cz)||b.n==='精武火車站')return;const A=Math.abs(pArea(p));
  let H=3.6+(b.lv-1)*3.3;const col0=C(pick(BPAL)).offsetHSL(0,0,(rnd()-.5)*.05),roofC=C(0x9b9893),sty=b.lv>=8?pick([1,3,3,1,2,3]):pick([0,0,2,1,0,2,3]),ftint=col0.clone().lerp(WHITE,.6),fuv=(L,v0,v1)=>[sty*100,v0,sty*100+L/12,v1];
  if(b.k==='warehouse'){H=6.5;wallQuads(p,0,H,'wall',C(0xd8cfbf),L=>[0,0,L/2,H/2]);fillPoly(p,H,'plain',C(0x5f5a55))}
  else if(b.k==='mall'){H=Math.max(18,b.lv*4.2);wallQuads(p,0,6,'shop',WHITE,L=>[0,0,L/16,1]);wallQuads(p,6,H,'office',C(b.n?0xe4d8c4:0xf2f0eb),L=>[0,6/3.6,L/4,H/3.6]);fillPoly(p,H,'plain',C(0xb0b3b6));const i=longest(p);(MALLSIGN[b.n||'lala']=MALLSIGN[b.n||'lala']||[]).push({e:edgeOut(p,i),H,A})}
@@ -346,9 +346,9 @@ let NSCON=null;const SKYB=[105.2,111.6],SKYZ=46.4,NSF=93.5,FASC=7.5,L2=8;// L2: 
 // NSF: ground-floor glass line, set back so 臺中轉運中心南站 platforms C/D fit under the roof; FASC: underside of the front fascia (bus clearance)
 const SDX=52.5,SDZ=-85,_st0=STRUT.length;beginXF({tx:SDX,tz:SDZ,ox:0,oz:0,c:1,s:0,k:1});
 const WH=C(0xf4f4f2),CON=C(0xcfc9bc),RUST=C(0x7a4631);
-box(-560,650,12.5,14.5,100,158,CON,{s:'wall',t:'plain'});for(const z of[100,157.4])box(-560,650,14.5,15.8,z,z+.6,CON,'plain');
-for(let x=-550;x<650;x+=25){if(x>30&&x<165)continue;for(const z of[103,155]){box(x-1,x+1,0,12.5,z-1,z+1,CON,'plain');col(x-1,x+1,z-1,z+1,0,12.5)}}
-[105,121.8,138.1,154.5].forEach(z=>track(z,-560,650,14.5));
+box(-560,280,12.5,14.5,100,158,CON,{s:'wall',t:'plain'});for(const z of[100,157.4])box(-560,280,14.5,15.8,z,z+.6,CON,'plain');// east of local x 280 the deck follows the real line (東段高架)
+for(let x=-550;x<280;x+=25){if(x>30&&x<165)continue;for(const z of[103,155]){box(x-1,x+1,0,12.5,z-1,z+1,CON,'plain');col(x-1,x+1,z-1,z+1,0,12.5)}}
+[105,121.8,138.1,154.5].forEach(z=>track(z,-560,280,14.5));
 for(const[z0,z1]of[[109.5,117.5],[126.5,134.5],[141,149.5]]){box(-67,272,14.5,15.3,z0,z1,WHITE,{s:'plain',t:'plaza'});for(const z of[z0+.3,z1-.6])box(-67,272,15.3,15.31,z,z+.3,C(0xf2c230),'plain');
  const zc=(z0+z1)/2;for(let x=-60;x<272;x+=30){if(x>40&&x<155)continue;STRUT.push([[x,15.3,zc],[x,18,zc],.35]);for(const[dx,dz]of[[-4,-5],[4,-5],[-4,5],[4,5]])STRUT.push([[x,18,zc],[x+dx,20.5,zc+dz],.16]);col(x-.5,x+.5,zc-.5,zc+.5,15,22)}
  for(let x=-60;x<260;x+=55)box(x,x+1.6,15.3,17.6,zc-.3,zc+.3,C(0x2f3c48),'plain')}
@@ -565,6 +565,53 @@ CLERKS.forEach(c=>{c[0]+=SDX;c[1]+=SDZ});SHOPR.forEach(r=>{r[0]+=SDX;r[1]+=SDX;r
  for(const x of[bx0,bx1-.15]){box(x,x+.15,L2+.09,12.1,z0,z1,WHITE,{s:'glass',k:'py'});box(x,x+.15,L2+.09,L2+1.1,z0,z1,C(0xc9ccce),'plain');col(x,x+.15,z0,z1,L2,12.1)}
  for(let z=z0+1;z<z1;z+=4)for(const x of[bx0,bx1-.15])box(x,x+.15,L2+.09,12.1,z-.06,z+.06,C(0xbfc3c6),'plain');
  for(const z of[z0+7,z1-7])for(const x of[bx0+.6,bx1-.6]){box(x-.45,x+.45,0,L2-.5,z-.45,z+.45,C(0xd9d7d0),'plain');col(x-.55,x+.55,z-.55,z+.55,0,L2-.5)}}
+// ---------- 東段高架鐵路 + 精武車站: from the station the four tracks converge onto the two real mainlines (OSM rails 0/1) and run on a twin-track viaduct to 精武 and beyond ----------
+const ELINE=(()=>{const R0=WORLD.rails[0].p,R1=WORLD.rails[1].p,XE=332,CONC=C(0xcfc9bc),TRK=C(0x77716a),RAIL=C(0x9aa0a6);
+ const clip=P=>{const o=[];for(const p of P){o.push(p);if(p[0]>2300||p[1]<-1800)break}return o};
+ const herm=(p0,d0,p1,d1,n=14)=>{const L=Math.hypot(p1[0]-p0[0],p1[1]-p0[1])*.55,o=[];for(let i=1;i<n;i++){const t=i/n,h1=2*t**3-3*t**2+1,h2=t**3-2*t**2+t,h3=-2*t**3+3*t**2,h4=t**3-t**2;o.push([h1*p0[0]+h2*d0[0]*L+h3*p1[0]+h4*d1[0]*L,h1*p0[1]+h2*d0[1]*L+h3*p1[1]+h4*d1[1]*L])}return o};
+ const dir=(a,b)=>{const L=Math.hypot(b[0]-a[0],b[1]-a[1]);return[(b[0]-a[0])/L,(b[1]-a[1])/L]};
+ const r0=clip(R0),r1=clip(R1);
+ // track centrelines (world x,z): station straight → S-curve → mainline
+ const T1=[[-650,36.8],[XE,36.8],...herm([XE,36.8],[1,0],r0[0],dir(r0[0],r0[1])),...r0],T2=[[-650,53.1],[XE,53.1],...herm([XE,53.1],[1,0],r1[0],dir(r1[0],r1[1])),...r1];
+ const cum=P=>{const c=[0];for(let i=1;i<P.length;i++)c.push(c[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]));return c};
+ const at=(P,c,s)=>{let i=1;while(i<P.length-1&&c[i]<s)i++;const a=P[i-1],b=P[i],seg=c[i]-c[i-1]||1,t=(s-c[i-1])/seg,dx=(b[0]-a[0])/seg,dz=(b[1]-a[1])/seg;return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,dx,dz]};
+ // outer station tracks merge into the mainlines
+ const c1=cum(T1),c2=cum(T2),s1=c1[1]+60,s2=c2[1]+60,m1=at(T1,c1,s1),m2=at(T2,c2,s2);
+ const T0=[[-650,20],[XE,20],...herm([XE,20],[1,0],[m1[0],m1[1]],[m1[2],m1[3]],10)],T3=[[-650,69.5],[XE,69.5],...herm([XE,69.5],[1,0],[m2[0],m2[1]],[m2[2],m2[3]],10)];
+ // ribbon helper: offset a polyline by d (left of travel direction = +normal)
+ const norms=P=>P.map((p,i)=>{const a=P[Math.max(0,i-1)],b=P[Math.min(P.length-1,i+1)],L=Math.hypot(b[0]-a[0],b[1]-a[1])||1;return[-(b[1]-a[1])/L,(b[0]-a[0])/L]});
+ const strip=(P,o0,o1,y,mat,col,up=true)=>{const N=norms(P);for(let i=1;i<P.length;i++){const q=(k,o)=>[P[k][0]+N[k][0]*o,y,P[k][1]+N[k][1]*o];const pts=[q(i-1,o0),q(i,o0),q(i,o1),q(i-1,o1)];quadOut(mat,pts,[(pts[0][0]+pts[2][0])/2,y+(up?-5:5),(pts[0][2]+pts[2][2])/2],[0,0,1,1],col)}};
+ const wallStrip=(P,o,y0,y1,mat,col,side)=>{const N=norms(P);for(let i=1;i<P.length;i++){const q=(k,y)=>[P[k][0]+N[k][0]*o,y,P[k][1]+N[k][1]*o];quadOut(mat,[q(i-1,y0),q(i,y0),q(i,y1),q(i-1,y1)],[P[i][0]+N[i][0]*(o-side*3),(y0+y1)/2,P[i][1]+N[i][1]*(o-side*3)],[0,0,1,1],col)}};
+ const ptrack=P=>{if(P.length<2)return;strip(P,-1.6,1.6,14.75,'plain',TRK);wallStrip(P,-1.6,14.5,14.75,'plain',TRK,-1);wallStrip(P,1.6,14.5,14.75,'plain',TRK,1);for(const o of[-.72,.72]){strip(P,o-.05,o+.05,14.92,'plain',RAIL)}};
+ // deck centreline: midpoint of the two mainlines, resampled every 8 m; station-side transition blends from the 4-track deck
+ const mid=[];{const cA=cum(r0);for(let s=0;s<cA[cA.length-1];s+=8){const a=at(r0,cA,s);let best=null;for(let i=1;i<r1.length;i++){const p=r1[i-1],q=r1[i],ex=q[0]-p[0],ez=q[1]-p[1],l2=ex*ex+ez*ez||1,t=Math.max(0,Math.min(1,((a[0]-p[0])*ex+(a[1]-p[1])*ez)/l2)),x=p[0]+ex*t,z=p[1]+ez*t,d=Math.hypot(x-a[0],z-a[1]);if(!best||d<best[2])best=[x,z,d]}if(best[2]<8)mid.push([(a[0]+best[0])/2,(a[1]+best[1])/2])}}
+ // 精武: platforms from OSM; the deck widens around them
+ const JP=[[[1666.3,-639.1],[1762.9,-796.2],[1767.5,-793.4],[1670.9,-636.3]],[[1678.5,-631.4],[1775.2,-788.5],[1779.8,-785.7],[1683.1,-628.6]]],JC=[(1666.3+1779.8)/2,(-639.1+-785.7)/2];
+ const hwAt=p=>{const d=Math.hypot(p[0]-JC[0],p[1]-JC[1]);return d<95?13.5:d<125?13.5-(d-95)/30*7.5:6};
+ const tr=[];for(let i=0;i<=8;i++){const t=i/8,x=XE+(mid[0][0]-XE)*t,z=44.75+(mid[0][1]-44.75)*t;tr.push([x,z,29-(29-6.5)*t])}
+ const DK=[...tr.map(p=>[p[0],p[1]]),...mid.slice(1)],HW=[...tr.map(p=>p[2]),...mid.slice(1).map(hwAt)];
+ {const N=norms(DK);for(let i=1;i<DK.length;i++){const q=(k,s,y)=>[DK[k][0]+N[k][0]*HW[k]*s,y,DK[k][1]+N[k][1]*HW[k]*s];
+   quadOut('plain',[q(i-1,-1,14.5),q(i,-1,14.5),q(i,1,14.5),q(i-1,1,14.5)],[DK[i][0],10,DK[i][1]],[0,0,1,1],CONC);
+   quadOut('plain',[q(i-1,-1,12.5),q(i,-1,12.5),q(i,1,12.5),q(i-1,1,12.5)],[DK[i][0],20,DK[i][1]],[0,0,1,1],C(0xb9b4a9));
+   for(const s of[-1,1]){quadOut('wall',[q(i-1,s,12.5),q(i,s,12.5),q(i,s,15.8),q(i-1,s,15.8)],[DK[i][0],13,DK[i][1]],[0,0,1,1],CONC);
+    const r=(k,y)=>[DK[k][0]+N[k][0]*(HW[k]-.6)*s,y,DK[k][1]+N[k][1]*(HW[k]-.6)*s];quadOut('plain',[r(i-1,14.5),r(i,14.5),r(i,15.8),r(i-1,15.8)],[DK[i][0],15,DK[i][1]],[0,0,1,1],CONC);
+    quadOut('plain',[q(i-1,s,15.8),q(i,s,15.8),r(i,15.8),r(i-1,15.8)],[DK[i][0],10,DK[i][1]],[0,0,1,1],CONC)}}
+  // piers every ~24 m (two under the wide transition / station)
+  for(let i=1;i<DK.length;i+=3){const p=DK[i],h=HW[i],offs=h>9?[-(h-3.5),h-3.5]:[0];for(const o of offs){const x=p[0]+N[i][0]*o,z=p[1]+N[i][1]*o;box(x-1.1,x+1.1,0,12.5,z-1.1,z+1.1,CONC,'plain');col(x-1.2,x+1.2,z-1.2,z+1.2,0,12.5)}}}
+ [T0.slice(1),T1.slice(1),T2.slice(1),T3.slice(1)].forEach(ptrack);
+ // 精武 platforms, yellow edge lines, one arched roof over both platforms, glass hall under the deck, name boards
+ const ax=dir(JP[0][0],JP[0][1]),nx=[-ax[1],ax[0]],Lp=Math.hypot(JP[0][1][0]-JP[0][0][0],JP[0][1][1]-JP[0][0][1]),ry=Math.atan2(-ax[1],ax[0]);
+ JP.forEach(P=>{fillPoly(P,15.3,'plaza');wallQuads(P,14.5,15.3,'plain',C(0xd9d6cf),()=>[0,0,1,1]);const c=[(P[0][0]+P[2][0])/2,(P[0][1]+P[2][1])/2],sd=Math.sign((JC[0]-c[0])*nx[0]+(JC[1]-c[1])*nx[1]);
+  const e=(t,o)=>[c[0]+ax[0]*t+nx[0]*o,15.31,c[1]+ax[1]*t+nx[1]*o];quadOut('plain',[e(-Lp/2+1,sd*1.9),e(Lp/2-1,sd*1.9),e(Lp/2-1,sd*2.2),e(-Lp/2+1,sd*2.2)],[c[0],10,c[1]],[0,0,1,1],C(0xf2c230));
+  for(let t=-Lp/2+12;t<Lp/2-8;t+=18){const x=c[0]+ax[0]*t,z=c[1]+ax[1]*t;STRUT.push([[x,15.3,z],[x,20.6,z],.3]);col(x-.4,x+.4,z-.4,z+.4,15,21)}
+  for(let t=-Lp/2+20;t<Lp/2-10;t+=45)textPlane('精武  Jingwu',5,1,'#ffffff','#1d3557',c[0]+ax[0]*t+nx[0]*sd*1.2,18,c[1]+ax[1]*t+nx[1]*sd*1.2,Math.atan2(sd*nx[0],sd*nx[1]))});
+ {const W2=Math.hypot(JP[1][3][0]-JP[0][0][0],JP[1][3][1]-JP[0][0][1])/2+2.5,o0=[JC[0],JC[1]],Lr=Lp-6;
+  surf(24,30,(a,b)=>{const w=(a*2-1),t=(b-.5)*Lr,x=o0[0]+ax[0]*t+nx[0]*w*W2,z=o0[1]+ax[1]*t+nx[1]*w*W2;return[x,20+3.2*(1-w*w),z,a*6,b*24]},new THREE.MeshStandardMaterial({color:0xe9ecee,roughness:.5,metalness:.35,side:THREE.DoubleSide}),new THREE.MeshLambertMaterial({color:0xdde1e4,side:THREE.BackSide}))}
+ {const g=new THREE.Group(),hl=26,hw=7;const gl=new THREE.MeshStandardMaterial({color:0xbcd6e2,transparent:true,opacity:.35,roughness:.1,metalness:.1});
+  for(const s of[-1,1]){const m=new THREE.Mesh(new THREE.BoxGeometry(hl*2,6,.15),gl);m.position.set(0,3,s*hw);g.add(m);const e=new THREE.Mesh(new THREE.BoxGeometry(.4,6.2,hw*2),new THREE.MeshLambertMaterial({color:0xd9d6cf}));e.position.set(s*hl,3.1,0);g.add(e)}
+  const f=new THREE.Mesh(new THREE.BoxGeometry(hl*2+.8,.6,hw*2+.8),new THREE.MeshLambertMaterial({color:0xeeeeea}));f.position.set(0,6.3,0);g.add(f);g.position.set(JC[0],0,JC[1]);g.rotation.y=ry;S.add(g);
+  for(const s of[-1,1])textPlane('精武車站  Jingwu Station',16,1.6,'#1d3557','#ffffff',JC[0]+nx[0]*s*13.6,13.9,JC[1]+nx[1]*s*13.6,Math.atan2(s*nx[0],s*nx[1]))}
+ return{T1,T2,cum,at,JC,stopT:[240.5,84.5]}})();
 // ---------- 東區 East District: 帝國製糖廠・湧泉公園・LaLaport・iFG遠雄(原新時代)・樂成宮 ----------
 // 帝國製糖廠台中營業所 (1935) + 湧泉公園
 beginXF(fitXF(WORLD.landmarks['帝國製糖廠臺中營業所'],[60,226],52,19,false));
@@ -946,12 +993,23 @@ function mkTrain(z){const g=new THREE.Group();for(let i=0;i<8;i++){const cab=i==
   for(const s of[-1,1]){const p=new THREE.Mesh(panelG,trPanelM);p.position.set(cab?-1.2:0,1.95,s*1.565);p.rotation.y=s>0?0:Math.PI;c.add(p)}
   if(i===2||i===5)c.add(new THREE.Mesh(TRAING.panto,trDetM));g.add(c)}
  g.position.set(0,14.65,z);S.add(g);return g}
-const trains=[{g:mkTrain(121.8+SDZ),dir:1,ph:0},{g:mkTrain(105+SDZ),dir:-1,ph:32}]; // track 105 (platform 3): east of the station the real line narrows, the z 138 track ran through buildings there
+// trains follow the track centrelines (ELINE): eastbound on the north line (station track 121.8 → rail 0), westbound on the south line (rail 1 → station track 138.1);
+// both stop at 臺中 and 精武: cruise 25 m/s, brake/accelerate 0.9 m/s², each car placed and turned along the curve
+const trains=(()=>{const VM=25,AC=.9,DB=VM*VM/(2*AC),CARL=20.7;
+ const mk=(P,stops,ph)=>{const c=ELINE.cum(P),L=c[c.length-1],ss=stops.map(f=>f(P,c)).sort((a,b)=>a-b),ph2=[];let t=0,s=0;
+  for(const st of ss){const cr=Math.max(0,st-DB-s);ph2.push({t,s,v:VM,a:0,d:cr/VM});t+=cr/VM;s+=cr;ph2.push({t,s,v:VM,a:-AC,d:VM/AC});t+=VM/AC;s=st;ph2.push({t,s,v:0,a:0,d:16});t+=16;ph2.push({t,s,v:0,a:AC,d:VM/AC});t+=VM/AC;s+=DB}
+  const end=L+CARL*8+20;ph2.push({t,s,v:VM,a:0,d:(end-s)/VM});t+=(end-s)/VM;
+  const g=mkTrain(0);g.position.z=0;return{g,P,c,L,ph:ph2,T:t+25,off:ph}};
+ // stop where the front car's centre sits at the given world x on the straight station section, or nearest 精武's centre
+ const atX=x=>(P,c)=>{for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i];if((a[0]-x)*(b[0]-x)<=0&&a[0]!==b[0])return c[i-1]+Math.abs(x-a[0])/Math.abs(b[0]-a[0])*(c[i]-c[i-1])}return 0};
+ const atJ=(P,c)=>{let best=0,bd=1e9;for(let i=0;i<P.length;i++){const d=Math.hypot(P[i][0]-ELINE.JC[0],P[i][1]-ELINE.JC[1]);if(d<bd){bd=d;best=c[i]}}return best+60};
+ const T2r=[...ELINE.T2].reverse();
+ return[mk(ELINE.T1,[atX(240.5),atJ],0),mk(T2r,[atJ,(P,c)=>atX(84.5)(P,c)-0],90)]})();
 const ease=t=>t<0?0:t>1?1:1-(1-t)**2,easeIn=t=>t<0?0:t>1?1:t*t;
-function moveTrains(time){trains.forEach(tr=>{const t=(time+tr.ph)%64;let x;
- if(tr.dir>0){const st=188;x=t<18?-520+(st+520)*ease(t/18):t<34?st:t<52?st+700*easeIn((t-34)/18):99999;tr.g.rotation.y=0}
- else{const st=32;x=t<18?640-(640-st)*ease(t/18):t<34?st:t<52?st-700*easeIn((t-34)/18):99999;tr.g.rotation.y=Math.PI}
- tr.g.visible=x!==99999;tr.g.position.x=x+SDX})}
+function moveTrains(time){trains.forEach(tr=>{const t=(time+tr.off)%tr.T;let s=-1e9;for(const p of tr.ph)if(t>=p.t&&t<p.t+p.d){const u=t-p.t;s=p.s+p.v*u+.5*p.a*u*u;break}
+ tr.g.visible=s>-1e8;if(!tr.g.visible)return;tr.g.position.set(0,14.65,0);tr.g.rotation.y=0;
+ tr.g.children.forEach((car,i)=>{const r=ELINE.at(tr.P,tr.c,s-i*CARL_);car.position.set(r[0],0,r[1]);car.rotation.y=Math.atan2(-r[3],r[2])+(i===7?Math.PI:0)})})}
+const CARL_=20.7;
 // ---------- lights ----------
 const hemi=new THREE.HemisphereLight(0xffd6b0,0x5b4a50,1.7);S.add(hemi);
 const sun=new THREE.DirectionalLight(0xffb46b,3.6);sun.shadow.radius=QN==='high'?4:2.5;sun.castShadow=QP.sh>0;sun.shadow.mapSize.set(QP.sh||512,QP.sh||512);
@@ -980,6 +1038,7 @@ const POIS=[];{
  );
  if(pond)POIS.push(poi('湧泉公園','糖廠前的生態公園，中間是一大片湧泉池，可以環湖散步、看魚賞鳥。',[pond[0],0,pond[1]],[50,26,-40],25));
  if(lala)POIS.push(poi('LaLaport 台中','台中車站後站的大型購物中心。（外觀為示意）',[lala[0],10,lala[1]],[-70,40,-60],70));
+ POIS.push(poi('精武車站','2018 年啟用的高架車站，在東區南京東路與富貴路口。兩座側式月台夾著雙線軌道，列車從臺中車站往東出發，沿高架橋向東北轉彎後在這裡停靠。',[ELINE.JC[0],16,ELINE.JC[1]],[-95,42,55],40));
  POIS.push(poi('樂成宮（旱溪媽祖）','清乾隆 18 年（1753）創建的旱溪媽祖廟，以「遶境十八庄」和月老聞名。',[tem[0],7,tem[1]],[25,14,-38],28));
 }
 function label(txt,x,y,z){const c=document.createElement('canvas'),k=c.getContext('2d');c.width=512;c.height=112;k.fillStyle='rgba(20,24,28,.85)';k.fillRect(4,4,504,104);k.fillStyle='#fff';k.font='bold 50px "Noto Sans TC",sans-serif';k.textAlign='center';k.textBaseline='middle';k.fillText(txt,256,58);
@@ -1190,4 +1249,4 @@ function loop(now){const dt=Math.min(.1,(now-last)/1000);last=now;
 requestAnimationFrame(loop);
 
 // test hook used by test.mjs
-window.__t={R,S,get NPCPOS(){const m=new THREE.Matrix4(),v=new THREE.Vector3();torsoIM.getMatrixAt(0,m);v.setFromMatrixPosition(m);return[v.x,v.y,v.z]},get CAR(){const f=FLEET.find(f=>f.act.length);const m=new THREE.Matrix4(),v=new THREE.Vector3();f.meshes[0].getMatrixAt(0,m);v.setFromMatrixPosition(m);return[v.x,v.z]},get SCO(){const m=SCF.act.find(m=>m.cv>3)||SCF.act[0];movePos(m);return[V.x,V.z,Math.atan2(Q.y,Q.w)*2]},get SIGH(){return SIGH},tour:i=>{setMode('tour');go(i)},walk:i=>{setMode('walk');walkAt(POIS[i].walk)},night:setNight,setMode,cam,view:(p,l)=>{setMode('shot');tween=null;cam.position.set(...p);cam.lookAt(...l)},get POIS(){return POIS},walkTo:(x,y,z,yw)=>{setMode('walk');walkAt([x,y,z,yw])},get POS(){return[pos.x,pos.y,pos.z]},sim:(n,dt=1/30)=>{keys.KeyW=true;const tr=[];for(let i=0;i<n;i++){walk(dt);if(i%15===14)tr.push([pos.x,pos.y,pos.z].map(v=>+v.toFixed(1)))}keys.KeyW=false;return tr}}
+window.__t={R,S,get NPCPOS(){const m=new THREE.Matrix4(),v=new THREE.Vector3();torsoIM.getMatrixAt(0,m);v.setFromMatrixPosition(m);return[v.x,v.y,v.z]},get CAR(){const f=FLEET.find(f=>f.act.length);const m=new THREE.Matrix4(),v=new THREE.Vector3();f.meshes[0].getMatrixAt(0,m);v.setFromMatrixPosition(m);return[v.x,v.z]},get SCO(){const m=SCF.act.find(m=>m.cv>3)||SCF.act[0];movePos(m);return[V.x,V.z,Math.atan2(Q.y,Q.w)*2]},get SIGH(){return SIGH},tour:i=>{setMode('tour');go(i)},walk:i=>{setMode('walk');walkAt(POIS[i].walk)},night:setNight,setMode,cam,view:(p,l)=>{setMode('shot');tween=null;cam.position.set(...p);cam.lookAt(...l)},get POIS(){return POIS},walkTo:(x,y,z,yw)=>{setMode('walk');walkAt([x,y,z,yw])},get POS(){return[pos.x,pos.y,pos.z]},get TR(){return trains.map(t=>({vis:t.g.visible,T:+t.T.toFixed(0),head:[t.g.children[0].position.x,t.g.children[0].position.z].map(v=>+v.toFixed(1)),tail:[t.g.children[7].position.x,t.g.children[7].position.z].map(v=>+v.toFixed(1))}))},sim:(n,dt=1/30)=>{keys.KeyW=true;const tr=[];for(let i=0;i<n;i++){walk(dt);if(i%15===14)tr.push([pos.x,pos.y,pos.z].map(v=>+v.toFixed(1)))}keys.KeyW=false;return tr}}
