@@ -85,3 +85,6 @@ npm test                            # Playwright 截圖測試（需要 Chrome）
 ### 建國市場（東區第 7 項）
 - 依 OSM 外框：紅磚仿日治街屋立面（一樓拱廊、上層灰白線板與窗百葉）、深灰斜屋頂帶與老虎窗、6 座編號山牆大門（可走進去）、轉角八角塔與紅銅圓頂、屋頂停車。
 - 一樓挑高 8 m 市場內部：沿 OSM 市場通道（建國一街／七街／三路／六路／九路）兩側攤位（不鏽鋼攤台、蔬果肉魚熟食南北貨五金分類招牌、籃子、日光燈）、柱列、黃色路牌；室內通道不再當車道。參考 refs/jianguo_photos.png、refs/jianguo_gpt_inside.png。
+
+### 東區街景佈置（東區第 8 項）— zones/east.js
+- 24 座公車站（OSM highway=bus_stop 站名；OSM 沒標路線，站牌只寫站名）、10 座 YouBike 站（OSM bicycle_rental）、5 支地標指標柱，沿用車站區的生成器（吸附路緣、碰撞）。

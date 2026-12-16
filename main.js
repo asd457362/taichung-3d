@@ -6,6 +6,7 @@ import {OutputPass} from 'three/examples/jsm/postprocessing/OutputPass.js'
 import {Water} from 'three/examples/jsm/objects/Water.js'
 import {mergeGeometries} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import ZONE from './zones/station.js'
+import EAST from './zones/east.js'
 import SHOPS from './zones/shops.js'
 const WORLD=await (await fetch('world.json')).json();
 
@@ -1288,7 +1289,7 @@ if(TRANSFER){const p=TRANSFER,TL=new THREE.TextureLoader(),hi=QN!=='low',ld=(n,s
  const fl=new THREE.Mesh(rg,new THREE.MeshStandardMaterial({color:0x6d6f72,roughness:.9}));fl.position.y=.05;fl.receiveShadow=true;S.add(fl)}
 // ---------- 街景佈置 street dressing, Taipei-Rush style: data in zones/station.js, built here as parametric/instanced props ----------
 const ZB={bollard:[],bench:[],planter:[],pit:[],dock:[],bike:[],island:[],bus:[],totem:[]};
-{const Z=ZONE;
+{const Z={...ZONE,busStops:[...ZONE.busStops,...EAST.busStops],youbike:[...ZONE.youbike,...EAST.youbike],totems:[...(ZONE.totems||[]),...EAST.totems]};
  // nearest drivable road to a point: curb point on that side, normal toward the point, tangent along the road
  const curb=(px,pz)=>{let best=null;for(let dx=-2;dx<=2;dx++)for(let dz=-2;dz<=2;dz++){const L=RSEG.get((Math.floor(px/30)+dx)+','+(Math.floor(pz/30)+dz));if(!L)continue;
    for(const s of L){const ex=s.b[0]-s.a[0],ez=s.b[1]-s.a[1],l2=ex*ex+ez*ez||1;let t=((px-s.a[0])*ex+(pz-s.a[1])*ez)/l2;t=Math.max(0,Math.min(1,t));const qx=s.a[0]+ex*t,qz=s.a[1]+ez*t,d=Math.hypot(px-qx,pz-qz);
@@ -1327,7 +1328,7 @@ const ZB={bollard:[],bench:[],planter:[],pit:[],dock:[],bike:[],island:[],bus:[]
   for(const px of[-3.1,3.1]){mesh(new THREE.BoxGeometry(.12,2.7,.12),steel,px,1.35,-1.2,g);mesh(new THREE.BoxGeometry(.1,.1,2.2),steel,px,2.62,-.15,g)}
   mesh(new THREE.BoxGeometry(6.2,2.1,.04),glassM,0,1.25,-1.22,g);mesh(new THREE.BoxGeometry(3.6,.08,.45),new THREE.MeshStandardMaterial({color:0xb7bcc0,metalness:.7,roughness:.3}),-.6,.48,-.9,g);
   for(const bx2 of[-2.2,1])mesh(new THREE.BoxGeometry(.06,.45,.4),steel,bx2,.24,-.9,g);
-  const rb=panel([s.name,'路線 Routes  '+s.routes.join('・'),'下一班 Next  '+s.routes[0]+' 號  3 分'],1.4,1.9,'#0f3a6e','#ffffff');rb.position.set(3.16,1.45,-.3);rb.rotation.y=Math.PI/2;g.add(rb);
+  const rb=panel(s.routes.length?[s.name,'路線 Routes  '+s.routes.join('・'),'下一班 Next  '+s.routes[0]+' 號  3 分']:[s.name,'公車站 Bus Stop','路線請見站牌 See stop sign'],1.4,1.9,'#0f3a6e','#ffffff');rb.position.set(3.16,1.45,-.3);rb.rotation.y=Math.PI/2;g.add(rb);
   sidePost(['公車站 BUS',s.name],'#1d5fa8','#ffffff',1.1,.75,3.3,g,-3.9,.5);
   placeGroup(g,x,z,ry);col(x-3.3,x+3.3,z-1.3,z+1.3,0,3)});
  // 臺中轉運中心南站 + taxi lane (OSM): asphalt bus and taxi lanes, raised island platforms with canopies, benches, letter signs, buses at the bays, queued taxis
