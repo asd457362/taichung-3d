@@ -211,7 +211,7 @@ const RSEG=new Map(),rkey=(x,z)=>Math.floor(x/30)+','+Math.floor(z/30),WTANK=[],
 RD.forEach(r=>{for(let i=1;i<r.p.length;i++){const a=r.p[i-1],b=r.p[i],seg={a,b,w:r.w},L=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.ceil(L/15);const ks=new Set();for(let k=0;k<=n;k++)ks.add(rkey(a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n));ks.forEach(k=>{if(!RSEG.has(k))RSEG.set(k,[]);RSEG.get(k).push(seg)})}});
 function roadFacing(e){const mx=e.mx+e.nx,mz=e.mz+e.nz;for(let dx=-1;dx<=1;dx++)for(let dz=-1;dz<=1;dz++){const L=RSEG.get((Math.floor(mx/30)+dx)+','+(Math.floor(mz/30)+dz));if(!L)continue;for(const s2 of L){const ex=s2.b[0]-s2.a[0],ez=s2.b[1]-s2.a[1],l2=ex*ex+ez*ez||1;let t=((mx-s2.a[0])*ex+(mz-s2.a[1])*ez)/l2;t=Math.max(0,Math.min(1,t));const qx=s2.a[0]+ex*t,qz=s2.a[1]+ez*t,d=Math.hypot(qx-mx,qz-mz);if(d<s2.w/2+6&&(qx-e.mx)*e.nx+(qz-e.mz)*e.nz>0)return true}}return false}
 // buildings
-let TRANSFER=null;const BLD=[],BGRID=new Map(),gkey=(x,z)=>Math.floor(x/25)+','+Math.floor(z/25);
+let TRANSFER=null,TRF2=null;const BLD=[],BGRID=new Map(),gkey=(x,z)=>Math.floor(x/25)+','+Math.floor(z/25);
 const BPAL=[0xf1ede4,0xe6dccb,0xd9d9d6,0xe8d4cc,0xcfd8cf,0xc9b6a0,0xdfe3e8,0xbfae99,0xe3d7c1,0xd4c7b8,0xeae3d2,0xc8ccd0];
 function wallQuads(p,y0,y1,g,col,uvf){const[cx,cz]=cen(p);for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<.2)continue;quadOut(g,[[a[0],y0,a[1]],[b[0],y0,b[1]],[b[0],y1,b[1]],[a[0],y1,a[1]]],[cx,(y0+y1)/2,cz],uvf(L,i),col)}}
 function edgeOut(p,i){const[cx,cz]=cen(p),a=p[i],b=p[(i+1)%p.length],L=Math.hypot(b[0]-a[0],b[1]-a[1]);let nx=-(b[1]-a[1])/L,nz=(b[0]-a[0])/L;const mx=(a[0]+b[0])/2,mz=(a[1]+b[1])/2;if((mx-cx)*nx+(mz-cz)*nz<0){nx=-nx;nz=-nz}return{a,b,L,nx,nz,mx,mz,ry:Math.atan2(nx,nz)}}
@@ -1265,28 +1265,83 @@ const NMPATHS=[];{const O=[1468,960],U=[86,41],V=[-6,37],LU=Math.hypot(...U),LV=
  {const P=(x,y,z)=>{const c=fx.c,s=fx.s,k=fx.k;const xr=(x-0)*k,zr=(z-2)*k;return[fx.tx+xr*c-zr*s,y,fx.tz+xr*s+zr*c]},ry=-Math.atan2(fx.s,fx.c)+Math.PI;
   const a=P(0,.75+5.05,ZF+2.52);textPlane('樂成宮',3.4,1.05,'#1d2a5c','#e8c24a',a[0],a[1],a[2],ry);const b=P(0,.75+7.5,ZF+11.9);textPlane('天上聖母',3,.8,'#1d2a5c','#e8c24a',b[0],b[1],b[2],ry)}}
 // ---------- 臺中轉運中心: open bus floor on columns, GPT elevation (refs/transfer_front.jpg) above the deck, opening for the skybridge ----------
-if(TRANSFER){const p=TRANSFER,TL=new THREE.TextureLoader(),hi=QN!=='low',ld=(n,srgb)=>new Promise(r=>TL.load('tex/'+n+'.webp',t=>{if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=ANISO;t.wrapS=THREE.RepeatWrapping;r(t)},undefined,()=>r(null)));
- const[c,n]=await Promise.all([ld('tc_front',true),hi?ld('tc_front_n',false):0]),H=29.2,LEN=230,RY=19.5,DK=8.2,BR=[SKYB[0]+SDX,SKYB[1]+SDX,SKYZ+SDZ];
- const mat=hi?new THREE.MeshStandardMaterial({map:c,normalMap:n||null,roughness:.75,alphaTest:.5,side:THREE.DoubleSide}):new THREE.MeshLambertMaterial({map:c,alphaTest:.5,side:THREE.DoubleSide});TXTM.push(mat);
- const pos=[],uv=[],ix=[];let acc=0;const quad4=(a,b,y0,y1,u0,u1)=>{const o=pos.length/3;pos.push(a[0],y0,a[1],b[0],y0,b[1],b[0],y1,b[1],a[0],y1,a[1]);uv.push(u0,y0/H,u1,y0/H,u1,y1/H,u0,y1/H);ix.push(o,o+1,o+2,o,o+2,o+3)};
- const colM=new THREE.MeshStandardMaterial({color:0xd6d3cc,roughness:.85}),CP=[];
- for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<.3)continue;const u0=acc/LEN,u1=(acc+L)/LEN;acc+=L;
-  // does the skybridge land on this edge? then leave a 2F doorway in it
-  const mz=(a[1]+b[1])/2,mx=(a[0]+b[0])/2,land=Math.abs(mz-BR[2])<4&&mx>BR[0]-6&&mx<BR[1]+6;
-  if(land){const t0=Math.max(0,Math.min(1,((BR[0]-.3)-a[0])/(b[0]-a[0]))),t1=Math.max(0,Math.min(1,((BR[1]+.3)-a[0])/(b[0]-a[0]))),lo=Math.min(t0,t1),hi2=Math.max(t0,t1),P=t=>[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t];
-   quad4(a,P(lo),DK,H,u0,u0+(u1-u0)*lo);quad4(P(hi2),b,DK,H,u0+(u1-u0)*hi2,u1);quad4(P(lo),P(hi2),13.6,H,u0+(u1-u0)*lo,u0+(u1-u0)*hi2)}
-  else quad4(a,b,DK,H,u0,u1);
-  // bus floor: columns along the edge instead of a wall
-  const nC=Math.max(1,Math.round(L/9));for(let k=0;k<=nC;k++){const t=k/nC;CP.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t])}}
- const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(ix);g.computeVertexNormals();
- const m=new THREE.Mesh(g,mat);m.castShadow=true;m.receiveShadow=true;S.add(m);
- const cg=new THREE.BoxGeometry(1.1,DK,1.1);cg.translate(0,DK/2,0);const ci=new THREE.InstancedMesh(cg,colM,CP.length),M4=new THREE.Matrix4();
- CP.forEach((q,i)=>{M4.makeTranslation(q[0],0,q[1]);ci.setMatrixAt(i,M4);col(q[0]-.6,q[0]+.6,q[1]-.6,q[1]+.6,0,DK)});ci.castShadow=true;ci.receiveShadow=true;S.add(ci);
- // roof deck at the eaves, 2F slab, bus-floor ceiling lights
- const sh=new THREE.Shape(p.map(q=>new THREE.Vector2(q[0],-q[1])));const rg=new THREE.ShapeGeometry(sh);rg.rotateX(-Math.PI/2);
- const r=new THREE.Mesh(rg,new THREE.MeshStandardMaterial({color:0xd9dcdf,roughness:.5,metalness:.4,side:THREE.DoubleSide}));r.position.y=RY;r.castShadow=true;r.receiveShadow=true;S.add(r);
- const d=new THREE.Mesh(rg,new THREE.MeshStandardMaterial({color:0xc9c6bf,roughness:.9,side:THREE.DoubleSide}));d.position.y=DK;d.castShadow=true;d.receiveShadow=true;S.add(d);
- const fl=new THREE.Mesh(rg,new THREE.MeshStandardMaterial({color:0x6d6f72,roughness:.9}));fl.position.y=.05;fl.receiveShadow=true;S.add(fl)}
+// ---------- 臺中轉運中心 (建國路 300 號, 吳嘉栩建築師事務所, opened 2026-11-04): 2 floors above ground — 1F bus hall on grey concrete columns,
+// 2F open pedestrian deck (skybridge from the station, shops, planters) under a wavy white steel space-truss roof on tree columns.
+// Modelled, no photo facade (refs/transfer_refs.png + ChatGPT survey; colours are the survey's suggested swatches).
+if(TRANSFER){const P=TRANSFER,F2=8.2,O=[156.5,-40],U=[0.44891,-0.89357],V=[-U[1],U[0]],FR={cx:O[0],cz:O[1],ax:U[0],az:U[1]};
+ const toL=([x,z])=>{const dx=x-O[0],dz=z-O[1];return[dx*U[0]+dz*U[1],dx*V[0]+dz*V[1]]},toW=(s,o)=>[O[0]+U[0]*s+V[0]*o,O[1]+U[1]*s+V[1]*o];
+ const PL=P.map(toL),inL=(s,o)=>{let c=false;for(let i=0,j=PL.length-1;i<PL.length;j=i++){const[xi,zi]=PL[i],[xj,zj]=PL[j];if((zi>o)!==(zj>o)&&s<(xj-xi)*(o-zi)/(zj-zi)+xi)c=!c}return c};
+ const area=PL.reduce((a,p,i)=>{const q=PL[(i+1)%PL.length];return a+p[0]*q[1]-q[0]*p[1]},0),sg=area>0?1:-1;
+ const offL=d=>PL.map((p,i)=>{const a=PL[(i-1+PL.length)%PL.length],b=PL[(i+1)%PL.length];let nx=b[1]-a[1],nz=-(b[0]-a[0]);const l=Math.hypot(nx,nz)||1;return[p[0]+nx/l*d*sg,p[1]+nz/l*d*sg]});
+ const RP=offL(2.6),roofY=(s,o)=>15.4+2.5*Math.sin(s/78*Math.PI*2+.7)+1.1*Math.cos(o/34*Math.PI)+.6*Math.sin(s/31+o/17);
+ const oRange=(poly,s)=>{let lo=1e9,hi=-1e9;for(let i=0;i<poly.length;i++){const a=poly[i],b=poly[(i+1)%poly.length];if((a[0]-s)*(b[0]-s)<=0&&a[0]!==b[0]){const o=a[1]+(b[1]-a[1])*(s-a[0])/(b[0]-a[0]);lo=Math.min(lo,o);hi=Math.max(hi,o)}}return lo<hi?[lo,hi]:null};
+ const SL=2.5,HOLE=[12,28,-3,1];// stair opening in the deck (s0,s1,o0,o1)
+ const MAT=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:.6,metalness:.1,...o});
+ const MRoof=MAT(0xb8c0c5,{roughness:.42,metalness:.65,side:THREE.DoubleSide}),MSoff=MAT(0xe8ebec,{roughness:.6,metalness:.1,side:THREE.DoubleSide,emissive:0x34383a}),MSteel=MAT(0xdce0e1,{roughness:.38,metalness:.15}),MConc=MAT(0xbfc0bc,{roughness:.82,metalness:0}),
+  MBand=MAT(0xb1b8bd,{roughness:.43,metalness:.5,side:THREE.DoubleSide}),MGlass=new THREE.MeshStandardMaterial({color:0x9bb3bd,roughness:.06,metalness:0,transparent:true,opacity:.38,side:THREE.DoubleSide,depthWrite:false}),MFrame=MAT(0x747c82,{roughness:.42,metalness:.65}),MDeck=MAT(0xc9cbc8,{roughness:.85,side:THREE.DoubleSide,emissive:0x2a2b2a});
+ const G=new THREE.Group();G.position.set(O[0],0,O[1]);G.rotation.y=Math.atan2(-U[1],U[0]);S.add(G);// local x = s, local z = o
+ const add=(geo,m,x=0,y=0,z=0,sh=true)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=sh;o.receiveShadow=true;G.add(o);return o};
+ // --- wavy roof: grid in (s,o), each cell clipped to the roof outline, metal panels on top, white soffit below, thin edge fascia
+ {const clip=(poly,x0,x1,z0,z1)=>{let out=poly;for(const[ax,v,keep]of[[0,x0,1],[0,x1,-1],[1,z0,1],[1,z1,-1]]){const inp=out;out=[];for(let i=0;i<inp.length;i++){const a=inp[i],b=inp[(i+1)%inp.length],ia=(a[ax]-v)*keep>=0,ib=(b[ax]-v)*keep>=0;if(ia)out.push(a);if(ia!==ib){const t=(v-a[ax])/(b[ax]-a[ax]);out.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t])}}if(!out.length)break}return out};
+  const xs=RP.map(p=>p[0]),zs=RP.map(p=>p[1]),pos=[],uv=[];for(let x=Math.floor(Math.min(...xs)/SL)*SL;x<Math.max(...xs);x+=SL)for(let z=Math.floor(Math.min(...zs)/SL)*SL;z<Math.max(...zs);z+=SL){const c=clip(RP,x,x+SL,z,z+SL);if(c.length<3)continue;
+   const tri=THREE.ShapeUtils.triangulateShape(c.map(p=>new THREE.Vector2(p[0],p[1])),[]);for(const t of tri){const[i0,i1,i2]=t,A=c[i0],B=c[i1],Cc=c[i2],up=((B[1]-A[1])*(Cc[0]-A[0])-(B[0]-A[0])*(Cc[1]-A[1]))>0;for(const k of up?[i0,i1,i2]:[i0,i2,i1]){const[s,o]=c[k];pos.push(s,roofY(s,o),o);uv.push(s/.5,o/8)}}}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.computeVertexNormals();
+  const seam=ctex(64,8,(k)=>{k.fillStyle='#b8c0c5';k.fillRect(0,0,64,8);k.fillStyle='#8f989e';k.fillRect(0,0,6,8);k.fillStyle='#d2d8db';k.fillRect(6,0,3,8)});seam.wrapS=seam.wrapT=THREE.RepeatWrapping;MRoof.map=seam;
+  add(g,MRoof);const g2=g.clone();const p2=g2.attributes.position;for(let i=0;i<p2.count;i++)p2.setY(i,p2.getY(i)-.38);g2.computeVertexNormals();add(g2,MSoff,0,0,0,false);
+  // skylight strips along the crests
+  for(let s=30;s<230;s+=39){const r=oRange(RP,s);if(!r)continue;const pts=[];for(let o=r[0]+4;o<=r[1]-4;o+=2)pts.push(s,roofY(s,o)+.05,o);for(let i=0;i+3<pts.length;i+=3){const a=[pts[i],pts[i+1],pts[i+2]],b=[pts[i+3],pts[i+4],pts[i+5]];const q=new THREE.BufferGeometry();q.setAttribute('position',new THREE.Float32BufferAttribute([a[0]-1.2,a[1],a[2],a[0]+1.2,a[1],a[2],b[0]+1.2,b[1],b[2],a[0]-1.2,a[1],a[2],b[0]+1.2,b[1],b[2],b[0]-1.2,b[1],b[2]],3));q.computeVertexNormals();add(q,new THREE.MeshStandardMaterial({color:0xcfe3ea,roughness:.05,metalness:.3,transparent:true,opacity:.7,side:THREE.DoubleSide}),0,0,0,false)}}
+  // edge fascia following the wave
+  const fp=[],ft=[];for(let i=0;i<RP.length;i++){const a=RP[i],b=RP[(i+1)%RP.length],L=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.ceil(L/2));for(let k=0;k<n;k++){const p=[a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n],q=[a[0]+(b[0]-a[0])*(k+1)/n,a[1]+(b[1]-a[1])*(k+1)/n],yp=roofY(...p),yq=roofY(...q);fp.push(p[0],yp+.08,p[1],q[0],yq+.08,q[1],q[0],yq-.45,q[1],p[0],yp+.08,p[1],q[0],yq-.45,q[1],p[0],yp-.45,p[1])}}
+  const fg=new THREE.BufferGeometry();fg.setAttribute('position',new THREE.Float32BufferAttribute(fp,3));fg.computeVertexNormals();add(fg,new THREE.MeshStandardMaterial({color:0xeef1f2,roughness:.4,metalness:.3,side:THREE.DoubleSide}))}
+ // --- space truss under the roof: transverse trusses every 6 m (top/bottom chords + zigzag web), longitudinal bottom chords every 6 m
+ {const seg=[],T=(a,b,r)=>seg.push([a,b,r]);for(let s=-1;s<244;s+=6){const r=oRange(RP,s);if(!r)continue;const o0=r[0]+.8,o1=r[1]-.8,n=Math.max(2,Math.round((o1-o0)/3));let pt=null,pb=null;
+   for(let k=0;k<=n;k++){const o=o0+(o1-o0)*k/n,y=roofY(s,o)-.4,t=[s,y,o],b=[s,y-1.3,o];if(pt){T(pt,t,.11);T(pb,b,.11);T(k%2?pt:pb,k%2?b:t,.06)}T(t,b,.05);pt=t;pb=b}}
+  for(let o=-24;o<=28;o+=6){let prev=null;for(let s=-1;s<244;s+=6){const r=oRange(RP,s);if(!r||o<r[0]+.8||o>r[1]-.8){prev=null;continue}const b=[s,roofY(s,o)-1.7,o];if(prev){T(prev,b,.09);T([prev[0],prev[1]+1.3,prev[2]],b,.05)}prev=b}}
+  const cg=new THREE.CylinderGeometry(1,1,1,6,1,true),im=new THREE.InstancedMesh(cg,MSteel,seg.length),M4=new THREE.Matrix4(),Qq=new THREE.Quaternion(),Y=new THREE.Vector3(0,1,0),A=new THREE.Vector3(),B=new THREE.Vector3(),D=new THREE.Vector3();
+  seg.forEach(([a,b,r],i)=>{A.set(...a);B.set(...b);D.subVectors(B,A);const L=D.length();Qq.setFromUnitVectors(Y,D.normalize());M4.compose(A.clone().add(B).multiplyScalar(.5),Qq,new THREE.Vector3(r,L,r));im.setMatrixAt(i,M4)});im.castShadow=true;G.add(im)}
+ // --- tree columns: concrete base through 1F, white steel trunk above the deck branching into four arms to the truss
+ const TC=[];for(let s=12;s<236;s+=21){const r=oRange(PL,s);if(!r)continue;const w=r[1]-r[0],os=w>30?[r[0]+w*.3,r[0]+w*.7]:[(r[0]+r[1])/2];for(const o of os){if(s>HOLE[0]-3&&s<HOLE[1]+3&&o>HOLE[2]-3&&o<HOLE[3]+3)continue;TC.push([s,o])}}
+ {const br=[];for(const[s,o]of TC){add(new THREE.BoxGeometry(.8,F2,.8),MConc,s,F2/2,o);add(new THREE.CylinderGeometry(.32,.42,3.6,12),MSteel,s,F2+1.8,o);const top=[s,F2+3.6,o];
+   for(const[ds,do2]of[[3.4,3.4],[3.4,-3.4],[-3.4,3.4],[-3.4,-3.4]]){const e=[s+ds,roofY(s+ds,o+do2)-1.6,o+do2];br.push([top,e])}
+   const[wx,wz]=toW(s,o);col(wx-.5,wx+.5,wz-.5,wz+.5,0,F2+3.6)}
+  const cg=new THREE.CylinderGeometry(.16,.2,1,8),im=new THREE.InstancedMesh(cg,MSteel,br.length),M4=new THREE.Matrix4(),Qq=new THREE.Quaternion(),Y=new THREE.Vector3(0,1,0);br.forEach(([a,b],i)=>{const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),D=B.clone().sub(A),L=D.length();Qq.setFromUnitVectors(Y,D.normalize());M4.compose(A.add(B).multiplyScalar(.5),Qq,new THREE.Vector3(1,L,1));im.setMatrixAt(i,M4)});im.castShadow=true;G.add(im)}
+ // --- 2F deck: slab with the stair opening, silver edge band, glass balustrade (gap at the skybridge tip), soffit lights over the bus hall
+ {const sh=new THREE.Shape(PL.map(p=>new THREE.Vector2(p[0],p[1]))),h=new THREE.Path();h.moveTo(HOLE[0],HOLE[2]);h.lineTo(HOLE[1],HOLE[2]);h.lineTo(HOLE[1],HOLE[3]);h.lineTo(HOLE[0],HOLE[3]);h.lineTo(HOLE[0],HOLE[2]);sh.holes.push(h);
+  const ex=new THREE.ExtrudeGeometry(sh,{depth:.7,bevelEnabled:false});ex.rotateX(Math.PI/2);ex.translate(0,F2,0);// shape (s,o) → x=s, z=o after rotating; top at F2
+  const tile=ctex(128,128,(k)=>{k.fillStyle='#b4b6b4';k.fillRect(0,0,128,128);for(let y=0;y<128;y+=32)for(let x=0;x<128;x+=64){k.fillStyle=`rgb(${172+((x*7+y*3)%14)},${174+((x*7+y*3)%14)},${172+((x*7+y*3)%14)})`;k.fillRect(x+1,y+1,62,30)}});tile.wrapS=tile.wrapT=THREE.RepeatWrapping;tile.repeat.set(.25,.5);MDeck.map=tile;
+  add(ex,MDeck);
+  for(let i=0;i<PL.length;i++){const a=PL[i],b=PL[(i+1)%PL.length],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<.3)continue;const tip=Math.max(a[0],b[0])<3;
+   const q=(y0,y1,m,off=0)=>{const nx=(b[1]-a[1])/L*sg*off,nz=-(b[0]-a[0])/L*sg*off;const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute([a[0]+nx,y0,a[1]+nz,b[0]+nx,y0,b[1]+nz,b[0]+nx,y1,b[1]+nz,a[0]+nx,y0,a[1]+nz,b[0]+nx,y1,b[1]+nz,a[0]+nx,y1,a[1]+nz],3));g.computeVertexNormals();add(g,m,0,0,0,false)};
+   q(F2-.95,F2+.15,MBand,.05);if(!tip){q(F2+.15,F2+1.15,MGlass);const rl=new THREE.Mesh(new THREE.BoxGeometry(L,.06,.08),MFrame);rl.position.set((a[0]+b[0])/2,F2+1.15,(a[1]+b[1])/2);rl.rotation.y=-Math.atan2(b[1]-a[1],b[0]-a[0]);G.add(rl);
+    const[wa,wb]=[toW(...a),toW(...b)],fr={cx:wa[0],cz:wa[1],ax:(wb[0]-wa[0])/L,az:(wb[1]-wa[1])/L},so=sg>0?1:-1;ocol(fr,0,L,-.25,.25,F2,F2+1.2)}}
+  // stair opening railings (open toward +s, where the stair arrives)
+  for(const[o0,o1]of[[HOLE[2]-.1,HOLE[2]],[HOLE[3],HOLE[3]+.1]]){ocol(FR,HOLE[0],HOLE[1],o0,o1,F2,F2+1.2);add(new THREE.BoxGeometry(HOLE[1]-HOLE[0],1.05,.05),MGlass,(HOLE[0]+HOLE[1])/2,F2+.55,(o0+o1)/2,false)}ocol(FR,HOLE[0]-.1,HOLE[0],HOLE[2],HOLE[3],F2,F2+1.2);
+  // the stair itself (ground → deck, rising along +s)
+  const n=Math.round(F2/.17),d=(HOLE[1]-HOLE[0])/n;for(let i=0;i<n;i++){const y=(i+1)/n*F2;add(new THREE.BoxGeometry(d,.3,HOLE[3]-HOLE[2]),MConc,HOLE[0]+(i+.5)*d,y-.15,(HOLE[2]+HOLE[3])/2,false)}walkStair(FR,HOLE[0],HOLE[1],HOLE[2],HOLE[3],0,F2);
+  const lm=new THREE.MeshBasicMaterial({color:0xfdfcf6}),L2s=[];for(let s=6;s<238;s+=7){const r=oRange(PL,s);if(!r)continue;for(let o=r[0]+3;o<r[1]-2;o+=6)L2s.push([s,o])}const im=new THREE.InstancedMesh(new THREE.BoxGeometry(2.4,.05,.25),lm,L2s.length),M4=new THREE.Matrix4();L2s.forEach(([s,o],i)=>{M4.makeTranslation(s,F2-.72,o);im.setMatrixAt(i,M4)});G.add(im)}
+ // --- 1F: perimeter concrete columns (bus hall stays open), glass waiting hall with doors and mullions
+ {const pc=[];for(let i=0;i<PL.length;i++){const a=PL[i],b=PL[(i+1)%PL.length],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<.3)continue;const n=Math.max(1,Math.round(L/9));for(let k=0;k<n;k++){const t=k/n;pc.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t])}}
+  const im=new THREE.InstancedMesh(new THREE.BoxGeometry(.7,F2-.7,.7),MConc,pc.length),M4=new THREE.Matrix4();pc.forEach(([s,o],i)=>{M4.makeTranslation(s,(F2-.7)/2,o);im.setMatrixAt(i,M4);const[x,z]=toW(s,o);col(x-.4,x+.4,z-.4,z+.4,0,F2)});im.castShadow=true;G.add(im);
+  const WS=[150,198,-7,7],hh=4.2;for(const[s0,s1,o0,o1,doorAt]of[[WS[0],WS[1],WS[2],WS[2],174],[WS[0],WS[1],WS[3],WS[3],174],[WS[0],WS[0],WS[2],WS[3],0],[WS[1],WS[1],WS[2],WS[3],0]]){const len=Math.hypot(s1-s0,o1-o0),alongS=s1>s0;
+   const gw=add(new THREE.PlaneGeometry(len,hh),MGlass,(s0+s1)/2,hh/2,(o0+o1)/2,false);if(!alongS)gw.rotation.y=Math.PI/2;
+   for(let k=0;k<=len;k+=1.5){const m=add(new THREE.BoxGeometry(.08,hh,.08),MFrame,alongS?s0+k:s0,hh/2,alongS?o0:o0+k,false)}add(new THREE.BoxGeometry(alongS?len:.12,.15,alongS?.12:len),MFrame,(s0+s1)/2,hh,(o0+o1)/2,false);
+   if(alongS){ocol(FR,s0,doorAt-1.8,o0-.1,o0+.1,0,hh);ocol(FR,doorAt+1.8,s1,o0-.1,o0+.1,0,hh)}else ocol(FR,s0-.1,s0+.1,o0,o1,0,hh)}
+  add(new THREE.BoxGeometry(WS[1]-WS[0],.2,WS[3]-WS[2]),MSoff,(WS[0]+WS[1])/2,hh+.1,0,false);
+  for(let s=WS[0]+4;s<WS[1]-3;s+=5)for(const o of[-3,3]){add(new THREE.BoxGeometry(3,.45,.6),MAT(0x8d7965),s,.45,o,false)}add(new THREE.BoxGeometry(8,1.1,1),MAT(0xe8ebec),WS[1]-5,.55,-5.5,false)}
+ // --- 2F: shop pavilions, planters with shrubs and small trees, benches
+ {const shops=[[58,70,-7,3,'咖啡 CAFÉ','#6d4c41'],[108,122,-12,0,'便利商店','#1f8a4c'],[168,184,4,14,'伴手禮 SOUVENIRS','#b71c1c'],[205,219,-8,4,'市集 MARKET','#ef6c00']];
+  for(const[s0,s1,o0,o1,name,c]of shops){add(new THREE.BoxGeometry(s1-s0,3.6,o1-o0),MGlass,(s0+s1)/2,F2+1.8,(o0+o1)/2,false);add(new THREE.BoxGeometry(s1-s0+.6,.35,o1-o0+.6),MSoff,(s0+s1)/2,F2+3.75,(o0+o1)/2);
+   add(new THREE.BoxGeometry(s1-s0-1,2.2,.3),MAT(0xf3ead8),(s0+s1)/2,F2+1.1,(o0+o1)/2,false);ocol(FR,s0,s1,o0,o1,F2,F2+3.6);const[x,z]=toW((s0+s1)/2,o0-.32);textPlane(name,Math.min(s1-s0-1,name.length*.9),.7,c,'#ffffff',x,F2+3.2,z,Math.atan2(-V[0],-V[1]))}
+  const pm=MAT(0xd8d9d4),sm=new THREE.MeshLambertMaterial({color:0x4f7d3a}),pls=[];for(let i=0;i<PL.length;i++){const a=PL[i],b=PL[(i+1)%PL.length],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<12)continue;const nx=-(b[1]-a[1])/L*sg,nz=(b[0]-a[0])/L*sg;for(let t=4;t<L-4;t+=10){const s=a[0]+(b[0]-a[0])*t/L+nx*1.6,o=a[1]+(b[1]-a[1])*t/L+nz*1.6;if(!inL(s,o))continue;pls.push([s,o,Math.atan2(b[1]-a[1],b[0]-a[0])])}}
+  for(const[s,o,r]of pls){const pb=add(new THREE.BoxGeometry(6,.6,1.4),pm,s,F2+.3,o);pb.rotation.y=-r;for(let k=-2;k<=2;k++){const sp=add(new THREE.IcosahedronGeometry(.55,1),sm,s+Math.cos(-r)*k*1.2,F2+.85,o-Math.sin(-r)*k*1.2,false);sp.scale.set(1,.7,1)}const[x,z]=toW(s,o);col(x-1,x+1,z-1,z+1,F2,F2+.7)}
+  for(const[s,o]of[[40,-6],[80,-2],[140,8],[195,16]]){if(!inL(s,o))continue;add(new THREE.CylinderGeometry(1.4,1.4,.7,16),pm,s,F2+.35,o);add(new THREE.CylinderGeometry(.12,.16,2.4,6),MAT(0x6d5a46),s,F2+1.9,o);add(new THREE.IcosahedronGeometry(1.5,1),sm,s,F2+3.4,o);const[x,z]=toW(s,o);col(x-1.4,x+1.4,z-1.4,z+1.4,F2,F2+.8)}}
+ // --- name: white vertical sign panel at the station end, lettering on the roof edge facing the station
+ {const c=document.createElement('canvas');c.width=192;c.height=768;const k=c.getContext('2d');k.fillStyle='#f4f5f5';k.fillRect(0,0,192,768);k.fillStyle='#2b2f33';k.font='bold 112px "Noto Sans TC",sans-serif';k.textAlign='center';[...'臺中轉運中心'].forEach((ch,i)=>k.fillText(ch,82,120+i*112));
+  k.save();k.translate(168,700);k.rotate(-Math.PI/2);k.font='bold 22px sans-serif';k.fillText('Taichung Transfer Center',300,0);k.restore();const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const m=new THREE.MeshLambertMaterial({map:t,emissiveMap:t});TXTM.push(m);
+  add(new THREE.BoxGeometry(1.2,9,2.6),MSoff,6,F2+4.5,6.3);const pn=add(new THREE.PlaneGeometry(2.3,8.6),m,6,F2+4.5,7.62,false);
+  const tip=toW(-2.4,0);textPlane('臺中轉運中心  TAICHUNG TRANSFER CENTER',14,1.1,'#f4f5f5','#2b2f33',tip[0],roofY(-2.6,0)-.1,tip[1],Math.atan2(-U[0],-U[1]))}
+ // 2F walking: the deck polygon (minus the stair opening) is a floor at F2
+ TRF2={on:(x,z)=>{if(x>SKYB[0]+SDX&&x<SKYB[1]+SDX&&z>SKYZ+SDZ-3&&z<SKYZ+SDZ+.6)return true;const[s,o]=toL([x,z]);return inL(s,o)&&!(s>HOLE[0]&&s<HOLE[1]&&o>HOLE[2]&&o<HOLE[3])},y:F2}}
 // ---------- 街景佈置 street dressing, Taipei-Rush style: data in zones/station.js, built here as parametric/instanced props ----------
 const ZB={bollard:[],bench:[],planter:[],pit:[],dock:[],bike:[],island:[],bus:[],totem:[]};
 {const Z={...ZONE,busStops:[...ZONE.busStops,...EAST.busStops],youbike:[...ZONE.youbike,...EAST.youbike],totems:[...(ZONE.totems||[]),...EAST.totems]};
@@ -1681,6 +1736,7 @@ function groundAt(x,z,cy){let best=-1e9;for(const w of WALK){const[t,o]=fLoc(w,x
  if(best>-1e9)return best;
  for(const s of STAIRS)if(x>s.x0&&x<s.x1&&z>s.z0&&z<s.z1){let t=s.ax==='z'?(z-s.z0)/(s.z1-s.z0):(x-s.x0)/(s.x1-s.x0);if(s.rev)t=1-t;const h=(s.y0||0)+t*(s.y1-(s.y0||0));if(Math.abs(h-cy)<1.6)return h}
  if(cy>11.5&&x<340){if(PLAT.some(r=>inR(r,x,z)))return 15.3;return 14.65}
+ if(TRF2&&cy>4&&cy<12&&TRF2.on(x,z))return TRF2.y;
  if(cy>4&&L2R.some(r=>inR(r,x,z))&&!L2H.some(r=>inR(r,x,z)))return L2;
  if(LAKEP&&cy<3){const g=LAKEP.ground(x,z);if(g!==null)return g}
  return 0}
