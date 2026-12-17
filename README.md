@@ -1,3 +1,5 @@
+> **開發者請先讀 [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md)。** 場景程式碼在 `src/`（依 `src/parts.json` 順序拼接）；各工作線的開場說明在 `docs/briefs/`。
+
 # 台中 3D 街景導覽 · 第 1 區 臺中車站
 
 可以空拍、跟著導覽看景點，或「下去走走」用第三人稱走路、騎機車。有路人、小地圖和夜景模式。
@@ -21,7 +23,7 @@ npm test                            # Playwright 截圖測試（需要 Chrome）
 推到 main 後，GitHub Actions 會自動建置並發佈到 GitHub Pages。
 
 ## 檔案
-- `main.js`：整個場景（three.js）
+- `src/`：整個場景（three.js），依 `src/parts.json` 順序拼接成虛擬的 `/main.js`（見 `docs/ARCHITECTURE.md`）
 - `zones/shops.js`：店家目錄（諧音店名、品牌配色、招牌樣式），全城騎樓的橫招牌與直立招牌都從這裡生成
 - `zones/station.js`：第 1 區的街景佈置資料（鋪面、公車站、計程車招呼站、YouBike、機車格、護欄柱、植栽、指標、轉運中心客運月台）
 - `gpt-v1/`：第一版（GPT 製作）的程式，保留參考
@@ -37,10 +39,10 @@ npm test                            # Playwright 截圖測試（需要 Chrome）
 `scripts/gentex.py` 以程式產生 PBR 貼圖（顏色／法線／粗糙度／夜間發光）到 `public/tex/`：二丁掛磁磚、馬賽克、油漆水泥、石材新大樓四種立面（含鋁窗、鐵窗、雨遮、窗型冷氣、雨痕）、騎樓店面、柏油、紅磚人行道、頂樓防水漆、玻璃帷幕。改完執行 `python3 scripts/gentex.py` 重新產生。
 
 ## 舊臺中驛（照片建模）
-`refs/` 是用 ChatGPT 依真實照片產生的正射立面圖（正面、背面、側面、鐘塔特寫、紅磚與屋瓦無縫貼圖）。`scripts/oldstation_tex.py` 把它們轉成 `public/tex/os_*.webp`，`main.js` 依 OSM 輪廓（58 × 16 m）建出量體並貼上立面。
+`refs/` 是用 ChatGPT 依真實照片產生的正射立面圖（正面、背面、側面、鐘塔特寫、紅磚與屋瓦無縫貼圖）。`scripts/oldstation_tex.py` 把它們轉成 `public/tex/os_*.webp`，`src/zones/station/old_station.js` 依 OSM 輪廓（58 × 16 m）建出量體並貼上立面。
 
 ## 街景佈置（參考《臺北狂飆》的做法）
-地標手工建模，街道層用資料驅動：在 `zones/<區>.js` 寫「放在哪裡、幾個」，`main.js` 的「街景佈置」段落負責生成（InstancedMesh）。
+地標手工建模，街道層用資料驅動：在 `zones/<區>.js` 寫「放在哪裡、幾個」，`src/kit/street_dressing.js`負責生成（InstancedMesh）。
 用 `near: [x, z]` 指定位置時，程式會自動吸附到最近的路緣，放在面向這個點的那一側人行道上，不用手算路緣座標；
 會自動避開道路與建物。
 公車站、臺中轉運中心南站（月台 A–D，位於新站屋頂下；新站地面層玻璃立面因此退到月台後方，原立面照片保留為簷口）、計程車排班道、YouBike 站、機車停車場的位置取自 OpenStreetMap（`data/osm.json.gz`）。佈置用自己的亂數產生器，新增物件不會打亂城市其他地方的隨機配置。
