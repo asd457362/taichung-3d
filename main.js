@@ -423,7 +423,7 @@ for(let x=44;x<153;x+=2.8)box(x-.06,x+.06,0,FASC,NSF-.2,NSF+.2,WH,'plain');
 box(42,153,FASC-.6,FASC,70.6,71.2,WH,'plain');
 // photo facades from the GPT elevations (refs/new_station_*): ground floor + name band, front/back and both ends
 {const TL=new THREE.TextureLoader(),hi=QN!=='low',tx=(n,srgb=true,rep=false)=>new Promise(res=>TL.load('tex/'+n+'.webp',t=>{if(srgb)t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=ANISO;if(rep)t.wrapS=t.wrapT=THREE.RepeatWrapping;res(t)},undefined,()=>res(null)));
- const[fC,fN,sC,sN,mC,mN,cC,cN,ceC]=await Promise.all([tx('ns_front'),hi?tx('ns_front_n',false):0,tx('ns_side'),hi?tx('ns_side_n',false):0,tx('ns_metal',true,true),hi?tx('ns_metal_n',false,true):0,tx('ns_concrete',true,true),hi?tx('ns_concrete_n',false,true):0,tx('ns_ceiling',true,true)]);
+ const[fC,fN,sC,sN,mC,mN,cC,cN,ceC]=await Promise.all([0,0,0,0,tx('ns_metal',true,true),hi?tx('ns_metal_n',false,true):0,tx('ns_concrete',true,true),hi?tx('ns_concrete_n',false,true):0,tx('ns_ceiling',true,true)]);
  const mk=(map,nm,o={})=>hi?new THREE.MeshStandardMaterial({map,normalMap:nm||null,roughness:.8,metalness:0,...o}):new THREE.MeshLambertMaterial({map,...o});
  const FM=mk(fC,fN,{side:THREE.DoubleSide}),SM=mk(sC,sN,{side:THREE.DoubleSide});TXTM.push(FM,SM);
  const H=15.8,DOOR=3.4,doors=[[62,70],[90,105],[125,133]];
@@ -436,9 +436,13 @@ box(42,153,FASC-.6,FASC,70.6,71.2,WH,'plain');
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(ix);g.computeVertexNormals();
   const m=new THREE.Mesh(g,mat);m.castShadow=true;m.receiveShadow=true;S.add(m)};
  const DH=doors.map(([a,b])=>[a,b,0,DOOR]);
- strip(FM,42,153,H,70.9,true,true,[[42,153,0,FASC],[SKYB[0],SKYB[1],L2,12.6],[44,61,L2,11.8],[134,151,L2,11.8]]);strip(FM,42,153,H,158.7,true,false,DH);
+ // facades are modelled in Blender (scripts/ns_facade.py → public/models/ns_facades.glb): concrete pilasters, slotted aluminium bands,
+ // recessed curtain wall, louvres, shutters, entrance doors. Placed in station coordinates (this block runs inside the station XF).
+ {const ox=SDX,oz=SDZ;new GLTFLoader().load('models/ns_facades.glb',gl=>{const put=(name,x,z,ry)=>{const o=gl.scene.getObjectByName(name);if(!o)return;const c=o.clone();c.position.set(x+ox,0,z+oz);c.rotation.set(0,ry,0);
+   c.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true;const mm=m.material;if(mm.transparent){mm.depthWrite=false;mm.side=THREE.DoubleSide}if(mm.map)mm.map.anisotropy=ANISO}});THREE.Object3D.prototype.add.call(S,c)};
+   put('ns_front',153,70.9,Math.PI);put('ns_back',42,158.7,0);put('ns_end',41.4,71.5,-Math.PI/2);put('ns_end',153.6,158,Math.PI/2)})}
+ textPlane('臺中車站  Taichung Station',13,1.25,'#eef0ef','#1f3f8f',97.5,14.95,70.22,Math.PI);
  // ends stop under the viaduct deck so trains run straight through the station
- strip(SM,71.5,158,12.3,41.4,false,false,[]);strip(SM,71.5,158,12.3,153.6,false,true,[]);
  // roof: standing-seam metal on top (seams run down the slope), white truss ceiling with skylights underneath
  if(mC){mC.center.set(.5,.5);mC.rotation=Math.PI/2;if(mN){mN.center.set(.5,.5);mN.rotation=Math.PI/2}metalM.map=mC;metalM.color.set(0xffffff);metalM.shininess=60;metalM.needsUpdate=true}
  if(ceC){ceC.repeat.set(.6,.6);underM.map=ceC;underM.needsUpdate=true}
