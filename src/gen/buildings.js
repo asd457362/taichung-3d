@@ -14,33 +14,7 @@ WORLD.buildings.forEach(b=>{let p=b.p;const[cx,cz]=cen(p);if(inHand(cx,cz)||(b.k
  else if(b.k==='transfer'){TRANSFER=p;return}
  else if(b.k==='temple'){H=7;wallQuads(p,0,H,'plain',C(0xa3261f),L=>[0,0,1,1]);fillPoly(p,H,'plain',C(0xc46a2c))}
  else if(b.k==='brick'){H=11;wallQuads(p,0,H,'brick',WHITE,L=>[0,0,L/1.5,H/1.5]);fillPoly(p,H,'plain',C(0x9c4a30));MALLSIGN['宮原眼科']=[{e:edgeOut(p,longest(p)),H,A}]}
- else{const FH=3.2,big=b.lv>=10&&A>800;H=Math.max(FH*2,b.h||b.lv*FH);
-  const fronts=new Set();for(let i=0;i<p.length;i++){const e=edgeOut(p,i);if(e.L>=3&&roadFacing(e))fronts.add(i)}
-  const arc=!big&&fronts.size>0,D=2.6,ctr=cen(p),colC=col0.clone().offsetHSL(0,0,-.05),shift=p.map(()=>[0,0]);
-  for(let i=0;i<p.length;i++){const e=edgeOut(p,i);if(e.L<.2)continue;const a=e.a,bb2=e.b;
-   if(arc&&fronts.has(i)){const ax=a[0]-e.nx*D,az=a[1]-e.nz*D,bx2=bb2[0]-e.nx*D,bz2=bb2[1]-e.nz*D,r=Math.floor(rnd()*4)/4;
-    quadOut('shop',[[ax,0,az],[bx2,0,bz2],[bx2,FH,bz2],[ax,FH,az]],[ax-e.nx*5,1,az-e.nz*5],[r,0,r+e.L/16,1],WHITE);
-    quad('plain',[a[0],FH,a[1]],[bb2[0],FH,bb2[1]],[bx2,FH,bz2],[ax,FH,az],[0,0,1,1],C(0xe2ded6));
-    quadOut('side',[[a[0],.17,a[1]],[bb2[0],.17,bb2[1]],[bx2,.17,bz2],[ax,.17,az]],[e.mx,-5,e.mz],[0,0,e.L/2,D/2],WHITE);
-    quadOut('wall',[[a[0],0,a[1]],[ax,0,az],[ax,FH,az],[a[0],FH,a[1]]],[e.mx,1,e.mz],[0,0,D/2,FH/2],col0);quadOut('wall',[[bb2[0],0,bb2[1]],[bx2,0,bz2],[bx2,FH,bz2],[bb2[0],FH,bb2[1]]],[e.mx,1,e.mz],[0,0,D/2,FH/2],col0);
-    const nc=Math.max(1,Math.round(e.L/3.8));for(let k=0;k<=nc;k++){const t=k/nc,x=a[0]+(bb2[0]-a[0])*t-e.nx*.28,z=a[1]+(bb2[1]-a[1])*t-e.nz*.28;box(x-.24,x+.24,0,FH,z-.24,z+.24,colC,'plain');col(x-.26,x+.26,z-.26,z+.26,0,FH)}
-    for(const k of[i,(i+1)%p.length]){shift[k][0]-=e.nx*D;shift[k][1]-=e.nz*D}}
-   else{const sp=fronts.has(i)&&!big,r=Math.floor(rnd()*8)/8;quadOut(sp?'shop':big?'plain':'fac',[[a[0],0,a[1]],[bb2[0],0,bb2[1]],[bb2[0],FH,bb2[1]],[a[0],FH,a[1]]],[ctr[0],1,ctr[1]],sp?[r,0,r+e.L/32,1]:fuv(e.L,0,1),big?C(0xcfd3d6):sp?WHITE:ftint)}}
-  if(big)wallQuads(p,FH,H,'office',C(pick([0xffffff,0xe8eef2,0xdfe6dc])),L=>[0,FH/3.6,L/4,H/3.6]);else wallQuads(p,FH,H,'fac',ftint,L=>fuv(L,1,H/FH));
-  fillPoly(p,H,'roof',C(pick([0xffffff,0xf2f0ea,0xe6ece6,0xdcdad4])));
-  {const pc=big?C(0xb8bcbf):ftint.clone().multiplyScalar(.92);wallQuads(p,H,H+1.05,'wall',pc,L=>[0,0,L/2,.5]);const[cx3,cz3]=cen(p);for(let i=0;i<p.length;i++){const a=p[i],q=p[(i+1)%p.length],L=Math.hypot(q[0]-a[0],q[1]-a[1]);if(L<.3)continue;const ix=(cx3-a[0]),iz=(cz3-a[1]),k=.18/Math.max(1,Math.hypot(ix,iz));
-   quad('plain',[a[0],H+1.05,a[1]],[q[0],H+1.05,q[1]],[q[0]+(cx3-q[0])*k,H+1.05,q[1]+(cz3-q[1])*k],[a[0]+ix*k,H+1.05,a[1]+iz*k],[0,0,1,1],pc.clone().multiplyScalar(.85))}}
-  if(arc)p=p.map((v,k)=>[v[0]+shift[k][0],v[1]+shift[k][1]]);
-  // rooftop: stainless / blue water tanks, some sheet-metal additions
-  if(A>40){const n=A>300?2:1;for(let k=0;k<n;k++){const x=ctr[0]+(rnd()-.5)*Math.min(6,Math.sqrt(A)*.4),z=ctr[1]+(rnd()-.5)*Math.min(6,Math.sqrt(A)*.4);WTANK.push([x,z,H,rnd()<.3?1:0])}}
-  if(!big&&A<500&&rnd()<.3){const s2=Math.min(4,Math.sqrt(A)*.3);box(ctr[0]-s2,ctr[0]+s2,H,H+2.6,ctr[1]-s2,ctr[1]+s2,C(pick([0x3b6fa0,0x8a8f94,0xa65a3a,0x6f8a6a])),'plain')}
-  // front facade: air-conditioner boxes, horizontal sign over the arcade, vertical blade sign on floors 2-3
-  const fl=[...fronts].map(i=>edgeOut(p.length===b.p.length?b.p:p,i)).filter(e=>e.L>3);if(!fl.length&&!big&&A<1500)fl.push(edgeOut(b.p,longest(b.p)));
-  if(!big)fl.forEach((e,fi)=>{const lv=Math.round(H/FH);for(let f=1;f<Math.min(lv,8);f++){const n=e.L>8?2:1;for(let k=0;k<n;k++){if(rnd()<.35)continue;const t=.15+rnd()*.7;ACU.push([e.a[0]+(e.b[0]-e.a[0])*t+e.nx*.2,e.a[1]+(e.b[1]-e.a[1])*t+e.nz*.2,f*FH+.25,Math.atan2(e.nx,e.nz)])}}
-   if(fi>0&&rnd()<.5)return;const o=.24,ax=e.a[0]+e.nx*o,az=e.a[1]+e.nz*o,bx=e.b[0]+e.nx*o,bz=e.b[1]+e.nz*o,i=Math.floor(rnd()*16),cc=i%2,rr=Math.floor(i/2),v1=1-(512+rr*64)/1024;
-   quadOut('sign',[[ax,FH+.15,az],[bx,FH+.15,bz],[bx,FH+1.3,bz],[ax,FH+1.3,az]],[e.mx-e.nx,FH,e.mz-e.nz],[cc*.5,v1-.0625,cc*.5+.5,v1],WHITE);
-   if(H>FH*2.5){const t=rnd()<.5?.12:.88,sx=e.a[0]+(e.b[0]-e.a[0])*t,sz=e.a[1]+(e.b[1]-e.a[1])*t,k=Math.floor(rnd()*16),top=Math.min(H-.5,FH*3+.2),uv=[k/16,.5,(k+1)/16,1];const p0=[sx,FH+1.5,sz],p1=[sx+e.nx*1.3,FH+1.5,sz+e.nz*1.3],p2=[sx+e.nx*1.3,top,sz+e.nz*1.3],p3=[sx,top,sz];quad('sign',p0,p1,p2,p3,uv,WHITE);quad('sign',p1,p0,p3,p2,uv,WHITE)}});
-}
+ else{const r=streetHouse(b,p,A);p=r.p;H=r.H}
  const poly=p,bb=[Math.min(...p.map(q=>q[0])),Math.max(...p.map(q=>q[0])),Math.min(...p.map(q=>q[1])),Math.max(...p.map(q=>q[1]))],rec={poly,bb,H};BLD.push(rec);
  for(let gx=Math.floor(bb[0]/25);gx<=Math.floor(bb[1]/25);gx++)for(let gz=Math.floor(bb[2]/25);gz<=Math.floor(bb[3]/25);gz++){const k=gx+','+gz;if(!BGRID.has(k))BGRID.set(k,[]);BGRID.get(k).push(rec)}});
 // building signs for named big buildings
