@@ -440,7 +440,7 @@ box(42,153,FASC-.6,FASC,70.6,71.2,WH,'plain');
  // recessed curtain wall, louvres, shutters, entrance doors. Placed in station coordinates (this block runs inside the station XF).
  {const ox=SDX,oz=SDZ;new GLTFLoader().load('models/ns_facades.glb',gl=>{const put=(name,x,z,ry)=>{const o=gl.scene.getObjectByName(name);if(!o)return;const c=o.clone();c.position.set(x+ox,0,z+oz);c.rotation.set(0,ry,0);
    c.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true;const mm=m.material;if(mm.transparent){mm.depthWrite=false;mm.side=THREE.DoubleSide}if(mm.map)mm.map.anisotropy=ANISO}});THREE.Object3D.prototype.add.call(S,c)};
-   put('ns_front',153,70.9,Math.PI);put('ns_back',42,158.7,0);put('ns_end',41.4,71.5,-Math.PI/2);put('ns_end',153.6,158,Math.PI/2)})}
+   put('ns_front',153,70.9,Math.PI);put('ns_back',42,158.7,0);put('ns_end_w',41.4,71.5,-Math.PI/2);put('ns_end',153.6,158,Math.PI/2)})}
  textPlane('臺中車站  Taichung Station',13,1.25,'#eef0ef','#1f3f8f',97.5,14.95,70.22,Math.PI);
  // ends stop under the viaduct deck so trains run straight through the station
  // roof: standing-seam metal on top (seams run down the slope), white truss ceiling with skylights underneath
@@ -449,13 +449,13 @@ box(42,153,FASC-.6,FASC,70.6,71.2,WH,'plain');
  if(cC){const cm=mk(cC,cN);cC.repeat.set(1,1);NSCON=cm}}
 box(42,153,3.3,3.6,NSF-.3,NSF+.3,WH,'plain');
 // side & back walls
-for(const x of[42,153]){box(x-.4,x+.4,0,12.5,71.5,158,CON,{s:'wall'});col(x-.6,x+.6,71.5,158,0,12.5)}
+for(const[x,z0,z1]of[[42,71.5,78.7],[42,93.1,158],[153,71.5,158]]){box(x-.4,x+.4,0,12.5,z0,z1,CON,{s:'wall'});col(x-.6,x+.6,z0,z1,0,12.5)}box(41.6,42.4,10.6,12.5,78.7,93.1,CON,'plain');
 for(const[a,b]of[[42,90],[105,153]]){box(a,b,0,12.5,158,158.3,CON,'plain');col(a,b,157.8,158.5,0,12.5)}
 // deck front face seen from the atrium
 box(42,153,L2+1.4,12.5,99.6,100,C(0xe7e2d8),'plain');
 // ---------- floors: 1F bus station + entrance lobby, 2F train hall over the whole footprint, 3F platforms on the deck ----------
 // 2F slab z 71→158 (covers the 1F bus bays C/D), open wells over the 1F→2F escalators
-const H2=[[46,62,95,98.6],[133,149,95,98.6]];
+const H2=[[46,62,95,98.6],[133,149,95,98.6],[42,50.5,77,93.5]];// last: west entrance flights
 {const xs=[...new Set([42,153,...H2.flatMap(h=>[h[0],h[1]])])].sort((a,b)=>a-b),zs=[...new Set([71,158,...H2.flatMap(h=>[h[2],h[3]])])].sort((a,b)=>a-b);
  for(let i=1;i<xs.length;i++)for(let j=1;j<zs.length;j++){const x0=xs[i-1],x1=xs[i],z0=zs[j-1],z1=zs[j];if(H2.some(h=>x0>=h[0]&&x1<=h[1]&&z0>=h[2]&&z1<=h[3]))continue;
   flat(x0,x1,z0,z1,L2+.09,'floor');flat(x0,x1,z0,z1,FASC-.02,'lit',C(0xe4e2dc))}
@@ -477,9 +477,6 @@ for(const[x0,x1,rev]of[[46,62,false],[133,149,true]]){flight({x0,x1,z0:95,z1:96.
 // 站前廣場 → 2F: grand stairs with escalators either side of the bus station (as in the photo: blue-and-white tiled pillars on the steps, green arch sculpture)
 {const TILE2=ctex(128,256,(k)=>{k.fillStyle='#f4f6f8';k.fillRect(0,0,128,256);k.strokeStyle='#1f5fa8';k.lineWidth=5;for(let y=0;y<256;y+=32){k.beginPath();k.arc(32,y+16,12,0,6.3);k.arc(96,y+16,12,0,6.3);k.stroke();k.beginPath();k.moveTo(64,y);k.lineTo(64,y+32);k.moveTo(0,y+16);k.lineTo(128,y+16);k.stroke()}k.strokeStyle='#9cb4cc';k.lineWidth=1;for(let y=0;y<256;y+=32)k.strokeRect(0,y,128,32)});
  const tm=new THREE.MeshLambertMaterial({map:TILE2});
- for(const[sx0,sx1,ex0,ex1]of[[44,55.5,56,60.8],[139.2,151,134.2,139]]){flight({x0:sx0,x1:sx1,z0:55,z1:71,y0:0,y1:L2,ax:'z'},C(0xc9c5bc),true);
-  flight({x0:ex0,x1:ex0+2.3,z0:55,z1:71,y0:0,y1:L2,ax:'z'},C(0x8a8f94),true);flight({x0:ex0+2.5,x1:ex1,z0:55,z1:71,y0:0,y1:L2,ax:'z'},C(0x8a8f94),true);
-  for(const t of[.3,.7]){const px=sx0+(sx1-sx0)*t,pz=61,py=L2*(pz-55)/16;const m=new THREE.Mesh(new THREE.BoxGeometry(1.5,3.2,1.5),tm);m.position.set(px,py+1.6,pz);m.castShadow=true;S.add(m);col(px-.8,px+.8,pz-.8,pz+.8,py,py+3.2)}}
  const arc=new THREE.CatmullRomCurve3([[152.5,0,58],[152,8,61],[149.5,16,64.5],[145,22,68],[139,25,70.5]].map(p=>new THREE.Vector3(...p)));const am=new THREE.Mesh(new THREE.TubeGeometry(arc,60,.55,10),new THREE.MeshStandardMaterial({color:0x66c23a,roughness:.4,metalness:.2}));am.castShadow=true;S.add(am);col(151.8,153.2,57.3,58.7,0,6)}
 // interior tree columns rising to the vault
 for(const x of[70,125]){box(x-1,x+1,0,2.2,84,86,WHITE,{s:'plain',t:'plain'});col(x-1.1,x+1.1,83.9,86.1,0,6);col(x-.6,x+.6,84.4,85.6,L2,L2+6);const v=VAULTS[x<97.5?0:1],tk=19;STRUT.push([[x,2.2,85],[x,tk,85],.55]);
@@ -577,6 +574,30 @@ for(const[z0,z1]of[[109.5,117.5],[126.5,134.5],[141,149.5]])for(let x=-67;x<272;
 
 endXF();
 for(let i=_st0;i<STRUT.length;i++)for(const k of[0,1]){STRUT[i][k]=[STRUT[i][k][0]+SDX,STRUT[i][k][1],STRUT[i][k][2]+SDZ]}
+// ---------- 新站西端入口：站前廣場 → 2F 大廳。Wide stairs, a glass lift and an outdoor escalator pair side by side (photos of the
+// station; OSM escalators 1004874772 up / 1004874773 down), rising north-east through the opening in the west end into the 2F hall.
+{const O=[89.2,-5.8],D=[0.911,0.413],FR={cx:O[0],cz:O[1],ax:D[0],az:D[1]},N=[-D[1],D[0]],RUN=8/Math.tan(Math.PI/6),H=L2;
+ const g=new THREE.Group();g.position.set(O[0],0,O[1]);g.rotation.y=Math.atan2(-D[1],D[0]);S.add(g);// local x = t (up the flight), local z = o
+ const M=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:.6,metalness:.1,...o}),GL=new THREE.MeshStandardMaterial({color:0x9bb3bd,roughness:.05,transparent:true,opacity:.35,side:THREE.DoubleSide,depthWrite:false});
+ const add=(geo,m,x,y,z,rz=0)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.rotation.z=rz;o.castShadow=o.receiveShadow=true;g.add(o);return o};
+ const ang=Math.atan2(H,RUN),len=Math.hypot(RUN,H),seg=(a,b,r,m)=>{const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),L=A.distanceTo(B),c=new THREE.Mesh(new THREE.CylinderGeometry(r,r,L,10),m);c.position.copy(A).add(B).multiplyScalar(.5);c.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),B.clone().sub(A).normalize());g.add(c)};
+ const HR=M(0x1d1f22),steel=M(0x9aa1a6,{metalness:.6,roughness:.35}),stone=M(0xc9c5bc,{roughness:.85}),truss=M(0x7b8186,{metalness:.5,roughness:.45});
+ // escalator pair (up at o 0, down at o -1.38): grey truss under the steps, glass balustrades, black handrails
+ const steps=ctex(256,64,k=>{k.fillStyle='#3b3e42';k.fillRect(0,0,256,64);k.fillStyle='#6d7176';for(let x=0;x<256;x+=8)k.fillRect(x,0,2,64);k.fillStyle='#e2b21a';k.fillRect(0,0,256,3);k.fillRect(0,61,256,3)});steps.wrapS=THREE.RepeatWrapping;steps.repeat.set(len/2,1);
+ const SM=new THREE.MeshStandardMaterial({map:steps,roughness:.5,metalness:.5});
+ for(const o of[0,-1.38]){add(new THREE.BoxGeometry(len,.06,1.0),SM,RUN/2,H/2+.25,o,ang);add(new THREE.BoxGeometry(len+1.2,.9,1.25),truss,RUN/2,H/2-.3,o,ang);walkStair(FR,0,RUN,o-.5,o+.5,0,H)}
+ for(const o of[-2.05,.69]){add(new THREE.BoxGeometry(len,.85,.03),GL,RUN/2,H/2+.75,o,ang);seg([0,1.08,o],[RUN,H+1.08,o],.045,HR);ocol(FR,-.5,RUN+.5,o-.08,o+.08,0,H+1.2)}
+ add(new THREE.BoxGeometry(len,.85,.03),GL,RUN/2,H/2+.75,-.69,ang);seg([0,1.08,-.69],[RUN,H+1.08,-.69],.045,HR);
+ // glass lift between the escalators and the stairs
+ add(new THREE.BoxGeometry(2.2,H+3.2,2.2),GL,5.5,(H+3.2)/2,2.1);add(new THREE.BoxGeometry(2.4,.3,2.4),steel,5.5,H+3.3,2.1);for(const[a,b]of[[-1.1,-1.1],[1.1,-1.1],[-1.1,1.1],[1.1,1.1]])add(new THREE.BoxGeometry(.1,H+3.2,.1),steel,5.5+a,(H+3.2)/2,2.1+b);
+ ocol(FR,4.4,6.6,1.0,3.2,0,H+3.4);
+ // wide stone stairs (o 3.4 .. 8.6) with a mid handrail and side cheek walls
+ {const n=Math.round(H/.16),d=RUN/n;for(let i=0;i<n;i++){const y=(i+1)/n*H;add(new THREE.BoxGeometry(d+.02,.32,5.2),stone,(i+.5)*d,y-.16,6)}walkStair(FR,0,RUN,3.4,8.6,0,H);
+  for(const o of[3.25,8.75]){add(new THREE.BoxGeometry(len,.9,.3),stone,RUN/2,H/2+.2,o,ang);ocol(FR,0,RUN,o-.15,o+.15,0,H+1.1)}seg([0,1,6],[RUN,H+1,6],.04,steel);for(const o of[3.25,8.75])seg([0,1.25,o],[RUN,H+1.25,o],.04,steel)}
+ // landing slab into the hall (covers the part of the 2F opening beyond the flights)
+ add(new THREE.BoxGeometry(5,.4,11.2),M(0xdedcd6,{roughness:.8}),RUN+2.5,H-.2,3.3);walkFloor(FR,RUN-.05,RUN+5,-2.3,8.9,H);
+ // signs at the foot
+ const[sx,sz]=[O[0]-N[0]*-3.2,O[1]-N[1]*-3.2];textPlane('2F 車站大廳 ・ 轉運中心 Station Hall / Transfer Center ↑',9,.7,'#1c4f9c','#ffffff',O[0]-D[0]*1.5+N[0]*3,3.2,O[1]-D[1]*1.5+N[1]*3,Math.atan2(-D[0],-D[1]))}
 CLERKS.forEach(c=>{c[0]+=SDX;c[1]+=SDZ});SHOPR.forEach(r=>{r[0]+=SDX;r[1]+=SDX;r[2]+=SDZ;r[3]+=SDZ});STAIRS.forEach(r=>{r.x0+=SDX;r.x1+=SDX;r.z0+=SDZ;r.z1+=SDZ});OPEN.forEach(r=>{r[0]+=SDX;r[1]+=SDX;r[2]+=SDZ;r[3]+=SDZ});
 // skybridge from the transfer centre's north tip across 建國路, landing on the station's 2F hall through the fascia
 {const bx0=SKYB[0]+SDX,bx1=SKYB[1]+SDX,z0=SKYZ+SDZ,z1=71+SDZ,G=C(0xdedcd6);box(bx0,bx1,L2-.5,L2+.09,z0,z1,G,{s:'plain',t:'floor'});box(bx0-.2,bx1+.2,12.1,12.6,z0,z1,C(0xf4f4f2),'plain');
