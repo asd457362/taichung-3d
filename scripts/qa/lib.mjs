@@ -19,7 +19,8 @@ export async function openScene(browser, {quality, width = 1280, height = 720, w
   const page = await browser.newPage({viewport: {width, height}})
   const errors = []
   page.on('pageerror', e => errors.push(String(e)))
-  page.on('console', m => { if (m.type() === 'error') errors.push('console: ' + m.text()) })
+  page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errors.push('console: ' + m.text()) })
+  page.on('response', r => { if (r.status() >= 400) errors.push(`HTTP ${r.status()}: ${r.url().replace(URL, '')}`) })
   if (quality) await page.addInitScript(q => { try { localStorage.setItem('tc3dQ', q) } catch (e) {} }, quality)
   const t0 = Date.now()
   await page.goto(URL)
@@ -30,12 +31,13 @@ export async function openScene(browser, {quality, width = 1280, height = 720, w
 }
 
 // 時段：'day'|'dusk'|'night'。以按鈕循環切換，按鈕文字就是目前時段。
-const LAB = {day: '白天', dusk: '黃昏', night: '夜景'}
+const LAB = {day: '白天', dusk: '黃昏', night: '夜晚'}
 export async function setTime(page, t) {
   await page.evaluate(lab => {
     const b = document.getElementById('bNight')
     for (let i = 0; i < 4 && b.textContent !== lab; i++) b.click()
-  }, LAB[t])
+    return b.textContent
+  }, LAB[t]).then(got => { if (got !== LAB[t]) throw new Error(`切換時段失敗：想要 ${LAB[t]}，按鈕顯示 ${got}`) })
   await page.waitForTimeout(800)
   if (t === 'day') await page.waitForFunction(() => window.__BAKE, null, {timeout: 20000}).catch(() => {})
 }
@@ -50,13 +52,21 @@ export async function view(page, pos, look, settle = 1800) {
 }
 
 // 渲染統計：draw call、三角形、幾何／貼圖數、JS heap。
+// 後製（EffectComposer）每個 pass 都會歸零 info，所以關掉 autoReset 自己歸零。
+// rAF 依註冊順序執行，我們的 callback 排在場景 loop 之後：第一個 rAF 歸零，第二個 rAF 讀，剛好是一整幀（含後製 pass）。
 export async function stats(page) {
-  return page.evaluate(() => {
+  return page.evaluate(() => new Promise(res => {
     const R = __t.R, i = R.info
-    const m = performance.memory || {}
-    return {calls: i.render.calls, tris: i.render.triangles, geos: i.memory.geometries, texs: i.memory.textures,
-      heapMB: m.usedJSHeapSize ? +(m.usedJSHeapSize / 1048576).toFixed(1) : null}
-  })
+    requestAnimationFrame(() => {
+      i.autoReset = false; i.reset()
+      requestAnimationFrame(() => {
+        const m = performance.memory || {}
+        const out = {calls: i.render.calls, tris: i.render.triangles, geos: i.memory.geometries, texs: i.memory.textures,
+          heapMB: m.usedJSHeapSize ? +(m.usedJSHeapSize / 1048576).toFixed(1) : null}
+        i.autoReset = true; res(out)
+      })
+    })
+  }))
 }
 
 // 量 FPS：讓頁面自己的 render loop 跑 ms 毫秒，算 rAF 次數。
