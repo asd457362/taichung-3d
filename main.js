@@ -1346,12 +1346,12 @@ if(TRANSFER){const P=TRANSFER,F2=8.2,O=[156.5,-40],U=[0.44891,-0.89357],V=[-U[1]
    const eg=new THREE.Group();eg.position.set(dir>0?s0:s1,0,o);eg.scale.x=dir;G.add(eg);const ad=(geo,m,x,y,z,sh=false)=>{const q=new THREE.Mesh(geo,m);q.position.set(x,y,z);q.castShadow=sh;q.receiveShadow=true;eg.add(q);return q};
    const steps=ctex(256,64,k=>{k.fillStyle='#3b3e42';k.fillRect(0,0,256,64);k.fillStyle='#6d7176';for(let x=0;x<256;x+=8)k.fillRect(x,0,2,64);k.fillStyle='#e2b21a';k.fillRect(0,0,256,3);k.fillRect(0,61,256,3)});steps.wrapS=THREE.RepeatWrapping;steps.repeat.set(len/2,1);
    const SM=new THREE.MeshStandardMaterial({map:steps,roughness:.5,metalness:.5,side:THREE.DoubleSide});for(const d of[-.68,.68]){const tr=ad(new THREE.BoxGeometry(len,.06,1.05),SM,RUN/2,H2/2+.25,d);tr.rotation.z=ang}
-   const enc=new THREE.Shape([new THREE.Vector2(0,0),new THREE.Vector2(RUN+1.2,H2),new THREE.Vector2(RUN+2.4,H2),new THREE.Vector2(RUN+2.4,H2-1),new THREE.Vector2(1.6,-.05),new THREE.Vector2(-1.2,-.05),new THREE.Vector2(-1.2,.25)]);
+   const enc=new THREE.Shape([new THREE.Vector2(-1.2,-.05),new THREE.Vector2(1.6,-.05),new THREE.Vector2(RUN+1.2,H2-1.15),new THREE.Vector2(RUN+1.2,H2-.4),new THREE.Vector2(RUN,H2-.4),new THREE.Vector2(0,.12),new THREE.Vector2(-1.2,.12)]);
    const EM=MAT(0x6f747a,{roughness:.5,metalness:.5,side:THREE.DoubleSide});
    for(const d of[-EW/2,EW/2]){ad(new THREE.ExtrudeGeometry(enc,{depth:.12,bevelEnabled:false}),EM,0,0,d-.06,true);
-    ad(new THREE.ShapeGeometry(new THREE.Shape([new THREE.Vector2(-1.2,.25),new THREE.Vector2(RUN+1.2,H2+.25),new THREE.Vector2(RUN+1.2,H2+1.2),new THREE.Vector2(-1.2,1.2)])),MGlass,0,0,d*.97);
-    const a2=dir>0?s0-1.2:s1+1.2,b2=dir>0?s1+1.2:s0-1.2;hrE.push(seg([a2,1.15,o+d*.97],[b2,H2+1.15,o+d*.97],.05))}
-   ad(new THREE.BoxGeometry(len*.98,1.0,.1),MAT(0x9aa0a5,{metalness:.6,roughness:.3}),RUN/2,H2/2+.75,0).rotation.z=ang;
+    ad(new THREE.ShapeGeometry(new THREE.Shape([new THREE.Vector2(-.8,.25),new THREE.Vector2(0,.25),new THREE.Vector2(RUN,H2+.25),new THREE.Vector2(RUN+.6,H2+.25),new THREE.Vector2(RUN+.6,H2+1.05),new THREE.Vector2(RUN,H2+1.05),new THREE.Vector2(0,1.05),new THREE.Vector2(-.8,1.05)])),MGlass,0,0,d*.97);
+    const a2=dir>0?s0:s1,b2=dir>0?s1:s0;hrE.push(seg([a2,1.08,o+d*.97],[b2,H2+1.08,o+d*.97],.045))}
+   ad(new THREE.BoxGeometry(len*.98,.8,.04),MGlass,RUN/2,H2/2+.65,0).rotation.z=ang;hrE.push(seg([dir>0?s0:s1,1.08,o],[dir>0?s1:s0,H2+1.08,o],.045));
    walkStair(FR,s0,s1,o-EW/2,o+EW/2,dir>0?.2:F2,dir>0?F2:.2);ocol(FR,s0-1.3,s1+1.3,o-EW/2-.15,o-EW/2,0,F2+1.2);ocol(FR,s0-1.3,s1+1.3,o+EW/2,o+EW/2+.15,0,F2+1.2);
    HOLES.push(dir>0?[s0+RUN-9,s1-.05,o-EW/2-.1,o+EW/2+.1,s0+RUN-9]:[s0+.05,s1-RUN+9,o-EW/2-.1,o+EW/2+.1,s1-RUN+9]);
    if(o<15){const es=dir>0?s0-4.2:s1+4.2;add(new THREE.BoxGeometry(2.2,F2+2.6,2.2),MGlass,es,(F2+2.6)/2,o,false);add(new THREE.BoxGeometry(2.3,.3,2.3),MAT(0x8d959b,{metalness:.6}),es,F2+2.7,o);const[x,z]=toW(es,o);col(x-1.2,x+1.2,z-1.2,z+1.2,0,F2+2.8)}});
