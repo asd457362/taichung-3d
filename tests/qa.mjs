@@ -1,0 +1,103 @@
+// QA 自動檢查：頁面錯誤、載入時間、各畫質效能、走路測試、破圖偵測。
+// 用法（先 `npx vite build && npx vite preview --port 3000 &`）：
+//   node tests/qa.mjs              全部
+//   node tests/qa.mjs perf walk    只跑指定項目（errors / perf / walk / zfight）
+// 結果寫到 docs/quality/checks/latest.json；最後印出 ok 或失敗清單（exit code 1）。
+// 門檻在 tests/budgets.json，走路案例在 tests/walk_cases.json。
+import fs from 'node:fs'
+import path from 'node:path'
+import {execFileSync} from 'node:child_process'
+import {ROOT, launch, openScene, hideUI, view, stats, fps, setTime, readCameras, slug} from '../scripts/qa/lib.mjs'
+
+const want = process.argv.slice(2), on = k => !want.length || want.includes(k)
+const BUD = JSON.parse(fs.readFileSync(path.join(ROOT, 'tests/budgets.json'), 'utf8'))
+const TMP = '/tmp/qa'; fs.mkdirSync(TMP, {recursive: true})
+const out = {date: new Date().toISOString()}, fails = [], warns = []
+const fail = m => { fails.push(m); console.log('✗ ' + m) }
+const warn = m => { warns.push(m); console.log('! ' + m) }
+const b = await launch()
+try {
+  // ---------- 1. 頁面錯誤＋載入時間（預設畫質） ----------
+  if (on('errors')) {
+    const {page, errors, loadMs} = await openScene(b, {wait: 4000})
+    for (const [n, js] of [['tour', '__t.tour(0)'], ['walk', '__t.walk(2)'], ['night', '__t.night(true)']]) { await page.evaluate(js); await page.waitForTimeout(2500) }
+    out.errors = {loadMs, errors}
+    console.log(`載入 ${(loadMs / 1000).toFixed(1)} 秒，錯誤 ${errors.length}`)
+    if (errors.length) fail('頁面錯誤：' + errors.join(' | '))
+    if (loadMs > BUD.loadMs) fail(`載入 ${loadMs}ms 超過 ${BUD.loadMs}ms`)
+    await page.close()
+  }
+
+  // ---------- 2. 各畫質效能：固定鏡頭量 draw call、三角形、記憶體、FPS ----------
+  if (on('perf')) {
+    out.perf = {}
+    const cams = readCameras().filter(c => BUD.perfCameras.includes(c[0]))
+    for (const q of ['high', 'mid', 'low']) {
+      const {page, errors, loadMs} = await openScene(b, {quality: q, width: 1280, height: 720})
+      await hideUI(page)
+      const rows = []
+      for (const [name, pos, look] of cams) {
+        await view(page, pos, look, 2500)
+        rows.push({name, ...(await stats(page)), fps: await fps(page, 2500)})
+      }
+      const max = k => Math.max(...rows.map(r => r[k]))
+      out.perf[q] = {loadMs, errors, rows, maxCalls: max('calls'), maxTris: max('tris'), heapMB: max('heapMB')}
+      console.log(`[${q}] draw calls 最多 ${max('calls')}、三角形最多 ${(max('tris') / 1e6).toFixed(2)}M、heap ${max('heapMB')}MB`)
+      const lim = BUD.quality[q]
+      if (max('calls') > lim.calls) fail(`[${q}] draw calls ${max('calls')} 超過預算 ${lim.calls}（${rows.find(r => r.calls === max('calls')).name}）`)
+      if (max('tris') > lim.tris) fail(`[${q}] 三角形 ${max('tris')} 超過預算 ${lim.tris}`)
+      if (max('heapMB') > lim.heapMB) fail(`[${q}] JS heap ${max('heapMB')}MB 超過預算 ${lim.heapMB}MB`)
+      if (errors.length) fail(`[${q}] 頁面錯誤：` + errors.join(' | '))
+      await page.close()
+    }
+    // 中低畫質要比高畫質省：draw call 不能比 high 多
+    if (out.perf.mid.maxCalls > out.perf.high.maxCalls) warn('mid 畫質的 draw call 比 high 還多')
+    if (out.perf.low.maxCalls > out.perf.mid.maxCalls) warn('low 畫質的 draw call 比 mid 還多')
+  }
+
+  // ---------- 3. 走路測試：樓梯、手扶梯、天橋 ----------
+  if (on('walk')) {
+    const cases = JSON.parse(fs.readFileSync(path.join(ROOT, 'tests/walk_cases.json'), 'utf8'))
+    const {page} = await openScene(b, {width: 800, height: 450})
+    out.walk = []
+    for (const c of cases) {
+      const tr = await page.evaluate(([s, n]) => { __t.walkTo(...s); return __t.sim(n) }, [c.start, c.frames])
+      const end = tr[tr.length - 1], y = end[1]
+      const moved = Math.hypot(end[0] - c.start[0], end[2] - c.start[2])
+      let ok = true, why = ''
+      if (c.yMin != null && y < c.yMin) { ok = false; why = `終點高度 ${y} < ${c.yMin}` }
+      if (c.yMax != null && y > c.yMax) { ok = false; why = `終點高度 ${y} > ${c.yMax}` }
+      if (c.minMove != null && moved < c.minMove) { ok = false; why += ` 只走了 ${moved.toFixed(1)}m（被擋住？）` }
+      out.walk.push({name: c.name, ok, end, moved: +moved.toFixed(1), owner: c.owner, trace: tr})
+      console.log(`${ok ? '✓' : '✗'} 走路：${c.name}｜終點 ${end.join(',')}｜移動 ${moved.toFixed(1)}m`)
+      if (!ok) (c.known ? warn : fail)(`走路「${c.name}」失敗：${why}${c.known ? '（已知問題，見 issues.md）' : ''}`)
+    }
+    await page.close()
+  }
+
+  // ---------- 4. 破圖偵測：每個比對鏡頭原位＋往前 3 公分各拍一張 ----------
+  if (on('zfight')) {
+    const {page} = await openScene(b, {width: 1280, height: 720})
+    await hideUI(page); await setTime(page, 'day')
+    out.zfight = []
+    for (const [name, pos, look] of readCameras()) {
+      const dir = look.map((v, i) => v - pos[i]), L = Math.hypot(...dir), p2 = pos.map((v, i) => v + dir[i] / L * .03)
+      const a = `${TMP}/${slug(name)}_a.png`, c = `${TMP}/${slug(name)}_b.png`, o = `${TMP}/${slug(name)}_zf.jpg`
+      await view(page, pos, look, 1500); await page.screenshot({path: a})
+      await view(page, p2, look, 300); await page.screenshot({path: c})
+      const r = JSON.parse(execFileSync('python3', ['-I', path.join(ROOT, 'scripts/qa/zfight.py'), a, c, o]).toString())
+      out.zfight.push({name, blocks: r.blocks, score: r.score, overlay: o})
+      console.log(`${r.score > BUD.zfightScore ? '!' : '✓'} 破圖：${name}｜可疑格 ${r.blocks}（${(r.score * 100).toFixed(2)}%）`)
+      if (r.score > BUD.zfightScore) warn(`破圖疑似：${name} 可疑格 ${r.blocks}，標示圖 ${o}`)
+    }
+    await page.close()
+  }
+} finally { await b.close() }
+
+out.fails = fails; out.warns = warns
+const dir = path.join(ROOT, 'docs/quality/checks'); fs.mkdirSync(dir, {recursive: true})
+const file = path.join(dir, 'latest.json')
+let prev = {}; try { prev = JSON.parse(fs.readFileSync(file, 'utf8')) } catch (e) {}
+fs.writeFileSync(file, JSON.stringify({...prev, ...out, walk: out.walk?.map(({trace, ...r}) => r) ?? prev.walk}, null, 1))
+if (fails.length) { console.log(`\n失敗 ${fails.length} 項：\n- ` + fails.join('\n- ')); process.exitCode = 1 }
+else console.log(`\nok${warns.length ? `（警告 ${warns.length} 項）` : ''}`)
