@@ -131,5 +131,7 @@ def end_t(v,u):
 facade('ns_end',86.5,12.3,0,7.2,[(0,5.6,(3.0,)),(7.6,10.6,())],[(5.6,6.4,'beam'),(6.4,7.6,'alu')],end_t,(10.6,12.3))
 # west end: full-height opening (u 7.2-21.6) where the plaza stairs, lift and escalators rise into the 2F hall (OSM escalators 1004874772/3)
 facade('ns_end_w',86.5,12.3,0,7.2,[(0,5.6,(3.0,)),(7.6,10.6,())],[(5.6,6.4,'beam'),(6.4,7.6,'alu')],end_t,(10.6,12.3),gap=(7.2,21.6))
+# east end: doorway toward 鐵鹿大街
+facade('ns_end_e',86.5,12.3,0,7.2,[(0,5.6,(3.0,)),(7.6,10.6,())],[(5.6,6.4,'beam'),(6.4,7.6,'alu')],end_t,(10.6,12.3),gap=(28.8,36.0))
 bpy.ops.export_scene.gltf(filepath=OUT,export_format='GLB',export_yup=True,export_image_format='JPEG',export_jpeg_quality=85,export_apply=True)
 print('exported',OUT,os.path.getsize(OUT))
