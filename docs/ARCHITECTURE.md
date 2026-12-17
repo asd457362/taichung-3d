@@ -1,0 +1,83 @@
+# 台中 3D：架構與多對話協作規則
+
+這個專案由多個 Claude 對話平行開發。**每個對話開工前先讀完這份文件，再讀自己的 brief（`docs/briefs/`）。**
+
+## 1. 程式怎麼組成
+
+- 場景程式碼放在 `src/`，是**依順序拼接的純 JS 片段**，全部共用同一個模組作用域。片段之間的全域變數和函式可以直接互相使用。
+- 拼接順序寫在 `src/parts.json`。`vite.config.js` 的 `scene-parts` 外掛會把它們接成虛擬的 `/main.js`，`index.html` 載入的就是它。
+- 因為所有片段共用作用域，要注意三件事：
+  - 片段之間**沒有 import/export**。三方套件的 import 只放在 `src/core/setup.js` 開頭。
+  - 新增頂層變數前，先 `grep -rn "名稱" src/`，確認沒有重名，不然會撞名。
+  - 新增片段時，把路徑加進 `src/parts.json` 的正確位置。用到誰，就要排在誰後面。
+- 資料檔（非片段）放在 `zones/*.js`，例如站牌、YouBike、店名，由 `setup.js` import。
+- 靜態資源：
+  - `public/tex/`：貼圖。程序產生器放在 `scripts/gentex*.py`。
+  - `public/models/`：Blender 匯出的 glb。產生腳本放在 `scripts/*.py`，用 `pip install bpy` 執行。
+  - `public/bake/`：烘焙結果。
+- OSM 資料：`data/osm.json.gz` 經 `scripts/osm2world.py` 轉成 `public/world.json`（全域 `WORLD`）。
+
+### 座標系
+
+- 世界座標：x 沿鐵路（往東北），z 往站後方（東南），y 向上，單位公尺，原點在舊站。
+- 經緯度轉換：`E=(lon-120.68527)*111320*cos(24.136915°)`、`N=(lat-24.136915)*110900`、`x=E·cos24.6°+N·sin24.6°`、`z=E·sin24.6°−N·cos24.6°`。
+- 新站在 `beginXF({tx:SDX,tz:SDZ,...})` 裡建，局部座標加上 `(SDX,SDZ)=(52.5,-85)` 就是世界座標。
+
+### 常用 API（定義在 core/ 與 kit/）
+
+| 用途 | API |
+|---|---|
+| 合併幾何（最省效能） | `box(x0,x1,y0,y1,z0,z1,C(色),'plain'\|材質)`、`quad`、`quadOut`、`ribbon(折線,寬,y,材質,色,偏移)`、`fillPoly(多邊形,y,材質,色)`、`wall(...)` |
+| 一般 three 物件 | `S.add(mesh)`（在 XF 內會自動套用 XF 轉換） |
+| 文字招牌 | `textPlane(文字,寬,高,底色,字色,x,y,z,ry)` |
+| Canvas 貼圖 | `ctex(w,h,(ctx)=>{...})` |
+| 碰撞 | `col(x0,x1,z0,z1,y0,y1)`（軸對齊）、`ocol(frame,t0,t1,o0,o1,y0,y1)`（任意方向） |
+| 可走地板／樓梯 | `walkFloor(frame,t0,t1,o0,o1,y)`、`walkStair(frame,t0,t1,o0,o1,y0,y1)`；frame=`{cx,cz,ax,az}`，o 軸=`(-az,ax)` |
+| 行道樹／路燈 | 把 `[x,z,scale]` 推進 `TREES`、`[x,z,ry]` 推進 `LAMPS`，由 kit 統一畫 |
+| 地面高度 | `groundAt(x,z,cy)` |
+| 品質等級 | `QN`（`'high'\|'mid'\|'low'`）、`QP`（各等級參數） |
+
+## 2. 工作線與資料夾所有權
+
+| 工作線 | 負責 | 可以改 |
+|---|---|---|
+| **A 元件庫（kit）** | 道路、人行道、分隔島、行道樹、路燈、號誌、站牌、車輛、機車、行人、列車等共用元件 | `src/kit/`、`scripts/kit_*.py`、`public/models/kit_*`、`public/tex/kit_*` |
+| **B 分區建造（zones/gen）** | 各區地標建築、街屋產生器 | `src/zones/`、`src/gen/`、`zones/*.js`（資料）、`scripts/zone_*.py`、`public/models/zone_*` |
+| **C 品質（QA）** | 固定鏡頭比對、效能量測、問題清單、測試 | `scripts/qa/`、`docs/quality/`、`tests/`；**不直接改內容** |
+| **整合（本對話）** | `src/core/`、`src/parts.json`、`vite.config.js`、跨線衝突、最後驗收 | `src/core/` 與上述共用檔 |
+
+- 要改別人的資料夾時，不要直接改，把需求寫進 `docs/requests.md`。唯一例外是修一行就好的明顯錯字，PR 說明要寫清楚。
+- `src/parts.json` 只由整合線改。其他線要新增片段時，在 `docs/requests.md` 提出，或在自己的 PR 裡只**新增**一行，不改動其他行。
+
+## 3. Git 流程
+
+1. 先 `git checkout main && git pull`，再開分支。分支前綴：`kit/…`、`zone/…`、`qa/…`、`core/…`。
+2. 小步提交。一個 PR 只做一件事，不碰別人的資料夾。
+3. 合併前必須全部做到：
+   - `npx vite build` 成功。
+   - `npx vite preview --port 3000 &` 起來後跑 `npm test`，結果要印出 `ok`。
+   - 用 `node scripts/qa/shot.mjs <標籤> '<鏡頭JSON>'` 截圖（存到 `/tmp/shots/`），自己檢查過。改到可走路的地方，要用 `scripts/qa/walk.mjs` 實走一次。
+   - 再 `git pull --rebase origin main` 一次，確認沒有衝突，再重新 build。
+4. 合併：用 `gh api` 開 PR，等 `mergeable_state` 變成 `clean`，再 `squash` 合併。使用者已同意自動合併，不用另外問。
+5. PR 說明和回報給使用者都用繁體中文。
+
+## 4. 品質標準（所有工作線共用）
+
+- **參考實景**：以新聞照片、Google 圖片、街景、衛星圖為準，不使用 AI 生成的示意圖當依據。每個項目至少找 2 張實拍照片，存到 `refs/`。
+- **不貼照片當立面**：材質要用 PBR 貼圖（顏色、法線、粗糙度），幾何要有實際深度（窗退縮、框、簷、倒角）。
+- **不破圖**：不能穿模、不能有 z-fighting。本專案使用對數深度緩衝，`polygonOffset` 無效，共面的表面要至少分開 1 公分。
+- **可走**：人走得到的地方都要有地板和碰撞，樓梯要能上下。
+- **效能**：
+  - 大量重複的東西一律用 InstancedMesh 或合併幾何。
+  - 高細節模型要有遠距離簡化版（LOD）。
+  - `mid` 和 `low` 畫質要能關掉重特效。
+- **夜晚**：發光物（招牌、燈）放進 `TXTM` 或用 emissive，夜晚才會亮。
+- **固定比對鏡頭**：每區由 QA 線定義，放在 `docs/quality/cameras.json`。每次改動後，要拿實景照片和截圖並排比對。
+
+## 5. 目前狀態（2026-12）
+
+- 東區大致完成：精武站、後站、iFG、LaLaport、帝國製糖廠、湧泉公園、樂成宮、旱溪、建國市場、轉運中心（含 1F 烘焙光照）、鐵鹿大街、站前平台。
+- 已知問題：
+  - 新站站前的銜接（平台、手扶梯、公車區）不自然，已暫緩。
+  - 車輛和行人仍然偏低模。
+  - 分隔島、人行道材質不像台中實景。

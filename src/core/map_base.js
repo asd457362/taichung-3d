@@ -1,0 +1,25 @@
+// ---------- real map (OpenStreetMap © contributors, ODbL) ----------
+const ROADY={primary:.09,trunk:.09,secondary:.085,tertiary:.08,unclassified:.075,residential:.075,living_street:.075,service:.07,pedestrian:.06,footway:.055,path:.055,cycleway:.055};
+const CARROAD=new Set(['trunk','primary','secondary','tertiary','unclassified','residential','living_street']);
+const segLen=p=>{let L=0;for(let i=1;i<p.length;i++)L+=Math.hypot(p[i][0]-p[i-1][0],p[i][1]-p[i-1][1]);return L};
+function ribbon(p,w,y,g,col=WHITE,off=0){for(let i=1;i<p.length;i++){const[x0,z0]=p[i-1],[x1,z1]=p[i],dx=x1-x0,dz=z1-z0,L=Math.hypot(dx,dz);if(L<.05)continue;const ux=dx/L,uz=dz/L,nx=-uz,nz=ux,e=Math.min(w/2,L*.5)*(off?0:1);
+ const ax=x0-ux*e+nx*(off+w/2),az=z0-uz*e+nz*(off+w/2),bx=x0-ux*e+nx*(off-w/2),bz=z0-uz*e+nz*(off-w/2),cx=x1+ux*e+nx*(off-w/2),cz=z1+uz*e+nz*(off-w/2),dx2=x1+ux*e+nx*(off+w/2),dz2=z1+uz*e+nz*(off+w/2);
+ triW(g,[ax,y,az],[bx,y,bz],[cx,y,cz],col);triW(g,[ax,y,az],[cx,y,cz],[dx2,y,dz2],col)}}
+function fillPoly(poly,y,g,col=WHITE){if(poly.length<3)return;const v=poly.map(p=>new THREE.Vector2(p[0],p[1]));let tris;try{tris=THREE.ShapeUtils.triangulateShape(v,[])}catch(e){return}tris.forEach(t=>triW(g,[poly[t[0]][0],y,poly[t[0]][1]],[poly[t[1]][0],y,poly[t[1]][1]],[poly[t[2]][0],y,poly[t[2]][1]],col))}
+const inPoly=(x,z,poly)=>{let c=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const[xi,zi]=poly[i],[xj,zj]=poly[j];if((zi>z)!==(zj>z)&&x<(xj-xi)*(z-zi)/(zj-zi)+xi)c=!c}return c};
+const cen=p=>[p.reduce((s,q)=>s+q[0],0)/p.length,p.reduce((s,q)=>s+q[1],0)/p.length];
+const pArea=p=>{let a=0;for(let i=0,j=p.length-1;i<p.length;j=i++)a+=(p[j][0]*p[i][1]-p[i][0]*p[j][1]);return a/2};
+// areas skipped because they are modelled by hand (station complex, old station + plaza)
+const HAND=[[90,212,-22,78],[-560,705,13,75],[-66,60,-44,10]];
+const inHand=(x,z)=>HAND.some(r=>x>r[0]&&x<r[1]&&z>r[2]&&z<r[3]);
+// ground layers
+WORLD.railarea.forEach(p=>fillPoly(p,.03,'gravel'));
+WORLD.plazas.forEach(p=>fillPoly(p,.08,'plaza'));
+WORLD.parks.forEach(p=>{fillPoly(p,.1,'grass');const a=Math.abs(pArea(p)),n=Math.min(60,Math.floor(a/220));let xs=p.map(q=>q[0]),zs=p.map(q=>q[1]),mnx=Math.min(...xs),mxx=Math.max(...xs),mnz=Math.min(...zs),mxz=Math.max(...zs);for(let i=0,t=0;i<n&&t<n*6;t++){const x=mnx+rnd()*(mxx-mnx),z=mnz+rnd()*(mxz-mnz);if(inPoly(x,z,p)){TREES.push([x,z,.9+rnd()*.5]);i++}}});
+// water
+const waterM=new THREE.MeshPhongMaterial({color:0x3f7f86,shininess:90,specular:0x99bbcc});
+{const W=G;const tmp={};WORLD.waterways.forEach(w=>{if(w.c)return;if(w.n==='旱溪'){const H=w.w/2+2;ribbon(w.p,2*H,.03,'grass',C(0x9fae7a));ribbon(w.p,w.w*.62,.035,'gravel',C(0xc9c2ad));ribbon(w.p,w.w*.38,.05,'plain',C(0x687e72));ribbon(w.p,w.w*.38+1,.045,'plain',C(0x7d8a70));
+   for(const sd of[-1,1]){ribbon(w.p,3.2,.04,'plain',C(0x8e8d83),sd*(H+1.6));ribbon(w.p,.12,.95,'plain',C(0x777d7d),sd*(H+3.3));ribbon(w.p,.25,.3,'plain',C(0x8e8d83),sd*(H+3.3));ribbon(w.p,2.8,.06,'plain',C(0x9a5b4a),sd*(H+5.2));
+    for(let i=1;i<w.p.length;i++){const a=w.p[i-1],b=w.p[i],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<1)continue;const nx=-(b[1]-a[1])/L,nz=(b[0]-a[0])/L;for(let s2=0;s2<L;s2+=3){const t=s2/L,x=a[0]+(b[0]-a[0])*t+nx*sd*(H+3.3),z=a[1]+(b[1]-a[1])*t+nz*sd*(H+3.3);box(x-.05,x+.05,0,1.1,z-.05,z+.05,C(0x777d7d),'plain')}for(let s2=6;s2<L;s2+=13){const t=s2/L;TREES.push([a[0]+(b[0]-a[0])*t+nx*sd*(H+8),a[1]+(b[1]-a[1])*t+nz*sd*(H+8),.9])}}}return}
+  ribbon(w.p,w.w,.04,'water');ribbon(w.p,1.2,.25,'plain',C(0x9a958a),w.w/2+.6);ribbon(w.p,1.2,.25,'plain',C(0x9a958a),-w.w/2-.6);ribbon(w.p,w.w+5,.02,'grass',WHITE)});
+ const HANR=(WORLD.waterways.find(w=>w.n==='旱溪')||{p:[]}).p;WORLD.water.forEach(p=>{if(inPoly(600,200,p))return;if(HANR.filter(q=>inPoly(q[0],q[1],p)).length>3){fillPoly(p,.02,'grass',C(0x8f9e6a));return}fillPoly(p,.18,'water');ribbon([...p,p[0]],1,.22,'plain',C(0xcfc8b8))})}
