@@ -74,22 +74,29 @@ def door_bay(m,u0,u1,v0,v1):
     glass_bay(m,u0,u1,v0,v1,transoms=(2.6,),mull=1.6,recess=.4)
     for x in(u0+.4,(u0+u1)/2-.9,(u0+u1)/2+.9,u1-.4):m.box(x-.05,x+.05,v0,2.6,-.42,-.3,'dark')
     m.box(u0-.6,u1+.6,3.05,3.3,-.2,1.9,'white');m.box(u0-.6,u1+.6,3.0,3.05,.0,1.9,'dark')# canopy
-def facade(name,L,H,v0,pil,levels,bands,bay_type,top_band):
+def facade(name,L,H,v0,pil,levels,bands,bay_type,top_band,gap=None):
     m=Mesh();P=[i*pil for i in range(int(L/pil+1e-6)+1)]
     if L-P[-1]>.5:P.append(L)
+    G0,G1=gap if gap else (1e9,1e9)
+    def span(a,b):return [(a,b)] if not gap or b<=G0 or a>=G1 else [r for r in((a,G0),(G1,b)) if r[1]-r[0]>.05]
     top_pil=top_band[0]
-    for x in P:m.box(max(0,x-.55),min(L,x+.55),v0,top_pil,0,.7,'conc',bevel=1)
+    for x in P:
+        if G0<x<G1:m.box(max(0,x-.55),min(L,x+.55),top_band[0]-2.2,top_pil,0,.7,'conc',bevel=1);continue
+        m.box(max(0,x-.55),min(L,x+.55),v0,top_pil,0,.7,'conc',bevel=1)
     for (b0,b1,kind) in bands:
-        if kind=='beam':m.box(0,L,b0,b1,-.1,.55,'conc',bevel=1)
-        else:m.box(0,L,b0,b1,.0,.6,'alu',bevel=1)
+        for a,b in span(0,L):
+            if kind=='beam':m.box(a,b,b0,b1,-.1,.55,'conc',bevel=1)
+            else:m.box(a,b,b0,b1,.0,.6,'alu',bevel=1)
     m.box(0,L,top_band[0],top_band[1],0,.65,'alu',bevel=1);m.box(0,L,top_band[1],top_band[1]+.15,-.2,.7,'white')
     for x in P:# corbels under the beams, like the brackets in the photo
+        if G0<x<G1:continue
         for (b0,b1,kind) in bands:
             if kind=='beam':m.box(max(0,x-.4),min(L,x+.4),b0-.5,b0,.3,.85,'conc',bevel=1)
     for (lv0,lv1,transoms) in levels:
         for i in range(len(P)-1):
             a,b=P[i]+.55,P[i+1]-.55
             if b-a<.3:continue
+            if gap and a<G1 and b>G0:continue
             t=bay_type(lv0,(a+b)/2)
             if t=='glass':glass_bay(m,a,b,lv0,lv1,transoms)
             elif t=='louvre':louvre_bay(m,a,b,lv0,lv1)
@@ -122,5 +129,7 @@ def end_t(v,u):
     if v<6:return 'shutter' if (int(u/7.2)%3==1) else ('louvre' if int(u/7.2)%3==2 else 'glass')
     return 'glass'
 facade('ns_end',86.5,12.3,0,7.2,[(0,5.6,(3.0,)),(7.6,10.6,())],[(5.6,6.4,'beam'),(6.4,7.6,'alu')],end_t,(10.6,12.3))
+# west end: full-height opening (u 7.2-21.6) where the plaza stairs, lift and escalators rise into the 2F hall (OSM escalators 1004874772/3)
+facade('ns_end_w',86.5,12.3,0,7.2,[(0,5.6,(3.0,)),(7.6,10.6,())],[(5.6,6.4,'beam'),(6.4,7.6,'alu')],end_t,(10.6,12.3),gap=(7.2,21.6))
 bpy.ops.export_scene.gltf(filepath=OUT,export_format='GLB',export_yup=True,export_image_format='JPEG',export_jpeg_quality=85,export_apply=True)
 print('exported',OUT,os.path.getsize(OUT))
