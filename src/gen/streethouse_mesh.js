@@ -12,7 +12,7 @@
   const m=new THREE.Mesh(geo,ZMAT[g.nm]);m.castShadow=g.nm!=='zwin';m.receiveShadow=true;S.add(m);const det=key.includes('#'),rec={m,c:geo.boundingSphere.center.clone(),r:geo.boundingSphere.radius};(det?ZDM:TILES).push(rec);st[key[0]+(det?'#':'')]=(st[key[0]+(det?'#':'')]||0)+g.i.length/3;delete ZG[key]}
  // detail cells: drawn only near the camera (TILES keep the base shell visible out to the view distance)
  {const DD=QN==='high'?420:QN==='mid'?260:150,prev=S.onBeforeRender;let tod=null;S.onBeforeRender=function(r,s,cam,...a){if(prev)prev.call(this,r,s,cam,...a);
-  if(tod!==TOD&&ZX.wine){tod=TOD;ZMAT.zwin.emissive.setScalar(TODS[TOD].win>0?Math.min(1,TODS[TOD].win*1.6):0)}
+  try{if(tod!==TOD&&ZX.wine){tod=TOD;ZMAT.zwin.emissive.setScalar(TODS[TOD].win>0?Math.min(1,TODS[TOD].win*1.6):0)}}catch(e){}// TOD lives in core/game_layer.js, not yet initialised during load-time renders
   for(const t of ZDM)t.m.visible=Math.hypot(t.c.x-cam.position.x,t.c.z-cam.position.z)-t.r<DD}}
  window.__zst=st;
  if(hi){// 鐵窗: open-backed cage, unit size, local +z = out of the wall
