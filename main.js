@@ -3,6 +3,7 @@ import {EffectComposer} from 'three/examples/jsm/postprocessing/EffectComposer.j
 import {RenderPass} from 'three/examples/jsm/postprocessing/RenderPass.js'
 import {UnrealBloomPass} from 'three/examples/jsm/postprocessing/UnrealBloomPass.js'
 import {OutputPass} from 'three/examples/jsm/postprocessing/OutputPass.js'
+import {GTAOPass} from 'three/examples/jsm/postprocessing/GTAOPass.js'
 import {Water} from 'three/examples/jsm/objects/Water.js'
 import {mergeGeometries,mergeVertices} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import ZONE from './zones/station.js'
@@ -1330,8 +1331,9 @@ if(TRANSFER){const P=TRANSFER,F2=8.2,O=[156.5,-40],U=[0.44891,-0.89357],V=[-U[1]
  {const sh=new THREE.Shape();const pts=[];for(let s=MAIN0;s<=242;s+=2){const r=oRange(PL,s);if(r)pts.push([s,r[0]+.4,r[1]-.4])}
   const ring=[...pts.map(p=>[p[0],p[1]]),...pts.reverse().map(p=>[p[0],p[2]])];sh.setFromPoints(ring.map(p=>new THREE.Vector2(p[0],-p[1])));const ag=new THREE.ShapeGeometry(sh);ag.rotateX(-Math.PI/2);
   const at=ctex(256,256,k=>{k.fillStyle='#46484a';k.fillRect(0,0,256,256);for(let i=0;i<2500;i++){const v=55+Math.random()*30|0;k.fillStyle=`rgb(${v},${v},${v+2})`;k.fillRect(Math.random()*256,Math.random()*256,2,2)}});at.wrapS=at.wrapT=THREE.RepeatWrapping;at.repeat.set(.25,.25);
-  const auv=ag.attributes.uv,ap=ag.attributes.position;for(let i=0;i<auv.count;i++)auv.setXY(i,ap.getX(i),ap.getZ(i));add(ag,new THREE.MeshStandardMaterial({map:at,roughness:.92,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-4}),0,.07,0,false);
-  const MKerb=MAT(0xb9bab6,{roughness:.85}),MTop=pbrT('tc_pave',1/2.4,{color:0xe8e6e0}),MYel=new THREE.MeshBasicMaterial({color:0xe2b21a}),MWhite=new THREE.MeshBasicMaterial({color:0xf2f2ee});
+  const auv=ag.attributes.uv,ap=ag.attributes.position;for(let i=0;i<auv.count;i++)auv.setXY(i,ap.getX(i),ap.getZ(i));add(ag,new THREE.MeshStandardMaterial({map:at,emissiveMap:at,emissive:0x3a3a3a,roughness:.75,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-4}),0,.07,0,false);
+  const MKerb=MAT(0xb9bab6,{roughness:.85,emissive:0x2c2c2a}),MTop=pbrT('tc_pave',1/2.4,{color:0xe8e6e0,emissive:0x4a4844}),MYel=new THREE.MeshBasicMaterial({color:0xe2b21a}),MWhite=new THREE.MeshBasicMaterial({color:0xf2f2ee});
+  MTop.emissiveMap=MTop.map;
   const slab=(s0,s1,o0,o1,h=.2)=>{add(new THREE.BoxGeometry(s1-s0,h,o1-o0),[MKerb,MKerb,MTop,MKerb,MKerb,MKerb],(s0+s1)/2,h/2,(o0+o1)/2,false);for(const o of[o0+.15,o1-.15])add(new THREE.BoxGeometry(s1-s0,.01,.12),MYel,(s0+s1)/2,h+.006,o,false)};
   const line=(s0,s1,o,w=.15)=>add(new THREE.BoxGeometry(s1-s0,.01,w),MWhite,(s0+s1)/2,.08,o,false);
   // platforms
@@ -1386,6 +1388,23 @@ if(TRANSFER){const P=TRANSFER,F2=8.2,O=[156.5,-40],U=[0.44891,-0.89357],V=[-U[1]
    const port=add(new THREE.PlaneGeometry(o1-o0-.4,2.6),MAT(0x07080a,{roughness:1}),s0+.02,1.3,oc,false);port.rotation.y=-Math.PI/2;
    add(new THREE.BoxGeometry(.25,.25,o1-o0-1),MAT(0xffd400),s0-.6,1.05,oc,false);add(new THREE.BoxGeometry(.5,1.1,.5),MAT(0xd0d3d6,{metalness:.5}),s0-.6,.55,o0+.4,false);
    const[x,z]=toW(s0-.1,oc);textPlane(lab,4.2,.9,'#0b4f9c','#ffffff',x,3.2,z,Math.atan2(U[0],U[1])+Math.PI);for(const o of[o0,o1]){const[a,b]=toW(sc,o);col(a-1,a+1,b-1,b+1,0,1.1)}}
+  // tactile warning strips along every platform edge, kerb noses
+  {const tt=ctex(128,32,k=>{k.fillStyle='#d9a91a';k.fillRect(0,0,128,32);for(let x=4;x<128;x+=8)for(let y=4;y<32;y+=8){k.fillStyle='#f0c43a';k.beginPath();k.arc(x,y,2.6,0,6.3);k.fill();k.fillStyle='#a27c10';k.fillRect(x-1,y+2,3,1)}});tt.wrapS=THREE.RepeatWrapping;const TM=new THREE.MeshStandardMaterial({map:tt,roughness:.6});
+   const strip=(s0,s1,o,h=.2)=>{const g=new THREE.BoxGeometry(s1-s0,.012,.4);const uv=g.attributes.uv;for(let i=0;i<uv.count;i++)uv.setX(i,uv.getX(i)*(s1-s0)/1.6);add(g,TM,(s0+s1)/2,h+.007,o,false);add(new THREE.BoxGeometry(s1-s0,.06,.08),MAT(0x6d7175),(s0+s1)/2,h-.03,o+(o>0?-.38:.38)*0,false)};
+   strip(146,214,13.55);strip(150,156,2.95);strip(150,210,6.05);strip(150,156,-5.45);strip(150,210,-8.55);strip(150,214,-16.45);
+   strip(156+RUN+.5,210,2.95);strip(156+RUN+.5,210,-5.45)}
+  // exposed services under the slab, as in the photos: secondary joists, red sprinkler mains, round grey ducts, cable trays, ringed downlights
+  {const jo=[],pipes=[],ducts=[],trays=[];for(let s=MAIN0+1;s<216;s+=1.5){const r=oRange(PL,s);if(r)jo.push([s,(r[0]+r[1])/2,r[1]-r[0]-.5])}
+   inst(new THREE.BoxGeometry(.12,.28,1),MBeam,jo,(M,[s,o,w])=>M.compose(new THREE.Vector3(s,F2-1.25,o),new THREE.Quaternion(),new THREE.Vector3(1,1,w)),false);
+   for(const o of[-18,-9,0,9,18])pipes.push(o);for(const o of[-3.5,12])ducts.push(o);for(const o of[-14,6])trays.push(o);const L=216-MAIN0;
+   pipes.forEach(o=>add(new THREE.CylinderGeometry(.06,.06,L,8).rotateZ(Math.PI/2),MAT(0xb3261e,{roughness:.5}),MAIN0+L/2,F2-1.55,o,false));
+   ducts.forEach(o=>add(new THREE.CylinderGeometry(.32,.32,L,16).rotateZ(Math.PI/2),MAT(0x9ea4a8,{metalness:.6,roughness:.4}),MAIN0+L/2,F2-1.75,o,false));
+   trays.forEach(o=>add(new THREE.BoxGeometry(L,.08,.5),MAT(0x7b8185,{metalness:.5,roughness:.5}),MAIN0+L/2,F2-1.5,o,false));
+   const rings=[];for(let s=MAIN0+3;s<214;s+=6){const r=oRange(PL,s);if(!r)continue;for(let o=r[0]+2;o<r[1]-1.5;o+=4)rings.push([s,o])}
+   const rg=new THREE.CylinderGeometry(.34,.3,.14,20,1,true);inst(rg,MAT(0xd9dcde,{metalness:.5,roughness:.3,side:THREE.DoubleSide}),rings,(M,[s,o])=>M.makeTranslation(s,F2-1.2,o),false)}
+  // column bases (steel collars) and litter bins on the islands
+  {const bs=COLS.map(([x,z])=>toL([x,z])).filter(([a])=>a>MAIN0);inst(new THREE.CylinderGeometry(.5,.52,.35,20),MAT(0x6f757b,{metalness:.6,roughness:.35}),bs,(M,[a,b])=>M.makeTranslation(a,.18,b),false);
+   const bins=[];for(const o of[4.5,-7])for(const s of[186,204])bins.push([s,o+1.4]);inst(new THREE.CylinderGeometry(.25,.25,.9,14),MAT(0x8a9096,{metalness:.6,roughness:.3}),bins,(M,[a,b])=>M.makeTranslation(a,.65,b),false)}
   // buses waiting at the platforms (rendered with the city's bus fleet)
   const ry=Math.atan2(U[0],U[1]);BAYS=[[160,10.6],[178,10.6],[198,10.6],[170,1.2],[194,1.2],[172,-10.3],[192,-10.3],[180,-14.8]].map(([s,o])=>{const[x,z]=toW(s,o);return[x,z,ry]})}
  inst(new THREE.CylinderGeometry(1,1,1,8),MAT(0x1d1f22),hrE,(M,[p,q,sc])=>M.compose(p,q,sc),false);
@@ -1606,10 +1625,27 @@ function carType(kind){const suv=kind==='suv',hl=suv?2.32:2.28,W=suv?1.86:1.78,y
  for(const s of[-1,1]){det.push(bx(.42,.13,.06,s*(W/2-.32),yb+.55,hl+.06,LITE),bx(.38,.16,.06,s*(W/2-.3),yb+.62,-hl-.09,TAIL),bx(.04,.04,.18,s*(W/2+.02),yb+.62,.25,VCHR),bx(.04,.04,.18,s*(W/2+.02),yb+.62,-.85,VCHR))}
  if(kind==='taxi')det.push(bx(.62,.22,.3,0,1.6,-.3,0xffffff),bx(.64,.08,.32,0,1.52,-.3,0x1d4f9c),bx(.03,.25,1.4,W/2+.02,.85,-.3,0x222222));
  return{body,det:mergeG(det,['position','normal','color'])}}
-function busType(){const P=[[-5.6,.4],[5.6,.4],[5.65,.8],[5.62,2.9],[5.45,3.25],[-5.5,3.25],[-5.65,3.0],[-5.68,.6]];const body=vcol(prof(P,2.5,.1),0xffffff);
- const det=[bx(2.56,1.05,8.6,0,2.35,-.6,VGLS),bx(2.3,1.7,.06,0,2.2,5.68,VGLS),...wheels(1.12,3.7,-3.3,.52,.32),shadowBlob(2.8,11.6),bx(2.52,.3,11.3,0,.56,0,VBLK),bx(1.9,.32,.06,0,3.02,5.69,0x0d0d0d),bx(1.5,.16,.07,0,3.02,5.7,0xff9a1f),
-  bx(.06,1.9,1.0,1.27,1.5,4.3,0x2c3338),bx(.06,1.9,1.0,1.27,1.5,.2,0x2c3338),bx(2.4,.35,.06,0,.85,5.69,VBLK),bx(.36,.16,.06,-.95,.95,5.7,LITE),bx(.36,.16,.06,.95,.95,5.7,LITE),bx(.3,.3,.06,-1.0,1.1,-5.72,TAIL),bx(.3,.3,.06,1.0,1.1,-5.72,TAIL),bx(1.4,.6,.6,0,3.5,-2,0xd8dcdf)];
- for(const s of[-1,1])det.push(bx(.06,.5,.12,s*1.5,2.4,5.4,VBLK));return{body,det:mergeG(det,['position','normal','color'])}}
+function busType(){// intercity coach (國道客運 style): rounded body, big raked windscreen, window band with pillars, "rabbit-ear" mirrors, luggage bays, LED destination board
+ const P=[[-5.9,.42],[-5.98,.8],[-5.98,2.95],[-5.9,3.28],[-5.65,3.45],[5.2,3.45],[5.6,3.38],[5.85,3.15],[5.97,2.7],[6.02,1.9],[6.02,1.0],[5.97,.62],[5.82,.42]];
+ const sh=new THREE.Shape();sh.moveTo(...P[0]);P.slice(1).forEach(p=>sh.lineTo(...p));const bg=new THREE.ExtrudeGeometry(sh,{depth:2.5-.24,bevelEnabled:true,bevelSize:.12,bevelThickness:.12,bevelSegments:3,curveSegments:4});bg.translate(0,0,-(2.5-.24)/2);bg.rotateY(-Math.PI/2);const body=vcol(bg,0xffffff);
+ const det=[],B=(w,h,d,x,y,z,c)=>det.push(bx(w,h,d,x,y,z,c)),cyl=(r,h,x,y,z,c,seg=20,rz=true)=>{const g=new THREE.CylinderGeometry(r,r,h,seg);if(rz)g.rotateZ(Math.PI/2);g.translate(x,y,z);det.push(vcol(g,c))};
+ for(const sd of[-1,1]){const x=sd*1.27;
+  B(.05,1.22,10.2,x,2.42,-.35,VGLS);// side window band
+  for(let z=-5.2;z<=4.4;z+=1.35)B(.06,1.22,.09,x,2.42,z,0x2a2f35);// window pillars
+  B(.055,.1,10.6,x,1.76,-.2,VCHR);B(.055,.05,10.6,x,3.08,-.2,0x2a2f35);// chrome sill, rain gutter
+  for(const z of[-3.6,-1.9,-.2,1.5])B(.05,.68,1.55,x,.98,z,0xdadcdf);// luggage bay doors (lighter panels)
+  for(const z of[-4.4,-2.75,-1.05,.65,2.35])B(.052,.68,.03,x,.98,z,0x3b3f44);
+  for(const z of[4.15,-3.95]){B(.08,.62,1.5,x*1.005,.62,z,0x121416);cyl(.52,.32,sd*1.12,.52,z,0x141414,24);cyl(.34,.34,sd*1.12,.52,z,0xb8bec4,16);cyl(.1,.36,sd*1.12,.52,z,0x555b60,10)}// arches, tyres, rims, hubs
+  B(.08,.35,9.6,x*1.01,.52,-.1,0x2a2d31);// skirt
+  // rabbit-ear mirror: arm forward and down, mirror head in front of the windscreen pillar
+  B(.06,.06,.7,sd*1.2,3.05,6.15,0x1b1d20);B(.06,.5,.06,sd*1.22,2.8,6.48,0x1b1d20);B(.12,.62,.32,sd*1.2,2.45,6.5,0x1b1d20)}
+ B(2.36,1.85,.05,0,2.18,6.04,VGLS);B(2.4,.08,.07,0,1.24,6.05,0x2a2f35);// windscreen + lower frame
+ B(2.0,.32,.06,0,3.15,5.92,0x0b0b0b);B(1.7,.16,.07,0,3.15,5.95,0xff9a1f);// LED destination board
+ B(1.0,2.45,.05,1.28,1.62,4.75,0x1e2a33);// front door (right side)
+ B(2.46,.42,.12,0,.62,6.0,0x2a2d31);B(.42,.16,.06,-.88,.92,6.05,LITE);B(.42,.16,.06,.88,.92,6.05,LITE);B(.42,.08,.06,-.88,.78,6.05,0xffb347);B(.42,.08,.06,.88,.78,6.05,0xffb347);B(.52,.14,.05,0,.6,6.08,0xf2f2ee);// bumper, lamps, plate
+ B(2.3,.55,.06,0,2.65,-6.04,0x2a2f35);B(.28,.5,.06,-1.0,1.25,-6.04,TAIL);B(.28,.5,.06,1.0,1.25,-6.04,TAIL);B(2.46,.4,.12,0,.6,-6.0,0x2a2d31);B(.52,.14,.05,0,.95,-6.08,0xf2f2ee);// rear window, tail lamps, bumper, plate
+ B(1.6,.32,3.2,0,3.62,-1.4,0xd8dcdf);B(1.4,.05,2.9,0,3.79,-1.4,0xc4c8cc);// roof A/C pod
+ det.push(shadowBlob(2.9,12.2));return{body,det:mergeG(det,['position','normal','color'])}}
 function truckType(){const cab=vcol(prof([[1.0,.42],[2.55,.42],[2.62,.8],[2.55,1.9],[2.15,2.5],[1.0,2.52]],1.9,.08),0xffffff);
  const det=[sideShape([[2.12,1.92],[2.5,1.86],[2.2,2.42],[1.95,2.44]],1.93,0,VGLS),bx(1.95,2.3,3.4,0,1.75,-.85,0xe9e9e4),bx(1.98,.12,3.45,0,.62,-.85,0x3b3f44),...wheels(.86,1.9,-1.75,.38,.28),shadowBlob(2.2,5.4),bx(1.8,.22,.1,0,.6,2.64,VBLK),bx(.36,.14,.06,-.68,.95,2.63,LITE),bx(.36,.14,.06,.68,.95,2.63,LITE),bx(.3,.18,.06,-.75,.85,-2.58,TAIL),bx(.3,.18,.06,.75,.85,-2.58,TAIL)];
  return{body:cab,det:mergeG(det,['position','normal','color'])}}
@@ -1635,7 +1671,7 @@ const LAMPG=(()=>{const base=bx(.36,.5,.36,0,.25,0,0x6f777e),pole=vcol((()=>{con
 // ---- assign types & build instanced meshes ----
 const CC=[0xf5f5f5,0xc0c0c0,0x1c1c1c,0x8b0000,0x1e3a8a,0x9e9e9e,0x2f4f4f,0x6b7a8f];
 cars.forEach(c=>{const r=rnd();c.type=c.big&&r<.12?'bus':r<.2?'truck':r<.36?'taxi':r<.6?'suv':'sedan'});
-const VT={sedan:carType('sedan'),suv:carType('suv'),taxi:carType('taxi'),bus:busType(),truck:truckType()},vmBody=new THREE.MeshPhongMaterial({color:0xffffff,shininess:80,specular:0x666666}),vmDet=new THREE.MeshLambertMaterial({vertexColors:true});
+const VT={sedan:carType('sedan'),suv:carType('suv'),taxi:carType('taxi'),bus:busType(),truck:truckType()},vmBody=new THREE.MeshPhongMaterial({color:0xffffff,shininess:80,specular:0x666666}),vmDet=QN==='low'?new THREE.MeshLambertMaterial({vertexColors:true}):new THREE.MeshStandardMaterial({vertexColors:true,roughness:.35,metalness:.25});
 const FLEET=Object.entries(VT).map(([k,t])=>{const list=cars.filter(c=>c.type===k);if(!list.length)return null;const b=new THREE.InstancedMesh(t.body,vmBody,list.length),d=new THREE.InstancedMesh(t.det,vmDet,list.length);
  list.forEach((c,i)=>{c.type=k;c.col=C(k==='taxi'?0xf5c518:k==='bus'?pick([0x2e8b57,0xf4f4f4,0x1f5fa8]):pick(CC));b.setColorAt(i,c.col)});[b,d].forEach(m=>{m.castShadow=true;m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);S.add(m)});return{list,act:list,meshes:[b,d],cols:[[b,'col']]}}).filter(Boolean);
 const ST=scootType(),RP=riderParts(),SCC2=[0xd32f2f,0x1e88e5,0xfafafa,0x212121,0x9e9e9e,0x43a047,0xfdd835,0x8e24aa,0xf48fb1];
@@ -1872,7 +1908,7 @@ const stick=$('stick'),knob=$('knob');
 function js(e){const b=stick.getBoundingClientRect(),t=e.targetTouches[0];let x=(t.clientX-b.left-60)/50,y=(t.clientY-b.top-60)/50;const m=Math.hypot(x,y);if(m>1){x/=m;y/=m}joy={x,y};knob.style.left=40+x*40+'px';knob.style.top=40+y*40+'px';e.preventDefault()}
 stick.addEventListener('touchstart',js,{passive:false});stick.addEventListener('touchmove',js,{passive:false});
 stick.addEventListener('touchend',()=>{joy={x:0,y:0};knob.style.left=knob.style.top='40px'});
-let COMP=null;if(QN==='high'){COMP=new EffectComposer(R,new THREE.WebGLRenderTarget(1,1,{type:THREE.HalfFloatType,samples:4}));COMP.addPass(new RenderPass(S,cam));COMP.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),.22,.4,1.05));COMP.addPass(new OutputPass());COMP.setPixelRatio(PR);COMP.setSize(innerWidth,innerHeight)}
+let COMP=null;if(QN==='high'){COMP=new EffectComposer(R,new THREE.WebGLRenderTarget(1,1,{type:THREE.HalfFloatType,samples:4}));COMP.addPass(new RenderPass(S,cam));{const ao=new GTAOPass(S,cam,innerWidth,innerHeight);ao.updateGtaoMaterial({radius:1.2,distanceExponent:1.4,thickness:1.5,scale:1.1,samples:12});ao.updatePdMaterial({lumaPhi:10,depthPhi:2,normalPhi:3,radius:6,rings:2,samples:12});ao.blendIntensity=.85;COMP.addPass(ao);window.__ao=ao}COMP.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),.22,.4,1.05));COMP.addPass(new OutputPass());COMP.setPixelRatio(PR);COMP.setSize(innerWidth,innerHeight)}
 addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();R.setSize(innerWidth,innerHeight);if(COMP)COMP.setSize(innerWidth,innerHeight)});
 
 // ---------- game layer: player character, scooter, pedestrians, minimap, night ----------
