@@ -3,7 +3,7 @@ import {EffectComposer} from 'three/examples/jsm/postprocessing/EffectComposer.j
 import {RenderPass} from 'three/examples/jsm/postprocessing/RenderPass.js'
 import {UnrealBloomPass} from 'three/examples/jsm/postprocessing/UnrealBloomPass.js'
 import {OutputPass} from 'three/examples/jsm/postprocessing/OutputPass.js'
-import {GTAOPass} from 'three/examples/jsm/postprocessing/GTAOPass.js'
+import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js'
 import {Water} from 'three/examples/jsm/objects/Water.js'
 import {mergeGeometries,mergeVertices} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import ZONE from './zones/station.js'
@@ -212,7 +212,7 @@ const RSEG=new Map(),rkey=(x,z)=>Math.floor(x/30)+','+Math.floor(z/30),WTANK=[],
 RD.forEach(r=>{for(let i=1;i<r.p.length;i++){const a=r.p[i-1],b=r.p[i],seg={a,b,w:r.w},L=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.ceil(L/15);const ks=new Set();for(let k=0;k<=n;k++)ks.add(rkey(a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n));ks.forEach(k=>{if(!RSEG.has(k))RSEG.set(k,[]);RSEG.get(k).push(seg)})}});
 function roadFacing(e){const mx=e.mx+e.nx,mz=e.mz+e.nz;for(let dx=-1;dx<=1;dx++)for(let dz=-1;dz<=1;dz++){const L=RSEG.get((Math.floor(mx/30)+dx)+','+(Math.floor(mz/30)+dz));if(!L)continue;for(const s2 of L){const ex=s2.b[0]-s2.a[0],ez=s2.b[1]-s2.a[1],l2=ex*ex+ez*ez||1;let t=((mx-s2.a[0])*ex+(mz-s2.a[1])*ez)/l2;t=Math.max(0,Math.min(1,t));const qx=s2.a[0]+ex*t,qz=s2.a[1]+ez*t,d=Math.hypot(qx-mx,qz-mz);if(d<s2.w/2+6&&(qx-e.mx)*e.nx+(qz-e.mz)*e.nz>0)return true}}return false}
 // buildings
-let TRANSFER=null,TRF2=null,TRCOLS=[];const BLD=[],BGRID=new Map(),gkey=(x,z)=>Math.floor(x/25)+','+Math.floor(z/25);
+let TRANSFER=null,TRF2=null,TRCOLS=[],BAKECTL=null;const BLD=[],BGRID=new Map(),gkey=(x,z)=>Math.floor(x/25)+','+Math.floor(z/25);
 const BPAL=[0xf1ede4,0xe6dccb,0xd9d9d6,0xe8d4cc,0xcfd8cf,0xc9b6a0,0xdfe3e8,0xbfae99,0xe3d7c1,0xd4c7b8,0xeae3d2,0xc8ccd0];
 function wallQuads(p,y0,y1,g,col,uvf){const[cx,cz]=cen(p);for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<.2)continue;quadOut(g,[[a[0],y0,a[1]],[b[0],y0,b[1]],[b[0],y1,b[1]],[a[0],y1,a[1]]],[cx,(y0+y1)/2,cz],uvf(L,i),col)}}
 function edgeOut(p,i){const[cx,cz]=cen(p),a=p[i],b=p[(i+1)%p.length],L=Math.hypot(b[0]-a[0],b[1]-a[1]);let nx=-(b[1]-a[1])/L,nz=(b[0]-a[0])/L;const mx=(a[0]+b[0])/2,mz=(a[1]+b[1])/2;if((mx-cx)*nx+(mz-cz)*nz<0){nx=-nx;nz=-nz}return{a,b,L,nx,nz,mx,mz,ry:Math.atan2(nx,nz)}}
@@ -1448,6 +1448,19 @@ if(TRANSFER){const P=TRANSFER,F2=8.2,O=[156.5,-40],U=[0.44891,-0.89357],V=[-U[1]
   const g=new THREE.Group();g.position.set(s,0,o);g.rotation.y=Math.PI/2;G.add(g);const slab=new THREE.Group();slab.rotation.z=.12;g.add(slab);
   const b=new THREE.Mesh(new THREE.BoxGeometry(2.2,16,.9),[MAT(0x8f979d,{metalness:.6,roughness:.35}),MAT(0x8f979d,{metalness:.6,roughness:.35}),MSteel,MSteel,mm,mm]);b.position.y=8;b.castShadow=true;slab.add(b);
   const ft=new THREE.Mesh(new THREE.BoxGeometry(3.4,.5,1.8),MConc);ft.position.y=.25;g.add(ft);col(px-1.4,px+1.4,pz-1.4,pz+1.4,0,16)}}
+ window.__TRG={G,toL,toW,F2,MAIN0};
+ // baked lighting (Blender/Cycles, scripts/bake_transfer.py): full diffuse shading of the 1F hall stored in one atlas; drawn over the live-lit surfaces
+ // The baked mesh replaces the opaque live surfaces inside the baked box (s BK0..BK1, below the deck top): those are clipped away with
+ // clipIntersection planes (polygonOffset does nothing with the logarithmic depth buffer). Daytime only; dusk/night fall back to live light.
+ const BK0=136,BK1=216,BKY=F2+.05,Uo=U[0]*O[0]+U[1]*O[1];
+ if(QN!=='low'&&!new URLSearchParams(location.search).has('nobake')){const TL=new THREE.TextureLoader(),tl=(n,cs)=>new Promise(r=>TL.load(n,t=>{t.flipY=false;t.colorSpace=cs;t.anisotropy=ANISO;r(t)},undefined,()=>r(null)));
+  const planes=[new THREE.Plane(new THREE.Vector3(-U[0],0,-U[1]),Uo+BK0),new THREE.Plane(new THREE.Vector3(U[0],0,U[1]),-Uo-BK1),new THREE.Plane(new THREE.Vector3(0,1,0),-BKY)];
+  const isLight=m=>m.isMeshBasicMaterial&&[0xfff8ea,0xfffaf0].includes(m.color.getHex()),baked=[];
+  new GLTFLoader().load('bake/transfer_1f.glb',async gl=>{const[al,li]=await Promise.all([tl('bake/transfer_1f_albedo.jpg',THREE.SRGBColorSpace),tl('bake/transfer_1f_light.png',THREE.SRGBColorSpace)]);if(!al||!li)return;
+   const m=new THREE.MeshBasicMaterial({map:al,lightMap:li,lightMapIntensity:2*Math.PI});gl.scene.traverse(o=>{if(o.isMesh){o.material=m;o.receiveShadow=o.castShadow=false}});gl.scene.position.y=.012;// lift 12 mm above coplanar city ground/kerb meshes that are not clipped
+   THREE.Object3D.prototype.add.call(S,gl.scene);
+   G.traverse(o=>{if(!o.isMesh)return;for(const mm of(Array.isArray(o.material)?o.material:[o.material]))if(!mm.transparent&&!mm.alphaTest&&!isLight(mm)&&!baked.includes(mm))baked.push(mm)});
+   R.localClippingEnabled=true;BAKECTL={set(on){gl.scene.visible=on;baked.forEach(mm=>{mm.clippingPlanes=on?planes:null;mm.clipIntersection=true;mm.needsUpdate=true})}};BAKECTL.set(TOD==='day');window.__BAKE=gl.scene},undefined,()=>{})}
  TRF2={on:(x,z)=>{if(x>SKYB[0]+SDX&&x<SKYB[1]+SDX&&z>SKYZ+SDZ-3&&z<SKYZ+SDZ+.6)return true;const[s,o]=toL([x,z]);return inL(s,o)&&!HOLES.some(H=>s>H[0]&&s<H[1]&&o>H[2]&&o<H[3])},y:F2,bays:BAYS,hole:HOLE.map(v=>+v.toFixed(1)),toW,hall:(x,z)=>toL([x,z])[0]>MAIN0+3}}
 
 // ---------- 街景佈置 street dressing, Taipei-Rush style: data in zones/station.js, built here as parametric/instanced props ----------
@@ -1908,7 +1921,7 @@ const stick=$('stick'),knob=$('knob');
 function js(e){const b=stick.getBoundingClientRect(),t=e.targetTouches[0];let x=(t.clientX-b.left-60)/50,y=(t.clientY-b.top-60)/50;const m=Math.hypot(x,y);if(m>1){x/=m;y/=m}joy={x,y};knob.style.left=40+x*40+'px';knob.style.top=40+y*40+'px';e.preventDefault()}
 stick.addEventListener('touchstart',js,{passive:false});stick.addEventListener('touchmove',js,{passive:false});
 stick.addEventListener('touchend',()=>{joy={x:0,y:0};knob.style.left=knob.style.top='40px'});
-let COMP=null;if(QN==='high'){COMP=new EffectComposer(R,new THREE.WebGLRenderTarget(1,1,{type:THREE.HalfFloatType,samples:4}));COMP.addPass(new RenderPass(S,cam));{const ao=new GTAOPass(S,cam,innerWidth,innerHeight);ao.updateGtaoMaterial({radius:1.2,distanceExponent:1.4,thickness:1.5,scale:1.1,samples:12});ao.updatePdMaterial({lumaPhi:10,depthPhi:2,normalPhi:3,radius:6,rings:2,samples:12});ao.blendIntensity=.85;COMP.addPass(ao);window.__ao=ao}COMP.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),.22,.4,1.05));COMP.addPass(new OutputPass());COMP.setPixelRatio(PR);COMP.setSize(innerWidth,innerHeight)}
+let COMP=null;if(QN==='high'){COMP=new EffectComposer(R,new THREE.WebGLRenderTarget(1,1,{type:THREE.HalfFloatType,samples:4}));COMP.addPass(new RenderPass(S,cam));/* GTAO removed: it reads the logarithmic depth buffer as linear and blackens large surfaces; baked AO covers the transfer hall */COMP.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),.22,.4,1.05));COMP.addPass(new OutputPass());COMP.setPixelRatio(PR);COMP.setSize(innerWidth,innerHeight)}
 addEventListener('resize',()=>{cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix();R.setSize(innerWidth,innerHeight);if(COMP)COMP.setSize(innerWidth,innerHeight)});
 
 // ---------- game layer: player character, scooter, pedestrians, minimap, night ----------
@@ -1990,7 +2003,7 @@ const TODS={dusk:{hi:1.45,hc:0xc9c8d2,hg:0x5d5048,si:4.3,sc:0xffb46b,sun:[-400,1
  day:{hi:1.25,hc:0xe8f1ff,hg:0x6f6a5e,si:2.4,sc:0xfff0d6,sun:[-220,380,-160],lamps:false,win:0,lab:'白天'}};
 const pmrem=new THREE.PMREMGenerator(R),envS=new THREE.Scene();envS.add(new THREE.Mesh(skyDome.geometry,new THREE.ShaderMaterial({uniforms:{...skyU,rad:{value:50}},vertexShader:skyDome.material.vertexShader,fragmentShader:skyDome.material.fragmentShader,side:THREE.BackSide,depthWrite:false})));
 let envRT=null;function updEnv(t){if(QN==='low')return;const rt=pmrem.fromScene(envS,0,.1,200);if(envRT)envRT.dispose();envRT=rt;S.environment=rt.texture;S.environmentIntensity={dusk:.55,night:.2,day:.4}[t]}
-function setTime(t){TOD=t;const P=TODS[t],K=SKY[t];night=t==='night';$('bNight').textContent=P.lab;
+function setTime(t){TOD=t;if(BAKECTL)BAKECTL.set(t==='day');const P=TODS[t],K=SKY[t];night=t==='night';$('bNight').textContent=P.lab;
  skyU.top.value.set(K.top);skyU.mid.value.set(K.mid);skyU.hor.value.set(K.hor);skyU.gnd.value.set(K.gnd);skyU.sunC.value.set(K.sun);skyU.glow.value=K.glow;skyU.sunD.value.set(...P.sun).normalize();
  S.background=new THREE.Color(K.fog);S.fog.color.set(K.fog);hemi.intensity=P.hi;hemi.color.set(P.hc);hemi.groundColor.set(P.hg);sun.intensity=P.si;sun.color.set(P.sc);SUN.set(...P.sun);glowPts.visible=P.lamps;
  const on=P.win>0,w=P.win,em=(m,map,c)=>{m.emissive.set(on?c:0x000000).multiplyScalar(w);m.emissiveMap=on?map:null;m.needsUpdate=true};em(MAT.sign,T.sign,0xffffff);em(MAT.shop,PX.shop_e,0xcccccc);em(MAT.res,T.resN,0xffffff);em(MAT.office,PX.office_e,0xcccccc);em(MAT.fac,PX.fac_e,0xffffff);
