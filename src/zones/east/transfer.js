@@ -190,6 +190,6 @@ if(TRANSFER){const P=TRANSFER,F2=8.2,O=[156.5,-40],U=[0.44891,-0.89357],V=[-U[1]
    const m=new THREE.MeshBasicMaterial({map:al,lightMap:li,lightMapIntensity:2*Math.PI});gl.scene.traverse(o=>{if(o.isMesh){o.material=m;o.receiveShadow=o.castShadow=false}});gl.scene.position.y=.012;// lift 12 mm above coplanar city ground/kerb meshes that are not clipped
    THREE.Object3D.prototype.add.call(S,gl.scene);
    G.traverse(o=>{if(!o.isMesh)return;for(const mm of(Array.isArray(o.material)?o.material:[o.material]))if(!mm.transparent&&!mm.alphaTest&&!isLight(mm)&&!baked.includes(mm))baked.push(mm)});
-   R.localClippingEnabled=true;BAKECTL={set(on){gl.scene.visible=on;baked.forEach(mm=>{mm.clippingPlanes=on?planes:null;mm.clipIntersection=true;mm.needsUpdate=true})}};BAKECTL.set(TOD==='day');window.__BAKE=gl.scene},undefined,()=>{})}
+   R.localClippingEnabled=true;BAKECTL={set(on){gl.scene.visible=on;baked.forEach(mm=>{mm.clippingPlanes=on?planes:null;mm.clipIntersection=true;mm.needsUpdate=true})}};{let d=false;try{d=TOD==='day'}catch(e){}BAKECTL.set(d)}/* GLB may load before core/game_layer.js declares TOD; setTime() re-applies it */window.__BAKE=gl.scene},undefined,()=>{})}
  TRF2={on:(x,z)=>{if(x>SKYB[0]+SDX&&x<SKYB[1]+SDX&&z>SKYZ+SDZ-3&&z<SKYZ+SDZ+.6)return true;const[s,o]=toL([x,z]);return inL(s,o)&&!HOLES.some(H=>s>H[0]&&s<H[1]&&o>H[2]&&o<H[3])},y:F2,bays:BAYS,hole:HOLE.map(v=>+v.toFixed(1)),toW,hall:(x,z)=>toL([x,z])[0]>MAIN0+3}}
 
