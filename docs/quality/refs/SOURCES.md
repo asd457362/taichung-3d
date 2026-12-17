@@ -1,0 +1,31 @@
+# 參考照片來源
+
+全部是實拍照片，不含 AI 生成圖。授權與作者以各檔案頁為準（Wikimedia Commons 皆為 CC 授權，使用時需標示作者）。
+
+| 檔案 | 來源 |
+|---|---|
+| new_station_front_2016.jpg | [Commons: Taichung Station 2016.08.jpg](https://commons.wikimedia.org/wiki/File:Taichung_Station_2016.08.jpg)（E21201，CC BY-SA 4.0；2016 年施工中） |
+| old_station_front_2021.jpg | [Commons: Taichung Railway Station (1917-2016) 2021-10-13.jpg](https://commons.wikimedia.org/wiki/File:Taichung_Railway_Station_(1917-2016)_2021-10-13.jpg)（WC-QHS，CC BY-SA 4.0） |
+| taiwan_blvd_2020.jpg | [Commons: On Taiwan Boulevard before Taichung Railway Station.jpg](https://commons.wikimedia.org/wiki/File:On_Taiwan_Boulevard_before_Taichung_Railway_Station.jpg) |
+| miyahara_2023.jpg | [Commons: June 2023 Miyahara Eye Hospital.jpg](https://commons.wikimedia.org/wiki/File:June_2023_Miyahara_Eye_Hospital.jpg) |
+| green_river_night_2024.jpg | [Commons: Green River Water Trail, Taichung, Dec 2024 (1).jpg](https://commons.wikimedia.org/wiki/File:Green_River_Water_Trail,_Taichung,_Dec_2024_(1).jpg)（夜景，和夜晚截圖比） |
+| rear_station_2015.jpg | [Commons: Rear station of TRA Taichung Station 20151029.jpg](https://commons.wikimedia.org/wiki/File:Rear_station_of_TRA_Taichung_Station_20151029.jpg) |
+| stock20.jpg | [Commons: Stock 20 Art Gallery 01.jpg](https://commons.wikimedia.org/wiki/File:Stock_20_Art_Gallery_01.jpg) |
+| green_corridor_2023.jpg | [Commons: June 2023 臺中綠空鐵道1908 Taichung Overpass 06.jpg](https://commons.wikimedia.org/wiki/File:June_2023_臺中綠空鐵道1908_Taichung_Overpass_06.jpg) |
+| taroko_mall_2019.jpg | [Commons: TAROKO MALL 201905.jpg](https://commons.wikimedia.org/wiki/File:TAROKO_MALL_201905.jpg) |
+| transfer_center_2026.jpg | [Commons: 臺中轉運中心 20260928 171120.jpg](https://commons.wikimedia.org/wiki/File:臺中轉運中心_20260928_171120.jpg) |
+| lalaport_north_2025.jpg | [Commons: 20250119 172849 Lalaport North Building.jpg](https://commons.wikimedia.org/wiki/File:20250119_172849_Lalaport_North_Building.jpg) |
+| hanxi_night_market.jpg | [Commons: Han Xi Night markets in Taichung.jpg](https://commons.wikimedia.org/wiki/File:Han_Xi_Night_markets_in_Taichung.jpg) |
+| lecheng_temple_2024.jpg | [Commons: Taichung Le Cheng Matsu Temple-08.2024-12-06.jpg](https://commons.wikimedia.org/wiki/File:Taichung_Le_Cheng_Matsu_Temple-08.2024-12-06.jpg) |
+| jingwu_station_2018.jpg | [Commons: 2018-10-20 TRA Jingwu Station 01.jpg](https://commons.wikimedia.org/wiki/File:2018-10-20_TRA_Jingwu_Station_01.jpg) |
+| sugar_factory.jpg、yongquan_park_aerial.jpg、jianguo_market_aerial.jpg、transfer_center_collage.jpg | 從 repo 既有的實拍拼圖 `refs/*_photos.png`、`refs/transfer_real_photos.jpg` 裁出（原始來源見當初整理的對話） |
+
+## 還缺實拍參考的鏡頭
+
+- 新站 2F 大廳、新站 3F 月台：Commons 上只找到 2016 年以前舊站的大廳與月台，新站室內需要另外補（新聞照片或使用者自拍）。
+- 轉運中心 2F 平台。
+- 站前廣場鳥瞰暫用舊站正面照片（看得到廣場鋪面），之後應換成空拍。
+
+## 不能當參考的舊檔
+
+repo 根目錄 `refs/` 裡的 `*_gpt_*`（AI 生成）和 `new_station_front/side.jpg`、`old_station_*.jpg`（生成的立面圖）、`tielu_street.jpg`、`transfer_*built*.jpg`（本專案自己的截圖）都**不是實拍**，依 ARCHITECTURE §4 不能當比對依據。
