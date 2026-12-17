@@ -98,3 +98,6 @@ npm test                            # Playwright 截圖測試（需要 Chrome）
 
 ### 烘焙光照（轉運中心 1F）
 `scripts/bake_dump.mjs` 從網頁把 1F 大廳（s 136–216）幾何與材質匯出成 JSON；`scripts/bake_transfer.py` 用 Blender（`pip install bpy`）+ Cycles 加上太陽、天空、地面反光與天花板筒燈，烤出反照率（2048）與光照（2048→1024，OIDN 光照貼圖降噪）兩張貼圖並匯出帶光照 UV 的 glb（`public/bake/`）。網頁載入後以 clipping plane 裁掉同範圍的即時打光表面，改顯示烘焙結果；僅白天，黃昏／夜晚回到即時光。`?nobake` 可關閉比較。移除 GTAO（與對數深度緩衝不相容會把地面壓黑）。
+
+### 新站立面（Blender 建模，不烘焙）
+`scripts/ns_facade.py`（`pip install bpy`）以參數化方式建出正面、背面、兩端立面：清水混凝土壁柱（倒角）、白色鋁板帶（凹槽紋貼圖 `ns_alu`）、內凹玻璃帷幕＋直橫框、灰色金屬百葉、鐵捲門（`ns_shutter`）、入口玻璃門與雨遮，匯出 `public/models/ns_facades.glb`，網頁直接載入取代原本的照片貼圖。
