@@ -1685,16 +1685,30 @@ const WIN=[];function inst(geo,mat,list,set,shadow=true,win){const m=new THREE.I
 // street trees along big roads
 // ---------- trees: lumpy multi-blob canopies + leaf cards ----------
 function mergeG(list,attrs){const out={};attrs.forEach(a=>out[a]=[]);list.forEach(g=>{g=g.index?g.toNonIndexed():g;attrs.forEach(a=>{const at=g.getAttribute(a);if(at)out[a].push(...at.array)})});const r=new THREE.BufferGeometry();attrs.forEach(a=>{if(out[a].length)r.setAttribute(a,new THREE.Float32BufferAttribute(out[a],a==='uv'?2:3))});return r}
-const leafTex=(()=>{const c=document.createElement('canvas');c.width=c.height=256;const k=c.getContext('2d');for(let i=0;i<190;i++){const a=rnd()*6.28,d=Math.sqrt(rnd())*105,x=128+Math.cos(a)*d,y=128+Math.sin(a)*d;k.save();k.translate(x,y);k.rotate(rnd()*6.28);k.fillStyle=`hsl(${92+rnd()*22},${42+rnd()*18}%,${20+rnd()*24}%)`;k.beginPath();k.ellipse(0,0,10,4.5,0,0,6.28);k.fill();k.strokeStyle='rgba(0,0,0,.25)';k.lineWidth=1;k.stroke();k.restore()}const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t})();
-function treeVariant(sd){seed=sd;const blobs=[],cards=[],trunk=[];const H=3.2+rnd()*.8;
- const tg=new THREE.CylinderGeometry(.16,.32,H+.6,8);tg.translate(0,(H+.6)/2,0);trunk.push(tg);
- for(let i=0;i<3;i++){const b=new THREE.CylinderGeometry(.05,.13,2.4,6);b.translate(0,1.2,0);const m=new THREE.Matrix4().makeRotationZ(.75).premultiply(new THREE.Matrix4().makeRotationY(i*2.1+rnd())).premultiply(new THREE.Matrix4().makeTranslation(0,H-.4,0));b.applyMatrix4(m);trunk.push(b)}
- const N=5;for(let i=0;i<N;i++){const a=i/N*6.28+rnd(),d=i?1.3+rnd()*.6:0,c=new THREE.Vector3(Math.cos(a)*d,H+1.6+(i?rnd()*1.0:1.1),Math.sin(a)*d),r=i?1.5+rnd()*.5:2.1,ph=rnd()*9;
+const leafTex=(()=>{const c=document.createElement('canvas');c.width=c.height=512;const k=c.getContext('2d');
+ for(let i=0;i<900;i++){const a=rnd()*6.28,d=Math.pow(rnd(),.6)*230,x=256+Math.cos(a)*d,y=256+Math.sin(a)*d*.95;k.save();k.translate(x,y);k.rotate(a+(rnd()-.5)*1.6);const L=9+rnd()*9,W=L*(.32+rnd()*.12),li=18+rnd()*28+(d<150?0:8);
+  k.fillStyle=`hsl(${86+rnd()*28},${40+rnd()*25}%,${li}%)`;k.beginPath();k.moveTo(-L,0);k.quadraticCurveTo(0,-W*1.6,L,0);k.quadraticCurveTo(0,W*1.6,-L,0);k.fill();k.strokeStyle=`rgba(255,255,220,${.08+rnd()*.12})`;k.lineWidth=.8;k.beginPath();k.moveTo(-L*.8,0);k.lineTo(L*.8,0);k.stroke();k.restore()}
+ const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=4;return t})();
+function treeVariant(sd){seed=sd;const blobs=[],cards=[],trunk=[];const H=3.0+rnd()*1.0,lean=(rnd()-.5)*.25;
+ // trunk: three slightly bending tapered segments
+ let base=new THREE.Vector3(0,0,0),dir=new THREE.Vector3(lean,1,(rnd()-.5)*.2).normalize(),r0=.3;const seg=(a,b,ra,rb,sides=8)=>{const L=a.distanceTo(b),g=new THREE.CylinderGeometry(rb,ra,L,sides,1);g.translate(0,L/2,0);g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),b.clone().sub(a).normalize()));g.translate(a.x,a.y,a.z);trunk.push(g)};
+ for(let i=0;i<3;i++){const nb=base.clone().addScaledVector(dir,H/3+(i===2?.5:0));seg(base,nb,r0,r0*.8);base=nb;r0*=.8;dir.add(new THREE.Vector3((rnd()-.5)*.25,0,(rnd()-.5)*.25)).normalize()}
+ const top=base.clone(),tips=[];
+ // primary branches with one fork each; leaf clusters at every tip
+ const NB=5+Math.floor(rnd()*3);for(let i=0;i<NB;i++){const az=i/NB*6.28+rnd()*.6,el=.55+rnd()*.45,st=top.clone().addScaledVector(dir,-(.2+rnd()*1.2)),bd=new THREE.Vector3(Math.cos(az)*Math.cos(el),Math.sin(el),Math.sin(az)*Math.cos(el)),L=1.8+rnd()*1.2,e=st.clone().addScaledVector(bd,L);
+  seg(st,e,.12,.06,6);for(const s of[-1,1]){const fd=bd.clone().applyAxisAngle(new THREE.Vector3(0,1,0),s*(.5+rnd()*.4)).add(new THREE.Vector3(0,.35,0)).normalize(),fe=e.clone().addScaledVector(fd,.9+rnd()*.9);seg(e,fe,.06,.03,5);tips.push(fe)}tips.push(e.clone().addScaledVector(bd,.5))}
+ tips.push(top.clone().add(new THREE.Vector3(0,1.1,0)));
+ const ctr=tips.reduce((a,t)=>a.add(t),new THREE.Vector3()).multiplyScalar(1/tips.length);
+ tips.forEach((c,i)=>{const r=1.05+rnd()*.45,ph=rnd()*9;
+  // dark inner volume so the canopy reads full through the gaps between cards
   const g=new THREE.IcosahedronGeometry(1,1),p=g.getAttribute('position'),nm=g.getAttribute('normal'),col=[];
-  for(let j=0;j<p.count;j++){const dir=new THREE.Vector3(p.getX(j),p.getY(j),p.getZ(j)).normalize();const f=1+.16*Math.sin(dir.x*5+ph)*Math.sin(dir.y*6+ph*2)*Math.sin(dir.z*5+ph*3)+.06*Math.sin(dir.x*13+dir.z*11+ph);
-   let y=dir.y*r*f*(dir.y<0?.62:.9);p.setXYZ(j,c.x+dir.x*r*f,c.y+y,c.z+dir.z*r*f);nm.setXYZ(j,dir.x,dir.y,dir.z);const t=Math.max(0,Math.min(1,(dir.y+1)/2*.85+(c.y-H-1)*.1)),h=(Math.sin(j*.7+ph)*.5+.5)*.25+.85;col.push((.035+.12*t)*h,(.075+.21*t)*h,(.02+.05*t)*h)}
+  for(let j=0;j<p.count;j++){const d=new THREE.Vector3(p.getX(j),p.getY(j),p.getZ(j)).normalize(),f=.8+.14*Math.sin(d.x*5+ph)*Math.sin(d.y*6+ph*2);p.setXYZ(j,c.x+d.x*r*f,c.y+d.y*r*f*.8,c.z+d.z*r*f);const o=new THREE.Vector3(c.x+d.x-ctr.x,c.y+d.y-ctr.y,c.z+d.z-ctr.z).normalize();nm.setXYZ(j,o.x,o.y,o.z);
+   const t=Math.max(0,Math.min(1,(d.y+1)/2*.8+(c.y-H)*.08)),h=(Math.sin(j*.7+ph)*.5+.5)*.25+.85;col.push((.03+.10*t)*h,(.07+.19*t)*h,(.02+.05*t)*h)}
   g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));blobs.push(g);
-  for(let k=0;k<6;k++){const dir=new THREE.Vector3(rnd()*2-1,rnd()*1.6-.4,rnd()*2-1).normalize(),pl=new THREE.PlaneGeometry(2.3,2.3);pl.applyMatrix4(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(rnd()*3,rnd()*3,rnd()*3)));pl.translate(c.x+dir.x*r*.92,c.y+dir.y*r*.8,c.z+dir.z*r*.92);cards.push(pl)}}
+  // leaf cards around each tip, normals pointing out of the canopy (soft, bright edges like real foliage)
+  for(let k=0;k<14;k++){const d=new THREE.Vector3(rnd()*2-1,rnd()*1.5-.35,rnd()*2-1).normalize(),sz=1.2+rnd()*.7,pl=new THREE.PlaneGeometry(sz,sz);
+   pl.applyMatrix4(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(rnd()*3.1,rnd()*3.1,rnd()*3.1)));const px=c.x+d.x*r*1.02,py=c.y+d.y*r*.85,pz=c.z+d.z*r*1.02;pl.translate(px,py,pz);
+   const o=new THREE.Vector3(px-ctr.x,(py-ctr.y)*1.4+.6,pz-ctr.z).normalize(),n2=pl.getAttribute('normal');for(let j=0;j<n2.count;j++)n2.setXYZ(j,o.x,o.y,o.z);cards.push(pl)}});
  return{trunk:mergeG(trunk,['position','normal']),crown:mergeG(blobs,['position','normal','color']),cards:mergeG(cards,['position','normal','uv'])}}
 function vcolT(g,c){g=g.toNonIndexed();const P=g.getAttribute('position'),a=[],cc=new THREE.Color(c);for(let i=0;i<P.count;i++){const k=.75+.08*(P.getY(i)-4);a.push(cc.r*k,cc.g*k,cc.b*k)}g.setAttribute('color',new THREE.Float32BufferAttribute(a,3));return g}
 {const VAR=[treeVariant(11),treeVariant(23),treeVariant(37)];seed=99;
