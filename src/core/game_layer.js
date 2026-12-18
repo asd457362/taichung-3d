@@ -74,16 +74,19 @@ const glowPts=new THREE.Points(new THREE.BufferGeometry().setAttribute('position
 let night=false,TOD='dusk';
 const TODS={dusk:{hi:1.45,hc:0xc9c8d2,hg:0x5d5048,si:4.3,sc:0xffb46b,sun:[-400,105,-20],lamps:true,win:.3,lab:'黃昏'},
  night:{hi:.85,hc:0x8aa0d0,hg:0x2a2630,si:.35,sc:0x9fb4ff,sun:[-220,380,-160],lamps:true,win:1,lab:'夜晚'},
- day:{hi:1.25,hc:0xe8f1ff,hg:0x6f6a5e,si:2.4,sc:0xfff0d6,sun:[-220,380,-160],lamps:false,win:0,lab:'白天'}};
+ day:{hi:1.25,hc:0xe8f1ff,hg:0x6f6a5e,si:2.4,sc:0xfff0d6,sun:[-380,380,60],lamps:false,win:0,lab:'白天'}};
 const pmrem=new THREE.PMREMGenerator(R),envS=new THREE.Scene();envS.add(new THREE.Mesh(skyDome.geometry,new THREE.ShaderMaterial({uniforms:{...skyU,rad:{value:50}},vertexShader:skyDome.material.vertexShader,fragmentShader:skyDome.material.fragmentShader,side:THREE.BackSide,depthWrite:false})));
-let envRT=null;function updEnv(t){if(QN==='low')return;const rt=pmrem.fromScene(envS,0,.1,200);if(envRT)envRT.dispose();envRT=rt;S.environment=rt.texture;S.environmentIntensity={dusk:.55,night:.2,day:.4}[t]}
+let envRT=null;function updEnv(t){const H=SKYH[t],rot=skyRot(t,TODS[t].sun);skyDome.visible=!H.bg;if(H.bg){S.background=H.bg;S.backgroundRotation.set(0,rot,0);S.backgroundIntensity=LT[t].bg}
+ if(QN==='low')return;if(H.env){if(!H.pm)H.pm=pmrem.fromEquirectangular(H.env);S.environment=H.pm.texture;S.environmentRotation.set(0,rot,0)}else{const rt=pmrem.fromScene(envS,0,.1,200);if(envRT)envRT.dispose();envRT=rt;S.environment=rt.texture}S.environmentIntensity=LT[t].env}
+// light balance with the HDRI sky: the environment map carries the sky fill, the hemisphere light only a little bounce
+const LT={day:{bg:1,env:1,hemi:.3,sun:3.6,exp:1},dusk:{bg:1,env:.9,hemi:.45,sun:3.4,exp:1},night:{bg:.6,env:.35,hemi:.5,sun:.35,exp:1}};
 function setTime(t){TOD=t;if(BAKECTL)BAKECTL.set(t==='day');const P=TODS[t],K=SKY[t];night=t==='night';$('bNight').textContent=P.lab;
  skyU.top.value.set(K.top);skyU.mid.value.set(K.mid);skyU.hor.value.set(K.hor);skyU.gnd.value.set(K.gnd);skyU.sunC.value.set(K.sun);skyU.glow.value=K.glow;skyU.sunD.value.set(...P.sun).normalize();
- S.background=new THREE.Color(K.fog);S.fog.color.set(K.fog);hemi.intensity=P.hi;hemi.color.set(P.hc);hemi.groundColor.set(P.hg);sun.intensity=P.si;sun.color.set(P.sc);SUN.set(...P.sun);glowPts.visible=P.lamps;
+ S.background=new THREE.Color(K.fog);S.fog.color.set(K.fog);hemi.intensity=SKYH[t].env?LT[t].hemi:P.hi;hemi.color.set(P.hc);hemi.groundColor.set(P.hg);sun.intensity=SKYH[t].env?LT[t].sun:P.si;sun.color.set(P.sc);SUN.set(...(SKYH[t].bg?skySun(t,P.sun):P.sun));R.toneMappingExposure=LT[t].exp;glowPts.visible=P.lamps;
  const on=P.win>0,w=P.win,em=(m,map,c)=>{m.emissive.set(on?c:0x000000).multiplyScalar(w);m.emissiveMap=on?map:null;m.needsUpdate=true};em(MAT.sign,T.sign,0xffffff);em(MAT.shop,PX.shop_e,0xcccccc);em(MAT.res,T.resN,0xffffff);em(MAT.office,PX.office_e,0xcccccc);em(MAT.fac,PX.fac_e,0xffffff);
  underM.emissive.set(on?0x555a60:0).multiplyScalar(w);em(MAT.fins,T.fins,0x556677);TXTM.forEach(m=>{m.emissive.set(on?0x999999:0).multiplyScalar(w);m.emissiveMap=on?m.map:null;m.needsUpdate=true});if(R.shadowMap.autoUpdate===false)R.shadowMap.needsUpdate=true;updEnv(t)}
 function setNight(on){setTime(on?'night':'dusk')}
-$('bNight').onclick=()=>setTime({dusk:'night',night:'day',day:'dusk'}[TOD]);setTime('dusk');
+$('bNight').onclick=()=>setTime({dusk:'night',night:'day',day:'dusk'}[TOD]);setTime('day');
 
 {const lab={high:'畫質:高',mid:'畫質:中',low:'畫質:低'};$('bQ').textContent=lab[QN];$('bQ').onclick=()=>{const nx={high:'mid',mid:'low',low:'high'}[QN];try{localStorage.setItem('tc3dQ',nx)}catch(e){}location.reload()}}
 $('bView').onclick=()=>{tp=!tp;$('bView').textContent=tp?'第一人稱':'第三人稱'};
@@ -99,3 +102,4 @@ function updatePlayer(dt,moving,mvx,mvz,speed){
  if(tp){const D=indoor?3.2:riding?7.5:5,cp=Math.max(-.15,Math.min(1.2,.28-pitch)),tx=pos.x,ty=pos.y+1.6,tz=pos.z;cam.position.set(tx+Math.sin(yaw)*Math.cos(cp)*D,ty+Math.sin(cp)*D,tz+Math.cos(yaw)*Math.cos(cp)*D);if(cam.position.y<pos.y+.4)cam.position.y=pos.y+.4;if(pos.y<11.5){const c=ceilAt(cam.position.x,cam.position.z,pos.y);if(cam.position.y>c)cam.position.y=c}cam.lookAt(tx,ty,tz)}
  else{cam.position.set(pos.x,pos.y+1.65,pos.z);cam.rotation.set(pitch,yaw,0,'YXZ')}}
 
+window.__lt={R,S,sun,hemi,LT,setTime,THREE,COMP};
