@@ -22,7 +22,7 @@ function loop(now){const dt=Math.min(.1,(now-last)/1000);last=now;
  else if(mode==='fly')setOrbitCam();
  if(mode==='walk')walk(dt);
  moveTraffic(dt);updateSignals(performance.now()/1000);moveTrains(window.__ft??(now-t0)/1000);moveNPC(dt);if(mode==='walk')drawMini();else{PL.g.visible=SCOOT.visible=false}
- const fx=mode==='fly'?orbit.tx:cam.position.x,fz=mode==='fly'?orbit.tz:cam.position.z;sun.target.position.set(fx,0,fz);skyDome.position.copy(cam.position);S.fog.density=FOGD*(mode==='fly'?.55:1);sun.position.set(fx+SUN.x,SUN.y,fz+SUN.z);
+ const fx=mode==='fly'?orbit.tx:cam.position.x,fz=mode==='fly'?orbit.tz:cam.position.z;sun.target.position.set(fx,0,fz);{const sr=mode==='fly'?180:QN==='high'?55:80,sc=sun.shadow.camera;if(sc.right!==sr){sc.left=sc.bottom=-sr;sc.right=sc.top=sr;sc.updateProjectionMatrix()}}skyDome.position.copy(cam.position);S.fog.density=FOGD*(mode==='fly'?.55:1);sun.position.set(fx+SUN.x,SUN.y,fz+SUN.z);
  if(now-winT>700){winT=now;const view=mode==='fly'?Math.max(QP.view,orbit.r*(QN==='high'?1.4:1.05)):QP.view;
   if(Math.hypot(fx-winX,fz-winZ)>25||Math.abs(view-winV)>60){winX=fx;winZ=fz;winV=view;WIN.forEach(w=>{let n=0;const r1=Math.min(view,w.r1);for(const it of w.list){const d=Math.max(Math.abs(it[0]-fx),Math.abs(it[1]-fz));if(d<r1&&d>=w.r0)w.set(it,n++,w.m)}w.m.count=n;w.m.instanceMatrix.needsUpdate=true;if(w.m.instanceColor)w.m.instanceColor.needsUpdate=true})}
   if(!SMALL.length)buildSmall();{const base=QN==='high'?320:QN==='mid'?170:110,sb=QN==='high'?140:QN==='mid'?100:70;SMALL.forEach(s=>{const d=cam.position.distanceTo(s.c);s.o.visible=s.sign?d<sb+s.r*6:d<base+s.r*35})}// signs are unreadable beyond ~100 m
