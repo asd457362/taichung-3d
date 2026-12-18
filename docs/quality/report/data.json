@@ -1,408 +1,408 @@
 {
  "meta": {
-  "date": "2026-12-17T10:00:56.026Z",
-  "sha": "c5d0578",
+  "date": "2026-12-18T01:42:48.574Z",
+  "sha": "7746483",
   "quality": "high",
-  "loadMs": 3216,
+  "loadMs": 3163,
   "errors": [],
-  "minutes": 8.7,
+  "minutes": 7.4,
   "filter": ""
  },
  "results": {
   "新站正面（站前路口）": {
    "day": {
     "file": "新站正面_站前路口_day.jpg",
-    "calls": 1609,
-    "tris": 9746575,
-    "geos": 697,
-    "texs": 213,
-    "heapMB": 276.9
+    "calls": 1672,
+    "tris": 10080573,
+    "geos": 756,
+    "texs": 225,
+    "heapMB": 386.5
    },
    "night": {
     "file": "新站正面_站前路口_night.jpg",
-    "calls": 1012,
-    "tris": 5455114,
-    "geos": 1391,
-    "texs": 388,
-    "heapMB": 284.1
+    "calls": 1065,
+    "tris": 5604566,
+    "geos": 1558,
+    "texs": 400,
+    "heapMB": 375.8
    }
   },
   "新站 2F 大廳": {
    "day": {
     "file": "新站_2F_大廳_day.jpg",
-    "calls": 1586,
-    "tris": 9775421,
-    "geos": 800,
-    "texs": 255,
-    "heapMB": 280.3
+    "calls": 1634,
+    "tris": 10078153,
+    "geos": 870,
+    "texs": 267,
+    "heapMB": 395.6
    },
    "night": {
     "file": "新站_2F_大廳_night.jpg",
-    "calls": 991,
-    "tris": 5458449,
-    "geos": 1391,
-    "texs": 388,
-    "heapMB": 287.6
+    "calls": 1039,
+    "tris": 5645121,
+    "geos": 1558,
+    "texs": 400,
+    "heapMB": 379.7
    }
   },
   "新站 3F 月台": {
    "day": {
     "file": "新站_3F_月台_day.jpg",
-    "calls": 1605,
-    "tris": 9566353,
-    "geos": 807,
-    "texs": 256,
-    "heapMB": 279.1
+    "calls": 1690,
+    "tris": 9862737,
+    "geos": 876,
+    "texs": 268,
+    "heapMB": 402.4
    },
    "night": {
     "file": "新站_3F_月台_night.jpg",
-    "calls": 1040,
-    "tris": 5359735,
-    "geos": 1391,
-    "texs": 388,
-    "heapMB": 289
+    "calls": 1083,
+    "tris": 5493211,
+    "geos": 1558,
+    "texs": 400,
+    "heapMB": 374.1
    }
   },
   "舊站正面": {
    "day": {
     "file": "舊站正面_day.jpg",
-    "calls": 611,
-    "tris": 5464259,
-    "geos": 846,
-    "texs": 272,
-    "heapMB": 280.2
+    "calls": 667,
+    "tris": 5609259,
+    "geos": 923,
+    "texs": 284,
+    "heapMB": 409.9
    },
    "night": {
     "file": "舊站正面_night.jpg",
-    "calls": 287,
-    "tris": 2060900,
-    "geos": 1391,
-    "texs": 388,
-    "heapMB": 288.1
+    "calls": 284,
+    "tris": 2123220,
+    "geos": 1558,
+    "texs": 400,
+    "heapMB": 381.3
    }
   },
   "站前廣場鳥瞰": {
    "day": {
     "file": "站前廣場鳥瞰_day.jpg",
-    "calls": 1552,
-    "tris": 9603728,
-    "geos": 851,
-    "texs": 274,
-    "heapMB": 282.2
+    "calls": 1659,
+    "tris": 9798164,
+    "geos": 930,
+    "texs": 286,
+    "heapMB": 384.8
    },
    "night": {
     "file": "站前廣場鳥瞰_night.jpg",
-    "calls": 1070,
-    "tris": 5447629,
-    "geos": 1391,
-    "texs": 388,
-    "heapMB": 290.2
+    "calls": 994,
+    "tris": 5532449,
+    "geos": 1558,
+    "texs": 400,
+    "heapMB": 376
    }
   },
   "台灣大道看車站": {
    "day": {
     "file": "台灣大道看車站_day.jpg",
-    "calls": 1450,
-    "tris": 8996764,
-    "geos": 851,
-    "texs": 274,
-    "heapMB": 282.9
+    "calls": 1686,
+    "tris": 9298674,
+    "geos": 930,
+    "texs": 286,
+    "heapMB": 396.1
    },
    "night": {
     "file": "台灣大道看車站_night.jpg",
-    "calls": 1083,
-    "tris": 4779159,
-    "geos": 1391,
-    "texs": 388,
-    "heapMB": 286.4
+    "calls": 1005,
+    "tris": 4865049,
+    "geos": 1558,
+    "texs": 400,
+    "heapMB": 374.7
    }
   },
   "宮原眼科街角": {
    "day": {
     "file": "宮原眼科街角_day.jpg",
-    "calls": 549,
-    "tris": 5545685,
-    "geos": 928,
-    "texs": 283,
-    "heapMB": 277.2
+    "calls": 583,
+    "tris": 5437163,
+    "geos": 1013,
+    "texs": 295,
+    "heapMB": 404.2
    },
    "night": {
     "file": "宮原眼科街角_night.jpg",
-    "calls": 324,
-    "tris": 2348244,
-    "geos": 1391,
-    "texs": 388,
-    "heapMB": 293.4
+    "calls": 390,
+    "tris": 2354276,
+    "geos": 1558,
+    "texs": 400,
+    "heapMB": 381.9
    }
   },
   "綠川水岸": {
    "day": {
     "file": "綠川水岸_day.jpg",
-    "calls": 347,
-    "tris": 5022855,
-    "geos": 965,
-    "texs": 283,
-    "heapMB": 277.1
+    "calls": 401,
+    "tris": 4716900,
+    "geos": 1060,
+    "texs": 295,
+    "heapMB": 408.8
    },
    "night": {
     "file": "綠川水岸_night.jpg",
-    "calls": 139,
-    "tris": 1910527,
-    "geos": 1391,
-    "texs": 388,
-    "heapMB": 287.4
+    "calls": 172,
+    "tris": 1918481,
+    "geos": 1558,
+    "texs": 400,
+    "heapMB": 375.8
    }
   },
   "舊臺中後站": {
    "day": {
     "file": "舊臺中後站_day.jpg",
-    "calls": 446,
-    "tris": 4491371,
-    "geos": 968,
-    "texs": 283,
-    "heapMB": 276.7
+    "calls": 527,
+    "tris": 4618000,
+    "geos": 1063,
+    "texs": 295,
+    "heapMB": 413.3
    },
    "night": {
     "file": "舊臺中後站_night.jpg",
-    "calls": 189,
-    "tris": 1905513,
-    "geos": 1391,
-    "texs": 388,
-    "heapMB": 287.3
+    "calls": 227,
+    "tris": 2025935,
+    "geos": 1560,
+    "texs": 402,
+    "heapMB": 375.9
    }
   },
   "20號倉庫": {
    "day": {
     "file": "20號倉庫_day.jpg",
-    "calls": 391,
-    "tris": 4725944,
-    "geos": 969,
-    "texs": 283,
-    "heapMB": 277.6
+    "calls": 449,
+    "tris": 4761022,
+    "geos": 1067,
+    "texs": 295,
+    "heapMB": 365.1
    },
    "night": {
     "file": "20號倉庫_night.jpg",
-    "calls": 146,
-    "tris": 2033311,
-    "geos": 1391,
-    "texs": 388,
-    "heapMB": 287.4
+    "calls": 178,
+    "tris": 2133147,
+    "geos": 1560,
+    "texs": 402,
+    "heapMB": 368
    }
   },
   "綠空鐵道1908": {
    "day": {
     "file": "綠空鐵道1908_day.jpg",
-    "calls": 720,
-    "tris": 4888290,
-    "geos": 990,
-    "texs": 283,
-    "heapMB": 277.3
+    "calls": 773,
+    "tris": 4917136,
+    "geos": 1088,
+    "texs": 295,
+    "heapMB": 364.9
    },
    "night": {
     "file": "綠空鐵道1908_night.jpg",
-    "calls": 605,
-    "tris": 2525154,
-    "geos": 1392,
-    "texs": 389,
-    "heapMB": 287.6
+    "calls": 612,
+    "tris": 2594012,
+    "geos": 1560,
+    "texs": 402,
+    "heapMB": 368.4
    }
   },
   "iFG 遠雄台中店街景": {
    "day": {
     "file": "iFG_遠雄台中店街景_day.jpg",
-    "calls": 857,
-    "tris": 7538737,
-    "geos": 1020,
-    "texs": 296,
-    "heapMB": 278
+    "calls": 932,
+    "tris": 7994217,
+    "geos": 1121,
+    "texs": 308,
+    "heapMB": 365.8
    },
    "night": {
     "file": "iFG_遠雄台中店街景_night.jpg",
-    "calls": 513,
-    "tris": 4189557,
-    "geos": 1392,
-    "texs": 389,
-    "heapMB": 289
+    "calls": 559,
+    "tris": 4509797,
+    "geos": 1560,
+    "texs": 402,
+    "heapMB": 369.9
    }
   },
   "轉運中心外觀": {
    "day": {
     "file": "轉運中心外觀_day.jpg",
-    "calls": 603,
-    "tris": 4810812,
-    "geos": 1070,
-    "texs": 323,
-    "heapMB": 277.9
+    "calls": 635,
+    "tris": 4725658,
+    "geos": 1175,
+    "texs": 335,
+    "heapMB": 365.9
    },
    "night": {
     "file": "轉運中心外觀_night.jpg",
-    "calls": 343,
-    "tris": 2079555,
-    "geos": 1392,
-    "texs": 389,
-    "heapMB": 288.3
+    "calls": 368,
+    "tris": 2150155,
+    "geos": 1560,
+    "texs": 402,
+    "heapMB": 369.1
    }
   },
   "轉運中心鳥瞰": {
    "day": {
     "file": "轉運中心鳥瞰_day.jpg",
-    "calls": 632,
-    "tris": 4433009,
-    "geos": 1093,
-    "texs": 323,
-    "heapMB": 278.1
+    "calls": 682,
+    "tris": 4508758,
+    "geos": 1198,
+    "texs": 335,
+    "heapMB": 366
    },
    "night": {
     "file": "轉運中心鳥瞰_night.jpg",
-    "calls": 389,
-    "tris": 2112048,
-    "geos": 1392,
-    "texs": 389,
-    "heapMB": 288.4
+    "calls": 417,
+    "tris": 2175298,
+    "geos": 1560,
+    "texs": 402,
+    "heapMB": 369.2
    }
   },
   "轉運中心 2F 平台": {
    "day": {
     "file": "轉運中心_2F_平台_day.jpg",
-    "calls": 675,
-    "tris": 5021153,
-    "geos": 1093,
-    "texs": 323,
-    "heapMB": 278.5
+    "calls": 690,
+    "tris": 5066496,
+    "geos": 1198,
+    "texs": 335,
+    "heapMB": 366.3
    },
    "night": {
     "file": "轉運中心_2F_平台_night.jpg",
-    "calls": 347,
-    "tris": 2351075,
-    "geos": 1392,
-    "texs": 389,
-    "heapMB": 288.3
+    "calls": 373,
+    "tris": 2381097,
+    "geos": 1560,
+    "texs": 402,
+    "heapMB": 368.5
    }
   },
   "帝國製糖廠": {
    "day": {
     "file": "帝國製糖廠_day.jpg",
-    "calls": 666,
-    "tris": 3843805,
-    "geos": 1175,
-    "texs": 337,
-    "heapMB": 278.8
+    "calls": 741,
+    "tris": 4095603,
+    "geos": 1292,
+    "texs": 349,
+    "heapMB": 367.5
    },
    "night": {
     "file": "帝國製糖廠_night.jpg",
-    "calls": 538,
-    "tris": 2396017,
-    "geos": 1392,
-    "texs": 389,
-    "heapMB": 289.5
+    "calls": 588,
+    "tris": 2601877,
+    "geos": 1560,
+    "texs": 402,
+    "heapMB": 370.7
    }
   },
   "湧泉公園星泉湖": {
    "day": {
     "file": "湧泉公園星泉湖_day.jpg",
-    "calls": 708,
-    "tris": 4039202,
-    "geos": 1213,
-    "texs": 345,
-    "heapMB": 280.1
+    "calls": 789,
+    "tris": 4475502,
+    "geos": 1330,
+    "texs": 357,
+    "heapMB": 366.9
    },
    "night": {
     "file": "湧泉公園星泉湖_night.jpg",
-    "calls": 591,
-    "tris": 2598833,
-    "geos": 1402,
-    "texs": 389,
-    "heapMB": 289.1
+    "calls": 652,
+    "tris": 3009659,
+    "geos": 1570,
+    "texs": 402,
+    "heapMB": 369.7
    }
   },
   "LaLaport 台中": {
    "day": {
     "file": "LaLaport_台中_day.jpg",
-    "calls": 167,
-    "tris": 1464715,
-    "geos": 1229,
-    "texs": 351,
-    "heapMB": 281.8
+    "calls": 203,
+    "tris": 1754349,
+    "geos": 1353,
+    "texs": 363,
+    "heapMB": 369.6
    },
    "night": {
     "file": "LaLaport_台中_night.jpg",
-    "calls": 202,
-    "tris": 1465133,
-    "geos": 1402,
-    "texs": 389,
-    "heapMB": 289.5
+    "calls": 204,
+    "tris": 1756987,
+    "geos": 1570,
+    "texs": 402,
+    "heapMB": 370.5
    }
   },
   "建國市場鳥瞰": {
    "day": {
     "file": "建國市場鳥瞰_day.jpg",
-    "calls": 196,
-    "tris": 878823,
-    "geos": 1267,
-    "texs": 367,
-    "heapMB": 281.8
+    "calls": 222,
+    "tris": 1013041,
+    "geos": 1398,
+    "texs": 379,
+    "heapMB": 369.6
    },
    "night": {
     "file": "建國市場鳥瞰_night.jpg",
-    "calls": 197,
-    "tris": 868911,
-    "geos": 1402,
-    "texs": 389,
-    "heapMB": 288.9
+    "calls": 223,
+    "tris": 1014687,
+    "geos": 1570,
+    "texs": 402,
+    "heapMB": 369.8
    }
   },
   "旱溪夜市": {
    "day": {
     "file": "旱溪夜市_day.jpg",
-    "calls": 46,
-    "tris": 386811,
-    "geos": 1277,
-    "texs": 367,
-    "heapMB": 282.5
+    "calls": 59,
+    "tris": 457913,
+    "geos": 1420,
+    "texs": 379,
+    "heapMB": 370.7
    },
    "night": {
     "file": "旱溪夜市_night.jpg",
-    "calls": 47,
-    "tris": 386811,
-    "geos": 1402,
-    "texs": 389,
-    "heapMB": 289.6
+    "calls": 60,
+    "tris": 457913,
+    "geos": 1570,
+    "texs": 402,
+    "heapMB": 369.8
    }
   },
   "樂成宮": {
    "day": {
     "file": "樂成宮_day.jpg",
-    "calls": 166,
-    "tris": 729029,
-    "geos": 1330,
-    "texs": 373,
-    "heapMB": 280.9
+    "calls": 198,
+    "tris": 879059,
+    "geos": 1494,
+    "texs": 385,
+    "heapMB": 369.3
    },
    "night": {
     "file": "樂成宮_night.jpg",
-    "calls": 167,
-    "tris": 727309,
-    "geos": 1402,
-    "texs": 389,
-    "heapMB": 289.1
+    "calls": 199,
+    "tris": 876407,
+    "geos": 1570,
+    "texs": 402,
+    "heapMB": 369.6
    }
   },
   "精武車站街景": {
    "day": {
     "file": "精武車站街景_day.jpg",
-    "calls": 138,
-    "tris": 433448,
-    "geos": 1391,
-    "texs": 388,
-    "heapMB": 283
+    "calls": 189,
+    "tris": 516942,
+    "geos": 1558,
+    "texs": 400,
+    "heapMB": 370.6
    },
    "night": {
     "file": "精武車站街景_night.jpg",
-    "calls": 138,
-    "tris": 433436,
-    "geos": 1402,
-    "texs": 389,
-    "heapMB": 289.4
+    "calls": 122,
+    "tris": 507838,
+    "geos": 1570,
+    "texs": 402,
+    "heapMB": 370
    }
   }
  }

@@ -5,6 +5,7 @@ const exe=process.env.CHROME||'/usr/bin/google-chrome'
 const browser=await chromium.launch({executablePath:exe,args:['--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']})
 try{
  const p=await browser.newPage({viewport:{width:1280,height:800}}),errs=[]
+ p.setDefaultTimeout(120000) // swiftshader 截圖常超過 30 秒（見 docs/requests.md B→C）
  p.on('pageerror',e=>errs.push(String(e)))
  await p.goto('http://localhost:3000');await p.waitForTimeout(6000)
  await p.screenshot({path:'/tmp/fly.png'})
