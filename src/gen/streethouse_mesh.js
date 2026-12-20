@@ -28,6 +28,7 @@
   const hg=new THREE.BoxGeometry(1,1,1);hg.translate(0,0,.5);const hm=new THREE.MeshLambertMaterial({color:0xffffff});
   inst(hg,hm,ZHOOD,(it,i,m)=>{Q.setFromAxisAngle(UP,it[3]);M4.compose(V.set(it[0],it[2],it[1]),Q,SC.set(it[4],.09,.38));m.setMatrixAt(i,M4);m.setColorAt(i,cc.set(it[5]).multiplyScalar(.92))},false,{r1:QN==='high'?300:200});
   // window surrounds (jambs, head, sill): unit box, base at y=0, back face on the wall
-  const fg=new THREE.BoxGeometry(1,1,1);fg.translate(0,.5,.5);const fm=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.85});
-  inst(fg,fm,ZFR,(it,i,m)=>{Q.setFromAxisAngle(UP,it[3]);M4.compose(V.set(it[0],it[2],it[1]),Q,SC.set(it[4],it[5],it[6]));m.setMatrixAt(i,M4);m.setColorAt(i,cc.set(it[7]))},false,{r1:QN==='high'?220:150})}
- window.__zgen={cage:ZCAGE.length,hood:ZHOOD.length,fr:ZFR.length}}
+  // unit frame for a 1 x 1 opening: jambs, head, deep sill; scaled per window (sizes stay ~0.1-0.2 m for real openings)
+  const fb=(x0,x1,y0,y1,z1)=>{const g=new THREE.BoxGeometry(x1-x0,y1-y0,z1);g.translate((x0+x1)/2,(y0+y1)/2,z1/2);return g},fg=mergeGeometries([fb(-.57,-.5,0,1,.13),fb(.5,.57,0,1,.13),fb(-.57,.57,1,1.08,.13),fb(-.62,.62,-.07,0,.2)]);const fm=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.85});
+  inst(fg,fm,ZFR,(it,i,m)=>{Q.setFromAxisAngle(UP,it[3]);M4.compose(V.set(it[0],it[2],it[1]),Q,SC.set(it[4],it[5],1));m.setMatrixAt(i,M4);m.setColorAt(i,cc.set(it[6]))},false,{r1:QN==='high'?220:150})}
+ window.__zgen={cage:ZCAGE.length,hood:ZHOOD.length,fr:ZFR.length,park:ZPARK.length}}

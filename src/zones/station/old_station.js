@@ -7,7 +7,7 @@
 {const OX=-.15,OZ=-.2,W=58,ZF=-8,ZB=8,ZP=8.8,hi=QN!=='low';
  const TL=new THREE.TextureLoader();
  const tx=(n,srgb,rep)=>new Promise(res=>TL.load('tex/ph/'+n+'.webp',t=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep,rep);t.anisotropy=ANISO;if(srgb)t.colorSpace=THREE.SRGBColorSpace;res(t)},undefined,()=>res(null)));
- const pbr=async(id,tile,o={})=>{const r=1/tile,[c,n,ro]=await Promise.all([tx(id+'_c',true,r),hi?tx(id+'_n',false,r):null,hi?tx(id+'_r',false,r):null]);
+ const pbr=async(id,tile,o={})=>{const r=1/tile,[c,n,ro]=await Promise.all([tx(id+'_c',true,r),QN==='high'?tx(id+'_n',false,r):null,QN==='high'?tx(id+'_r',false,r):null]);
   return hi?new THREE.MeshStandardMaterial({map:c,normalMap:n,roughnessMap:ro,roughness:1,metalness:0,...o}):new THREE.MeshLambertMaterial({map:c,color:o.color||0xffffff})};
  const std=(color,roughness,metalness=0,o={})=>hi?new THREE.MeshStandardMaterial({color,roughness,metalness,...o}):new THREE.MeshLambertMaterial({color,...o});
  const [mBrick,mStone,mSlate]=await Promise.all([pbr('red_brick',1.4,{color:new THREE.Color(1.25,1.08,1.0)}),pbr('white_plaster_02',1.2,{color:new THREE.Color(1.75,1.66,1.48)}),pbr('roof_slates_02',2.2,{color:0x6c7684,side:THREE.DoubleSide})]);
