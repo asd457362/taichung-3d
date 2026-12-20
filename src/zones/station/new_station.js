@@ -92,7 +92,8 @@ box(42,153,FASC-.6,FASC,70.6,71.2,WH,'plain');
  // facades are modelled in Blender (scripts/ns_facade.py → public/models/ns_facades.glb): concrete pilasters, slotted aluminium bands,
  // recessed curtain wall, louvres, shutters, entrance doors. Placed in station coordinates (this block runs inside the station XF).
  {const ox=SDX,oz=SDZ;new GLTFLoader().load('models/ns_facades.glb',gl=>{const put=(name,x,z,ry)=>{const o=gl.scene.getObjectByName(name);if(!o)return;const c=o.clone();c.position.set(x+ox,0,z+oz);c.rotation.set(0,ry,0);
-   c.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true;const mm=m.material;if(mm.transparent){mm.depthWrite=false;mm.side=THREE.DoubleSide}if(mm.map)mm.map.anisotropy=ANISO}});THREE.Object3D.prototype.add.call(S,c)};
+   const cut=name==='ns_front'?[new THREE.Plane(new THREE.Vector3(-1,0,0),SKYB[0]+ox),new THREE.Plane(new THREE.Vector3(1,0,0),-SKYB[1]-ox),new THREE.Plane(new THREE.Vector3(0,1,0),-12.6),new THREE.Plane(new THREE.Vector3(0,0,-1),69+oz),new THREE.Plane(new THREE.Vector3(0,0,1),-(73+oz))]:null;if(cut)R.localClippingEnabled=true;
+   c.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true;if(cut){m.material=m.material.clone();Object.assign(m.material,{clippingPlanes:cut,clipIntersection:true,clipShadows:true})}const mm=m.material;if(mm.transparent){mm.depthWrite=false;mm.side=THREE.DoubleSide}if(mm.map)mm.map.anisotropy=ANISO}});THREE.Object3D.prototype.add.call(S,c)};
    put('ns_front',153,70.9,Math.PI);put('ns_back',42,158.7,0);put('ns_end_w',41.4,71.5,-Math.PI/2);put('ns_end_e',153.6,158,Math.PI/2)})}
  textPlane('臺中車站  Taichung Station',13,1.25,'#eef0ef','#1f3f8f',97.5,14.95,70.22,Math.PI);
  // ends stop under the viaduct deck so trains run straight through the station
