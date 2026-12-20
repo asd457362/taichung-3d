@@ -35,8 +35,14 @@
  add(new THREE.BoxGeometry(5,.4,6.6),M(0xdedcd6,{roughness:.8}),RUN+2.5,H-.2,2.9);walkFloor(FR,RUN-.05,RUN+5,-.4,6.2,H);}
 
 CLERKS.forEach(c=>{c[0]+=SDX;c[1]+=SDZ});SHOPR.forEach(r=>{r[0]+=SDX;r[1]+=SDX;r[2]+=SDZ;r[3]+=SDZ});STAIRS.forEach(r=>{r.x0+=SDX;r.x1+=SDX;r.z0+=SDZ;r.z1+=SDZ});OPEN.forEach(r=>{r[0]+=SDX;r[1]+=SDX;r[2]+=SDZ;r[3]+=SDZ});
-// skybridge from the transfer centre's north tip across 建國路, landing on the station's 2F hall through the fascia
-{const bx0=SKYB[0]+SDX,bx1=SKYB[1]+SDX,z0=SKYZ+SDZ,z1=71+SDZ,G=C(0xdedcd6);box(bx0,bx1,L2-.5,L2+.09,z0,z1,G,{s:'plain',t:'floor'});box(bx0-.2,bx1+.2,12.1,12.6,z0,z1,C(0xf4f4f2),'plain');
- for(const x of[bx0,bx1-.15]){box(x,x+.15,L2+.09,12.1,z0,z1,WHITE,{s:'glass',k:'py'});box(x,x+.15,L2+.09,L2+1.1,z0,z1,C(0xc9ccce),'plain');col(x,x+.15,z0,z1,L2,12.1)}
- for(let z=z0+1;z<z1;z+=4)for(const x of[bx0,bx1-.15])box(x,x+.15,L2+.09,12.1,z-.06,z+.06,C(0xbfc3c6),'plain');
+// skybridge from the 臺中轉運中心 (2026) across 建國路 → station 2F near exit 5. As built (photos, Nov 2026): open-sided, light-grey vertical-bar
+// railings, white round Y-columns carrying a light metal roof with a clear skylight strip down the middle, grey paving; it runs level
+// straight into the 2F hall with no door (the photo facade is clipped open over it in new_station.js).
+{const bx0=SKYB[0]+SDX,bx1=SKYB[1]+SDX,z0=SKYZ+SDZ,z1=71+SDZ,G=C(0xb9bab6),W0=C(0xf1f2f0),RL=C(0xd4d7d9);box(bx0,bx1,L2-.5,L2+.09,z0,z1,G,{s:'plain',t:'floor'});
+ const xm=(bx0+bx1)/2;box(bx0-.5,xm-1,12.1,12.3,z0,z1,W0,'plain');box(xm+1,bx1+.5,12.1,12.3,z0,z1,W0,'plain');box(xm-1,xm+1,12.24,12.26,z0,z1,WHITE,{s:'glass',k:'py'});
+ for(const x of[bx0,bx1-.12]){box(x,x+.12,L2+.09,L2+.25,z0,z1,RL,'plain');box(x-.02,x+.14,L2+1.12,L2+1.2,z0,z1,RL,'plain');col(x,x+.12,z0,z1,L2,12.1)}
+ {const bars=[];for(let z=z0+.3;z<z1;z+=.15)for(const x of[bx0+.06,bx1-.06])bars.push([x,z]);const im=new THREE.InstancedMesh(new THREE.BoxGeometry(.03,.9,.03),new THREE.MeshStandardMaterial({color:0xd4d7d9,metalness:.4,roughness:.4}),bars.length),m4=new THREE.Matrix4();
+  bars.forEach(([x,z],i)=>{m4.makeTranslation(x,L2+.7,z);im.setMatrixAt(i,m4)});im.castShadow=true;S.add(im)}
+ const wm=new THREE.MeshStandardMaterial({color:0xf4f5f3,roughness:.4,metalness:.3}),cyl=(x0,y0,z,x1,y1,r)=>{const A=new THREE.Vector3(x0,y0,z),B=new THREE.Vector3(x1,y1,z),m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,A.distanceTo(B),12),wm);m.position.copy(A).add(B).multiplyScalar(.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),B.clone().sub(A).normalize());m.castShadow=true;S.add(m)};
+ for(let z=z0+3;z<z1-1;z+=8)for(const[x,s]of[[bx0+.3,1],[bx1-.3,-1]]){cyl(x,L2+.09,z,x,10.6,.16);cyl(x,10.6,z,x-s*.3,12.1,.1);cyl(x,10.6,z,x+s*1.4,12.1,.1);col(x-.2,x+.2,z-.2,z+.2,L2,12.1)}
  for(const z of[z0+7,z1-7])for(const x of[bx0+.6,bx1-.6]){box(x-.45,x+.45,0,L2-.5,z-.45,z+.45,C(0xd9d7d0),'plain');col(x-.55,x+.55,z-.55,z+.55,0,L2-.5)}}
