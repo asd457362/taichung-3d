@@ -2,7 +2,7 @@
 const PLAT=[[109.5,117.5],[126.5,134.5],[141,149.5]].map(([a,b])=>[-67+SDX,272+SDX,a+SDZ,b+SDZ]);
 const inR=(r,x,z)=>x>r[0]&&x<r[1]&&z>r[2]&&z<r[3];
 const L2R=[[42+SDX,153+SDX,71+SDZ,158+SDZ],[SKYB[0]+SDX,SKYB[1]+SDX,SKYZ+SDZ,71.5+SDZ]],L2H=H2.map(h=>[h[0]+SDX,h[1]+SDX,h[2]+SDZ,h[3]+SDZ]);
-function groundAt(x,z,cy){let best=-1e9;for(const w of WALK){const[t,o]=fLoc(w,x,z);if(t<w.t0||t>w.t1||o<w.o0||o>w.o1)continue;
+function groundAt(x,z,cy){let best=-1e9;for(const w of WALK){if(w.ymax!==undefined&&cy>w.ymax)continue;const[t,o]=fLoc(w,x,z);if(t<w.t0||t>w.t1||o<w.o0||o>w.o1)continue;
   if(w.stair){const h=w.y0+(t-w.t0)/(w.t1-w.t0)*(w.y1-w.y0);if(Math.abs(h-cy)<1.6)return h;continue}
   if(w.holes&&w.holes.some(h=>t>h[0]&&t<h[1]&&o>h[2]&&o<h[3]))continue;if(w.y<=cy+1&&w.y>best)best=w.y}
  if(best>-1e9)return best;

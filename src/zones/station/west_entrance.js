@@ -6,20 +6,33 @@
  const add=(geo,m,x,y,z,rz=0)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.rotation.z=rz;o.castShadow=o.receiveShadow=true;g.add(o);return o};
  const ang=Math.atan2(H,RUN),len=Math.hypot(RUN,H),seg=(a,b,r,m)=>{const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),L=A.distanceTo(B),c=new THREE.Mesh(new THREE.CylinderGeometry(r,r,L,10),m);c.position.copy(A).add(B).multiplyScalar(.5);c.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),B.clone().sub(A).normalize());g.add(c)};
  const HR=M(0x1d1f22),steel=M(0x9aa1a6,{metalness:.6,roughness:.35}),stone=M(0xc9c5bc,{roughness:.85}),truss=M(0x7b8186,{metalness:.5,roughness:.45});
- // escalator pair (up at o 0, down at o -1.38): grey truss under the steps, glass balustrades, black handrails
+ // 第 7 號出入口 (refs/station_exit7_escalators_2020.jpg), seen from the plaza, left to right: a sloped board-formed concrete cheek wall,
+ // the narrow stair (lit stainless handrail), a low concrete divider, then the up/down escalator pair with glass balustrades, stainless
+ // skirts and stainless newel posts at the foot; a concrete lift tower with a glass front stands at the top on the stair side.
+ const TL=new THREE.TextureLoader(),tx=(n,rep)=>{const t=TL.load('tex/'+n+'.jpg');t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep,rep);t.anisotropy=ANISO;return t};
+ const conc=new THREE.MeshStandardMaterial({map:tx('tc_conc_c',1/2.4),normalMap:tx('tc_conc_n',1/2.4),color:0xb4b5b0,roughness:.9}),gstone=M(0x8f918e,{roughness:.85}),stain=M(0xc3c7ca,{metalness:.75,roughness:.28});
  const steps=ctex(256,64,k=>{k.fillStyle='#3b3e42';k.fillRect(0,0,256,64);k.fillStyle='#6d7176';for(let x=0;x<256;x+=8)k.fillRect(x,0,2,64);k.fillStyle='#e2b21a';k.fillRect(0,0,256,3);k.fillRect(0,61,256,3)});steps.wrapS=THREE.RepeatWrapping;steps.repeat.set(len/2,1);
- const SM=new THREE.MeshStandardMaterial({map:steps,roughness:.5,metalness:.5});
- for(const o of[0,-1.38]){add(new THREE.BoxGeometry(len,.06,1.0),SM,RUN/2,H/2+.25,o,ang);add(new THREE.BoxGeometry(len+1.2,.9,1.25),truss,RUN/2,H/2-.3,o,ang);walkStair(FR,0,RUN,o-.5,o+.5,0,H)}
- for(const o of[-2.05,.69]){add(new THREE.BoxGeometry(len,.85,.03),GL,RUN/2,H/2+.75,o,ang);seg([0,1.08,o],[RUN,H+1.08,o],.045,HR);ocol(FR,-.5,RUN+.5,o-.08,o+.08,0,H+1.2)}
- add(new THREE.BoxGeometry(len,.85,.03),GL,RUN/2,H/2+.75,-.69,ang);seg([0,1.08,-.69],[RUN,H+1.08,-.69],.045,HR);
- // glass lift between the escalators and the stairs
- add(new THREE.BoxGeometry(2.2,H+3.2,2.2),GL,5.5,(H+3.2)/2,2.1);add(new THREE.BoxGeometry(2.4,.3,2.4),steel,5.5,H+3.3,2.1);for(const[a,b]of[[-1.1,-1.1],[1.1,-1.1],[-1.1,1.1],[1.1,1.1]])add(new THREE.BoxGeometry(.1,H+3.2,.1),steel,5.5+a,(H+3.2)/2,2.1+b);
- ocol(FR,4.4,6.6,1.0,3.2,0,H+3.4);
- // wide stone stairs (o 3.4 .. 8.6) with a mid handrail and side cheek walls
- {const n=Math.round(H/.16),d=RUN/n;for(let i=0;i<n;i++){const y=(i+1)/n*H;add(new THREE.BoxGeometry(d+.02,.32,5.2),stone,(i+.5)*d,y-.16,6)}walkStair(FR,0,RUN,3.4,8.6,0,H);
-  for(const o of[3.25,8.75]){add(new THREE.BoxGeometry(len,.9,.3),stone,RUN/2,H/2+.2,o,ang);ocol(FR,0,RUN,o-.15,o+.15,0,H+1.1)}seg([0,1,6],[RUN,H+1,6],.04,steel);for(const o of[3.25,8.75])seg([0,1.25,o],[RUN,H+1.25,o],.04,steel)}
+ const SM=new THREE.MeshStandardMaterial({map:steps,roughness:.5,metalness:.5}),LED=new THREE.MeshBasicMaterial({color:0xf4f8ff});
+ const SW=[.2,2.8],DV=[2.8,3.2],ES=[3.9,5.28];// stair, divider, escalator centre lines (o; + is to the right looking up)
+ // cheek wall (left of the stair): 0.4 m thick, 1.1 m above the pitch line, concrete
+ add(new THREE.BoxGeometry(len,1.6,.4),conc,RUN/2,H/2+.3,SW[0]-.2,ang);ocol(FR,0,RUN,SW[0]-.4,SW[0],0,H+1.2);
+ // stair (grey stone treads, 0.16 m risers) with a stainless handrail and LED strip on the wall side
+ {const n=Math.round(H/.16),d=RUN/n;for(let i=0;i<n;i++){const y=(i+1)/n*H;add(new THREE.BoxGeometry(d+.02,.32,SW[1]-SW[0]),gstone,(i+.5)*d,y-.16,(SW[0]+SW[1])/2)}walkStair(FR,0,RUN,SW[0],SW[1],0,H);
+  seg([0,.95,SW[0]+.08],[RUN,H+.95,SW[0]+.08],.035,stain);seg([0,.9,SW[0]+.03],[RUN,H+.9,SW[0]+.03],.015,LED);seg([0,.95,SW[1]-.1],[RUN,H+.95,SW[1]-.1],.035,stain)}
+ // low concrete divider between the stair and the escalators
+ add(new THREE.BoxGeometry(len,1.2,DV[1]-DV[0]),conc,RUN/2,H/2+.1,(DV[0]+DV[1])/2,ang);ocol(FR,0,RUN,DV[0],DV[1],0,H+1.1);
+ // escalators: tread band, grey truss, glass balustrades either side of each, black handrails, stainless skirt panel under the outer side
+ for(const o of ES){add(new THREE.BoxGeometry(len,.06,1.0),SM,RUN/2,H/2+.25,o,ang);add(new THREE.BoxGeometry(len+1.2,.9,1.3),truss,RUN/2,H/2-.3,o,ang);walkStair(FR,0,RUN,o-.5,o+.5,0,H);
+  for(const s of[-.62,.62]){add(new THREE.BoxGeometry(len+.6,.85,.03),GL,RUN/2,H/2+.75,o+s,ang);seg([-.3,1.08,o+s],[RUN+.3,H+1.08,o+s],.05,HR);seg([-.3,.12,o+s],[RUN+.3,H+.12,o+s],.06,stain)}}
+ add(new THREE.BoxGeometry(len+1.2,1.1,.06),stain,RUN/2,H/2-.55,ES[1]+.68,ang);ocol(FR,-.5,RUN+.5,ES[1]+.6,ES[1]+.8,0,H+1.2);
+ // stainless newel posts / gates at the foot of each escalator
+ for(const o of ES)for(const s of[-.62,.62]){add(new THREE.BoxGeometry(.16,1.05,.16),stain,-1.2,.53,o+s);add(new THREE.BoxGeometry(.03,.8,.9),GL,-1.2,.5,o+s*(s<0?1:1)-(s<0?-.0:0)).visible=false}
+ for(const o of ES){add(new THREE.BoxGeometry(1.1,.9,.03),GL,-1.75,.5,o-.62);add(new THREE.BoxGeometry(1.1,.9,.03),GL,-1.75,.5,o+.62)}
+ // lift: board-formed concrete tower with a full-height glass front, at the head of the stair on the left
+ {const t0=RUN-2.2,t1=RUN+1.2,o0=-3.4,o1=-.4;add(new THREE.BoxGeometry(t1-t0,H+4.6,o1-o0),conc,(t0+t1)/2,(H+4.6)/2,(o0+o1)/2);
+  add(new THREE.BoxGeometry(.04,H+3.6,o1-o0-.7),M(0x6f8d99,{roughness:.08,metalness:.3}),t0-.02,(H+3.6)/2+.3,(o0+o1)/2);ocol(FR,t0,t1,o0,o1,0,H+4.6)}
  // landing slab into the hall (covers the part of the 2F opening beyond the flights)
- add(new THREE.BoxGeometry(5,.4,11.2),M(0xdedcd6,{roughness:.8}),RUN+2.5,H-.2,3.3);walkFloor(FR,RUN-.05,RUN+5,-2.3,8.9,H);}
+ add(new THREE.BoxGeometry(5,.4,6.6),M(0xdedcd6,{roughness:.8}),RUN+2.5,H-.2,2.9);walkFloor(FR,RUN-.05,RUN+5,-.4,6.2,H);}
 
 CLERKS.forEach(c=>{c[0]+=SDX;c[1]+=SDZ});SHOPR.forEach(r=>{r[0]+=SDX;r[1]+=SDX;r[2]+=SDZ;r[3]+=SDZ});STAIRS.forEach(r=>{r.x0+=SDX;r.x1+=SDX;r.z0+=SDZ;r.z1+=SDZ});OPEN.forEach(r=>{r[0]+=SDX;r[1]+=SDX;r[2]+=SDZ;r[3]+=SDZ});
 // skybridge from the transfer centre's north tip across 建國路, landing on the station's 2F hall through the fascia

@@ -26,6 +26,7 @@
  "kit/street_dressing.js",
  "core/materials.js",
  "kit/road_surface.js",
+ "core/ph_materials.js",
  "gen/streethouse_mesh.js",
  "kit/trees.js",
  "kit/traffic.js",
@@ -38,6 +39,8 @@
  "core/camera.js",
  "core/walking.js",
  "core/input.js",
+ "core/sky_hdri.js",
  "core/game_layer.js",
+ "core/pbr_upgrade.js",
  "core/loop.js"
 ]

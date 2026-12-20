@@ -10,7 +10,7 @@
 // Storeys that OSM doesn't map are re-estimated per tag/area (the old random 3–12 made the old town look like a CBD).
 // Merged geometry for the new materials goes to ZG (meshes built in streethouse_mesh.js, after core/materials.js);
 // 鐵窗 cages and 雨遮 hoods are instanced and only drawn near the camera; existing materials (shop/sign/plain/roof) use core quad().
-let ZDET=false;const ZG={},ZTS={ztile:2.4,zmos:1.2,zpaint:4,zmetal:2},ZCAGE=[],ZHOOD=[];
+let ZDET=false;const ZG={},ZTS={ztile:2.4,zmos:1.2,zpaint:4,zmetal:2},ZCAGE=[],ZHOOD=[],ZFR=[],ZPARK=[];
 const zh=(x,z,k=0)=>{const s=Math.sin(x*12.9898+z*78.233+k*37.719)*43758.5453;return s-Math.floor(s)};
 // detail parts (ledges, balconies, coping, pilasters, fins) go to 300 m cells that streethouse_mesh.js hides beyond a few hundred metres
 function zgr(n,x,z){const cs=ZDET?300:GT,k=n+(ZDET?'#':'|')+Math.floor(x/cs)+','+Math.floor(z/cs);return ZG[k]||(ZG[k]={nm:n,p:[],n:[],u:[],c:[],i:[]})}
@@ -72,7 +72,14 @@ function streetHouse(b,p0,A){
   if(arc&&e.front){const nu=Math.max(1,Math.round(L/4)),uw=L/nu,inF={...f,ax:f.ax-f.nx*D,az:f.az-f.nz*D};
    for(let k=0;k<nu;k++){const t0=k*uw,t1=t0+uw,r=Math.floor(zh(cx+k,cz,9)*4)/4;
     zface('shop',inF,t0,t1,0,0,FH0-.05,WHITE,0,[r,0,r+.25*Math.min(1,uw/4),1]);
-    quad('plain',EP(f,t0,0,FH0),EP(f,t1,0,FH0),EP(f,t1,-D,FH0),EP(f,t0,-D,FH0),[0,0,1,1],C(0xe2ded6));}
+    quad('plain',EP(f,t0,0,FH0),EP(f,t1,0,FH0),EP(f,t1,-D,FH0),EP(f,t0,-D,FH0),[0,0,1,1],C(0xe2ded6));
+    // shopfront depth: roller-shutter box over the opening, step at the threshold, divider piers between units
+    {const g=zh(cx+k,cz,21);ebox('zpaint',inF,t0+.08,t1-.08,0,.3,FH0-.9,FH0-.45,C(g<.5?0xc9cbc8:0x8f9497),'e');
+     ebox('zpaint',inF,t0,t1,0,.4,0,.3,C(0x9d9b95),'e');if(k>0)ebox(wm,inF,t0-.18,t0+.18,0,.22,0,FH0-.45,wc.clone().multiplyScalar(.9),'tb');
+     // fluorescent tube on the arcade ceiling (lit material glows at night)
+     const lc=EP(f,(t0+t1)/2,-D*.5,FH0-.04),ux=f.ux*.6,uz=f.uz*.6,nx2=f.nx*.06,nz2=f.nz*.06;quad('lit',[lc[0]-ux-nx2,lc[1],lc[2]-uz-nz2],[lc[0]+ux-nx2,lc[1],lc[2]+uz-nz2],[lc[0]+ux+nx2,lc[1],lc[2]+uz+nz2],[lc[0]-ux+nx2,lc[1],lc[2]-uz+nz2],[0,0,1,1],C(0xf4f6ff));
+     // scooters parked nose-in under the arcade, as on every Taichung shop street
+     if(g<.75){const n=1+Math.floor(zh(cx,cz+k,22)*3);for(let j=0;j<n;j++){const t=t0+uw*(j+.7)/(n+.4),q=EP(f,t,-D*.42,0);ZPARK.push([q[0],q[2],Math.atan2(f.nx,f.nz)+(zh(t,cz,23)-.5)*.35+(zh(t,cx,24)<.3?Math.PI:0),Math.floor(zh(cz,t,25)*9)])}}}}
    // arcade floor in 'side' pavers (as before), beam over the columns, columns on unit lines
    quadOut('side',[EP(f,0,0,.175),EP(f,L,0,.175),EP(f,L,-D,.175),EP(f,0,-D,.175)],EP(f,L/2,-D/2,-5),[0,0,L/2,D/2],WHITE);
    ebox(wm,f,0,L,-.32,.02,FH0-.5,FH0,wc,'et',false);
@@ -97,8 +104,13 @@ function streetHouse(b,p0,A){
     // ledge at the floor line (cast shadow + edge for the eye)
     if(sty!==3&&(e.front||ty==='apt'||ty==='inst'))ebox(m,f,t0,t1,0,sty===2?.12:.08,y-.1,y+.05,c.clone().multiplyScalar(.97),'eb');
     if(sty===3){ebox('zpaint',f,t0,t1,0,.06,y-.08,y+.04,C(0xa7adb2),'eb');continue}
-    for(let w=0;w<nb;w++){const tc=t0+(w+.5)*bw,r=zh(tc+cx,y+cz,15),[ww,wy0,wy1]=sty===1?[bw*.72,.9,2.55]:sty===2?[bw*.92,.95,2.45]:[Math.min(bw*.5,2),.95,2.3],q=EP(f,tc,0,0),ry=Math.atan2(e.nx,e.nz);
+    for(let w=0;w<nb;w++){const tc=t0+(w+.5)*bw,r=zh(tc+cx,y+cz,15),sc=FF/3.2,[ww,wy0,wy1]=sty===1?[bw*.72,.9*sc,2.55*sc]:sty===2?[bw*.92,.95,2.45]:[bw*.5,.95*sc,2.3*sc],q=EP(f,tc,0,0),ry=Math.atan2(e.nx,e.nz);
      if(sty===2)continue;
+     // window surround: jambs, head and a deep sill standing proud of the wall, so the glass reads as set into the facade
+     if(e.front||ty==='apt'){const fc=c.clone().lerp(WHITE,.3),y0=y+wy0,y1=y+wy1;
+      // instanced boxes (centre x,z, base y, rot, size along, size up, depth, colour): merged geometry here cost ~700 MB of heap city-wide
+      // one instance per window (centre x,z, sill-line y, rot, width, height, colour); the frame mesh scales with the opening
+      const q=EP(f,tc,0,0);ZFR.push([q[0],q[2],y0,ry,ww,y1-y0,fc.getHex()])}
      if((ty==='shop'&&e.front&&r<.55)||(ty==='apt'&&r<.6)||(sty===0&&r<.35))ZCAGE.push([q[0],q[2],y+(wy0+wy1)/2,ry,ww+.12,wy1-wy0+.12,.32+(r*7%1)*.12,ZCAGEC[Math.floor(zh(cx,cz,16+k)*ZCAGEC.length)]]);
      else ZHOOD.push([q[0],q[2],y+wy1+.1,ry,ww+.35,c.getHex()]);
      if(r>.62&&(fl<8||ty!=='tower')){const tA=tc+(r>.8?1:-1)*(ww/2+.45);if(tA>t0+.3&&tA<t1-.3){const qa=EP(f,tA,.2,0);ACU.push([qa[0],qa[2],y+.35,ry])}}}}
@@ -115,7 +127,7 @@ function streetHouse(b,p0,A){
   // horizontal signs on the arcade beam, vertical blade signs on shop units
   if(e.front&&(ty==='shop'||ty==='apt'||(ty==='tower'&&arc))){const nu2=Math.max(1,Math.round(L/4.2)),uw2=L/nu2;for(let k=0;k<nu2;k++){const r=zh(cx+k*1.7,cz-i,18);if(r<.15)continue;const ii=Math.floor(r*997)%16,cc=ii%2,rr=Math.floor(ii/2),v1=1-(512+rr*64)/1024;
     quadOut('sign',[EP(f,k*uw2+.15,.26,FH0+.12),EP(f,(k+1)*uw2-.15,.26,FH0+.12),EP(f,(k+1)*uw2-.15,.26,FH0+1.25),EP(f,k*uw2+.15,.26,FH0+1.25)],EP(f,k*uw2+uw2/2,-1,FH0),[cc*.5,v1-.0625,cc*.5+.5,v1],WHITE);
-    if(lv>=3&&r>.55){const t=k*uw2+(r>.78?.35:uw2-.35),sx=EP(f,t,.2,0),kk=Math.floor(r*31)%16,top=Math.min(H-.5,FH0+FF*(r>.9?3:2)+.2),uv=[kk/16,.5,(kk+1)/16,1];if(top>FH0+3){const p0q=[sx[0],FH0+1.5,sx[2]],p1q=[sx[0]+e.nx*1.2,FH0+1.5,sx[2]+e.nz*1.2],p2q=[p1q[0],top,p1q[2]],p3q=[sx[0],top,sx[2]];quad('sign',p0q,p1q,p2q,p3q,uv,WHITE);quad('sign',p1q,p0q,p3q,p2q,uv,WHITE)}}}}
+    if(lv>=2&&r>.25){const t=k*uw2+(r>.6?.35:uw2-.35),sx=EP(f,t,.2,0),kk=Math.floor(r*31)%16,top=Math.min(H-.5,FH0+FF*(r>.9?3:2)+.2),uv=[kk/16,.5,(kk+1)/16,1];if(top>FH0+3){const p0q=[sx[0],FH0+1.5,sx[2]],p1q=[sx[0]+e.nx*1.2,FH0+1.5,sx[2]+e.nz*1.2],p2q=[p1q[0],top,p1q[2]],p3q=[sx[0],top,sx[2]];quad('sign',p0q,p1q,p2q,p3q,uv,WHITE);quad('sign',p1q,p0q,p3q,p2q,uv,WHITE)}}}}
  });
  // ---------- roof: parapet with coping, roof slab, sheds, tanks, machine rooms ----------
  const pc=ty==='office'?C(0xb8bcbf):wc.clone().multiplyScalar(.93),ph=ty==='office'?1.3:1.05;

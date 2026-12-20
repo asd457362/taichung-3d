@@ -2,7 +2,9 @@
 {const ld=(n,srgb,ext='jpg')=>new Promise(res=>TLD.load('tex/'+n+'.'+ext,t=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=ANISO;if(srgb)t.colorSpace=THREE.SRGBColorSpace;res(t)},undefined,()=>res(null)));
  const hi=QN!=='low',names={ztile:'zone_tile',zmos:'zone_mosaic',zpaint:'zone_paint',zmetal:'zone_metal'},ZX={};
  await Promise.all([...Object.entries(names).map(async([k,n])=>{ZX[k]=await Promise.all([ld(n+'_c',1),hi?ld(n+'_n'):null,hi?ld(n+'_r'):null])}),ld('zone_win',1,'png').then(t=>ZX.win=t),ld('zone_win_e',1).then(t=>ZX.wine=t),ld('zone_cage',1,'png').then(t=>ZX.cage=t)]);
- const ZMAT={};for(const k in names){const[c,n,r]=ZX[k];ZMAT[k]=hi&&n?new THREE.MeshStandardMaterial({map:c,normalMap:n,roughnessMap:r,roughness:1,metalness:k==='zmetal'?.35:0,vertexColors:true}):new THREE.MeshLambertMaterial({map:c,vertexColors:true});if(ZMAT[k].normalScale)ZMAT[k].normalScale.set(.8,.8)}
+ const ZMAT={};for(const k in names){const[c,n,r]=ZX[k];ZMAT[k]=hi&&n?new THREE.MeshStandardMaterial({map:c,normalMap:n,roughnessMap:r,roughness:1,metalness:k==='zmetal'?.35:0,vertexColors:true}):new THREE.MeshLambertMaterial({map:c,vertexColors:true});if(ZMAT[k].normalScale)ZMAT[k].normalScale.set(.8,.8);
+  // benchmark grade: Taichung facades read warm (beige / salmon tile, yellowed render), not neutral grey
+  if(hi&&k!=='zmetal')ZMAT[k].color.setRGB(...(k==='zpaint'?[1,.94,.85]:[1,.91,.79]))}
  // windows: alpha-cut atlas in front of the wall; at dusk/night a separate emissive atlas lights about half the rooms
  if(ZX.win){ZX.win.wrapT=THREE.ClampToEdgeWrapping;ZX.win.generateMipmaps=true}
  ZMAT.zwin=hi?new THREE.MeshStandardMaterial({map:ZX.win,alphaTest:.5,roughness:.22,metalness:.25,vertexColors:true,emissive:0}):new THREE.MeshLambertMaterial({map:ZX.win,alphaTest:.5,vertexColors:true});
@@ -14,7 +16,7 @@
  {const DD=QN==='high'?420:QN==='mid'?260:150,prev=S.onBeforeRender;let tod=null;S.onBeforeRender=function(r,s,cam,...a){if(prev)prev.call(this,r,s,cam,...a);
   try{if(tod!==TOD&&ZX.wine){tod=TOD;ZMAT.zwin.emissive.setScalar(TODS[TOD].win>0?Math.min(1,TODS[TOD].win*1.6):0)}}catch(e){}// TOD lives in core/game_layer.js, not yet initialised during load-time renders
   for(const t of ZDM)t.m.visible=Math.hypot(t.c.x-cam.position.x,t.c.z-cam.position.z)-t.r<DD}}
- window.__zst=st;
+ window.__zst=st;window.__zmat=ZMAT;
  if(hi){// 鐵窗: open-backed cage, unit size, local +z = out of the wall
   const cg=new THREE.BufferGeometry(),P=[],N=[],U=[],I=[];const face=(a,b,c,d,n)=>{const o=P.length/3;[a,b,c,d].forEach(v=>P.push(...v));for(let k=0;k<4;k++)N.push(...n);U.push(0,0,1,0,1,1,0,1);I.push(o,o+1,o+2,o,o+2,o+3)};
   face([-.5,-.5,1],[.5,-.5,1],[.5,.5,1],[-.5,.5,1],[0,0,1]);face([-.5,.5,0],[-.5,.5,1],[.5,.5,1],[.5,.5,0],[0,1,0]);face([-.5,-.5,0],[.5,-.5,0],[.5,-.5,1],[-.5,-.5,1],[0,-1,0]);
@@ -24,5 +26,9 @@
   inst(cg,cm,ZCAGE,(it,i,m)=>{Q.setFromAxisAngle(UP,it[3]);M4.compose(V.set(it[0],it[2],it[1]),Q,SC.set(it[4],it[5],it[6]));m.setMatrixAt(i,M4);m.setColorAt(i,cc.set(it[7]))},false,{r1:QN==='high'?260:170});
   // 雨遮 / window hood: thin concrete slab over the window
   const hg=new THREE.BoxGeometry(1,1,1);hg.translate(0,0,.5);const hm=new THREE.MeshLambertMaterial({color:0xffffff});
-  inst(hg,hm,ZHOOD,(it,i,m)=>{Q.setFromAxisAngle(UP,it[3]);M4.compose(V.set(it[0],it[2],it[1]),Q,SC.set(it[4],.09,.38));m.setMatrixAt(i,M4);m.setColorAt(i,cc.set(it[5]).multiplyScalar(.92))},false,{r1:QN==='high'?300:200})}
- window.__zgen={cage:ZCAGE.length,hood:ZHOOD.length}}
+  inst(hg,hm,ZHOOD,(it,i,m)=>{Q.setFromAxisAngle(UP,it[3]);M4.compose(V.set(it[0],it[2],it[1]),Q,SC.set(it[4],.09,.38));m.setMatrixAt(i,M4);m.setColorAt(i,cc.set(it[5]).multiplyScalar(.92))},false,{r1:QN==='high'?300:200});
+  // window surrounds (jambs, head, sill): unit box, base at y=0, back face on the wall
+  // unit frame for a 1 x 1 opening: jambs, head, deep sill; scaled per window (sizes stay ~0.1-0.2 m for real openings)
+  const fb=(x0,x1,y0,y1,z1)=>{const g=new THREE.BoxGeometry(x1-x0,y1-y0,z1);g.translate((x0+x1)/2,(y0+y1)/2,z1/2);return g},fg=mergeGeometries([fb(-.57,-.5,0,1,.13),fb(.5,.57,0,1,.13),fb(-.57,.57,1,1.08,.13),fb(-.62,.62,-.07,0,.2)]);const fm=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.85});
+  inst(fg,fm,ZFR,(it,i,m)=>{Q.setFromAxisAngle(UP,it[3]);M4.compose(V.set(it[0],it[2],it[1]),Q,SC.set(it[4],it[5],1));m.setMatrixAt(i,M4);m.setColorAt(i,cc.set(it[6]))},false,{r1:QN==='high'?220:150})}
+ window.__zgen={cage:ZCAGE.length,hood:ZHOOD.length,fr:ZFR.length,park:ZPARK.length}}
