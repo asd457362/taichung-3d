@@ -92,7 +92,7 @@ box(42,153,FASC-.6,FASC,70.6,71.2,WH,'plain');
  // facades are modelled in Blender (scripts/ns_facade.py → public/models/ns_facades.glb): concrete pilasters, slotted aluminium bands,
  // recessed curtain wall, louvres, shutters, entrance doors. Placed in station coordinates (this block runs inside the station XF).
  {const ox=SDX,oz=SDZ;new GLTFLoader().load('models/ns_facades.glb',gl=>{const put=(name,x,z,ry)=>{const o=gl.scene.getObjectByName(name);if(!o)return;const c=o.clone();c.position.set(x+ox,0,z+oz);c.rotation.set(0,ry,0);
-   const cut=name==='ns_front'?[new THREE.Plane(new THREE.Vector3(-1,0,0),SKYB[0]+ox),new THREE.Plane(new THREE.Vector3(1,0,0),-SKYB[1]-ox),new THREE.Plane(new THREE.Vector3(0,1,0),-12.6),new THREE.Plane(new THREE.Vector3(0,0,-1),69+oz),new THREE.Plane(new THREE.Vector3(0,0,1),-(73+oz))]:null;if(cut)R.localClippingEnabled=true;
+   const cut=name==='ns_front'?[new THREE.Plane(new THREE.Vector3(-1,0,0),44+ox),new THREE.Plane(new THREE.Vector3(1,0,0),-151-ox),new THREE.Plane(new THREE.Vector3(0,1,0),-12.6),new THREE.Plane(new THREE.Vector3(0,0,-1),69+oz),new THREE.Plane(new THREE.Vector3(0,0,1),-(73+oz))]:null;if(cut)R.localClippingEnabled=true;
    c.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true;if(cut){m.material=m.material.clone();Object.assign(m.material,{clippingPlanes:cut,clipIntersection:true,clipShadows:true})}const mm=m.material;if(mm.transparent){mm.depthWrite=false;mm.side=THREE.DoubleSide}if(mm.map)mm.map.anisotropy=ANISO}});THREE.Object3D.prototype.add.call(S,c)};
    put('ns_front',153,70.9,Math.PI);put('ns_back',42,158.7,0);put('ns_end_w',41.4,71.5,-Math.PI/2);put('ns_end_e',153.6,158,Math.PI/2)})}
  textPlane('臺中車站  Taichung Station',13,1.25,'#eef0ef','#1f3f8f',97.5,14.95,70.22,Math.PI);
@@ -109,14 +109,16 @@ for(const[a,b]of[[42,90],[105,153]]){box(a,b,0,12.5,158,158.3,CON,'plain');col(a
 box(42,153,L2+1.4,12.5,99.6,100,C(0xe7e2d8),'plain');
 // ---------- floors: 1F bus station + entrance lobby, 2F train hall over the whole footprint, 3F platforms on the deck ----------
 // 2F slab z 71→158 (covers the 1F bus bays C/D), open wells over the 1F→2F escalators
-const H2=[[46,62,95,98.6],[133,149,95,98.6],[42,50.5,77,93.5]];// last: west entrance flights
+const H2=[[46,62,95,98.6],[133,149,95,98.6],[42,50.5,77,93.5],[83.3,90.7,73.3,76.6]];// last but one: west entrance flights; last: bus island C stair// last: west entrance flights
 {const xs=[...new Set([42,153,...H2.flatMap(h=>[h[0],h[1]])])].sort((a,b)=>a-b),zs=[...new Set([71,158,...H2.flatMap(h=>[h[2],h[3]])])].sort((a,b)=>a-b);
  for(let i=1;i<xs.length;i++)for(let j=1;j<zs.length;j++){const x0=xs[i-1],x1=xs[i],z0=zs[j-1],z1=zs[j];if(H2.some(h=>x0>=h[0]&&x1<=h[1]&&z0>=h[2]&&z1<=h[3]))continue;
   flat(x0,x1,z0,z1,L2+.09,'floor');flat(x0,x1,z0,z1,FASC-.02,'lit',C(0xe4e2dc))}
  box(42,153,FASC,L2,70.9,71.4,WH,'plain');
  // inside face of the 2F front: white lining behind the photo fascia (so the elevation isn't seen mirrored from the hall), open at the skybridge and the two plaza-stair entries
- for(const[a,b,y0]of[[42,44,L2],[61,SKYB[0],L2],[SKYB[1],134,L2],[151,153,L2],[44,61,11.8],[SKYB[0],SKYB[1],12.6],[134,151,11.8]])box(a,b,y0,15.8,71.15,71.3,C(0xeeece7),{s:'wall',t:'plain'});
- for(const[a,b]of[[42,44],[61,SKYB[0]],[SKYB[1],134],[151,153]])col(a,b,71,71.4,L2,15.8);
+ // 2F front is open to the station-front deck (natural ventilation, no curtain wall at walking level): structural columns on a 12 m grid only
+ for(const[a,b,y0]of[[42,44,L2],[151,153,L2],[44,151,12.6]])box(a,b,y0,15.8,71.15,71.3,C(0xeeece7),{s:'wall',t:'plain'});
+ for(const[a,b]of[[42,44],[151,153]])col(a,b,71,71.4,L2,15.8);
+ for(const x of[56,68,80,92,116,128,140]){box(x-.45,x+.45,L2,12.6,70.6,71.5,C(0xd8d5cd),'plain');col(x-.5,x+.5,70.5,71.6,L2,12.6)}
  // glass balustrades round the wells (open on the arrival side)
  for(const[x0,x1,z0,z1,open]of[[...H2[0],'px'],[...H2[1],'nx']]){const G2=(a,b,c,d)=>{box(a,b,L2,L2+1.1,c,d,WHITE,{s:'glass',k:'py'});box(a,b,L2+1.1,L2+1.18,c,d,C(0xb0b6bb),'plain');col(a,b,c,d,L2,L2+1.2)};
   G2(x0,x1,z0-.1,z0);G2(x0,x1,z1,z1+.1);if(open!=='nx')G2(x0-.1,x0,z0,z1);if(open!=='px')G2(x1,x1+.1,z0,z1)}}
