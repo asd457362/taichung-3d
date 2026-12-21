@@ -80,23 +80,52 @@ let STEM7=null;{const D=[81.3,-23.2],U=[0.958,0.286],V=[-U[1],U[0]],LT=31.5,LO=2
  const gran=new THREE.MeshStandardMaterial({map:tx('tc_pave_c',1/2.4),normalMap:tx('tc_pave_n',1/2.4),color:0xaeaeaa,roughness:.6}),und=new THREE.MeshStandardMaterial({color:0x9a9b98,roughness:.9}),
   conc=new THREE.MeshStandardMaterial({color:0xb9b7b0,roughness:.9}),rail=new THREE.MeshStandardMaterial({color:0xb9bec2,metalness:.6,roughness:.35}),gl=new THREE.MeshStandardMaterial({color:0x9bb3bd,roughness:.05,transparent:true,opacity:.35,side:THREE.DoubleSide,depthWrite:false});
  const B=(x0,x1,y0,y1,z0,z1,m,sh=true)=>{const o=new THREE.Mesh(new THREE.BoxGeometry(x1-x0,y1-y0,z1-z0),m);o.position.set((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);o.castShadow=sh;o.receiveShadow=true;S.add(o);return o};
- const poly=pts=>{const ge=new THREE.ExtrudeGeometry(new THREE.Shape(pts.map(p=>new THREE.Vector2(p[0],p[1]))),{depth:DK,bevelEnabled:false});ge.rotateX(Math.PI/2);ge.translate(0,TOP,0);const m=new THREE.Mesh(ge,[gran,und]);m.castShadow=m.receiveShadow=true;S.add(m)};
+ const poly=(pts,hs=[])=>{const sh=new THREE.Shape(pts.map(p=>new THREE.Vector2(p[0],p[1])));hs.forEach(h=>sh.holes.push(new THREE.Path(h.map(p=>new THREE.Vector2(p[0],p[1])))));const ge=new THREE.ExtrudeGeometry(sh,{depth:DK,bevelEnabled:false});ge.rotateX(Math.PI/2);ge.translate(0,TOP,0);const m=new THREE.Mesh(ge,[gran,und]);m.castShadow=m.receiveShadow=true;S.add(m)};
  const zW=ZF-(111.5-X0)*.286/.958;// D-C edge at the station's west end
- poly([[111.5,-14.2],[X1,ZF],[X1,ZS],[119.8,ZS],[119.17,-39.97]]);poly([[X0,zW],[111.5,-14.2],[X0,ZF]]);
- walkFloor(FA,112,X1,ZS,ZF,TOP);walkFloor(FA,X0,111.6,zW,ZF,TOP);
  // drainage channels (as in the photos): steel grates in long lines across the granite
  for(const z of[-24,-34])B(120,X1-1,TOP,TOP+.01,z-.12,z+.12,rail,false);
  // railings: glass + steel handrail on the south and east edges (gap where the skybridge lands) and on the west edge of the wedge
  const R=(x0,x1,z0,z1)=>{B(x0,x1,TOP,TOP+1.05,z0,z1,gl,false);B(x0-.02,x1+.02,TOP+1.05,TOP+1.12,z0-.02,z1+.02,rail);col(x0,x1,z0,z1,TOP,TOP+1.2)};
  R(119.8,SKYB[0]+SDX,ZS,ZS+.06);R(SKYB[1]+SDX,X1,ZS,ZS+.06);R(X1-.06,X1,ZS,ZF);R(X0-.06,X0,zW,ZF);
  // under the deck: columns on the bus islands and the south edge, lights
- const cols=[];for(let x=124;x<=178;x+=12){cols.push([x,-33+(x-118.5)*.0857],[x,-23.85+(x-120.6)*.0988])}for(let x=124;x<150;x+=12)cols.push([x,-41.2]);for(const x of[190,202])cols.push([x,-40.8],[x,-16]);
+ const cols=[];for(let x=124;x<=178;x+=12){if(x>134&&x<160)continue;cols.push([x,-33+(x-118.5)*.0857],[x,-23.85+(x-120.6)*.0988])}// (x 136-157: the island stairs and lifts)for(let x=124;x<150;x+=12)cols.push([x,-41.2]);for(const x of[190,202])cols.push([x,-40.8],[x,-16]);
  cols.forEach(([x,z])=>{B(x-.45,x+.45,0,TOP-DK,z-.45,z+.45,conc);col(x-.5,x+.5,z-.5,z+.5,0,TOP-DK)});
  {const L=[];for(let x=118;x<X1;x+=8)for(let z=ZS+4;z<ZF;z+=6)L.push([x,z]);const im=new THREE.InstancedMesh(new THREE.PlaneGeometry(2.4,.3),new THREE.MeshBasicMaterial({color:0xfff6dc}),L.length),m4=new THREE.Matrix4(),q=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),Math.PI/2);
   L.forEach(([x,z],i)=>{m4.compose(new THREE.Vector3(x,TOP-DK-.01,z),q,new THREE.Vector3(1,1,1));im.setMatrixAt(i,m4)});S.add(im)}
  // the station's front tree columns: rust/brown granite cladding rises from the deck (3 m square)
  const rust=new THREE.MeshStandardMaterial({color:0x8c5f4e,roughness:.55});for(const x of[42,97.5,153].map(v=>v+SDX)){B(x-1.5,x+1.5,TOP,TOP+6,-16.5,-13.5,rust);col(x-1.6,x+1.6,-16.6,-13.4,TOP,TOP+6)}
- // glass lift + stair towers from bays A and B up through the deck (exit 6)
- const fr=new THREE.MeshStandardMaterial({color:0x5c646b,metalness:.6,roughness:.4});for(const z of[-31.0,-22.1]){const x0=140,x1=144,z0=z-1.2,z1=z+1.2;
-  B(x0,x1,.2,TOP+2.8,z0,z1,gl,false);for(const[a,b]of[[x0,x0+.12],[x1-.12,x1]])for(const[c,d]of[[z0,z0+.12],[z1-.12,z1]])B(a,b,.2,TOP+2.8,c,d,fr);B(x0-.1,x1+.1,TOP+2.8,TOP+3.05,z0-.1,z1+.1,fr);col(x0,x1,z0,z1,0,TOP+3)}}
-
+ // exit 6: each bus island A/B/C has one straight stair (two flights, 1.5 m landing, 2.0 m clear, grey treads with red nosing lines, steel handrails)
+ // and one lift in a solid pebble-dash shaft, both at the island's east end; on the deck the opening is ringed by glass balustrades with a navy
+ // A/B/C letter pylon in a grey stone frame and a bus-arrival screen (ChatGPT research: 2022 city photos, PIXNET 2020). C rises into the 2F hall.
+ const BUSST=[['A',[136,-31.5],[.9963,.0853]],['B',[136,-22.33],[.9952,.0983]],['C',[136,-10.23],[.9986,.0527]]],RZ=.16,TRD=.3,HO=7,HW=1.35,stone=new THREE.MeshStandardMaterial({color:0x8d8c86,roughness:.95}),
+  tread=new THREE.MeshStandardMaterial({color:0x9c9d9a,roughness:.8}),red=new THREE.MeshStandardMaterial({color:0xb0302a,roughness:.6}),steelM=new THREE.MeshStandardMaterial({color:0xc3c7ca,metalness:.7,roughness:.3}),
+  doorM=new THREE.MeshStandardMaterial({color:0xb8bcc0,metalness:.8,roughness:.25}),holesW=[],holesV=[];
+ for(const[L,P0,a]of BUSST){const v=[-a[1],a[0]],f={cx:P0[0],cz:P0[1],ax:a[0],az:a[1]},Wp=(t,o)=>[P0[0]+a[0]*t+v[0]*o,P0[1]+a[1]*t+v[1]*o],yb=.2;
+  const g=new THREE.Group();g.position.set(P0[0],0,P0[1]);g.rotation.y=Math.atan2(-a[1],a[0]);S.add(g);
+  const A=(geo,m,x,y,z,sh=true)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=sh;o.receiveShadow=true;g.add(o);return o};
+  const n=Math.round((TOP-yb)/RZ),r=(TOP-yb)/n,n1=Math.ceil(n/2),T1=n1*TRD,T2=T1+1.5,T3=T2+(n-n1)*TRD,yAt=t=>t<=T1?TOP-r*Math.ceil(t/TRD-1e-6):t<=T2?TOP-n1*r:TOP-n1*r-r*Math.ceil((t-T2)/TRD-1e-6);
+  const sg=[],ng=[];for(let i=0;i<n;i++){const t0=i<n1?i*TRD:T2+(i-n1)*TRD,y=TOP-(i+1)*r;const b=new THREE.BoxGeometry(TRD,y-yb+.001,2.0);b.translate(t0+TRD/2,(y+yb)/2,0);sg.push(b);const nb=new THREE.BoxGeometry(.05,.012,2.0);nb.translate(t0+.03,y+.006,0);ng.push(nb)}
+  {const lb=new THREE.BoxGeometry(1.5,TOP-n1*r-yb,2.0);lb.translate(T1+.75,(TOP-n1*r+yb)/2,0);sg.push(lb)}
+  A(mergeG(sg,['position','normal','uv']),tread,0,0,0);A(mergeG(ng,['position','normal','uv']),red,0,0,0,false);
+  walkStair(f,-.25,T1,-1,1,TOP+.01,TOP-n1*r);walkFloor(f,T1,T2,-1,1,TOP-n1*r);walkStair(f,T2,T3,-1,1,TOP-n1*r,yb);
+  // concrete stringers with steel handrails
+  for(const o of[-1.1,1.1]){for(const[t0,t1]of[[0,T1],[T1,T2],[T2,T3]]){const y0=yAt(t0+.01),y1=yAt(t1-.01),len=Math.hypot(t1-t0,y0-y1),sl=A(new THREE.BoxGeometry(len,.5,.2),stone,(t0+t1)/2,(y0+y1)/2-.05,o);sl.rotation.z=Math.atan2(y1-y0,t1-t0);
+    const hr=A(new THREE.CylinderGeometry(.03,.03,len,8),steelM,(t0+t1)/2,(y0+y1)/2+.9,o*.95);hr.rotation.z=Math.atan2(y1-y0,t1-t0)+Math.PI/2}
+   A(new THREE.BoxGeometry(T3,.1,.2),stone,T3/2,yb+.05,o);ocol(f,0,T3,o-.1,o+.1,yb,TOP+1.2)}
+  ocol(f,T1+.1,T3,-1,1,yb,yb+.2);// nobody walks underneath the lower flight
+  // lift: pebble-dash shaft beyond the stair foot, stainless doors facing the stair at both levels
+  const lt0=T3+.6,lt1=lt0+2.7;A(new THREE.BoxGeometry(2.7,TOP+3-yb,2.5),stone,(lt0+lt1)/2,(TOP+3+yb)/2,0);ocol(f,lt0,lt1,-1.25,1.25,0,TOP+3.2);
+  for(const y of[yb,TOP])A(new THREE.BoxGeometry(.04,2.1,1.05),doorM,lt0-.02,y+1.05,0,false);
+  // deck opening: glass balustrades + rail on the long sides and the far end, open toward the plaza
+  const GLm=new THREE.MeshStandardMaterial({color:0x9bb3bd,roughness:.05,transparent:true,opacity:.35,side:THREE.DoubleSide,depthWrite:false});
+  for(const o of[-HW,HW]){A(new THREE.BoxGeometry(HO,1.05,.03),GLm,HO/2,TOP+.55,o,false);A(new THREE.BoxGeometry(HO,.06,.08),steelM,HO/2,TOP+1.08,o);ocol(f,0,HO,o-.05,o+.05,TOP,TOP+1.2)}
+  A(new THREE.BoxGeometry(.03,1.05,2*HW),GLm,HO,TOP+.55,0,false);A(new THREE.BoxGeometry(.08,.06,2*HW),steelM,HO,TOP+1.08,0);ocol(f,HO-.05,HO+.05,-HW,HW,TOP,TOP+1.2);
+  // letter pylon at the closed end of the opening, facing people coming from the plaza
+  {const c=ctex(128,176,k=>{k.fillStyle='#16315f';k.fillRect(0,0,128,176);k.fillStyle='#fff';k.font='bold 120px sans-serif';k.textAlign='center';k.fillText(L,64,128);k.font='bold 16px sans-serif';k.fillText(L+' 月台 Platform',64,166)});
+   const px=HO+.5;A(new THREE.BoxGeometry(.5,3.6,2.2),stone,px,TOP+1.8,0);const fc=A(new THREE.PlaneGeometry(1.7,2.3),new THREE.MeshBasicMaterial({map:c}),px-.26,TOP+1.5,0,false);fc.rotation.y=-Math.PI/2;
+   const sc=A(new THREE.PlaneGeometry(1.7,.7),new THREE.MeshBasicMaterial({color:0x101418}),px-.26,TOP+3.15,0,false);sc.rotation.y=-Math.PI/2;ocol(f,px-.25,px+.25,-1.1,1.1,TOP,TOP+3.6)}
+  if(L!=='C')walkFloor(f,-1.2,HO+1.2,-2.6,2.6,TOP,[[0,HO,-HW-.05,HW+.05]]);// exact opening (the deck floor's own hole is its bounding box)
+  const hr=[Wp(-.1,-HW-.05),Wp(HO,-HW-.05),Wp(HO,HW+.05),Wp(-.1,HW+.05)];if(L!=='C')holesV.push(hr);
+  const xs=hr.map(p=>p[0]),zs=hr.map(p=>p[1]);holesW.push([Math.min(...xs),Math.max(...xs),Math.min(...zs),Math.max(...zs)])} poly([[111.5,-14.2],[X1,ZF],[X1,ZS],[119.8,ZS],[119.17,-39.97]],holesV);poly([[X0,zW],[111.5,-14.2],[X0,ZF]]);
+ walkFloor(FA,112,X1,ZS,ZF+.6,TOP,holesW.slice(0,2));walkFloor(FA,X0,111.6,zW,ZF+.6,TOP);// +0.6: overlap the 2F hall floor
+}

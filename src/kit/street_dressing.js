@@ -52,7 +52,8 @@ const ZB={bollard:[],bench:[],planter:[],pit:[],dock:[],bike:[],island:[],bus:[]
    const[cx,cz]=cen(P),ry=Math.atan2(ex,ez),wd=Math.min(...P.map(q=>Math.abs((q[0]-cx)*-ez+(q[1]-cz)*ex)))*2||3;
    // yellow safety lines along both long edges
    const nx=-ez,nz=ex,yl=C(0xf2c230);for(const sd of[-1,1]){const o=sd*(wd/2-.3),h=L/2-1.2,P0=[cx+nx*(o-.08)-ex*h,.205,cz+nz*(o-.08)-ez*h],P1=[cx+nx*(o-.08)+ex*h,.205,cz+nz*(o-.08)+ez*h],P2=[cx+nx*(o+.08)+ex*h,.205,cz+nz*(o+.08)+ez*h],P3=[cx+nx*(o+.08)-ex*h,.205,cz+nz*(o+.08)-ez*h];quad('plain',P0,P1,P2,P3,[0,0,1,1],yl)}
-   const g=new THREE.Group(),cl=L-4;mesh(new THREE.BoxGeometry(Math.max(2.4,wd+.8),.14,cl),roofM,0,3.1,0,g);for(let t=-cl/2+2;t<=cl/2-2;t+=7){mesh(new THREE.BoxGeometry(.16,3.1,.16),steel,0,1.55,t,g);if(t+3.5<cl/2){mesh(new THREE.BoxGeometry(.44,.07,1.8),wood,0,.46,t+3.5,g);mesh(new THREE.BoxGeometry(.06,.4,1.8),wood,-.2,.7,t+3.5,g);mesh(new THREE.BoxGeometry(.4,.44,.06),steel,0,.22,t+2.75,g);mesh(new THREE.BoxGeometry(.4,.44,.06),steel,0,.22,t+4.25,g)}}
+   const g=new THREE.Group(),cl=L-4,under=cx>110&&cx<210&&cz>-43&&cz<10;// islands under the 2F deck / station have no canopy of their own
+   if(!under)mesh(new THREE.BoxGeometry(Math.max(2.4,wd+.8),.14,cl),roofM,0,3.1,0,g);for(let t=-cl/2+2;t<=cl/2-2;t+=7){if(!under)mesh(new THREE.BoxGeometry(.16,3.1,.16),steel,0,1.55,t,g);if(t+3.5<cl/2){mesh(new THREE.BoxGeometry(.44,.07,1.8),wood,0,.46,t+3.5,g);mesh(new THREE.BoxGeometry(.06,.4,1.8),wood,-.2,.7,t+3.5,g);mesh(new THREE.BoxGeometry(.4,.44,.06),steel,0,.22,t+2.75,g);mesh(new THREE.BoxGeometry(.4,.44,.06),steel,0,.22,t+4.25,g)}}
    const sg=panel([pf.ref+' 月台',BS.name,(pf.routes||[]).join('・')],1.3,1.3,'#0b5d3b','#ffffff');sg.position.set(0,2.2,-cl/2-.4);g.add(sg);
    g.position.set(cx,.2,cz);g.rotation.y=ry;S.add(g);
    pf.axis={cx,cz,ex,ez,ry,wd,L}});
