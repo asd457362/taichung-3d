@@ -1,5 +1,5 @@
 {
- "date": "2026-12-21T14:07:02.464Z",
+ "date": "2026-12-22T03:41:22.508Z",
  "walk": [
   {
    "name": "新站 1F→2F 西側手扶梯",
@@ -24,36 +24,190 @@
    "owner": "B 分區"
   },
   {
-   "name": "新站 2F→3F 樓梯",
+   "name": "新站 2F→3F 1 月台北側樓梯",
    "ok": true,
    "end": [
-    202.2,
+    173.6,
     15.3,
-    28.5
+    59.3
    ],
-   "moved": 41.7,
+   "moved": 33.6,
    "owner": "B 分區"
   },
   {
-   "name": "新站 2F→3F 手扶梯",
+   "name": "新站 2F→3F 1 月台北側電扶梯",
    "ok": true,
    "end": [
-    202.5,
+    173.6,
     15.3,
-    31.5
+    61.6
    ],
-   "moved": 42,
+   "moved": 33.6,
    "owner": "B 分區"
   },
   {
-   "name": "新站 3F→2F 下樓梯",
+   "name": "新站 2F→3F 1 月台南側樓梯",
    "ok": true,
    "end": [
-    138.5,
+    100.2,
+    15.3,
+    59.3
+   ],
+   "moved": 33.6,
+   "owner": "B 分區"
+  },
+  {
+   "name": "新站 2F→3F 2 月台北側樓梯",
+   "ok": true,
+   "end": [
+    173.6,
+    15.3,
+    46.4
+   ],
+   "moved": 33.6,
+   "owner": "B 分區"
+  },
+  {
+   "name": "新站 2F→3F 2 月台南側電扶梯",
+   "ok": true,
+   "end": [
+    100.2,
+    15.3,
+    44.1
+   ],
+   "moved": 33.6,
+   "owner": "B 分區"
+  },
+  {
+   "name": "新站 2F→3F 3 月台北側電扶梯",
+   "ok": true,
+   "end": [
+    173.6,
+    15.3,
+    27.1
+   ],
+   "moved": 33.6,
+   "owner": "B 分區"
+  },
+  {
+   "name": "新站 2F→3F 3 月台南側樓梯",
+   "ok": true,
+   "end": [
+    100.2,
+    15.3,
+    29.4
+   ],
+   "moved": 33.6,
+   "owner": "B 分區"
+  },
+  {
+   "name": "新站 3F→2F 1 月台下樓梯",
+   "ok": true,
+   "end": [
+    138.8,
     8,
-    28.5
+    59.3
    ],
-   "moved": 42,
+   "moved": 19.7,
+   "owner": "B 分區"
+  },
+  {
+   "name": "新站 3F→2F 2 月台下電扶梯",
+   "ok": true,
+   "end": [
+    131.6,
+    8,
+    43.8
+   ],
+   "moved": 26.9,
+   "owner": "B 分區"
+  },
+  {
+   "name": "新站 主剪票口（售票大廳→付費區）",
+   "ok": true,
+   "end": [
+    144.8,
+    8,
+    55.3
+   ],
+   "moved": 25.2,
+   "owner": "B 分區"
+  },
+  {
+   "name": "新站 主剪票口無障礙通道",
+   "ok": true,
+   "end": [
+    148,
+    8,
+    46.2
+   ],
+   "moved": 22,
+   "owner": "B 分區"
+  },
+  {
+   "name": "新站 南側剪票口（付費區→南側小廳）",
+   "ok": true,
+   "end": [
+    103.2,
+    8,
+    51.4
+   ],
+   "moved": 16.8,
+   "owner": "B 分區"
+  },
+  {
+   "name": "新站 站前平台→售票大廳（穿過 2F 正面）",
+   "ok": true,
+   "end": [
+    168.5,
+    8,
+    50.8
+   ],
+   "moved": 58.8,
+   "owner": "B 分區"
+  },
+  {
+   "name": "新站 2 號出口電扶梯（2F→1F 復興路側）",
+   "ok": true,
+   "end": [
+    129.4,
+    0,
+    69.9
+   ],
+   "moved": 33.6,
+   "owner": "B 分區"
+  },
+  {
+   "name": "新站 2 號出口電扶梯（1F→2F）",
+   "ok": true,
+   "end": [
+    177.2,
+    8,
+    72.1
+   ],
+   "moved": 33.6,
+   "owner": "B 分區"
+  },
+  {
+   "name": "新站 付費區圍欄擋得住（不能從平台翻進去）",
+   "ok": true,
+   "end": [
+    140,
+    8,
+    17
+   ],
+   "moved": 9,
+   "owner": "B 分區"
+  },
+  {
+   "name": "新站 3F 梯口欄杆擋得住",
+   "ok": true,
+   "end": [
+    145.6,
+    15.3,
+    60.2
+   ],
+   "moved": 6.1,
    "owner": "B 分區"
   },
   {
@@ -83,8 +237,8 @@
    "ok": true,
    "end": [
     160.9,
-    8.1,
-    -38.8
+    8.2,
+    -46.8
    ],
    "moved": 58.8,
    "owner": "B 分區"
@@ -135,213 +289,219 @@
   }
  ],
  "fails": [
-  "[high] JS heap 452.2MB 超過預算 420MB",
-  "[mid] JS heap 518MB 超過預算 420MB"
+  "[high] JS heap 457MB 超過預算 420MB",
+  "[mid] JS heap 501.4MB 超過預算 420MB"
  ],
  "warns": [],
  "errors": {
-  "loadMs": 3932,
+  "loadMs": 5490,
   "errors": []
  },
  "perf": {
   "high": {
-   "loadMs": 3823,
+   "loadMs": 5251,
    "errors": [],
    "rows": [
     {
      "name": "新站正面（站前路口）",
-     "calls": 1026,
-     "tris": 6834060,
-     "geos": 752,
-     "texs": 345,
-     "heapMB": 441.7,
-     "fps": 0.9
+     "calls": 1002,
+     "tris": 6804918,
+     "geos": 726,
+     "texs": 313,
+     "heapMB": 440.1,
+     "fps": 0.7
     },
     {
      "name": "新站 2F 大廳",
-     "calls": 901,
-     "tris": 6893604,
-     "geos": 812,
-     "texs": 358,
-     "heapMB": 452.2,
+     "calls": 846,
+     "tris": 5648358,
+     "geos": 808,
+     "texs": 314,
+     "heapMB": 449.6,
      "fps": 0.7
     },
     {
      "name": "站前廣場鳥瞰",
-     "calls": 939,
-     "tris": 6394733,
-     "geos": 815,
-     "texs": 358,
-     "heapMB": 436.2,
-     "fps": 0.8
+     "calls": 903,
+     "tris": 6370853,
+     "geos": 809,
+     "texs": 314,
+     "heapMB": 457,
+     "fps": 0.7
     },
     {
      "name": "iFG 遠雄台中店街景",
-     "calls": 542,
-     "tris": 5752906,
-     "geos": 850,
-     "texs": 374,
-     "heapMB": 448,
+     "calls": 540,
+     "tris": 5741721,
+     "geos": 882,
+     "texs": 340,
+     "heapMB": 439.2,
      "fps": 0.8
     },
     {
      "name": "湧泉公園星泉湖",
-     "calls": 957,
-     "tris": 6619592,
-     "geos": 947,
-     "texs": 424,
-     "heapMB": 440.2,
-     "fps": 1.1
+     "calls": 956,
+     "tris": 6604790,
+     "geos": 981,
+     "texs": 391,
+     "heapMB": 455.1,
+     "fps": 0.8
     }
    ],
-   "maxCalls": 1026,
-   "maxTris": 6893604,
-   "heapMB": 452.2
+   "maxCalls": 1002,
+   "maxTris": 6804918,
+   "heapMB": 457
   },
   "mid": {
-   "loadMs": 5069,
+   "loadMs": 7201,
    "errors": [],
    "rows": [
     {
      "name": "新站正面（站前路口）",
-     "calls": 525,
-     "tris": 2099921,
-     "geos": 566,
-     "texs": 237,
-     "heapMB": 500.1,
-     "fps": 2.7
+     "calls": 710,
+     "tris": 3657720,
+     "geos": 540,
+     "texs": 205,
+     "heapMB": 501.4,
+     "fps": 2.3
     },
     {
      "name": "新站 2F 大廳",
-     "calls": 429,
-     "tris": 2046120,
-     "geos": 606,
-     "texs": 241,
-     "heapMB": 508.9,
-     "fps": 3
+     "calls": 481,
+     "tris": 1640252,
+     "geos": 612,
+     "texs": 229,
+     "heapMB": 492.9,
+     "fps": 2.2
     },
     {
      "name": "站前廣場鳥瞰",
-     "calls": 514,
-     "tris": 2403778,
-     "geos": 628,
-     "texs": 263,
-     "heapMB": 518,
-     "fps": 2.8
+     "calls": 475,
+     "tris": 2383826,
+     "geos": 612,
+     "texs": 229,
+     "heapMB": 500.3,
+     "fps": 2.1
     },
     {
      "name": "iFG 遠雄台中店街景",
-     "calls": 227,
-     "tris": 1571787,
-     "geos": 653,
-     "texs": 272,
-     "heapMB": 499.2,
-     "fps": 3.3
+     "calls": 225,
+     "tris": 1569884,
+     "geos": 666,
+     "texs": 240,
+     "heapMB": 422,
+     "fps": 2.6
     },
     {
      "name": "湧泉公園星泉湖",
-     "calls": 230,
-     "tris": 1033383,
-     "geos": 741,
-     "texs": 309,
-     "heapMB": 433.7,
-     "fps": 4.6
+     "calls": 248,
+     "tris": 1205696,
+     "geos": 754,
+     "texs": 277,
+     "heapMB": 421.3,
+     "fps": 3.3
     }
    ],
-   "maxCalls": 525,
-   "maxTris": 2403778,
-   "heapMB": 518
+   "maxCalls": 710,
+   "maxTris": 3657720,
+   "heapMB": 501.4
   },
   "low": {
-   "loadMs": 3460,
+   "loadMs": 5351,
    "errors": [],
    "rows": [
     {
      "name": "新站正面（站前路口）",
-     "calls": 441,
-     "tris": 1705268,
-     "geos": 467,
-     "texs": 166,
-     "heapMB": 397.6,
-     "fps": 4.9
+     "calls": 419,
+     "tris": 1701896,
+     "geos": 444,
+     "texs": 136,
+     "heapMB": 387.4,
+     "fps": 3.4
     },
     {
      "name": "新站 2F 大廳",
-     "calls": 320,
-     "tris": 1570481,
-     "geos": 498,
-     "texs": 181,
-     "heapMB": 382.5,
-     "fps": 5.7
+     "calls": 379,
+     "tris": 1322435,
+     "geos": 504,
+     "texs": 162,
+     "heapMB": 400.2,
+     "fps": 4.5
     },
     {
      "name": "站前廣場鳥瞰",
-     "calls": 327,
-     "tris": 1459845,
-     "geos": 517,
-     "texs": 198,
-     "heapMB": 400.8,
-     "fps": 5.7
+     "calls": 347,
+     "tris": 1644163,
+     "geos": 560,
+     "texs": 190,
+     "heapMB": 384.2,
+     "fps": 4.1
     },
     {
      "name": "iFG 遠雄台中店街景",
-     "calls": 158,
-     "tris": 1110245,
-     "geos": 546,
-     "texs": 210,
-     "heapMB": 381.7,
-     "fps": 7.1
+     "calls": 156,
+     "tris": 1108752,
+     "geos": 575,
+     "texs": 195,
+     "heapMB": 375.9,
+     "fps": 6.1
     },
     {
      "name": "湧泉公園星泉湖",
      "calls": 168,
-     "tris": 849485,
-     "geos": 601,
-     "texs": 227,
-     "heapMB": 378.4,
-     "fps": 7.9
+     "tris": 844773,
+     "geos": 621,
+     "texs": 212,
+     "heapMB": 375.9,
+     "fps": 6
     }
    ],
-   "maxCalls": 441,
-   "maxTris": 1705268,
-   "heapMB": 400.8
+   "maxCalls": 419,
+   "maxTris": 1701896,
+   "heapMB": 400.2
   }
  },
  "zfight": [
   {
    "name": "新站正面（站前路口）",
-   "blocks": 28,
-   "score": 0.0078,
+   "blocks": 32,
+   "score": 0.0089,
    "overlay": "/tmp/qa/新站正面_站前路口_zf.jpg"
   },
   {
    "name": "新站 2F 大廳",
-   "blocks": 23,
-   "score": 0.0064,
+   "blocks": 129,
+   "score": 0.0358,
    "overlay": "/tmp/qa/新站_2F_大廳_zf.jpg"
   },
   {
+   "name": "新站 2F 付費區",
+   "blocks": 22,
+   "score": 0.0061,
+   "overlay": "/tmp/qa/新站_2F_付費區_zf.jpg"
+  },
+  {
    "name": "新站 3F 月台",
-   "blocks": 17,
-   "score": 0.0047,
+   "blocks": 60,
+   "score": 0.0167,
    "overlay": "/tmp/qa/新站_3F_月台_zf.jpg"
   },
   {
    "name": "舊站正面",
-   "blocks": 77,
-   "score": 0.0214,
+   "blocks": 0,
+   "score": 0,
    "overlay": "/tmp/qa/舊站正面_zf.jpg"
   },
   {
    "name": "站前廣場鳥瞰",
-   "blocks": 9,
-   "score": 0.0025,
+   "blocks": 11,
+   "score": 0.0031,
    "overlay": "/tmp/qa/站前廣場鳥瞰_zf.jpg"
   },
   {
    "name": "台灣大道看車站",
-   "blocks": 7,
-   "score": 0.0019,
+   "blocks": 8,
+   "score": 0.0022,
    "overlay": "/tmp/qa/台灣大道看車站_zf.jpg"
   },
   {
@@ -352,8 +512,8 @@
   },
   {
    "name": "綠川水岸",
-   "blocks": 29,
-   "score": 0.0081,
+   "blocks": 21,
+   "score": 0.0058,
    "overlay": "/tmp/qa/綠川水岸_zf.jpg"
   },
   {
@@ -376,26 +536,26 @@
   },
   {
    "name": "iFG 遠雄台中店街景",
-   "blocks": 155,
-   "score": 0.0431,
+   "blocks": 272,
+   "score": 0.0756,
    "overlay": "/tmp/qa/iFG_遠雄台中店街景_zf.jpg"
   },
   {
    "name": "轉運中心外觀",
-   "blocks": 0,
-   "score": 0,
+   "blocks": 3,
+   "score": 0.0008,
    "overlay": "/tmp/qa/轉運中心外觀_zf.jpg"
   },
   {
    "name": "轉運中心鳥瞰",
-   "blocks": 0,
-   "score": 0,
+   "blocks": 2,
+   "score": 0.0006,
    "overlay": "/tmp/qa/轉運中心鳥瞰_zf.jpg"
   },
   {
    "name": "轉運中心 2F 平台",
-   "blocks": 152,
-   "score": 0.0422,
+   "blocks": 158,
+   "score": 0.0439,
    "overlay": "/tmp/qa/轉運中心_2F_平台_zf.jpg"
   },
   {
@@ -418,14 +578,14 @@
   },
   {
    "name": "建國市場鳥瞰",
-   "blocks": 4,
-   "score": 0.0011,
+   "blocks": 2,
+   "score": 0.0006,
    "overlay": "/tmp/qa/建國市場鳥瞰_zf.jpg"
   },
   {
    "name": "旱溪夜市",
-   "blocks": 142,
-   "score": 0.0394,
+   "blocks": 141,
+   "score": 0.0392,
    "overlay": "/tmp/qa/旱溪夜市_zf.jpg"
   },
   {
