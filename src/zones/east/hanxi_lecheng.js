@@ -38,8 +38,8 @@ const NMPATHS=[];{const O=[1468,960],U=[86,41],V=[-6,37],LU=Math.hypot(...U),LV=
 // 青斗石 lions, painted door gods, red lanterns; 廟埕 with the bronze incense burner and a stage opposite (refs/lecheng_photos.png + ChatGPT survey). Faces south-west.
 {const fx=fitXF(WORLD.landmarks['樂成宮'],[0,2],40,40,false);if(fx.s>0){fx.s=-fx.s;fx.c=-fx.c}beginXF(fx);// front toward the 廟埕 on the west (the temple faces south-west)
  const hsh=(i,j,s)=>{const v=Math.sin(i*127.1+j*311.7+s*74.7)*43758.5453;return v-Math.floor(v)};
- const L=c=>new THREE.MeshLambertMaterial({color:c}),RED=L(0xa3261f),DRED=L(0x7c1a14),STN=L(0x9a958a),GRAN=L(0x7d7a72),GOLD=new THREE.MeshStandardMaterial({color:0xd9a520,metalness:.6,roughness:.35}),GRN=L(0x2f7a4f),BLU=L(0x1d4f8c),WOOD=L(0x5b3a24);
- const tileT=ctex(128,128,(k)=>{k.fillStyle='#b8552c';k.fillRect(0,0,128,128);for(let x=0;x<128;x+=16){const g=k.createLinearGradient(x,0,x+16,0);g.addColorStop(0,'#8a3a1e');g.addColorStop(.5,'#d97a43');g.addColorStop(1,'#8a3a1e');k.fillStyle=g;k.fillRect(x+3,0,10,128)}k.fillStyle='rgba(0,0,0,.18)';for(let y=0;y<128;y+=32)k.fillRect(0,y,128,3)});tileT.wrapS=tileT.wrapT=THREE.RepeatWrapping;
+ const L=c=>new THREE.MeshLambertMaterial({color:c}),RED=L(0xa3261f),DRED=L(0x7c1a14),STN=L(0x9a958a),BRK=new THREE.MeshLambertMaterial({map:ctex(128,128,(k)=>{k.fillStyle='#8f7f70';k.fillRect(0,0,128,128);for(let y=0,r=0;y<128;y+=8,r++)for(let x=(r%2)*8-16;x<128;x+=16){const v=Math.abs(Math.sin(x*12.9+y*7.1)*43758)%1;k.fillStyle=v<.4?'#9a4a34':v<.75?'#a9563d':'#83402e';k.fillRect(x+.5,y+.5,15,7)}})}),GRAN=L(0x7d7a72),GOLD=new THREE.MeshStandardMaterial({color:0xd9a520,metalness:.6,roughness:.35}),GRN=L(0x2f7a4f),BLU=L(0x1d4f8c),WOOD=L(0x5b3a24);
+ const tileT=ctex(128,128,(k)=>{k.fillStyle='#9a4526';k.fillRect(0,0,128,128);for(let x=0;x<128;x+=16){const g=k.createLinearGradient(x,0,x+16,0);g.addColorStop(0,'#8a3a1e');g.addColorStop(.5,'#bd6238');g.addColorStop(1,'#8a3a1e');k.fillStyle=g;k.fillRect(x+3,0,10,128)}k.fillStyle='rgba(0,0,0,.18)';for(let y=0;y<128;y+=32)k.fillRect(0,y,128,3)});tileT.wrapS=tileT.wrapT=THREE.RepeatWrapping;
  const TM=new THREE.MeshLambertMaterial({map:tileT,side:THREE.DoubleSide});
  const G=new THREE.Group();const add=(geo,mat,x,y,z,ry=0,sh=true)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.rotation.y=ry;m.castShadow=sh;m.receiveShadow=true;G.add(m);return m},bx=(x0,x1,y0,y1,z0,z1,m)=>add(new THREE.BoxGeometry(x1-x0,y1-y0,z1-z0),m,(x0+x1)/2,(y0+y1)/2,(z0+z1)/2);
  // curved roof: ridge along x, concave slopes, eaves and ridge ends lift (swallowtail line)
@@ -72,14 +72,15 @@ const NMPATHS=[];{const O=[1468,960],U=[86,41],V=[-6,37],LU=Math.hypot(...U),LV=
  const dcol=(x,z,h)=>{add(new THREE.CylinderGeometry(.34,.38,h,8),STN,x,h/2,z);const pts=[];for(let i=0;i<=40;i++){const t=i/40,a=t*Math.PI*5;pts.push(new THREE.Vector3(x+Math.cos(a)*.42,.4+t*(h-1),z+Math.sin(a)*.42))}add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),80,.12,6),L(0x6f7a72),0,0,0);bx(x-.5,x+.5,0,.4,z-.5,z+.5,GRAN);bx(x-.45,x+.45,h-.2,h,z-.45,z+.45,GRAN);col(x-.45,x+.45,z-.45,z+.45,0,h)};
  const redcol=(x,z,h)=>{add(new THREE.CylinderGeometry(.26,.3,h,12),RED,x,h/2,z);bx(x-.38,x+.38,0,.35,z-.38,z+.38,GRAN);col(x-.35,x+.35,z-.35,z+.35,0,h)};
  const lion=(x,z,ry)=>{const lm=L(0x5d6a6a);bx(x-.9,x+.9,0,1.1,z-.9,z+.9,GRAN);const b=add(new THREE.SphereGeometry(.7,10,8),lm,x,1.8,z);b.scale.set(.9,1.2,.8);const h=add(new THREE.SphereGeometry(.55,10,8),lm,x+Math.sin(ry)*.2,2.75,z+Math.cos(ry)*.2);add(new THREE.SphereGeometry(.3,8,6),lm,x+Math.sin(ry)*.55,2.6,z+Math.cos(ry)*.55);for(const s of[-1,1])add(new THREE.CylinderGeometry(.16,.2,.9,6),lm,x+s*.35,1.35,z+Math.cos(ry)*.45);col(x-.9,x+.9,z-.9,z+.9,0,3)};
- const lantern=(x,y,z)=>{const m=add(new THREE.SphereGeometry(.32,12,10),new THREE.MeshLambertMaterial({color:0xe02a1f,emissive:0x5a0a06}),x,y,z,0,false);m.scale.set(1,1.25,1);add(new THREE.CylinderGeometry(.14,.14,.1,8),GOLD,x,y+.42,z);add(new THREE.CylinderGeometry(.14,.14,.1,8),GOLD,x,y-.42,z)};
+ const LNM=new THREE.MeshLambertMaterial({map:ctex(64,64,(k)=>{k.fillStyle='#d8261b';k.fillRect(0,0,64,64);k.fillStyle='#f2b23a';k.fillRect(0,0,64,6);k.fillRect(0,58,64,6);k.fillStyle='rgba(120,10,5,.35)';for(let x=0;x<64;x+=8)k.fillRect(x,0,1.5,64)})});TXTM.push(LNM);
+ const lantern=(x,y,z)=>{const m=add(new THREE.SphereGeometry(.42,14,10),LNM,x,y,z,0,false);m.scale.set(1,1.25,1);add(new THREE.CylinderGeometry(.14,.14,.1,8),GOLD,x,y+.42,z);add(new THREE.CylinderGeometry(.14,.14,.1,8),GOLD,x,y-.42,z)};
  const ZF=-18;// front line of the 三川殿 platform
  // platform & 廟埕 (granite slabs), steps
  {const pT=ctex(128,128,(k)=>{k.fillStyle='#a9a398';k.fillRect(0,0,128,128);for(let y=0;y<128;y+=32)for(let x=(y/32%2)*32;x<128;x+=64){k.fillStyle=`rgb(${160+hsh(x,y,9)*25|0},${154+hsh(x,y,9)*25|0},${144+hsh(x,y,9)*25|0})`;k.fillRect(x+1,y+1,62,30)}});pT.wrapS=pT.wrapT=THREE.RepeatWrapping;pT.repeat.set(12,8);
   const pl=new THREE.Mesh(new THREE.PlaneGeometry(48,30),new THREE.MeshLambertMaterial({map:pT}));pl.rotation.x=-Math.PI/2;pl.position.set(0,.13,ZF-15.5);pl.receiveShadow=true;G.add(pl)}
  bx(-19.5,19.5,0,.75,ZF,20,GRAN);for(let i=0;i<3;i++)bx(-9+i*.4,9-i*.4,0,.75-i*.25,ZF-1.2+i*.4,ZF-.8+i*.4,GRAN);
  // 三川殿 (centre 3 bays) + 龍虎門 side halls; front porch with dragon columns and red columns
- {const y0=.75;bx(-8.5,8.5,y0,y0+5.6,ZF+2.6,ZF+9,STN);for(const s of[-1,1])bx(s>0?8.5:-18.5,s>0?18.5:-8.5,y0,y0+4.6,ZF+2.4,ZF+8.6,STN);
+ {const y0=.75;bx(-8.5,8.5,y0,y0+5.6,ZF+2.6,ZF+9,BRK);for(const s of[-1,1])bx(s>0?8.5:-18.5,s>0?18.5:-8.5,y0,y0+4.6,ZF+2.4,ZF+8.6,BRK);
   // stone wall panels, central door with door gods, side doors
   for(const x of[-6.2,6.2])add(new THREE.PlaneGeometry(2.6,3.4),SW,x,y0+2.2,ZF+2.58).rotation.y=Math.PI;
   for(const[x,w]of[[-1.35,2.2],[1.35,2.2]])add(new THREE.PlaneGeometry(w,4.2),DG,x,y0+2.1,ZF+2.57).rotation.y=Math.PI;for(const[x,w]of[[-12,2],[12,2],[-16,1.6],[16,1.6]])add(new THREE.PlaneGeometry(w,3.4),DG,x,y0+1.7,ZF+2.37).rotation.y=Math.PI;
@@ -93,7 +94,7 @@ const NMPATHS=[];{const O=[1468,960],U=[86,41],V=[-6,37],LU=Math.hypot(...U),LV=
   for(let x=-7.5;x<=7.5;x+=1.5)lantern(x,y0+4.9,ZF+.3);for(const x of[-13,-11,11,13])lantern(x,y0+3.9,ZF+.5);
   lion(-5.2,ZF-2.4,0);lion(5.2,ZF-2.4,0)}
  // 拜亭 courtyard & 正殿 (double-eaved hip-gable), side corridors
- {const y0=.75,Z0=ZF+12,Z1=ZF+27;bx(-10,10,y0,y0+6.4,Z0+1.5,Z1,STN);for(const x of[-9.2,-5.6,-1.9,1.9,5.6,9.2])(Math.abs(x)<3?dcol:redcol)(x,Z0+.6,y0+6.4);
+ {const y0=.75,Z0=ZF+12,Z1=ZF+27;bx(-10,10,y0,y0+6.4,Z0+1.5,Z1,BRK);for(const x of[-9.2,-5.6,-1.9,1.9,5.6,9.2])(Math.abs(x)<3?dcol:redcol)(x,Z0+.6,y0+6.4);
   bx(-10.4,10.4,y0+6.4,y0+6.9,Z0,Z1+.3,DRED);brackets(-10,10,y0+6.9,Z0+.15);
   for(const[x,w]of[[-1.2,2],[1.2,2]])add(new THREE.PlaneGeometry(w,4.4),DG,x,y0+2.2,Z0+1.47).rotation.y=Math.PI;
   // lower skirt eave all round, then the upper hip-gable roof

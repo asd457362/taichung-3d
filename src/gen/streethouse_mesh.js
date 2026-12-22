@@ -10,7 +10,7 @@
  ZMAT.zwin=hi?new THREE.MeshStandardMaterial({map:ZX.win,alphaTest:.5,roughness:.22,metalness:.25,vertexColors:true,emissive:0}):new THREE.MeshLambertMaterial({map:ZX.win,alphaTest:.5,vertexColors:true});
  if(ZX.wine){ZX.wine.wrapT=THREE.ClampToEdgeWrapping;ZMAT.zwin.emissiveMap=ZX.wine;ZMAT.zwin.emissive=new THREE.Color(0)}
  const ZDM=[],st={};
- for(const key in ZG){const g=ZG[key],geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(g.p,3));geo.setAttribute('normal',new THREE.Float32BufferAttribute(g.n,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(g.u,2));geo.setAttribute('color',new THREE.Float32BufferAttribute(g.c,3));geo.setIndex(g.i);geo.computeBoundingSphere();
+ for(const key in ZG){const g=ZG[key],geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(g.p,3));geo.setAttribute('normal',pack8(g.n,Int8Array,127));geo.setAttribute('uv',new THREE.Float32BufferAttribute(g.u,2));geo.setAttribute('color',pack8(g.c,Uint8Array,255));geo.setIndex(g.i);geo.computeBoundingSphere();
   const m=new THREE.Mesh(geo,ZMAT[g.nm]);m.castShadow=g.nm!=='zwin';m.receiveShadow=true;S.add(m);const det=key.includes('#');m.userData.dynamic=det;const rec={m,c:geo.boundingSphere.center.clone(),r:geo.boundingSphere.radius};(det?ZDM:TILES).push(rec);st[key[0]+(det?'#':'')]=(st[key[0]+(det?'#':'')]||0)+g.i.length/3;delete ZG[key]}
  // detail cells: drawn only near the camera (TILES keep the base shell visible out to the view distance)
  {const DD=QN==='high'?420:QN==='mid'?260:150,prev=S.onBeforeRender;let tod=null;S.onBeforeRender=function(r,s,cam,...a){if(prev)prev.call(this,r,s,cam,...a);
