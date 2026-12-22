@@ -112,10 +112,10 @@ let STEM7=null;{const D=[81.3,-23.2],U=[0.958,0.286],V=[-U[1],U[0]],LT=31.5,LO=2
   for(const o of[-1.1,1.1]){for(const[t0,t1]of[[0,T1],[T1,T2],[T2,T3]]){const y0=yAt(t0+.01),y1=yAt(t1-.01),len=Math.hypot(t1-t0,y0-y1),sl=A(new THREE.BoxGeometry(len,.5,.2),stone,(t0+t1)/2,(y0+y1)/2-.05,o);sl.rotation.z=Math.atan2(y1-y0,t1-t0);
     const hr=A(new THREE.CylinderGeometry(.03,.03,len,8),steelM,(t0+t1)/2,(y0+y1)/2+.9,o*.95);hr.rotation.z=Math.atan2(y1-y0,t1-t0)+Math.PI/2}
    A(new THREE.BoxGeometry(T3,.1,.2),stone,T3/2,yb+.05,o);ocol(f,0,T3,o-.1,o+.1,yb,TOP+1.2)}
-  ocol(f,T1+.1,T3,-1,1,yb,yb+.2);// nobody walks underneath the lower flight
+  ocol(f,T1+.1,T3-1.2,-1,1,yb,yb+.2);// nobody walks underneath the lower flight
   // lift: pebble-dash shaft beyond the stair foot, stainless doors facing the stair at both levels
-  const lt0=T3+.6,lt1=lt0+2.7;A(new THREE.BoxGeometry(2.7,TOP+3-yb,2.5),stone,(lt0+lt1)/2,(TOP+3+yb)/2,0);ocol(f,lt0,lt1,-1.25,1.25,0,TOP+3.2);
-  for(const y of[yb,TOP])A(new THREE.BoxGeometry(.04,2.1,1.05),doorM,lt0-.02,y+1.05,0,false);
+  const lt0=T3+.6,lt1=lt0+2.7;{const g3=[];for(const[a,b,c,d,y0,y1]of[[lt0,lt1,-1.25,-1.05,yb,TOP+3],[lt0,lt1,1.05,1.25,yb,TOP+3],[lt1-.2,lt1,-1.05,-LDW,yb,TOP+3],[lt1-.2,lt1,LDW,1.05,yb,TOP+3],[lt1-.2,lt1,-LDW,LDW,yb+LDH,TOP+3],[lt0,lt0+.2,-1.05,-LDW,yb,TOP+3],[lt0,lt0+.2,LDW,1.05,yb,TOP+3],[lt0,lt0+.2,-LDW,LDW,yb,TOP],[lt0,lt0+.2,-LDW,LDW,TOP+LDH,TOP+3],[lt0,lt1,-1.25,1.25,TOP+3,TOP+3.1]]){const b3=new THREE.BoxGeometry(b-a,y1-y0,d-c);b3.translate((a+b)/2,(y0+y1)/2,(c+d)/2);g3.push(b3)}A(mergeG(g3,['position','normal','uv']),stone,0,0,0)}
+  {const c0=Wp((lt0+lt1)/2,0);lift({cx:c0[0],cz:c0[1],ax:a[0],az:a[1]},1.35,1.25,[{y:0,v:yb,side:1},{y:L2,v:.09,side:-1}])}
   // deck opening: glass balustrades + rail on the long sides and the far end, open toward the plaza
   const GLm=new THREE.MeshStandardMaterial({color:0x9bb3bd,roughness:.05,transparent:true,opacity:.35,side:THREE.DoubleSide,depthWrite:false});
   for(const o of[-HW,HW]){A(new THREE.BoxGeometry(HO,1.05,.03),GLm,HO/2,TOP+.55,o,false);A(new THREE.BoxGeometry(HO,.06,.08),steelM,HO/2,TOP+1.08,o);ocol(f,0,HO,o-.05,o+.05,TOP,TOP+1.2)}
@@ -124,8 +124,8 @@ let STEM7=null;{const D=[81.3,-23.2],U=[0.958,0.286],V=[-U[1],U[0]],LT=31.5,LO=2
   {const c=ctex(128,176,k=>{k.fillStyle='#16315f';k.fillRect(0,0,128,176);k.fillStyle='#fff';k.font='bold 120px sans-serif';k.textAlign='center';k.fillText(L,64,128);k.font='bold 16px sans-serif';k.fillText(L+' 月台 Platform',64,166)});
    const px=HO+.5;A(new THREE.BoxGeometry(.5,3.6,2.2),stone,px,TOP+1.8,0);const fc=A(new THREE.PlaneGeometry(1.7,2.3),new THREE.MeshBasicMaterial({map:c}),px-.26,TOP+1.5,0,false);fc.rotation.y=-Math.PI/2;
    const sc=A(new THREE.PlaneGeometry(1.7,.7),new THREE.MeshBasicMaterial({color:0x101418}),px-.26,TOP+3.15,0,false);sc.rotation.y=-Math.PI/2;ocol(f,px-.25,px+.25,-1.1,1.1,TOP,TOP+3.6)}
-  if(L!=='C')walkFloor(f,-1.2,HO+1.2,-2.6,2.6,TOP,[[0,HO,-HW-.05,HW+.05]]);// exact opening (the deck floor's own hole is its bounding box)
+  walkFloor(f,-1.2,HO+1.2,-2.6,2.6,TOP,[[0,HO,-HW-.05,HW+.05]]);if(L==='C')WALK[WALK.length-1].ymax=11.5;// exact opening (the deck floor's own hole is its bounding box)
   const hr=[Wp(-.1,-HW-.05),Wp(HO,-HW-.05),Wp(HO,HW+.05),Wp(-.1,HW+.05)];if(L!=='C')holesV.push(hr);
   const xs=hr.map(p=>p[0]),zs=hr.map(p=>p[1]);holesW.push([Math.min(...xs),Math.max(...xs),Math.min(...zs),Math.max(...zs)])} poly([[111.5,-14.2],[X1,ZF],[X1,ZS],[119.8,ZS],[119.17,-39.97]],holesV);poly([[X0,zW],[111.5,-14.2],[X0,ZF]]);
- walkFloor(FA,112,X1,ZS,ZF+.6,TOP,holesW.slice(0,2));walkFloor(FA,X0,111.6,zW,ZF+.6,TOP);// +0.6: overlap the 2F hall floor
+ walkFloor(FA,112,X1,ZS,ZF+.6,TOP,holesW.slice(0,2));walkFloor(FA,X0,112.1,zW,ZF+.6,TOP);{const a=[118.7,-38.4],b=[119.8,-42.1],l=Math.hypot(b[0]-a[0],b[1]-a[1]);ocol({cx:a[0],cz:a[1],ax:(b[0]-a[0])/l,az:(b[1]-a[1])/l},1.6,l,-.1,.1,TOP-.7,TOP+1.2)}// +0.6: overlap the 2F hall floor
 }

@@ -1,6 +1,7 @@
 // ---------- new station 臺中車站 (2016) ----------
 let NSCON=null;const SKYB=[105.2,111.6],SKYZ=46.4,NSF=93.5,FASC=7.5,L2=8;// L2: 2F floor (train hall + shops; 1F = bus station, 3F = platforms)
 // NSF: ground-floor glass line, set back so 臺中轉運中心南站 platforms C/D fit under the roof; FASC: underside of the front fascia (bus clearance)
+const BAYS=[[117.25,123.55],[139.45,145.75],[176.45,182.75]],WBAY=[51.85,57.95];// ground-floor entrance bays: 復興路 side (world x), west end (world z)
 const SDX=52.5,SDZ=-85,_st0=STRUT.length;beginXF({tx:SDX,tz:SDZ,ox:0,oz:0,c:1,s:0,k:1});
 const WH=C(0xf4f4f2),CON=C(0xcfc9bc),RUST=C(0x7a4631);
 // WELLS: stair/escalator openings from the 2F paid area up through the deck, either side of each platform's lift (臺鐵 2F plan, 12 m column grid).
@@ -97,7 +98,8 @@ box(42,153,FASC-.6,FASC,70.6,71.2,WH,'plain');
  {const ox=SDX,oz=SDZ;new GLTFLoader().load('models/ns_facades.glb',gl=>{const put=(name,x,z,ry)=>{const o=gl.scene.getObjectByName(name);if(!o)return;const c=o.clone();c.position.set(x+ox,0,z+oz);c.rotation.set(0,ry,0);
    const hole=(x0,x1,y0,y1,z0,z1)=>[new THREE.Plane(new THREE.Vector3(-1,0,0),x0+ox),new THREE.Plane(new THREE.Vector3(1,0,0),-x1-ox),new THREE.Plane(new THREE.Vector3(0,1,0),-y1),new THREE.Plane(new THREE.Vector3(0,-1,0),y0),new THREE.Plane(new THREE.Vector3(0,0,-1),z0+oz),new THREE.Plane(new THREE.Vector3(0,0,1),-(z1+oz))];
    const cut=name==='ns_front'?hole(44,151,-9,12.6,69,73):name==='ns_back'?hole(89,141.5,L2+.05,12.3,155,161):name==='ns_end_e'?hole(151,156,3.6,12.4,111.6,151):null;if(cut)R.localClippingEnabled=true;
-   c.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true;if(cut){m.material=m.material.clone();Object.assign(m.material,{clippingPlanes:cut,clipIntersection:true,clipShadows:true})}const mm=m.material;if(mm.transparent){mm.depthWrite=false;mm.side=THREE.DoubleSide}if(mm.map)mm.map.anisotropy=ANISO}});THREE.Object3D.prototype.add.call(S,c)};
+   c.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true;if(cut){m.material=m.material.clone();Object.assign(m.material,{clippingPlanes:cut,clipIntersection:true,clipShadows:true})}const mm=m.material;if(mm.transparent){mm.depthWrite=false;mm.side=THREE.DoubleSide}if(mm.map)mm.map.anisotropy=ANISO}});if(name==='ns_back')drop(c,BAYS.map(b=>[b[0]-.06,b[1]+.06,71,76.5]));if(name==='ns_end_w')drop(c,[[92,96,WBAY[0]-.06,WBAY[1]+.06]]);THREE.Object3D.prototype.add.call(S,c)};
+   const drop=(o,bs)=>{o.updateMatrixWorld(true);const v=new THREE.Vector3();o.traverse(m=>{if(!m.isMesh)return;const g=m.geometry.index?m.geometry.toNonIndexed():m.geometry.clone(),p=g.attributes.position,keep=[];for(let i=0;i<p.count;i+=3){let q=bs.map(()=>0);for(let k=0;k<3;k++){v.fromBufferAttribute(p,i+k).applyMatrix4(m.matrixWorld);bs.forEach((b,j)=>{if(v.x>b[0]&&v.x<b[1]&&v.y<6.25&&v.z>b[2]&&v.z<b[3])q[j]++})}if(!q.includes(3))keep.push(i,i+1,i+2)}g.setIndex(keep);m.geometry=g})};// open the entrance bays: their doors are rebuilt in station_mall.js
    put('ns_front',153,70.9,Math.PI);put('ns_back',42,158.7,0);put('ns_end_w',41.4,71.5,-Math.PI/2);put('ns_end_e',153.6,158,Math.PI/2)})}
  textPlane('臺中車站  Taichung Station',13,1.25,'#eef0ef','#1f3f8f',97.5,14.95,70.22,Math.PI);
  // ends stop under the viaduct deck so trains run straight through the station
@@ -107,17 +109,18 @@ box(42,153,FASC-.6,FASC,70.6,71.2,WH,'plain');
  if(cC){const cm=mk(cC,cN);cC.repeat.set(1,1);NSCON=cm}}
 box(42,153,3.3,3.6,NSF-.3,NSF+.3,WH,'plain');
 // side & back walls
-for(const[x,z0,z1]of[[42,71.5,78.7],[42,93.1,158],[153,71.5,111.6],[153,151,158]]){box(x-.4,x+.4,0,12.5,z0,z1,CON,{s:'wall'});col(x-.6,x+.6,z0,z1,0,12.5)}box(41.6,42.4,10.6,12.5,78.7,93.1,CON,'plain');
+for(const[x,z0,z1]of[[42,71.5,78.7],[42,93.1,WBAY[0]-SDZ],[42,WBAY[1]-SDZ,158],[153,71.5,111.6],[153,151,158]]){box(x-.4,x+.4,0,12.5,z0,z1,CON,{s:'wall'});col(x-.6,x+.6,z0,z1,0,12.5)}box(41.6,42.4,10.6,12.5,78.7,93.1,CON,'plain');box(41.6,42.4,5.6,12.5,WBAY[0]-SDZ,WBAY[1]-SDZ,CON,{s:'wall'});col(41.4,42.6,WBAY[0]-SDZ,WBAY[1]-SDZ,5.6,12.5);
 // 2F is open toward 大智北路 (passage, shops, exit 3: station_north.js), so the end wall stops at the 2F floor there
 for(const[z0,z1,y0,y1]of[[111.6,122,0,L2-.05],[122,129.2,4.5,L2-.05],[129.2,142.6,0,L2-.05],[142.6,151,0,3.6]]){box(152.6,153.4,y0,y1,z0,z1,CON,{s:'wall'});if(!y0)col(152.4,153.6,z0,z1,0,y1)}
-for(const[a,b]of[[42,90],[141.5,153]]){box(a,b,0,12.5,158,158.3,CON,'plain');col(a,b,157.8,158.5,0,12.5)}
+// (ground floor: open at the three entrance bays BAYS, see station_mall.js)
+for(const[a,b]of[[42,90],[141.5,153]]){box(a,b,L2-.4,12.5,158,158.3,CON,'plain');col(a,b,157.8,158.5,L2-.4,12.5)}{let p=42;for(const[a,b]of[...BAYS.map(b=>[b[0]-SDX,b[1]-SDX]),[153,153]]){box(p,a,0,L2-.4,158,158.3,CON,'plain');col(p,a,157.8,158.5,0,L2-.4);if(b<153)box(a,b,6.2,L2-.4,158,158.3,CON,'plain');p=b}}
 // 復興路 side of the ticket hall is open above the 2F floor (natural ventilation, as built): wall below, balustrade in station_hall.js
-box(105,141.5,0,L2,158,158.3,CON,'plain');col(105,141.5,157.8,158.5,0,L2+1.3);col(89,105,157.9,158.4,L2-3,L2+1.3);
+box(90,141.5,L2-.4,L2,158,158.3,CON,'plain');col(89,141.5,157.8,158.5,L2-.4,L2+1.3);
 // deck front face seen from the atrium
 box(42,153,12.2,14.6,99.6,100,C(0xe7e2d8),'plain');textPlane('臺 中 車 站   Taichung Station',22,1.3,'#e7e2d8','#1c3f94',97.5,13.4,99.55,Math.PI);
 // ---------- floors: 1F bus station + entrance lobby, 2F train hall over the whole footprint, 3F platforms on the deck ----------
 // 2F slab z 71→158 (covers the 1F bus bays C/D), open wells over the 1F→2F escalators
-const H2=[[46,62,95,98.6],[133,149,95,98.6],[42,50.5,77,93.5],[83.3,90.7,73.3,76.6],[92.5,107.5,154.2,157.7]];// last but one: west entrance flights; last: bus island C stair// last: west entrance flights
+const H2=[[46,62,95,98.6],[133,149,95,98.6],[42,50.5,77,93.5],[83.3,90.7,73.3,76.6],[92.5,107.5,154.2,157.7],[115.5,129.5,107.5,112.1]],MALLW=[168,182,22.5,27.1];/* last: 鐵鹿大街 escalators (station_mall.js) */// last but one: west entrance flights; last: bus island C stair// last: west entrance flights
 {const xs=[...new Set([42,153,...H2.flatMap(h=>[h[0],h[1]])])].sort((a,b)=>a-b),zs=[...new Set([71,100,158,...H2.flatMap(h=>[h[2],h[3]])])].sort((a,b)=>a-b);
  for(let i=1;i<xs.length;i++)for(let j=1;j<zs.length;j++){const x0=xs[i-1],x1=xs[i],z0=zs[j-1],z1=zs[j];if(H2.some(h=>x0>=h[0]&&x1<=h[1]&&z0>=h[2]&&z1<=h[3]))continue;
   if(z0<100)flat(x0,x1,z0,z1,L2+.09,'floor');flat(x0,x1,z0,z1,FASC-.02,'lit',C(0xe4e2dc))}
@@ -133,11 +136,13 @@ const H2=[[46,62,95,98.6],[133,149,95,98.6],[42,50.5,77,93.5],[83.3,90.7,73.3,76
 // 1F lobby lights + back wall (behind it: station plant rooms under the tracks)
 {const lm=new THREE.MeshBasicMaterial({color:0xfffbea,side:THREE.DoubleSide}),lg=new THREE.PlaneGeometry(3,.4),L=[];for(let x=48;x<150;x+=6)for(const z of[74,80,86,92,96.5])L.push([x,z]);
  const im=new THREE.InstancedMesh(lg,lm,L.length),_m=new THREE.Matrix4(),_q=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1,0,0),Math.PI/2);L.forEach(([x,z],i)=>{_m.compose(new THREE.Vector3(x,FASC-.05,z),_q,new THREE.Vector3(1,1,1));im.setMatrixAt(i,_m)});S.add(im)}
-box(42,153,0,FASC,100.2,100.5,CON,{s:'wall'});col(42,153,100,100.7,0,FASC);
-textPlane('↑ 2F 火車大廳・售票・商店  Train Hall・Tickets・Shops',30,1.1,'#1c4f9c','#ffffff',97.5,4.2,100.15,Math.PI);
+// (the wall between the bus lobby and 鐵鹿大街 is in station_mall.js)
+textPlane('↑ 2F 火車大廳・售票・商店  Train Hall・Tickets・Shops',30,1.1,'#1c4f9c','#ffffff',97.5,5.6,100.15,Math.PI);
 // 1F → 2F: escalator pair + stair in each well (west rises toward +x, east toward −x)
 for(const[x0,x1,rev]of[[46,62,false],[133,149,true]]){escFlight({x0,x1,z0:95,z1:96.4,y0:0,y1:L2,ax:'x',rev});escFlight({x0,x1,z0:96.6,z1:98,y0:0,y1:L2,ax:'x',rev});flight({x0,x1,z0:98.1,z1:98.55,y0:0,y1:L2,ax:'x',rev},C(0xa9acb0),true,false);
- textPlane('2F 火車大廳 Train Hall ↑',6,.7,'#1c4f9c','#ffffff',rev?x1+.3:x0-.3,2.6,96.7,rev?Math.PI/2:-Math.PI/2)}
+ textPlane('2F 火車大廳 Train Hall ↑',6,.7,'#1c4f9c','#ffffff',rev?x1+.3:x0-.3,2.6,96.7,rev?Math.PI/2:-Math.PI/2);
+ STAIRS.push({x0,x1,z0:94.98,z1:98.6,y0:0,y1:L2,ax:'x',rev});// one walkable strip over all three flights, balustrades that stop you on both sides
+ for(let i=0;i<16;i++){const a=x0+i,k=rev?16-i:i+1;for(const z of[95.02,98.58])col(a,a+1,z-.06,z+.06,Math.max(-.2,k/2-1.6),k/2+.9)}}
 // 站前廣場 → 2F: grand stairs with escalators either side of the bus station (as in the photo: blue-and-white tiled pillars on the steps, green arch sculpture)
 {const TILE2=ctex(128,256,(k)=>{k.fillStyle='#f4f6f8';k.fillRect(0,0,128,256);k.strokeStyle='#1f5fa8';k.lineWidth=5;for(let y=0;y<256;y+=32){k.beginPath();k.arc(32,y+16,12,0,6.3);k.arc(96,y+16,12,0,6.3);k.stroke();k.beginPath();k.moveTo(64,y);k.lineTo(64,y+32);k.moveTo(0,y+16);k.lineTo(128,y+16);k.stroke()}k.strokeStyle='#9cb4cc';k.lineWidth=1;for(let y=0;y<256;y+=32)k.strokeRect(0,y,128,32)});
  const tm=new THREE.MeshLambertMaterial({map:TILE2});

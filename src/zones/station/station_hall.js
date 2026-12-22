@@ -6,9 +6,9 @@
 // Everything is merged into one mesh per material and hidden beyond 230 m (LOD), so the whole interior costs about a dozen draw calls.
 {const Y=L2+.09,CH=L2+4.3,PY=15.3,X0=94.9,X1=205.1,Z0=15,Z1=73,GX=164,WX=114,HX=194,lowQ=QN==='low';
  // ---- geometry collector: one buffer per material
- const ACC={},acc=n=>ACC[n]||(ACC[n]={p:[],n:[],u:[],i:[],l:[]}),UNLIT=new Set(['lamp','cove','sign','cut','glass']),QL=[];// QL: every quad that gets a patch of the light map
+ const ACC={},acc=n=>ACC[n]||(ACC[n]={p:[],n:[],u:[],i:[],l:[]}),UNLIT=new Set(['lamp','cove','sign','cut','glass']),QL=[];let ZN8='';// ZN8: suffix that puts pieces into another building's meshes ('~old' rooms of the old station, '~out' its platforms). QL: every quad that gets a patch of the light map
  // `@o` = out on the platforms: daylight and sun like the rest of the city, no light map
- const Q4=(n,a,b,c,d,uv,nn)=>{const lit=!UNLIT.has(n);if(lit&&Math.min(a[1],b[1],c[1],d[1])>PY-.6)n+='@o';const g=acc(n),o=g.p.length/3,m=nrm(a,b,d);let k=0;for(const v of[a,b,c,d]){g.p.push(...v);g.n.push(...(nn?nn[k++]:m))}g.u.push(...(uv||[0,0,1,0,1,1,0,1]));g.i.push(o,o+1,o+2,o,o+2,o+3);if(lit&&!n.endsWith('@o'))QL.push([n,o,a,b,c,d])};
+ const Q4=(n,a,b,c,d,uv,nn)=>{const lit=!UNLIT.has(n);if(lit&&(ZN8==='~out'||Math.min(a[1],b[1],c[1],d[1])>PY-.6))n+='@o';const lm=lit&&!n.endsWith('@o');n+=ZN8;const g=acc(n),o=g.p.length/3,m=[nrm(a,b,d),nrm(b,c,a),nrm(c,d,b)].find(v=>v[0]*v[0]+v[1]*v[1]+v[2]*v[2]>.5)||[0,1,0];let k=0;for(const v of[a,b,c,d]){g.p.push(...v);g.n.push(...(nn?nn[k++]:m))}g.u.push(...(uv||[0,0,1,0,1,1,0,1]));g.i.push(o,o+1,o+2,o,o+2,o+3);if(lm)QL.push([n,o,a,b,c,d])};
  // upright prism over a rounded outline (smooth sides), optional lid
  const rrect=(x0,x1,z0,z1,r,seg=3)=>{const P=[];for(const[cx,cz,a0]of[[x1-r,z1-r,0],[x0+r,z1-r,1],[x0+r,z0+r,2],[x1-r,z0+r,3]])for(let i=0;i<=seg;i++){const a=(a0+i/seg)*Math.PI/2;P.push([cx+Math.cos(a)*r,cz+Math.sin(a)*r,Math.cos(a),Math.sin(a)])}return P};
  const prism=(n,P,y0,y1,lid=true)=>{for(let i=0;i<P.length;i++){const a=P[i],b=P[(i+1)%P.length];Q4(n,[b[0],y0,b[1]],[a[0],y0,a[1]],[a[0],y1,a[1]],[b[0],y1,b[1]],[0,y0,.2,y0,.2,y1,0,y1],[[b[2],0,b[3]],[a[2],0,a[3]],[a[2],0,a[3]],[b[2],0,b[3]]])}
@@ -77,9 +77,10 @@ outgoingLight+=rc*fr*min(1.,dot(lmL,vec3(.5)));}
   lamp:new THREE.MeshBasicMaterial({color:0xfff6df}),cove:new THREE.MeshBasicMaterial({color:0xffd27a}),
   glass:new THREE.MeshStandardMaterial({color:0xa9c4c8,roughness:.06,metalness:0,envMap:ROOM,transparent:true,opacity:.2,side:THREE.DoubleSide,depthWrite:false})};
  // ---- sign atlas: every sign, board and screen shares one texture
- const AW=lowQ?2048:4096,AH=lowQ?1536:3072,PPM=lowQ?60:120,ac=document.createElement('canvas');ac.width=AW;ac.height=AH;const ak=ac.getContext('2d');let ax=0,ay=0,ah=0;const FNT='"Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif';
- const patch=(w,h,draw)=>{const pw=Math.ceil(w*PPM),ph=Math.ceil(h*PPM);if(ax+pw+4>AW){ax=0;ay+=ah+4;ah=0}if(ay+ph>AH){console.warn('station_hall: sign atlas full');return[0,0,0,0]}
-  ak.save();ak.translate(ax,ay);ak.beginPath();ak.rect(0,0,pw,ph);ak.clip();ak.scale(PPM,PPM);draw(ak,w,h);ak.restore();const r=[(ax+.5)/AW,1-(ay+ph-.5)/AH,(ax+pw-.5)/AW,1-(ay+.5)/AH];ax+=pw+4;ah=Math.max(ah,ph);return r};
+ const AW=lowQ?2048:4096,AH=lowQ?2048:4096,PPM=lowQ?60:120,ac=document.createElement('canvas');ac.width=AW;ac.height=AH;const ak=ac.getContext('2d');let ah=0;const FNT='"Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif';
+ const SHF=[];// shelves already opened in the atlas: [y, height, x used]
+ const patch=(w,h,draw)=>{const Q=PPM*(ZN8?.7:1),pw=Math.ceil(w*Q),ph=Math.ceil(h*Q);let s=SHF.filter(s=>s[1]>=ph&&s[1]<=ph*1.5+6&&s[2]+pw+4<=AW).sort((a,b)=>a[1]-b[1])[0];if(!s){if(ah+ph>AH){console.warn('station_hall: sign atlas full');return[0,0,0,0]}SHF.push(s=[ah,ph,0]);ah+=ph+4}
+  const ax=s[2],ay=s[0];s[2]+=pw+4;ak.save();ak.translate(ax,ay);ak.beginPath();ak.rect(0,0,pw,ph);ak.clip();ak.scale(Q,Q);draw(ak,w,h);ak.restore();return[(ax+.5)/AW,1-(ay+ph-.5)/AH,(ax+pw-.5)/AW,1-(ay+.5)/AH]};
  const T1=(k,t,x,y,s,c,al='left',mw)=>{k.font=`bold ${s}px ${FNT}`;k.fillStyle=c;k.textAlign=al;k.textBaseline='middle';mw?k.fillText(t,x,y,mw):k.fillText(t,x,y)};
  // face centre (x,y,z), size w×h, dir = the way it faces ('px','nx','pz','nz')
  const put=(r,x,y,z,w,h,dir,mat='sign')=>{const a=w/2,b=h/2,[u0,v0,u1,v1]=r,uv=[u0,v0,u1,v0,u1,v1,u0,v1];
@@ -101,10 +102,10 @@ outgoingLight+=rc*fr*min(1.,dot(lmL,vec3(.5)));}
   if(top)for(const s of[-.4,.4])dir[1]==='x'?B('steel',x-.03,x+.03,y+h/2,top,z+s*w-.03,z+s*w+.03):B('steel',x+s*w-.03,x+s*w+.03,y+h/2,top,z-.03,z+.03)};
 
  // ---- floors, ceiling
- const WL=OPEN,EX=[H2[4][0]+SDX,H2[4][1]+SDX,H2[4][2]+SDZ,H2[4][3]+SDZ];// OPEN is already in world coordinates here (see west_entrance.js)
+ const MW=MALLW,WL=OPEN,EX=[H2[4][0]+SDX,H2[4][1]+SDX,H2[4][2]+SDZ,H2[4][3]+SDZ];// OPEN is already in world coordinates here (see west_entrance.js)
  const SE=.004;// neighbouring pieces overlap by a few mm: exact butt joints show as dotted cracks
  const cut=(x0,x1,z0,z1,H,f)=>{const xs=[...new Set([x0,x1,...H.flatMap(h=>[h[0],h[1]])])].filter(x=>x>=x0&&x<=x1).sort((a,b)=>a-b);for(let i=1;i<xs.length;i++){const a=xs[i-1],b=xs[i];let z=z0;for(const h of H.filter(h=>h[0]<=a&&h[1]>=b&&h[3]>z0&&h[2]<z1).sort((p,q)=>p[2]-q[2])){if(h[2]>z)f(a,b,z,h[2]);z=Math.max(z,h[3])}if(z<z1)f(a,b,z,z1)}};
- cut(X0,GX,Z0,Z1,[EX],(a,b,c,d)=>up('floor',a-SE,b+SE,c-SE,d+SE,Y));up('hfloor',GX,HX+3.5,Z0,Z1,Y);
+ cut(X0,GX,Z0,Z1,[EX],(a,b,c,d)=>up('floor',a-SE,b+SE,c-SE,d+SE,Y));cut(GX,HX+3.5,Z0,Z1,[MW],(a,b,c,d)=>up('hfloor',a-SE,b+SE,c-SE,d+SE,Y));
  // ticket hall: grey-green panels, dark strips and warm lamp troughs, all running along the tracks
  down('soff',GX,HX+4,Z0,Z1,CH+.13);
  for(let z=Z0+1.6;z<Z1+1;z+=3.2){for(const o of[-1.6,-.98,.98])if(z+o>Z0&&z+o<Z1)B('dark',GX,HX,CH-.09,CH+.13,z+o-.13,z+o+.13,'pypxnx');if(z>Z1)continue;
@@ -256,9 +257,14 @@ outgoingLight+=rc*fr*min(1.,dot(lmL,vec3(.5)));}
   const xf=top+s*2.2,d=s>0?'px':'nx',nd=s>0?'nx':'px';for(const z of[p.zc-2.6,p.zc+2.6]){B('white',xf-.09,xf+.09,PY,PY+3.7,z-.09,z+.09);col(xf-.12,xf+.12,z-.12,z+.12,PY,PY+3.6)}B('white',xf-.1,xf+.1,PY+3.55,PY+3.75,p.zc-3.6,p.zc+3.6);
   hang([['電梯 ↑','Elevator',WHT,1],['↓ 出口','Exit',YEL,1.1],['電梯 ↑','Elevator',WHT,1]],[['臺中','Taichung',WHT]],xf,PY+2.75,p.zc,4.2,.46,d,PY+3.55);
   const R1=p.n==='2'?RW.n:RW.s;if(p.b)for(const[z,t]of[[p.zc+2.1,p.a],[p.zc-2.1,p.b]]){const tex=led([t,''],R1.filter(r=>r[5]===t).slice(0,2),2.7,.72);board(tex,xf,PY+4.2,z,2.7,.72,d)}}
+ // shaft walls round a working lift (core/lifts.js): doors = [[floor y, side −1|1|0 = both x ends]…]
+ const shaft=(n,x0,x1,z0,z1,y0,y1,doors)=>{const zc=(z0+z1)/2,W=LWT;for(const[a,b]of[[z0,z0+W],[z1-W,z1]])B(n,x0,x1,y0,y1,a,b,'pyny');for(const e of[-1,1]){const a=e>0?x1-W:x0,b=a+W,D=doors.filter(d=>!d[1]||d[1]===e).sort((p,q)=>p[0]-q[0]);if(!D.length){B(n,a,b,y0,y1,z0+W,z1-W,'pypznz');continue}
+   B(n,a,b,y0,y1,z0+W,zc-LDW,'pyny');B(n,a,b,y0,y1,zc+LDW,z1-W,'pyny');let y=y0;for(const[f]of D){if(f>y+.01)B(n,a,b,y,f,zc-LDW,zc+LDW,'pznz');y=f+LDH}if(y<y1)B(n,a,b,y,y1,zc-LDW,zc+LDW,'pypznz')}};
+ // door frame, call panel and position lamp on the outside of a shaft whose wall face is at x, looking along o
+ const liftFace=(x,z,y,o,h=LDH)=>{const F=(q,a,b,c,d,e=.1)=>B(q,x+Math.min(0,o*e),x+Math.max(0,o*e),a,b,c,d);F('white',y,y+h+.14,z-LDW-.14,z-LDW);F('white',y,y+h+.14,z+LDW,z+LDW+.14);F('white',y+h,y+h+.14,z-LDW,z+LDW);F('steel',y+.95,y+1.35,z+.88,z+1.02,.03);F('lamp',y+1.2,y+1.25,z+.925,z+.975,.036);F('black',y+h+.03,y+h+.11,z-.2,z+.2,.12);up('steel',x+Math.min(0,o*.35),x+Math.max(0,o*.35),z-LDW,z+LDW,y+.008)};
  // lifts: tiled shaft on 2F, glass and white steel on the platform, stainless doors both ways
- for(const p of PF){const z0=p.zc-1.35,z1=p.zc+1.35;B('tile',135.6,138.4,Y,CH+.1,z0,z1,'pyny');col(135.6,138.4,z0,z1,L2,PY+3);B('glass',135.7,138.3,PY,PY+2.9,z0+.1,z1-.1,'pyny');for(const x of[135.6,138.26])for(const z of[z0,z1-.14])B('white',x,x+.14,PY,PY+2.95,z,z+.14);B('white',135.5,138.5,PY+2.9,PY+3.1,z0-.1,z1+.1);B('dark',135.9,138.1,PY,PY+2.4,z0+.4,z1-.4);B('steel',135.55,138.45,Y,Y+.12,z0-.012,z1+.012,'ny');
-  for(const[y,h]of[[Y,2.25],[PY,2.25]])for(const[x,o]of[[135.6,-1],[138.4,1]]){B('steel',x+Math.min(0,o*.06),x+Math.max(0,o*.06),y,y+h,p.zc-.62,p.zc+.62);B('black',x+Math.min(.0,o*.07),x+Math.max(.0,o*.07),y,y+h,p.zc-.008,p.zc+.008);const F=(q,a,b,c,d)=>B(q,x+Math.min(0,o*.1),x+Math.max(0,o*.1),a,b,c,d);F('white',y,y+h+.12,p.zc-.76,p.zc-.62);F('white',y,y+h+.12,p.zc+.62,p.zc+.76);F('white',y+h,y+h+.12,p.zc-.62,p.zc+.62);B('steel',x+Math.min(0,o*.03),x+Math.max(0,o*.03),y+.95,y+1.35,p.zc+.88,p.zc+1.02);B('lamp',x+Math.min(0,o*.036),x+Math.max(0,o*.036),y+1.2,y+1.25,p.zc+.925,p.zc+.975);B('black',x+Math.min(0,o*.12),x+Math.max(0,o*.12),y+h+.02,y+h+.1,p.zc-.2,p.zc+.2);up('steel',x+Math.min(0,o*.35),x+Math.max(0,o*.35),p.zc-.62,p.zc+.62,y+.008)}
+ for(const p of PF){const z0=p.zc-1.35,z1=p.zc+1.35;lift({cx:137,cz:p.zc,ax:1,az:0},1.4,1.35,[{y:L2,v:.09,side:0},{y:PY,v:.02,side:0}]);shaft('tile',135.6,138.4,z0,z1,Y,CH+.1,[[Y,0]]);for(const z of[z0+.1,z1-.1])B('glass',135.7,138.3,PY,PY+2.9,z-.01,z+.01,'pynypxnx');for(const x of[135.7,138.3]){for(const[a,b]of[[z0+.1,p.zc-.62],[p.zc+.62,z1-.1]])B('glass',x-.01,x+.01,PY,PY+2.9,a,b,'pynypznz');B('glass',x-.01,x+.01,PY+2.3,PY+2.9,p.zc-.62,p.zc+.62,'pynypznz')}for(const x of[135.6,138.26])for(const z of[z0,z1-.14])B('white',x,x+.14,PY,PY+2.95,z,z+.14);B('white',135.5,138.5,PY+2.9,PY+3.1,z0-.1,z1+.1);B('steel',135.55,138.45,Y,Y+.12,z0-.012,z1+.012,'ny');
+  for(const[y,h]of[[Y,2.25],[PY,2.25]])for(const[x,o]of[[135.6,-1],[138.4,1]]){const F=(q,a,b,c,d)=>B(q,x+Math.min(0,o*.1),x+Math.max(0,o*.1),a,b,c,d);F('white',y,y+h+.12,p.zc-.76,p.zc-.62);F('white',y,y+h+.12,p.zc+.62,p.zc+.76);F('white',y+h,y+h+.12,p.zc-.62,p.zc+.62);B('steel',x+Math.min(0,o*.03),x+Math.max(0,o*.03),y+.95,y+1.35,p.zc+.88,p.zc+1.02);B('lamp',x+Math.min(0,o*.036),x+Math.max(0,o*.036),y+1.2,y+1.25,p.zc+.925,p.zc+.975);B('black',x+Math.min(0,o*.12),x+Math.max(0,o*.12),y+h+.02,y+h+.1,p.zc-.2,p.zc+.2);up('steel',x+Math.min(0,o*.35),x+Math.max(0,o*.35),p.zc-.62,p.zc+.62,y+.008)}
   for(const[x,d]of[[135.52,'nx'],[138.48,'px']])plate([[`${p.n} 月台 電梯`,'Elevator',BLK]],x,L2+2.75,p.zc,2.1,.5,d)}
  // waiting area: perforated steel seats, charging counter by platform 1 (yellow/blue, photo), bins
  const seat=(x,z,n)=>{B('dark',x,x+n*.62,Y+.33,Y+.39,z-.03,z+.03);const pr=[[.24,.44],[.2,.455],[.02,.42],[-.16,.425],[-.22,.47],[-.27,.68],[-.33,.9]];for(let i=0;i<n;i++){const a=x+i*.62+.035,b=x+(i+1)*.62-.035;for(let q=1;q<pr.length;q++){const[z0,y0]=pr[q-1],[z1,y1]=pr[q],T=[[a,Y+y0,z-z0],[b,Y+y0,z-z0],[b,Y+y1,z-z1],[a,Y+y1,z-z1]];Q4('steel',T[1],T[0],T[3],T[2]);Q4('steel',...T.map(p=>[p[0],p[1]-.014,p[2]+(q>3?.014:0)]))}}
@@ -279,26 +285,28 @@ outgoingLight+=rc*fr*min(1.,dot(lmL,vec3(.5)));}
  // ---- south lobby (outside the small gates): two ticket windows, three machines, way out to the forecourt
  for(let i=0;i<3;i++)kiosk(109.1,64+i*1.15,-1);hang([['← 往站前平台・轉運中心','To Forecourt / Transfer Center',YEL,1.6],['售票處','Tickets',WHT,.8]],[['↑ 剪票口','Ticket Gate',WHT]],106,L2+3.05,52.5,5.6,.55,'px');
  // ---- exit 2: two escalators and a narrow stair down to 復興路
- bank(145,0,1,15,Y,[['e',69.35,70.5],['s',70.6,71.45],['e',71.55,72.6]],{soffit:'conc',flank:'conc'});rail(145,160,69.1,69.2);
+ bank(145,0,1,15,Y,[['e',69.35,70.5],['s',70.6,71.45],['e',71.55,72.6]],{soffit:'conc',flank:'conc'});rail(145,160,69.1,69.2);rail(144.9,145,69.1,72.7);
  {const s=STAIRS[STAIRS.length-1];s.y0=0;s.y1=L2;plate([['2F 售票大廳・月台 ↑','Ticket Hall / Platforms',BLK]],144.6,3.1,71,3.2,.6,'nx');hang([['↓ 出口 2 復興路','Exit 2  Fuxing Rd.',YEL]],null,160.6,L2+3,71,3.2,.55,'px')}
 
  // tactile paving along both edges of every platform: one continuous strip of studded tiles (photo), cut at the lifts and wells by keeping to the edge
  for(const[z0,z1]of[[109.5,117.5],[126.5,134.5],[141,149.5]])for(const z of[z0+.7,z1-1.3])up('tact',-67+SDX,272+SDX,z+SDZ,z+.6+SDZ,PY+.014);
- stationNorth({Y,CH,M,MT,UNLIT,cv,speck,rr,Q4,B,up,down,post,prism,rrect,spot,put,print,patch,T1,plate,hang,wall,wallW,win,rail,bank,hyd,cam2,seat,exS,COLS,WHT,BLK,YEL,lowQ,SE});
+ const KIT={Y,CH,M,MT,UNLIT,cv,speck,rr,Q4,B,up,down,post,prism,rrect,spot,put,print,patch,T1,plate,hang,wall,wallW,win,rail,bank,hyd,cam2,seat,exS,COLS,WHT,BLK,YEL,lowQ,SE,shaft,liftFace,segs,led,RW,board,kiosk,plant,zone:z=>{ZN8=z}};stationNorth(KIT);stationMall(KIT);stationOld(KIT);
  // ---- light map: every lit quad gets a w×h patch (LMD texels per metre), shelf-packed tallest first; scripts/bake_hall.mjs reads the same list from __hallBake
  const LMW=2048,LMD=8;const LQ=QL.map((q,i)=>{const L=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]),t=v=>Math.min(LMW,Math.max(2,Math.ceil(v*LMD)+1));return{i,w:t(Math.max(L(q[2],q[3]),L(q[4],q[5]))),h:t(Math.max(L(q[2],q[5]),L(q[3],q[4]))),q}}).sort((a,b)=>b.h-a.h||b.w-a.w||a.i-b.i);
  let lx=0,ly=0,lh=0;for(const r of LQ){if(lx+r.w>LMW){lx=0;ly+=lh;lh=0}r.x=lx;r.y=ly;lx+=r.w;lh=Math.max(lh,r.h)}const LMH=Math.ceil((ly+lh)/64)*64;
  for(const r of LQ){const[n,o]=r.q,l=ACC[n].l,u0=(r.x+.5)/LMW,u1=(r.x+r.w-.5)/LMW,v0=(r.y+.5)/LMH,v1=(r.y+r.h-.5)/LMH;[u0,v0,u1,v0,u1,v1,u0,v1].forEach((v,k)=>l[o*2+k]=v)}
  let key=LQ.length;for(const r of LQ)for(const p of r.q.slice(2))for(const v of p)key=Math.imul(key,31)+Math.round(v*1000)|0;key=(key>>>0).toString(16);// changes with the geometry, so an outdated bake is noticed
- if(new URLSearchParams(location.search).has('hallbake'))window.__hallBake={w:LMW,h:LMH,key,cols:Object.fromEntries(Object.keys(MT).map(n=>[n,MT[n].color.toArray()])),quads:LQ.map(r=>[r.q[0],r.x,r.y,r.w,r.h,...r.q.slice(2).flat()]),emit:['lamp','cove'].map(n=>{const a=ACC[n],o=[];for(let i=0;i<a.p.length;i+=12)o.push(a.p.slice(i,i+12));return[n,o]})};
+ if(new URLSearchParams(location.search).has('hallbake'))window.__hallBake={w:LMW,h:LMH,key,cols:Object.fromEntries(Object.keys(MT).map(n=>[n,MT[n].color.toArray()])),quads:LQ.map(r=>[r.q[0].split('~')[0],r.x,r.y,r.w,r.h,...r.q.slice(2).flat()]),emit:['lamp','cove'].map(n=>{const o=[];for(const m of[n,n+'~old']){const a=ACC[m];for(let i=0;a&&i<a.p.length;i+=12)o.push(a.p.slice(i,i+12))}return[n,o]})};
  fetch('bake/station_hall_lm.json').then(r=>r.json()).then(j=>{if(j.key!==key||j.h!==LMH){console.warn('station_hall: light map is out of date, run scripts/bake_hall.mjs');window.__hallLM='old';return}
   new THREE.TextureLoader().load('bake/station_hall_lm.jpg?'+key,t=>{t.flipY=false;t.generateMipmaps=false;t.minFilter=t.magFilter=THREE.LinearFilter;LMU.tLM.value=t;window.__hallLM='ok'})}).catch(()=>{});
+ if(new URLSearchParams(location.search).has('hallbake'))console.log('sign atlas used',ah,'of',AH);
  // ---- build
  const SG=new THREE.CanvasTexture(ac);SG.colorSpace=THREE.SRGBColorSpace;SG.anisotropy=ANISO;MT.sign=new THREE.MeshBasicMaterial({map:SG});MT.cut=new THREE.MeshBasicMaterial({map:SG,alphaTest:.5});MT.print=M(0xffffff,{map:SG,roughness:.45,envMapIntensity:.4});
  const SKYL={day:[1,1.04,1.1],dusk:[.6,.42,.34],night:[.03,.035,.05]};
  // outdoor copies for the parts up on the platforms
  const outM=n=>{const b=MT[n];return lowQ?new THREE.MeshLambertMaterial({color:b.color,map:b.map,side:b.side}):new THREE.MeshStandardMaterial({color:b.color,map:b.map,roughness:b.roughness,metalness:b.metalness*.4,side:b.side})};
  const lod=new THREE.LOD(),g=new THREE.Group();lod.position.set(190,L2,44);lod.addLevel(g,0);lod.addLevel(new THREE.Object3D(),lowQ?180:260);S.add(lod);
- for(const n in ACC){const a=ACC[n],out=n.endsWith('@o'),bn=out?n.slice(0,-2):n,geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(a.p,3));geo.setAttribute('normal',new THREE.Float32BufferAttribute(a.n,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(a.u,2));if(a.l.length)geo.setAttribute('lmuv',new THREE.Float32BufferAttribute(a.l,2));geo.setIndex(a.i);geo.translate(-190,-L2,-44);
-  const m=new THREE.Mesh(geo,out?outM(bn):MT[n]);if(n==='floor')m.onBeforeRender=()=>LMU.lmSky.value.set(...SKYL[TOD]);m.name='station_hall_'+n;m.receiveShadow=!UNLIT.has(n);m.castShadow=['conc','tile'].includes(n);if(n==='glass')m.renderOrder=2;g.add(m)}
+ const lodO=['~old','~out'].map((z,i)=>{const l=new THREE.LOD(),h=new THREE.Group();l.position.set(i?24:0,0,i?26:0);l.addLevel(h,0);l.addLevel(new THREE.Object3D(),i?(lowQ?170:260):(lowQ?70:110));S.add(l);return{h,l}});
+ for(const n in ACC){const a=ACC[n],zi=['~old','~out'].indexOf(n.slice(n.indexOf('~'))),out=n.includes('@o'),bn=n.split(/[@~]/)[0],at=zi<0?lod.position:lodO[zi].l.position,geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(a.p,3));geo.setAttribute('normal',new THREE.Float32BufferAttribute(a.n,3));geo.setAttribute('uv',new THREE.Float32BufferAttribute(a.u,2));if(a.l.length)geo.setAttribute('lmuv',new THREE.Float32BufferAttribute(a.l,2));geo.setIndex(a.i);geo.translate(-at.x,-at.y,-at.z);
+  const m=new THREE.Mesh(geo,out?outM(bn):MT[bn]);if(n==='floor'||n==='ofloor~old')m.onBeforeRender=()=>LMU.lmSky.value.set(...SKYL[TOD]);m.name='station_hall_'+n;m.receiveShadow=!UNLIT.has(n);m.castShadow=['conc','tile'].includes(n)||zi===1&&!UNLIT.has(bn);if(bn==='glass')m.renderOrder=2;(zi<0?g:lodO[zi].h).add(m)}
  for(const n in ACC)delete ACC[n];QL.length=LQ.length=0}// the closures above live on: let go of the build arrays

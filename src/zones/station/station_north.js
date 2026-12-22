@@ -50,7 +50,7 @@ function stationNorth(K){const{Y,CH,M,MT,UNLIT,cv,speck,rr,Q4,B,up,down,post,pri
 
  // ---- walkable floor and camera ceiling (ymax: ignored from the platforms above)
  const wf=(f,...a)=>{walkFloor(f,...a,L2,null,L2+4.1);WALK[WALK.length-1].ymax=11.5},F0={cx:0,cz:0,ax:1,az:0};
- wf(F0,205,234,ZP0,ZP1);wf(F0,234,RX(55),ZP0,ZP1);wf(F0,205,251.7,ZN,31.6);wf(F0,222,228.4,44.3,ZP0+.1);wf(F0,228.4,239.6,40.2,ZP0+.1);wf(F0,205,L1(38.6),31.5,38.6);
+ wf(F0,205,234,ZP0,ZP1);wf(F0,234,RX(55),ZP0,ZP1);wf(F0,205,251.7,ZN,31.6);wf(F0,222,228.4,44.3,ZP0+.1);wf(F0,228.4,239.6,40.2,ZP0+.1);wf(F0,205,243.4,31.5,38.6);
  {const s=seg([L1(31.6),31.6],[L1(ZP1),ZP1]),w=(251.7-L1(33.5))*Math.abs(s.u[1])+.05;const f={...s.f};const o1=-w;wf(f,-2,s.l+13,o1,.05)}// corridor frame: t runs down the slant, o < 0 toward the road
  wf(F0,238,280,50.4,55.5);wf(F0,243,251.7,31.4,36);wf(F0,270,279.1,55.3,64.2);
 
@@ -66,8 +66,8 @@ function stationNorth(K){const{Y,CH,M,MT,UNLIT,cv,speck,rr,Q4,B,up,down,post,pri
  for(let i=0;i<3;i++){const x=214.6+i*1.65;B('white',x-.81,x+.81,Y,Y+1.88,50,50.5);print(lk,x,Y+.94,50.506,1.6,1.8,'pz')}col(213.8,218.8,50,50.55,L2,Y+1.9);plate([['置物櫃','Lockers',BLK]],216.25,L2+2.6,50.03,2.2,.42,'pz');plate([['自動提款機','ATM',BLK]],207,L2+2.6,50.03,2,.42,'pz');hyd&&B('red',220.2,220.9,Y+.5,Y+1.5,50,50.14);
  put(exS,221.2,L2+3.2,50.03,.6,.22,'pz');
  // ---- lifts to the car park and restrooms, in the bay beside 7-ELEVEN
- wall('tile',221.9,222.1,44.3,50);wall('tile',222,228.5,44.1,44.3);
- for(const z of[45.8,48.3]){B('steel',222.1,222.14,Y,Y+2.2,z-.6,z+.6);B('black',222.1,222.145,Y,Y+2.2,z-.008,z+.008);for(const o of[-.74,.6])B('white',222.1,222.18,Y,Y+2.34,z+o,z+o+.14);B('white',222.1,222.18,Y+2.2,Y+2.34,z-.6,z+.6);B('steel',222.1,222.13,Y+.95,Y+1.3,z+.86,z+1);B('lamp',222.1,222.135,Y+1.15,Y+1.2,z+.91,z+.95)}plate([['P 停車場電梯','Parking Lifts',BLK]],222.13,L2+2.85,47.05,2.6,.5,'px');
+ wall('tile',221.9,222.1,44.3,47);wall('tile',221.9,222.1,49.6,50);/* between them: the working lift, station_mall.js */col(204.5,204.7,31.5,50,L2,CH);wall('tile',222,228.5,44.1,44.3);
+ for(const z of[45.8,48.3]){if(z<47){B('steel',222.1,222.14,Y,Y+2.2,z-.6,z+.6);B('black',222.1,222.145,Y,Y+2.2,z-.008,z+.008)}for(const o of[-.74,.6])B('white',222.1,222.18,Y,Y+2.34,z+o,z+o+.14);B('white',222.1,222.18,Y+2.2,Y+2.34,z-.6,z+.6);B('steel',222.1,222.13,Y+.95,Y+1.3,z+.86,z+1);B('lamp',222.1,222.135,Y+1.15,Y+1.2,z+.91,z+.95)}plate([['P 停車場電梯','Parking Lifts',BLK]],222.13,L2+2.85,47.05,2.6,.5,'px');
  for(const[x,t,en,c1,m]of[[223.5,'男','Men','#1c4687','navy'],[225.3,'無障礙','Accessible','#2b7f6d','white'],[227.1,'女','Women','#c42a22','red']]){B('dark',x-.5,x+.5,Y,Y+2.12,44.3,44.32);for(const e of[-.55,.5])B('steel',x+e,x+e+.05,Y,Y+2.17,44.3,44.39);B('steel',x-.55,x+.55,Y+2.12,Y+2.17,44.3,44.39);B(m,x-.5,x+.5,Y+1.9,Y+2.1,44.32,44.33);B('steel',x+.3,x+.44,Y+.95,Y+1.05,44.32,44.36);plate([[t,en,[c1,'#fff']]],x,L2+2.5,44.38,.9,.42,'pz')}
  hang([['↑ 洗手間','Restrooms',WHT],['← P 停車場電梯','Parking',BLK]],null,225.2,L2+3.15,49.6,4.6,.5,'pz');
 
@@ -82,7 +82,7 @@ function stationNorth(K){const{Y,CH,M,MT,UNLIT,cv,speck,rr,Q4,B,up,down,post,pri
  {const z0=40,z1=50,xl=228.4,q=z=>L1(z)-.12;strip('nfloor',z0,z1,c(xl),L1,Y);strip('white',z0+.1,z1-.1,c(xl+.1),q,Y+3.2,true);for(const z of[41.6,43.7,45.8,47.9])for(let x=xl+.8;x<L1(z)-1.7;x+=1.9)down('lamp',x,x+1.3,z-.16,z+.16,Y+3.188);
   const fr=(a,b,y0,y1)=>B('wood',a,b,y0,y1,z1-.12,z1+.06);fr(xl-.1,229.5,Y,CH);fr(233.7,L1(z1)+.03,Y,CH);fr(229.5,233.7,Y+2.75,CH);col(xl-.1,229.5,z1-.15,z1+.1,L2,CH);col(233.7,L1(z1),z1-.15,z1+.1,L2,CH);B('dark',229.46,229.54,Y,Y+2.79,z1-.14,z1+.08);B('dark',233.66,233.74,Y,Y+2.79,z1-.14,z1+.08);B('dark',229.5,233.7,Y+2.71,Y+2.79,z1-.14,z1+.08);
   put(letters(3.6,.62,(k,w,h)=>{k.lineJoin='round';T1(k,'7',.3,h*.52,.62,'#ff5a24','center');T1(k,'-ELEVEN.',.52,h*.54,.5,'#19c46a','left',3)}),231.7,Y+3.25,z1+.075,3.6,.62,'pz','cut');
-  B('wood',xl-.1,xl+.04,Y,CH,44.3,z1);wall('tile',xl-.1,239.8,z0-.1,z0+.1);B('white',xl+.04,xl+.06,Y,Y+3.2,z0,z1);
+  B('wood',xl-.1,xl+.04,Y,CH,44.3,z1);col(xl-.15,xl+.08,z0,z1,L2,CH);wall('tile',xl-.1,239.8,z0-.1,z0+.1);B('white',xl+.04,xl+.06,Y,Y+3.2,z0,z1);
   // corridor side: cladding at the ends, glass between, low plinth
   const S=z=>[L1(z),z];OW('wood',S(50),S(48.3),Y,CH,.16);OW('wood',S(41.6),S(40),Y,CH,.16);OW('wood',S(48.3),S(41.6),Y+2.75,CH,.16);OW('dark',S(48.3),S(41.6),Y,Y+.25,.16);pane(S(48.3),S(41.6),Y+.25,Y+2.75);for(let i=0;i<=4;i++){const p=at(S(48.3),S(41.6),i/4);post('dark',p[0],p[1],.03,Y+.2,Y+2.75)}solid(S(50),S(40),L2,CH,.12);
   put(letters(2.2,.38,(k,w,h)=>{T1(k,'7',.18,h*.52,.38,'#ff5a24','center');T1(k,'-ELEVEN',.31,h*.54,.31,'#19c46a','left',1.8)}),L1(50)-1.0,Y+2.15,z1+.075,1.3,.225,'pz','cut');
@@ -113,7 +113,7 @@ function stationNorth(K){const{Y,CH,M,MT,UNLIT,cv,speck,rr,Q4,B,up,down,post,pri
  unit(233.2,null,{sign:nm(4.4,.72,'甜上心','SWEETHEART FRUIT JUICES','#ffffff'),sw:4.4,sh:.72,mbg:'#1f7a4d',dot:'#ff9a2e',mt:'鮮果茶飲',items:['現打西瓜汁  70','百香綠茶  60','芒果冰沙  85','檸檬多多  60'],door:.35,face:'green'});
  {const S=z=>[L1(z),z];OW('wood',S(38.6),S(31.6),Y,CH,.14);solid(S(40),S(31.6),L2,CH,.12);OW('wood',S(40),S(38.6),Y,CH,.14)}wall('tile',197.5,204.7,31.4,31.6);wall('tile',197.5,197.7,30.3,31.5);
  // ---- seats, bins, planters, cameras
- for(const z of[36.2,41.4]){const x=RX(z)-1.6;seat(x-2.4,z,3)}seat(224,56.6,4);seat(206.8,56.7,4);seat(211,56.7,4);cam2(229,L2+3.7,51,-1,.6);cam2(204.4,L2+3.5,50.4,1,.5);
+ for(const z of[36.2,41.4]){const x=RX(z)-1.6;seat(x-2.4,z,3)}seat(224,56.6,4);seat(206.8,56.7,4);seat(211,56.7,4);for(const x of[224,206.8,211])col(x,x+2.48,56.4,57.6,L2,Y+.9);cam2(229,L2+3.7,51,-1,.6);cam2(204.4,L2+3.5,50.4,1,.5);
 
  // ---- exit 3: stairs between two escalators down to 大智北路
  bank(217.2,0,-1,14,Y,[['e',57.95,59.35],['s',59.45,63.95],['e',64.05,65.45]],{soffit:'conc',flank:'conc'});{const s=STAIRS[STAIRS.length-1];s.y0=0;s.y1=L2}
