@@ -68,7 +68,7 @@ function stationFront(K){const{Y,CH,M,MT,cv,speck,rr,Q4,B,up,down,post,prism,rre
  // room with cubicles along one long wall. s: which z side the cubicles are on (-1 = z0), d: which x end the doorway is at (+1 = x1)
  const room=(x0,x1,z0,z1,s,d,male)=>{const zw=s<0?z0:z1,zo=s<0?z1:z0,V=(a,b)=>[Math.min(zw-s*a,zw-s*b),Math.max(zw-s*a,zw-s*b)],O=(a,b)=>[Math.min(zo+s*a,zo+s*b),Math.max(zo+s*a,zo+s*b)],xs=d>0?x0:x1;
   up('wcf',x0,x1,z0,z1,Y+.004);down('panel',x0,x1,z0,z1,CW);for(const[a,b,o]of[[z0,z0+.03,'pz'],[z1-.03,z1,'nz']])B('cream2',x0,x1,Y,CW,a,b,['px','nx','pz','nz','py','ny'].filter(q=>q!==o).join(''));for(const[a,o]of[[x0,'px'],[x1-.03,'nx']])if((o==='px')===(d>0))B('cream2',a,a+.03,Y,CW,z0,z1,['px','nx','pz','nz','py','ny'].filter(q=>q!==o).join(''));
-  for(let x=x0+.9;x<x1-.6;x+=1.8)down('lamp',x,x+.9,zw-s*2.1-.08,zw-s*2.1+.08,CW-.006);
+  for(let x=x0+.5;x<x1-1;x+=1.8)for(const o of z1-z0>4.5?[1.1,2.6,4.1]:[1.1,2.6])down('lamp',x,x+1.2,zw-s*o-.15,zw-s*o+.15,CW-.006);
   // cubicles
   const n=Math.floor((x1-x0-1.35)/.95),a0=d>0?x1-.02-n*.95:x0+.02,dp=1.5;for(let i=0;i<=n;i++){const x=a0+i*.95,[a,b]=V(.03,dp);B('lam',x-.015,x+.015,Y+.13,Y+2.05,a,b);const[p,q]=V(dp-.03,dp);B('lamd',x-.09,x+.09,Y+.13,Y+2.05,p,q);for(const o of[-.06,.06])post('ss',x+o,(p+q)/2,.014,Y,Y+.13)}
   {const[p,q]=V(dp-.035,dp+.005);B('ss',a0,a0+n*.95,Y+2.05,Y+2.1,p,q)}
@@ -81,7 +81,7 @@ function stationFront(K){const{Y,CH,M,MT,cv,speck,rr,Q4,B,up,down,post,prism,rre
   if(male){const u=Math.min(6,Math.floor((x1-x0-2.6)/.82)),b0=d>0?x1-.75-u*.82:x0+.75;for(let i=0;i<u;i++){const x=b0+(i+.5)*.82;props.add('urinal',x,Y,zo+s*.035,s<0?Math.PI:0);if(i)B('lam',b0+i*.82-.012,b0+i*.82+.012,Y+.72,Y+1.32,...O(.03,.34))}B('black',b0,b0+u*.82,Y+1.42,Y+1.46,...O(.03,.14));solid(b0,b0+u*.82,...O(0,.42),L2,Y+1.2)}
   else props.add('dryer',(x0+x1)/2+.6,Y,zo+s*.03,s<0?Math.PI:0);
   props.add('bin',xs+d*.3,Y,zo+s*(z1-z0-dp-.2))};
- const acc=(x0,x1,z0,z1,d)=>{up('wcf',x0,x1,z0,z1,Y+.004);down('panel',x0,x1,z0,z1,CW);down('lamp',(x0+x1)/2-.5,(x0+x1)/2+.5,(z0+z1)/2-.08,(z0+z1)/2+.08,CW-.006);for(const[a,b,o]of[[z0,z0+.03,'pz'],[z1-.03,z1,'nz']])B('cream2',x0,x1,Y,CW,a,b,['px','nx','pz','nz','py','ny'].filter(q=>q!==o).join(''));const xs=d>0?x0:x1;B('cream2',Math.min(xs,xs+d*.03),Math.max(xs,xs+d*.03),Y,CW,z0,z1,'pynypznz'+(d>0?'nx':'px'));
+ const acc=(x0,x1,z0,z1,d)=>{up('wcf',x0,x1,z0,z1,Y+.004);down('panel',x0,x1,z0,z1,CW);for(const o of[-1.2,1.2])down('lamp',(x0+x1)/2+o-.6,(x0+x1)/2+o+.6,(z0+z1)/2-.25,(z0+z1)/2+.25,CW-.006);for(const[a,b,o]of[[z0,z0+.03,'pz'],[z1-.03,z1,'nz']])B('cream2',x0,x1,Y,CW,a,b,['px','nx','pz','nz','py','ny'].filter(q=>q!==o).join(''));const xs=d>0?x0:x1;B('cream2',Math.min(xs,xs+d*.03),Math.max(xs,xs+d*.03),Y,CW,z0,z1,'pynypznz'+(d>0?'nx':'px'));
   props.add('wc',xs+d*.4,Y+.004,z0+.75,d*Math.PI/2);props.add('grab',xs+d*.04,Y,z0+.36,d*Math.PI/2);props.add('grab',xs+d*.04,Y,z0+1.14,d*Math.PI/2);solid(Math.min(xs,xs+d*.75),Math.max(xs,xs+d*.75),z0+.3,z0+1.2,L2,Y+1);
   const bx=xs+d*1.9;props.add('basin',bx,Y+.72,z0+.27,0);B('white',bx-.3,bx+.3,Y+.66,Y+.72,z0+.03,z0+.5);Q4('mirror',[bx-.35,Y+1.05,z0+.036],[bx+.35,Y+1.05,z0+.036],[bx+.35,Y+2,z0+.036],[bx-.35,Y+2,z0+.036]);solid(bx-.3,bx+.3,z0,z0+.5,L2,Y+1);B('white',bx+d*.9-.4,bx+d*.9+.4,Y+.85,Y+1.4,z1-.15,z1-.03);B('lam',bx+d*.9-.36,bx+d*.9+.36,Y+.9,Y+1.35,z1-.17,z1-.15)};
  const wf=(x0,x1,z0,z1)=>{walkFloor({cx:0,cz:0,ax:1,az:0},x0,x1,z0,z1,L2,null,CW);WALK[WALK.length-1].ymax=11.5};
@@ -89,7 +89,7 @@ function stationFront(K){const{Y,CH,M,MT,cv,speck,rr,Q4,B,up,down,post,prism,rre
  // block 1: the bay beside 7-ELEVEN. Entrance z 44.2, men to the west, women behind, accessible room off the bay
  {wf(209,234,38.6,44.5);wf(216.4,222.3,44.2,47);
   const zE=44.2,a=222.7,b=227.9;for(const[p,q]of[[222,a],[b,228.5]]){B('tile',p,q,Y,CH+.12,zE-.1,zE+.1,'ny');solid(p,q,zE-.1,zE+.1)}B('tile',a,b,Y+2.6,CH+.12,zE-.1,zE+.1);for(const x of[a,b])B('ss',x-.04,x+.04,Y,Y+2.6,zE-.13,zE+.13,'nypy');B('ss',a,b,Y+2.56,Y+2.64,zE-.13,zE+.13);
-  up('wcf',222.05,228.35,42.35,44.24,Y+.004);down('panel',222.05,228.35,42.35,44.15,CW);down('lamp',223,227.4,43.2,43.36,CW-.006);
+  up('wcf',222.05,228.35,42.35,44.24,Y+.004);down('panel',222.05,228.35,42.35,44.15,CW);down('lamp',223,227.4,43.1,43.46,CW-.006);
   room(209.1,221.9,38.75,44.1,-1,1,true);room(222.1,228.3,38.75,42.2,-1,1,false);
   wz(222,38.7,42.4);wz(222,43.75,44.1);B('cream2',221.9,222.1,Y+2.2,CW,42.4,43.75);wz(209,38.7,44.2);wz(228.38,38.7,44.2);wx(44.2,209,222);wx(38.68,209,228.4);
   wx(42.28,222,224.6);B('cream2',224.6,225.9,Y+2.2,CW,42.18,42.38);wx(42.28,225.9,228.4);
@@ -100,7 +100,7 @@ function stationFront(K){const{Y,CH,M,MT,cv,speck,rr,Q4,B,up,down,post,prism,rre
  // block 2: paid area, beside the small gates (doors toward platform 3 and 2)
  {const xw=113.98;wf(102.8,114.3,33.9,45.4);for(const[p,q]of[[33.9,37.6],[41.7,45.4]]){}
   B('tile',xw-.13,114.15,Y+2.6,CH+.12,37.4,42);B('ss',xw-.15,114.18,Y+2.56,Y+2.64,37.4,42);for(const z of[37.4,42])B('ss',xw-.15,114.18,Y,Y+2.6,z-.04,z+.04,'nypy');
-  up('wcf',111.9,113.85,34.05,45.25,Y+.004);down('panel',111.9,113.85,34.05,45.25,CW);down('lamp',112.8,112.96,35,44.4,CW-.006);
+  up('wcf',111.9,113.85,34.05,45.25,Y+.004);down('panel',111.9,113.85,34.05,45.25,CW);down('lamp',112.7,113.06,35,44.4,CW-.006);
   room(103.1,111.7,34.05,38.9,-1,1,true);room(103.1,111.7,41.35,45.25,1,1,false);acc(107,111.7,39.1,41.15,1);
   wx(33.95,103,113.85);wx(45.35,103,113.85);wz(103,33.95,45.35);wx(39,103,111.9);wx(41.25,103,111.9);wz(107,39.1,41.2);
   for(const[p,q]of[[33.95,37.2],[38.5,39.75],[40.95,42.1],[43.4,45.35]])wz(111.8,p,q);for(const[p,q]of[[37.2,38.5],[39.75,40.95],[42.1,43.4]]){B('cream2',111.7,111.9,Y+2.2,CW,p,q);B('ss',111.68,111.92,Y+2.16,Y+2.22,p,q)}
