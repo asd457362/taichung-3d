@@ -95,6 +95,8 @@ RD.forEach(r=>{const y=ROADY[r.t]||.07,py=y+.012,major=MAJOR.has(r.t),wide=r.w>=
      if(rv<.35)MANH.push([mx+nx*sd*(r.w/2-1.6),mz+nz*sd*(r.w/2-1.6),y])};
    if(major){for(const sd of[-1,1]){const rv=sd!==oldMed?rnd():kh(mx+sd,mz);if(sd!==med)kerb(sd,rv)}}
    const line=(o,col)=>freeRuns(seg,[o],(x,z)=>!onCross(x,z,r,ux,uz,1)).forEach(([p])=>ribbon(p,.15,py,'plain',col,o));
+   // asphalt between the two carriageways, up to the junction itself: where the island stops, the gap must read as road
+   if(med&&gap>-3&&gap<14){const reach=p=>r.p.reduce((m,v)=>{const d=Math.hypot(v[0]-p[0],v[1]-p[1]);return d<m[0]?[d,jR(v)]:m},[1e9,0])[1]+6,e0=gi?0:reach(a),e1=next?0:reach(b);ribbon([[a[0]-ux*e0,a[1]-uz*e0],[b[0]+ux*e1,b[1]+uz*e1]],Math.max(0,gap/2)+4,y-.004,'asph',WHITE,med*(r.w/2+Math.max(0,gap/4)))}
    // island pieces of this segment, clipped back from the junction ends
    const cs=clipSeg(a,b,g.s0,L,lo,hi),capS=cs&&(g.s0<=lo+.01||!prev||prev.kind!==kind),capE=cs&&(g.s0+L>=hi-.01||!next||next.kind!==kind);
    let face=0;// offset of the island face on the median side (for lane range / inner edge line)
