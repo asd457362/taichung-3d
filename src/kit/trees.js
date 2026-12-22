@@ -77,6 +77,11 @@ function TS_species(t){const s=t[3];if(typeof s==='number')return((s|0)%4+4)%4;i
  const trM=new (QN==='low'?THREE.MeshLambertMaterial:THREE.MeshStandardMaterial)({map:TS_tex,vertexColors:true,alphaTest:.42,side:THREE.DoubleSide,alphaToCoverage:!!QP.aa});if(QN!=='low'){trM.roughness=.85;trM.metalness=0}
  if(PLATF){const k=TREES.filter(t=>!inPoly(t[0],t[1],PLATF)||t[2]===.8);TREES.length=0;TREES.push(...k)}
  if(TRANSFER){const k=TREES.filter(t=>![[0,0],[4,0],[-4,0],[0,4],[0,-4]].some(([a,b])=>inPoly(t[0]+a,t[1]+b,TRANSFER)));TREES.length=0;TREES.push(...k)}// nothing grows through the transfer centre deck
+ // nothing but islands may stand on a carriageway: clear street trees, lamps, parked scooters and cars that ended up on another road or in a junction
+ {const keep=(L,f)=>{const k=L.filter(f);L.length=0;L.push(...k)};const JG=new Map(),jg=(x,z)=>Math.floor(x/40)+','+Math.floor(z/40);JN.forEach(j=>{if(j.n<3||!j.ways.some(w=>MAJOR.has(w.t)))return;const k=jg(...j.p);(JG.get(k)||JG.set(k,[]).get(k)).push([...j.p,j.w/2+7.5])});
+  // sight clearance: no trunk within the corner and crosswalk zone of a main junction
+  const corner=(x,z)=>{for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)for(const q of JG.get(jg(x+a*40,z+b*40))||[])if(Math.hypot(x-q[0],z-q[1])<q[2])return true;return false};
+  keep(TREES,t=>inHand(t[0],t[1])||!corner(t[0],t[1]));keep(TREES,t=>MEDOK.has(t)||inHand(t[0],t[1])||!roadsAt(t[0],t[1],.6));keep(LAMPS,t=>MEDOK.has(t)||inHand(t[0],t[1])||!roadsAt(t[0],t[1],.2));keep(PARK,t=>!roadsAt(t[0],t[1],.2));keep(PCAR,t=>t[3]||roadsAt(t[0],t[1])<2)}
  // same rnd() draws per tree as before (scale, heading, 3× tint) so later parts see the same sequence
  const per=[[],[],[],[]];TREES.forEach(t=>{const sp=TS_species(t),h=TS_rng((t[0]*73856093^t[1]*19349663)|0);per[sp].push([t[0],t[1],t[2]*(.8+rnd()*.4),rnd()*6.28,C(0xffffff).offsetHSL((rnd()-.5)*.04,(rnd()-.5)*.1,(rnd()-.5)*.1),.88+h()*.24,.88+h()*.24])});
  const NEAR={high:105,mid:60,low:0}[QN],set=(t,i,m)=>{Q.setFromAxisAngle(UP,t[3]);M4.compose(V.set(t[0],0,t[1]),Q,SC.set(t[2]*t[5],t[2],t[2]*t[6]));m.setMatrixAt(i,M4);m.setColorAt(i,t[4])};
