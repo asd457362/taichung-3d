@@ -48,12 +48,13 @@
  // Baked light: r = lamps, g = daylight through the openings, b = warm coves, each stored as sqrt(v/4). Daylight follows the time of day, the lamps are always on.
  const flat1=new THREE.DataTexture(new Uint8Array([118,50,60,255]),1,1);flat1.needsUpdate=true;const LMU={tLM:{value:flat1},lmSky:{value:new THREE.Vector3(1,1,1)}};
  const COLS=[];// columns, for the floor's mirror image: [x,z,half width]
+ // the 1F mall has fewer, weaker lamps than the hall: the eye adapts, so its light map is shown brighter
  const lit=(m,floor)=>{m.onBeforeCompile=s=>{Object.assign(s.uniforms,LMU);if(floor)s.uniforms.cols={value:COLS.filter(c=>floor==='hall'?c[0]>GX&&c[0]<196:floor==='north'?c[0]>196:c[0]<GX).map(c=>new THREE.Vector3(...c))};
   s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec2 lmuv;varying vec2 vLm;varying vec3 vWp;').replace('#include <begin_vertex>','#include <begin_vertex>\nvLm=lmuv;vWp=(modelMatrix*vec4(position,1.)).xyz;');
   const nc=floor?s.uniforms.cols.value.length:0;
   s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
 uniform sampler2D tLM;uniform vec3 lmSky;varying vec2 vLm;varying vec3 vWp;${floor?`uniform vec3 cols[${nc}];`:''}`)
-   .replace('#include <lights_fragment_maps>',`vec3 lmT=texture2D(tLM,vLm).rgb;lmT*=lmT*4.;vec3 lmL=lmT.r*vec3(1.,.965,.89)+lmT.b*vec3(1.,.89,.7)+lmT.g*lmSky;
+   .replace('#include <lights_fragment_maps>',`vec3 lmT=texture2D(tLM,vLm).rgb;lmT*=lmT*4.;vec3 lmL=lmT.r*vec3(1.,.965,.89)+lmT.b*vec3(1.,.89,.7)+lmT.g*lmSky;lmL*=vWp.x>90.?mix(1.6,1.,smoothstep(4.6,8.,vWp.y)):1.;
 #include <lights_fragment_maps>
 irradiance=lmL*PI;
 #ifdef STANDARD
