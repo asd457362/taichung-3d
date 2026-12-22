@@ -9,6 +9,17 @@ const HZP=[];{const NB=name=>WORLD.buildings.find(b=>b.n===name),bbx=p=>[Math.mi
  const doorT=ctex(128,128,(k)=>{k.fillStyle='#8a9096';k.fillRect(0,0,128,128);k.fillStyle='#6f757b';for(let x=4;x<128;x+=12)k.fillRect(x,0,3,128);k.fillStyle='rgba(120,70,40,.35)';k.fillRect(0,90,128,38);k.fillStyle='#55595d';k.fillRect(62,0,4,128)});
  const plasT=ctex(256,128,(k)=>{k.fillStyle='#ebe3cc';k.fillRect(0,0,256,128);k.fillStyle='#9a978f';k.fillRect(0,108,256,20);k.fillStyle='#868379';for(let y=112;y<128;y+=5)k.fillRect(0,y,256,1);
    k.fillStyle='#f6f2e4';k.fillRect(70,30,116,64);k.fillStyle='#4a5763';k.fillRect(76,36,50,52);k.fillRect(130,36,50,52);k.fillStyle='#dcd6c2';k.fillRect(126,36,4,52)});
+ // 20 號: weathered cream stucco over the brick, dark timber windows (docs/quality/refs/stock20.jpg)
+ const stucT=ctex(256,256,(k)=>{k.fillStyle='#d9d3c2';k.fillRect(0,0,256,256);for(let i=0;i<90;i++){const v=Math.abs(Math.sin(i*91.7)*43758)%1,w=Math.abs(Math.sin(i*37.3)*24634)%1;k.fillStyle=i%3?'rgba(120,112,95,.07)':'rgba(255,252,240,.14)';k.fillRect(v*256,w*256,10+v*40,14+w*46)}
+   for(let i=0;i<14;i++){const v=Math.abs(Math.sin(i*17.1)*9631)%1;k.fillStyle='rgba(84,76,62,.14)';k.fillRect(v*256,0,3+v*3,60+v*110)}k.fillStyle='#c8c1ae';k.fillRect(0,0,20,256);k.fillStyle='rgba(0,0,0,.14)';k.fillRect(20,0,3,256);k.fillStyle='#8d8779';k.fillRect(0,232,256,24);
+   k.fillStyle='#b9b2a0';k.fillRect(90,50,82,62);k.fillStyle='#23282b';k.fillRect(95,55,72,52);k.fillStyle='#4b5357';for(let x=106;x<166;x+=12)k.fillRect(x,55,3,52)}),MST=new THREE.MeshLambertMaterial({map:stucT,side:THREE.DoubleSide}),MSP=new THREE.MeshLambertMaterial({color:0xd6d0be,side:THREE.DoubleSide});
+ // gable end carried up as a parapet above the roof, seen from outside at x (dir = ±1)
+ const parapet=(x,dir,z0,z1,h,r)=>{const zc=(z0+z1)/2,o=.8,X=x+dir*.35,pts=[[z0-.5,0],[z0-.5,h+o],[z0+1.6,h+o+.25],[zc-1.8,r+o],[zc+1.8,r+o],[z1-1.6,h+o+.25],[z1+.5,h+o],[z1+.5,0]];const sh=new THREE.Shape(pts.map(p=>new THREE.Vector2(p[0],p[1]))),g=new THREE.ExtrudeGeometry(sh,{depth:.35,bevelEnabled:false});g.rotateY(-Math.PI/2);
+  const m=new THREE.Mesh(g,MSP);m.position.x=dir>0?X:x;m.castShadow=m.receiveShadow=true;S.add(m);
+  // entrance: black steel surround, awning, round number plate
+  const f=X+dir*.02,bx=(z2,z3,y0,y1,d,c)=>box(Math.min(f,f+dir*d),Math.max(f,f+dir*d),y0,y1,z2,z3,C(c),'plain');bx(zc-2.2,zc+2.2,0,3.7,.06,0x1c1d1f);bx(zc-1.5,zc+1.5,0,3,.09,0x3d4a50);bx(zc-.05,zc+.05,0,3,.12,0x111111);bx(zc-3,zc+3,3.75,3.9,1.5,0x202224);
+  const d=new THREE.Mesh(new THREE.CylinderGeometry(.7,.7,.08,24),new THREE.MeshLambertMaterial({color:0x2b2a28}));d.rotation.z=Math.PI/2;d.position.set(f+dir*.04,h+2,zc);S.add(d);textPlane('20',.85,.7,'#2b2a28','#d8d2c0',f+dir*.1,h+2,zc,dir*Math.PI/2);
+  bx(z0+.9,z0+2,1.2,2.5,.05,0x23282b);bx(z1-2,z1-.9,1.2,2.5,.05,0x23282b)};
  const MW=new THREE.MeshLambertMaterial({map:brickT,side:THREE.DoubleSide}),MR=new THREE.MeshLambertMaterial({map:tileT,side:THREE.DoubleSide}),MD=new THREE.MeshLambertMaterial({map:doorT,side:THREE.DoubleSide}),MP=new THREE.MeshLambertMaterial({map:plasT,side:THREE.DoubleSide}),MS=new THREE.MeshLambertMaterial({color:0x8e959b,side:THREE.DoubleSide});
  const B={},buf=m=>B[m.uuid]||(B[m.uuid]={m,p:[],u:[]});
  const q4=(m,a,b,c,d,U=1,V=1)=>{const o=buf(m);o.p.push(...a,...b,...c,...a,...c,...d);o.u.push(0,0,U,0,U,V,0,0,U,V,0,V)},tri=(m,a,b,c,U,V)=>{const o=buf(m);o.p.push(...a,...b,...c);o.u.push(0,0,U,0,U/2,V)};
@@ -23,7 +34,7 @@ const HZP=[];{const NB=name=>WORLD.buildings.find(b=>b.n===name),bbx=p=>[Math.mi
  const WHS=[];
  for(let n=20;n<=27;n++){const b=NB(n+'號倉庫');if(!b)continue;const[x0,x1,z0,z1]=bbx(b.p);
   if(n===20){// L-shaped: main hall along the track (steel trusses, ~40 m) + a shorter wing to the south-east
-   walls(MW,-106.5,-65,56,73.5,0,4);gable(-106.5,-65,56,73.5,4,8.6,true,MW);fittings(-106.5,-65,56,73.5,7);walls(MW,-77.5,-65,73.5,84.4,0,3.6);gable(-77.5,-65,73.5,84.4,3.6,6.6,false,MW);col(-77.5,-65,73.5,84.4,0,7);WHS.push([-85.75,64.75]);continue}
+   walls(MST,-106.5,-65,56,73.5,0,4);gable(-106.5,-65,56,73.5,4,8.6,true,MST);parapet(-65,1,56,73.5,4,8.6);parapet(-106.5,-1,56,73.5,4,8.6);fittings(-106.5,-65,56,73.5,7);walls(MST,-77.5,-65,73.5,84.4,0,3.6);gable(-77.5,-65,73.5,84.4,3.6,6.6,false,MST);col(-77.5,-65,73.5,84.4,0,7);WHS.push([-85.75,64.75]);continue}
   if(n===22){// rebuilt as a two-storey steel shed
    walls(MS,x0,x1,z0,z1,0,7.6);gable(x0,x1,z0,z1,7.6,9.4,true,MS,MS,.4);fittings(x0,x1,z0,z1,6);continue}
   const w=z1-z0,h=3.6,r=h+w/2*Math.tan(28*Math.PI/180);walls(MW,x0,x1,z0,z1,0,h);gable(x0,x1,z0,z1,h,r,true,MW);fittings(x0,x1,z0,z1,n===26||n===27?8:6.5);WHS.push([(x0+x1)/2,(z0+z1)/2])}

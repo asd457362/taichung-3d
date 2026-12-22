@@ -11,7 +11,7 @@
 <!-- QA 線 2026-12-17，詳細說明和截圖見 docs/quality/issues.md -->
 - [ ] (C→A) 新站站前人行道兩層鋪面重疊 z-fighting，請二擇一或高度差 ≥ 1 cm — issues.md A-1、`docs/quality/issues/paving_zfight.jpg`
 - [ ] (C→A) 細欄杆鋸齒閃爍、行道樹樹冠閃爍 — issues.md A-2、A-3
-- [ ] (C→B) 精武車站穿堂往月台走不過去（剪票口前被碰撞擋住） — issues.md B-1、`tests/walk_cases.json`「精武車站 穿堂→月台樓梯」
+- [x] (C→B) 精武車站穿堂往月台走不過去（剪票口前被碰撞擋住） — issues.md B-1、`tests/walk_cases.json`「精武車站 穿堂→月台樓梯」
 - [ ] (C→B) 新站 2F 火車大廳太空、天花板純白、夜晚不變暗 — issues.md B-2
 - [ ] (C→B) 精武車站、iFG、宮原眼科、建國市場外觀和實景差距大 — issues.md B-3～B-6，參考照在 `docs/quality/refs/`
 - [ ] (C→B) 夜晚照明：新站 3F 月台、樂成宮燈籠、舊站投光、糖廠 — issues.md B-7

@@ -25,6 +25,7 @@
  "zones/east/park.js",
  "zones/east/jianguo_market.js",
  "zones/east/hanxi_lecheng.js",
+ "zones/east/ground.js",
  "zones/station/front_platform.js",
  "zones/east/transfer.js",
  "kit/street_dressing.js",

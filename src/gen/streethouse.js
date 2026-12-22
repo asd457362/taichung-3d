@@ -31,8 +31,10 @@ function ebox(n,f,t0,t1,o0,o1,y0,y1,col,sk='',det=true){const s=ZTS[n]||1,c=EP(f
  if(!sk.includes('b'))zq(n,EP(f,t0,o0,y0),EP(f,t1,o0,y0),EP(f,t1,o1,y0),EP(f,t0,o1,y0),[t0/s,o0/s,t1/s,o1/s],col.clone().multiplyScalar(.8),c);
  if(!sk.includes('e'))for(const t of[t0,t1])zq(n,EP(f,t,o0,y0),EP(f,t,o1,y0),EP(f,t,o1,y1),EP(f,t,o0,y1),[o0/s,y0/s,o1/s,y1/s],col.clone().multiplyScalar(.92),c);ZDET=pd}
 // footprint grid of all OSM buildings → party-wall test (row houses have no windows where they touch the neighbour)
-const ZBG=new Map();WORLD.buildings.forEach(b=>{const xs=b.p.map(q=>q[0]),zs=b.p.map(q=>q[1]);for(let gx=Math.floor(Math.min(...xs)/30);gx<=Math.floor(Math.max(...xs)/30);gx++)for(let gz=Math.floor(Math.min(...zs)/30);gz<=Math.floor(Math.max(...zs)/30);gz++){const k=gx+','+gz;if(!ZBG.has(k))ZBG.set(k,[]);ZBG.get(k).push(b.p)}});
+const ZBG=new Map(),ZBX=new Map();WORLD.buildings.forEach(b=>{if(b.s)return;const xs=b.p.map(q=>q[0]),zs=b.p.map(q=>q[1]);for(let gx=Math.floor(Math.min(...xs)/30);gx<=Math.floor(Math.max(...xs)/30);gx++)for(let gz=Math.floor(Math.min(...zs)/30);gz<=Math.floor(Math.max(...zs)/30);gz++){const k=gx+','+gz;if(!ZBG.has(k))ZBG.set(k,[]);ZBG.get(k).push(b.p);if(b.x){if(!ZBX.has(k))ZBX.set(k,[]);ZBX.get(k).push(b)}}});
 function zParty(e,self){const x=e.mx+e.nx*.9,z=e.mz+e.nz*.9,L=ZBG.get(Math.floor(x/30)+','+Math.floor(z/30));return!!L&&L.some(p=>p!==self&&inPoly(x,z,p))}
+// plots of one row (scripts/zone_infill.py) that touch along the whole edge: the wall behind an equally tall neighbour is never seen, so it is not built
+function zHidden(e,b){if(!b.x)return false;return[.08,.5,.92].every(t=>{const x=e.a[0]+(e.b[0]-e.a[0])*t+e.nx*.35,z=e.a[1]+(e.b[1]-e.a[1])*t+e.nz*.35,L=ZBX.get(Math.floor(x/30)+','+Math.floor(z/30));return!!L&&L.some(q=>q!==b&&q.lv>=b.lv&&q.lv<6&&b.lv<6&&inPoly(x,z,q.p))})}
 // facade palettes seen in 中區 / 柳川 photos (refs/gen): beige & salmon 二丁掛, cream / grey / pale-green mosaic, white or grey render
 const ZPAL={ztile:[0xe9dcc6,0xe7cdb9,0xdcc3a4,0xd8b59c,0xcfc3b4,0xe6e0d3,0xc9a68b,0xbfb2a2],zmos:[0xeeeae0,0xdfe3df,0xe6e1cf,0xd5dad8,0xe8d9c9,0xcfd8cf,0xd9cdb8],zpaint:[0xefece5,0xe3e1dc,0xd8d6d0,0xe9e1cf,0xd4d8da,0xc9c6bf]};
 const ZCAGEC=[0xe8e8e4,0xd9dcd8,0x5f7f6a,0x9aa3a8,0x6c6f72,0xb8b3a6];
@@ -55,9 +57,9 @@ function zShed(f,p,t0,t1,s0,s1,y,h,col){const r=zBlock('zmetal',f,p,t0,t1,s0,s1,
  ebox('zmetal',f,t0-.15,t1+.15,-r[1]-.1,-r[0]+.35,y+h,y+h+.12,C(0xb9bdbf).lerp(col,.3),'',false)}
 
 function streetHouse(b,p0,A){
- const[cx,cz]=cen(p0),tg0=BTAG.get(b.p[0][0]+','+b.p[0][1])||'',known=tg0.endsWith('*')||!!b.h,tag=tg0.replace('*',''),R=k=>zh(cx,cz,k);
+ const[cx,cz]=cen(p0),tg0=BTAG.get(b.p[0][0]+','+b.p[0][1])||'',known=tg0.endsWith('*')||!!b.h||!!b.x,tag=tg0.replace('*',''),R=k=>zh(cx,cz,k);
  const lv=known?b.lv:zLevels(tag,A,R(1),R(2));
- const E=[];for(let i=0;i<p0.length;i++){const e=edgeOut(p0,i);if(e.L<.2){E.push(null);continue}e.f=EFr(e);e.front=e.L>=3&&roadFacing(e);e.party=!e.front&&e.L>=2&&zParty(e,b.p);E.push(e)}
+ const E=[];for(let i=0;i<p0.length;i++){const e=edgeOut(p0,i);if(e.L<.2){E.push(null);continue}e.f=EFr(e);e.front=e.L>=3&&roadFacing(e);e.party=!e.front&&e.L>=2&&zParty(e,b.p);e.hid=e.party&&zHidden(e,b);E.push(e)}
  const nFront=E.filter(e=>e&&e.front).length;
  let ty;if(lv<=2||A<45)ty='low';else if(ZINST.has(tag))ty='inst';else if((tag==='office'&&lv>=5)||(ZOFF.has(tag)&&lv>=10&&R(3)<.4)||(lv>=16&&A>1500&&R(3)<.3))ty='office';
  else if(lv<=5)ty=nFront&&!(tag==='apartments'&&R(4)<.6)?'shop':'apt';else ty='tower';
@@ -67,7 +69,7 @@ function streetHouse(b,p0,A){
  const arc=(ty==='shop'||(ty==='apt'&&R(8)<.6)||(ty==='tower'&&R(8)<.75))&&nFront>0&&A<5000,D=ty==='tower'?3:2.6;
  const shift=p0.map(()=>[0,0]),ctr=[cx,cz];let cum=0;
  const winStyle=e=>ty==='office'?3:ty==='inst'?2:ty==='tower'?(e.front?2:0):ty==='shop'?(e.front?1:0):0;
- E.forEach((e,i)=>{if(!e)return;const f=e.f,L=e.L,u0=cum;cum+=L;
+ E.forEach((e,i)=>{if(!e)return;const f=e.f,L=e.L,u0=cum;cum+=L;if(e.hid)return;
   // ---------- ground floor ----------
   if(arc&&e.front){const nu=Math.max(1,Math.round(L/4)),uw=L/nu,inF={...f,ax:f.ax-f.nx*D,az:f.az-f.nz*D};
    for(let k=0;k<nu;k++){const t0=k*uw,t1=t0+uw,r=Math.floor(zh(cx+k,cz,9)*4)/4;
@@ -82,8 +84,8 @@ function streetHouse(b,p0,A){
      if(g<.75){const n=1+Math.floor(zh(cx,cz+k,22)*3);for(let j=0;j<n;j++){const t=t0+uw*(j+.7)/(n+.4),q=EP(f,t,-D*.42,0);ZPARK.push([q[0],q[2],Math.atan2(f.nx,f.nz)+(zh(t,cz,23)-.5)*.35+(zh(t,cx,24)<.3?Math.PI:0),Math.floor(zh(cz,t,25)*9)])}}}}
    // arcade floor in 'side' pavers (as before), beam over the columns, columns on unit lines
    quadOut('side',[EP(f,0,0,.175),EP(f,L,0,.175),EP(f,L,-D,.175),EP(f,0,-D,.175)],EP(f,L/2,-D/2,-5),[0,0,L/2,D/2],WHITE);
-   ebox(wm,f,0,L,-.32,.02,FH0-.5,FH0,wc,'et',false);
-   for(let k=0;k<=nu;k++){const t=Math.min(L-.3,Math.max(.3,k*uw)),q=EP(f,t,-.3,0),cc=wc.clone().multiplyScalar(.93);ebox(wm,f,t-.27,t+.27,-.57,-.03,0,FH0-.5,cc,'tb',false);ebox(wm,{...f,ax:f.ax-f.nx*.6,az:f.az-f.nz*.6,nx:-f.nx,nz:-f.nz},t-.27,t+.27,-.06,-.03,0,FH0-.5,cc,'tbe',false);col(q[0]-.29,q[0]+.29,q[2]-.29,q[2]+.29,0,FH0)}
+   ebox(wm,f,0,L,-.32,.02,FH0-.5,FH0,wc,'et',!!b.x);
+   for(let k=0;k<=nu;k++){const t=Math.min(L-.3,Math.max(.3,k*uw)),q=EP(f,t,-.3,0),cc=wc.clone().multiplyScalar(.93);ebox(wm,f,t-.27,t+.27,-.57,-.03,0,FH0-.5,cc,'tb',!!b.x);ebox(wm,{...f,ax:f.ax-f.nx*.6,az:f.az-f.nz*.6,nx:-f.nx,nz:-f.nz},t-.27,t+.27,-.06,-.03,0,FH0-.5,cc,'tbe',!!b.x);col(q[0]-.29,q[0]+.29,q[2]-.29,q[2]+.29,0,FH0)}
    for(const[t,s,nb]of[[0,1,E[(i-1+E.length)%E.length]],[L,-1,E[(i+1)%E.length]]])if(nb&&nb.party)zq('zpaint',EP(f,t,0,0),EP(f,t,-D,0),EP(f,t,-D,FH0),EP(f,t,0,FH0),[0,0,D/4,FH0/4],sideC,EP(f,t-s,-D/2,FH0/2));
    for(const k of[i,(i+1)%p0.length]){shift[k][0]-=e.nx*D;shift[k][1]-=e.nz*D}}
   else if(e.front&&ty!=='inst'&&ty!=='low'){const r=Math.floor(zh(cx,cz+i,9)*8)/8;
@@ -130,12 +132,12 @@ function streetHouse(b,p0,A){
     if(lv>=2&&r>.25){const t=k*uw2+(r>.6?.35:uw2-.35),sx=EP(f,t,.2,0),kk=Math.floor(r*31)%16,top=Math.min(H-.5,FH0+FF*(r>.9?3:2)+.2),uv=[kk/16,.5,(kk+1)/16,1];if(top>FH0+3){const p0q=[sx[0],FH0+1.5,sx[2]],p1q=[sx[0]+e.nx*1.2,FH0+1.5,sx[2]+e.nz*1.2],p2q=[p1q[0],top,p1q[2]],p3q=[sx[0],top,sx[2]];quad('sign',p0q,p1q,p2q,p3q,uv,WHITE);quad('sign',p1q,p0q,p3q,p2q,uv,WHITE)}}}}
  });
  // ---------- roof: parapet with coping, roof slab, sheds, tanks, machine rooms ----------
- const pc=ty==='office'?C(0xb8bcbf):wc.clone().multiplyScalar(.93),ph=ty==='office'?1.3:1.05;
+ ZDET=!!b.x;const pc=ty==='office'?C(0xb8bcbf):wc.clone().multiplyScalar(.93),ph=ty==='office'?1.3:1.05;
  E.forEach(e=>{if(!e)return;zface(ty==='office'?'zpaint':wm,e.f,0,e.L,0,H,H+ph,pc);ebox(ty==='office'?'zpaint':wm,e.f,0,e.L,-.18,.06,H+ph,H+ph+.08,pc.clone().multiplyScalar(1.04),'eb')});
  // inner face of the parapet
  {for(let i=0;i<p0.length;i++){const a=p0[i],q=p0[(i+1)%p0.length],L=Math.hypot(q[0]-a[0],q[1]-a[1]);if(L<.3)continue;const ix=cx-a[0],iz=cz-a[1],k=.18/Math.max(1,Math.hypot(ix,iz)),jx=cx-q[0],jz=cz-q[1],k2=.18/Math.max(1,Math.hypot(jx,jz));
   zq('zpaint',[a[0]+ix*k,H,a[1]+iz*k],[q[0]+jx*k2,H,q[1]+jz*k2],[q[0]+jx*k2,H+ph,q[1]+jz*k2],[a[0]+ix*k,H+ph,a[1]+iz*k],[0,0,L/4,ph/4],pc.clone().multiplyScalar(.85),[a[0],H+ph/2,a[1]])}}
- fillPoly(p0,H,'roof',C(pick([0xffffff,0xf2f0ea,0xe6ece6,0xdcdad4])));
+ ZDET=false;fillPoly(p0,H,'roof',C(pick([0xffffff,0xf2f0ea,0xe6ece6,0xdcdad4])));
  const li=longest(p0),eL=E[li];
  if(eL){const f=eL.f,dep=Math.min(14,Math.sqrt(A)*.9);
   if(ty==='shop'){const fe=E.filter(e=>e&&e.front);for(const e of(fe.length?fe:[eL])){const nu=Math.max(1,Math.round(e.L/4.2)),uw=e.L/nu;for(let k=0;k<nu;k++){const r=zh(cx+k*2.3,cz+e.L,19);if(r<.45)continue;

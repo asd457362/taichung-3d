@@ -12,6 +12,7 @@
    for(const y of[28,132,236]){k.fillStyle='#d1cdc1';k.fillRect(42,y-6,108,62);k.fillStyle='#536068';k.fillRect(50,y,92,50);k.fillStyle='#858b8c';for(let i=0;i<7;i++)k.fillRect(50,y+4+i*7,92,3)}});
  const roofT=ctex(128,128,(k)=>{k.fillStyle='#4d5357';k.fillRect(0,0,128,128);k.fillStyle='#5d6468';for(let x=0;x<128;x+=8)k.fillRect(x,0,3,128)});
  const M=(t,o={})=>new THREE.MeshLambertMaterial({map:t,side:THREE.DoubleSide,...o}),MG=M(gfT),MU=M(upT),MR=M(roofT),MW=new THREE.MeshLambertMaterial({color:0xd1cdc1,side:THREE.DoubleSide}),MK=new THREE.MeshLambertMaterial({color:0x9c5847,side:THREE.DoubleSide});TXTM.push(MG);
+ const MSOL=new THREE.MeshLambertMaterial({side:THREE.DoubleSide,map:ctex(128,128,(k)=>{k.fillStyle='#c4ccd2';k.fillRect(0,0,128,128);for(let y=0;y<2;y++)for(let x=0;x<4;x++){k.fillStyle='#3d5470';k.fillRect(x*32+2,y*64+2,28,60);k.fillStyle='rgba(190,205,220,.35)';for(let i=1;i<4;i++)k.fillRect(x*32+2+i*7,y*64+2,1,60);for(let i=1;i<6;i++)k.fillRect(x*32+2,y*64+2+i*10,28,1)}})});
  const E=[];for(let i=0;i<P.length;i++){const a=P[i],c=P[(i+1)%P.length],L=Math.hypot(c[0]-a[0],c[1]-a[1]);if(L<.3)continue;let nx=(c[1]-a[1])/L,nz=-(c[0]-a[0])/L;const mx=(a[0]+c[0])/2,mz=(a[1]+c[1])/2;if(inPoly(mx+nx*.5,mz+nz*.5,P)){nx=-nx;nz=-nz}E.push({a,c,L,nx,nz})}
  // gates: the longest street edges get numbered gable gates (walk-in openings); everything else is wall with an arcade texture
  const gates=E.map((e,i)=>({e,i})).filter(o=>o.e.L>24).sort((a,b)=>b.e.L-a.e.L).slice(0,6).map((o,k)=>({...o,n:k+1}));const gateOf=i=>gates.find(g=>g.i===i);
@@ -41,6 +42,14 @@
   const dm=new THREE.Mesh(new THREE.SphereGeometry(4.6,20,10,0,Math.PI*2,0,Math.PI/2),new THREE.MeshStandardMaterial({color:0x8a4a3a,roughness:.55,metalness:.25}));dm.position.y=HT+4.2;dm.scale.y=.75;G.add(dm);
   for(let i=0;i<8;i++){const a=i/8*Math.PI*2,rb=new THREE.Mesh(new THREE.TorusGeometry(4.6,.08,4,20,Math.PI/2),MW);rb.position.y=HT+4.2;rb.rotation.set(0,a,Math.PI/2);rb.scale.set(.75,1,1);G.add(rb)}
   const ln=new THREE.Mesh(new THREE.CylinderGeometry(.8,.9,1.6,8),MW);ln.position.y=HT+8.4;G.add(ln);const lc=new THREE.Mesh(new THREE.ConeGeometry(1,1.2,8),new THREE.MeshStandardMaterial({color:0x8a4a3a,roughness:.55,metalness:.25}));lc.position.y=HT+9.8;G.add(lc);col(tx-5,tx+5,tz-5,tz+5,0,HT)}
+ // roofscape: parallel dark pitched roofs, pale solar arrays on one slope, following the longest street front
+ {const le=E.reduce((a,b)=>b.L>a.L?b:a),u=[(le.c[0]-le.a[0])/le.L,(le.c[1]-le.a[1])/le.L],v=[-u[1],u[0]],dE=(x,z)=>Math.min(...E.map(({a,c,L})=>{const t=Math.max(0,Math.min(1,((x-a[0])*(c[0]-a[0])+(z-a[1])*(c[1]-a[1]))/(L*L)));return Math.hypot(x-a[0]-(c[0]-a[0])*t,z-a[1]-(c[1]-a[1])*t)})),
+   PT=(s,t,y)=>[cx+u[0]*s+v[0]*t,y,cz+u[1]*s+v[1]*t],ok=(s,t)=>{const q=PT(s,t,0);return inPoly(q[0],q[2],P)&&dE(q[0],q[2])>4.6},W=14,CL=8,Y0=HT+.7,Y1=HT+4.1;
+  const cell=(i,j)=>[[0,0],[1,0],[1,1],[0,1]].every(([a,b])=>ok((i+a)*CL,j*(W+2)+(b-.5)*W));
+  for(let j=-14;j<=14;j++)for(let i=-24;i<=24;i++){if(!cell(i,j))continue;const s0=i*CL,s1=s0+CL,t=j*(W+2),a=t-W/2,b=t+W/2;
+   q4(MR,PT(s0,a,Y0),PT(s1,a,Y0),PT(s1,t,Y1),PT(s0,t,Y1),CL/3,2.4);q4(MR,PT(s0,b,Y0),PT(s1,b,Y0),PT(s1,t,Y1),PT(s0,t,Y1),CL/3,2.4);q4(MW,PT(s0,a,HT+.5),PT(s1,a,HT+.5),PT(s1,a,Y0),PT(s0,a,Y0));q4(MW,PT(s0,b,HT+.5),PT(s1,b,HT+.5),PT(s1,b,Y0),PT(s0,b,Y0));
+   for(const[di,s]of[[-1,s0],[1,s1]])if(!cell(i+di,j))q4(MW,PT(s,a,Y0),PT(s,b,Y0),PT(s,t,Y1),PT(s,t,Y1));
+   if(hsh(i>>1,j,83)<.72){const sl=(t2,k)=>Y0+(Y1-Y0)*(t2-a)/(W/2)+k;q4(MSOL,PT(s0+.3,a+1,sl(a+1,.14)),PT(s1-.3,a+1,sl(a+1,.14)),PT(s1-.3,t-.8,sl(t-.8,.14)),PT(s0+.3,t-.8,sl(t-.8,.14)),2,2)}}}
  // roof parking deck, interior floor and ceiling
  fillPoly(P,HT+.55,'plain',C(0x8f9090));fillPoly(P,.12,'plain',C(0xeceae4));{const sh=new THREE.Shape(P.map(p=>new THREE.Vector2(p[0],-p[1]))),g=new THREE.ShapeGeometry(sh);g.rotateX(-Math.PI/2);const m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({color:0xd8d9d4,emissive:0x6a6b68,side:THREE.DoubleSide}));m.position.y=H1;S.add(m)}
  // interior: aisles along the OSM market streets, stalls both sides, columns, hanging lights and yellow street signs
