@@ -44,8 +44,8 @@ function cullSIM(fx,fz,D){for(const s of SIM){const o=s.o;if(s.dead)continue;
  const A=o.instanceMatrix.array,C=s.Cc&&o.instanceColor.array;let k=0;
  for(let i=0;i<s.n;i++)if(Math.abs(s.P[i*2]-fx)<D&&Math.abs(s.P[i*2+1]-fz)<D){A.set(s.M.subarray(i*16,i*16+16),k*16);if(C)C.set(s.Cc.subarray(i*3,i*3+3),k*3);k++}
  o.count=k;o.instanceMatrix.needsUpdate=true;if(C)o.instanceColor.needsUpdate=true;s.ver=o.instanceMatrix.version}}
-let last=performance.now();const t0=last;let shX=0,shZ=0,winT=-1e9,winX=1e9,winZ=1e9,winV=0,shT=0,fpsN=0,fpsT=0;setOrbitCam();
-function loop(now){const dt=Math.min(.1,(now-last)/1000);last=now;
+let last=performance.now();const t0=last;let shX=0,shZ=0,winT=-1e9,winX=1e9,winZ=1e9,winV=0,shT=0,fpsN=0,fpsT=0,slowN=0,slowF=0,slowT=0;setOrbitCam();
+function loop(now){const real=Math.min(1,(now-last)/1000),dt=Math.min(.1,real);last=now;
  if(tween){const k=Math.min(1,(now-tween.t0)/tween.d),e=k<.5?2*k*k:1-(-2*k+2)**2/2;cam.position.lerpVectors(tween.fp,tween.tp,e);cam.quaternion.copy(tween.fq).slerp(tween.tq,e);if(k>=1)tween=null}
  else if(mode==='fly')setOrbitCam();
  if(mode==='walk')walk(dt);
@@ -58,6 +58,8 @@ function loop(now){const dt=Math.min(.1,(now-last)/1000);last=now;
   if(!SMALL.length)buildSmall();{const base=QN==='high'?320:QN==='mid'?170:110,sb=QN==='high'?140:QN==='mid'?100:70;SMALL.forEach(s=>{const d=cam.position.distanceTo(s.c);s.o.visible=s.sign?d<sb+s.r*6:d<base+s.r*35});TSM.forEach(t=>{t.m.visible=Math.hypot(t.c.x-cam.position.x,t.c.z-cam.position.z)-t.r<base*1.6})}// signs are unreadable beyond ~100 m
   TILES.forEach(t=>{t.m.visible=Math.hypot(t.c.x-cam.position.x,t.c.z-cam.position.z)-t.r<view+150});trafficWindow(fx,fz,Math.min(view,QP.traffic))}
  if(QP.shEvery&&(now-shT>QP.shEvery*2000||sx!==shX||sz!==shZ)){shT=now;shX=sx;shZ=sz;R.shadowMap.needsUpdate=true}
+ // quality was picked for the visitor and it is still too slow soon after loading: go one step down and reload (a choice made with the button is never overridden)
+ if(QAUTO&&QN!=='low'&&now-t0>6000&&now-t0<90000){slowF++;slowT+=real;if(slowT>2.5){slowN=slowF/slowT<(QN==='high'?30:20)?slowN+1:0;slowF=slowT=0;if(slowN>=(QN==='high'?2:4)){QSTORE.set('tc3dAuto',QN==='high'?'mid':'low');slowN=-1e9;location.reload()}}}
  fpsN++;fpsT+=dt;if(fpsT>2.5){const fps=fpsN/fpsT;fpsN=0;fpsT=0;
   // still slow at the lowest resolution: shorten the view distance, then drop shadows (no reload needed)
   if(fps<26&&PR<=.75){if(QP.view>360){QP.view=Math.round(QP.view*.75);QP.traffic=Math.min(QP.traffic,QP.view);winV=0}else if(R.shadowMap.enabled){R.shadowMap.enabled=false;sun.castShadow=false;S.traverse(o=>{if(o.material)[].concat(o.material).forEach(m=>m.needsUpdate=true)})}}

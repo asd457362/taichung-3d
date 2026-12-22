@@ -14,8 +14,8 @@ export async function launch() {
   return chromium.launch({executablePath: CHROME, args: ARGS})
 }
 
-// 開一頁並等場景載好。quality: 'high'|'mid'|'low'|undefined（undefined＝不指定，沿用預設）
-export async function openScene(browser, {quality, width = 1280, height = 720, wait = 7000} = {}) {
+// 開一頁並等場景載好。quality: 'high'|'mid'|'low'|null（預設 high；null＝不指定，走自動選畫質）
+export async function openScene(browser, {quality = 'high', width = 1280, height = 720, wait = 7000} = {}) {
   const page = await browser.newPage({viewport: {width, height}})
   const errors = []
   page.on('pageerror', e => errors.push(String(e)))
