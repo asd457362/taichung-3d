@@ -1,7 +1,7 @@
 // ---------- 臺中轉運中心: open bus floor on columns, GPT elevation (refs/transfer_front.jpg) above the deck, opening for the skybridge ----------
 // ---------- 鐵鹿大街：新站一樓、2F 大廳正下方的冷氣美食街（範圍取自 OSM 上 25 家店的標點 x 113–202、z 29–64；東面隔大智北路對 4 號出入口，
 // 1 號出入口在街內）。舊版放在站體東邊 x 208–258，壓在大智北路上，已移回站體下。
-// Food-court stalls with red name boards along the north wall, shops (MINISO, 7-ELEVEN, souvenirs, drinks) along the south wall,
+// Food-court stalls with red name boards along the north wall, shops (MINISO, souvenirs, drinks; the 7-ELEVEN is upstairs on 2F) along the south wall,
 // a large brand-directory wall at the west entrance, rows of tables in the middle, glass fronts east/west, escalator to the B1 car park.
 {const X0=110,X1=204,Z0=16.2,Z1=68,ZC=(Z0+Z1)/2,H=6,M=(c,o={})=>new THREE.MeshStandardMaterial({color:c,roughness:.6,metalness:.05,...o}),g=new THREE.Group();S.add(g);
  const add=(geo,m,x,y,z,sh=false)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=sh;o.receiveShadow=true;g.add(o);return o};
@@ -21,7 +21,7 @@
   add(new THREE.BoxGeometry(4.4,3.4,.1),M([0xd9c7a8,0xc9b79b,0xe4d6bf][i%3]),x+2.2,1.7,z-.3);add(new THREE.BoxGeometry(.12,3.6,2.8),wall,x+4.4,1.8,z-1.6);col(x,x+4.4,z-3.75,z-2.65,0,1.1);
   textPlane(n,4.1,.75,'#b5121b','#ffffff',x+2.2,3.4,z-2.68,Math.PI);add(new THREE.BoxGeometry(3.6,.5,.04),M(0x101010,{emissive:0x202020}),x+2.2,2.55,z-.36)});
  // shops (south wall)
- [['MINISO 名創優品','#d71920',8],['7-ELEVEN','#00754a',8],['伴手禮 Souvenirs','#6d4c41',10],['甜品・飲料 Drinks','#f57c00',8],['麵包・咖啡','#8d6e63',8]].reduce((x,[n,c,w])=>{const z=Z0+.15;
+ [['MINISO 名創優品','#d71920',8],['太陽堂 太陽餅','#a3262a',8],['伴手禮 Souvenirs','#6d4c41',10],['甜品・飲料 Drinks','#f57c00',8],['麵包・咖啡','#8d6e63',8]].reduce((x,[n,c,w])=>{const z=Z0+.15;
   add(new THREE.BoxGeometry(w-.2,3.2,.08),GL,x+w/2,1.6,z+4);add(new THREE.BoxGeometry(w,.8,.3),M(0xf4f4f2),x+w/2,3.6,z+4);textPlane(n,Math.min(w-.8,n.length*.62),.7,c,'#ffffff',x+w/2,3.6,z+4.17,0);
   for(let k=0;k<3;k++)add(new THREE.BoxGeometry(w-1.4,1.6,.45),M([0xe8e2d6,0xdfe6ea,0xf0e4cf][k]),x+w/2,.8,z+1+k*1.1);add(new THREE.BoxGeometry(.12,H,4),wall,x+w,H/2,z+2);col(x+.1,x+w-.1,z+3.9,z+4.1,0,3.2);return x+w},X0+2);
  // brand directory wall at the west entrance (four rows: food court in red, own shops, souvenirs, sweets & drinks)

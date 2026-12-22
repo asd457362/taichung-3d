@@ -96,7 +96,7 @@ box(42,153,FASC-.6,FASC,70.6,71.2,WH,'plain');
  // recessed curtain wall, louvres, shutters, entrance doors. Placed in station coordinates (this block runs inside the station XF).
  {const ox=SDX,oz=SDZ;new GLTFLoader().load('models/ns_facades.glb',gl=>{const put=(name,x,z,ry)=>{const o=gl.scene.getObjectByName(name);if(!o)return;const c=o.clone();c.position.set(x+ox,0,z+oz);c.rotation.set(0,ry,0);
    const hole=(x0,x1,y0,y1,z0,z1)=>[new THREE.Plane(new THREE.Vector3(-1,0,0),x0+ox),new THREE.Plane(new THREE.Vector3(1,0,0),-x1-ox),new THREE.Plane(new THREE.Vector3(0,1,0),-y1),new THREE.Plane(new THREE.Vector3(0,-1,0),y0),new THREE.Plane(new THREE.Vector3(0,0,-1),z0+oz),new THREE.Plane(new THREE.Vector3(0,0,1),-(z1+oz))];
-   const cut=name==='ns_front'?hole(44,151,-9,12.6,69,73):name==='ns_back'?hole(89,141.5,L2+.05,12.3,155,161):null;if(cut)R.localClippingEnabled=true;
+   const cut=name==='ns_front'?hole(44,151,-9,12.6,69,73):name==='ns_back'?hole(89,141.5,L2+.05,12.3,155,161):name==='ns_end_e'?hole(151,156,3.6,12.4,111.6,151):null;if(cut)R.localClippingEnabled=true;
    c.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true;if(cut){m.material=m.material.clone();Object.assign(m.material,{clippingPlanes:cut,clipIntersection:true,clipShadows:true})}const mm=m.material;if(mm.transparent){mm.depthWrite=false;mm.side=THREE.DoubleSide}if(mm.map)mm.map.anisotropy=ANISO}});THREE.Object3D.prototype.add.call(S,c)};
    put('ns_front',153,70.9,Math.PI);put('ns_back',42,158.7,0);put('ns_end_w',41.4,71.5,-Math.PI/2);put('ns_end_e',153.6,158,Math.PI/2)})}
  textPlane('臺中車站  Taichung Station',13,1.25,'#eef0ef','#1f3f8f',97.5,14.95,70.22,Math.PI);
@@ -107,7 +107,9 @@ box(42,153,FASC-.6,FASC,70.6,71.2,WH,'plain');
  if(cC){const cm=mk(cC,cN);cC.repeat.set(1,1);NSCON=cm}}
 box(42,153,3.3,3.6,NSF-.3,NSF+.3,WH,'plain');
 // side & back walls
-for(const[x,z0,z1]of[[42,71.5,78.7],[42,93.1,158],[153,71.5,122],[153,129.2,158]]){box(x-.4,x+.4,0,12.5,z0,z1,CON,{s:'wall'});col(x-.6,x+.6,z0,z1,0,12.5)}box(41.6,42.4,10.6,12.5,78.7,93.1,CON,'plain');box(152.6,153.4,4.5,12.5,122,129.2,CON,'plain');
+for(const[x,z0,z1]of[[42,71.5,78.7],[42,93.1,158],[153,71.5,111.6],[153,151,158]]){box(x-.4,x+.4,0,12.5,z0,z1,CON,{s:'wall'});col(x-.6,x+.6,z0,z1,0,12.5)}box(41.6,42.4,10.6,12.5,78.7,93.1,CON,'plain');
+// 2F is open toward 大智北路 (passage, shops, exit 3: station_north.js), so the end wall stops at the 2F floor there
+for(const[z0,z1,y0,y1]of[[111.6,122,0,L2-.05],[122,129.2,4.5,L2-.05],[129.2,142.6,0,L2-.05],[142.6,151,0,3.6]]){box(152.6,153.4,y0,y1,z0,z1,CON,{s:'wall'});if(!y0)col(152.4,153.6,z0,z1,0,y1)}
 for(const[a,b]of[[42,90],[141.5,153]]){box(a,b,0,12.5,158,158.3,CON,'plain');col(a,b,157.8,158.5,0,12.5)}
 // 復興路 side of the ticket hall is open above the 2F floor (natural ventilation, as built): wall below, balustrade in station_hall.js
 box(105,141.5,0,L2,158,158.3,CON,'plain');col(105,141.5,157.8,158.5,0,L2+1.3);col(89,105,157.9,158.4,L2-3,L2+1.3);

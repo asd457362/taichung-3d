@@ -13,11 +13,11 @@ await p.addInitScript(() => localStorage.setItem('tc3dQ', 'low'))
 await p.goto(URL + '/?hallbake'); await p.waitForFunction(() => window.__hallBake, null, {timeout: 90000})
 const d = await p.evaluate(() => window.__hallBake); await b.close()
 // 平均反照率：有貼圖的材質乘上貼圖平均亮度
-const TEX = {floor: .5, hfloor: .5, tile: .6, conc: .36, panel: .78, gran: .27, tread: .12, print: .45}
+const TEX = {floor: .5, hfloor: .5, tile: .6, conc: .36, panel: .78, gran: .27, tread: .12, print: .45, nfloor: .5, pave: .27, wood: .1}
 const alb = n => { const c = d.cols[n] || [1, 1, 1]; return Math.min(.85, (c[0] * .3 + c[1] * .55 + c[2] * .15) * (TEX[n] ?? 1)) }
 const rows = d.quads.map(q => [q[1], q[2], q[3], q[4], alb(q[0]), ...q.slice(5)])
 // 不在匯出清單裡但會擋光的東西：便當店正面
-const block = [[0, 0, 0, 0, 0, 194.02, 8, 18, 194.02, 8, 30.2, 194.02, 12.4, 30.2, 194.02, 12.4, 18]]
+const block = [[0, 0, 0, 0, 0, 194.02, 8, 18, 194.02, 8, 26.6, 194.02, 12.4, 26.6, 194.02, 12.4, 18]]
 // 燈：g 0＝燈管／筒燈，2＝間接燈；長條切成 2 m 以內，筒燈面積小所以亮度調高
 const em = []; for (const [n, L] of d.emit) for (const v of L) {
   const P = [0, 1, 2, 3].map(i => v.slice(i * 3, i * 3 + 3)), len = Math.hypot(...P[1].map((x, i) => x - P[0][i])), wid = Math.hypot(...P[3].map((x, i) => x - P[0][i])), k = Math.max(1, Math.ceil(len / 2)), l = (a, c, t) => a.map((x, i) => x + (c[i] - x) * t)

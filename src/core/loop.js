@@ -13,6 +13,7 @@ const TSM=[];// merged small textured / glass cells: drawn only near the camera,
  S.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||tileSet.has(o)||o.isSkinnedMesh)return;let named=false;for(let q=o;q;q=q.parent){if(keep.has(q)||q.userData.dynamic||q.isLOD)return;if(q!==S&&q.name)named=true}
   const m=o.material,G0=o.geometry;if(Array.isArray(m)||m.isShaderMaterial||!G0.attributes.normal||G0.morphAttributes.position)return;
   const tex=!!(m.map||m.transparent||m.alphaTest);
+  if(m.clippingPlanes)return;// a merged copy would lose the cut-out
   if(tex&&(named||!o.visible||o.onBeforeRender!==baseHook||o.renderOrder||m.clippingPlanes||m.lightMap||m.aoMap||m.alphaMap||m.displacementMap||G0.attributes.position.count>4000||(m.map&&!G0.attributes.uv)))return;
   const bake=!tex&&!live.has(m),want=['position','normal',...(tex&&G0.attributes.uv?['uv']:[]),...(m.vertexColors||bake?['color']:[])];
   const g=G0.clone();for(const a of Object.keys(g.attributes))if(!want.includes(a))g.deleteAttribute(a);g.morphAttributes={};

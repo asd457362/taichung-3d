@@ -11,6 +11,7 @@
  "zones/station/plaza.js",
  "zones/station/new_station.js",
  "zones/station/west_entrance.js",
+ "zones/station/station_north.js",
  "zones/station/station_hall.js",
  "zones/east/viaduct_jingwu.js",
  "zones/east/houzhan.js",
