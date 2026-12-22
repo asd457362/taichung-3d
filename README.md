@@ -31,6 +31,8 @@ npm test                            # Playwright 截圖測試（需要 Chrome）
 ## 地圖資料
 道路、建築輪廓、水道、公園來自 [OpenStreetMap](https://www.openstreetmap.org/copyright)（© OpenStreetMap contributors，ODbL）。`scripts/osm-query.txt` 是查詢範圍，改動後 GitHub Actions 會重新抓取到 `data/osm.json.gz`；`python3 scripts/osm2world.py` 轉成 `public/world.json`。
 
+東區 OSM 沒畫到的建築、停車場與空地由 `python3 scripts/zone_infill.py` 補上（跑完 `osm2world.py` 後要再跑一次）。來源是 [Overture Maps](https://overturemaps.org) 2026-12-16 版，存成 `data/overture_east.json.gz`：© OpenStreetMap contributors（ODbL），以及 Shi et al., East Asian buildings（[doi:10.5281/zenodo.8174931](https://doi.org/10.5281/zenodo.8174931)）。基地位置是真的；樓層、外觀和「vacant」草地是估計。
+
 ## 參考
 [臺中車站條目](https://zh.wikipedia.org/wiki/臺中車站)、Wikimedia Commons 與使用者提供的實景照片，僅作目視參考。場景為原創概略模型，尺寸、方位與周邊街廓未經測繪，不能用於實際導航。
 
