@@ -1,33 +1,63 @@
 // ---------- loop ----------
 CLERKS.forEach(([x,z,h,y])=>{const c=makeHuman(pick([0x0a7d3e,0xffffff,0x1d4f9c,0xc62828,0xf2c230]),0x222222);c.g.position.set(x,y||0,z);c.g.rotation.y=h;S.add(c.g)});
-// ---- static merge: untextured, opaque, non-moving meshes are baked into one mesh per material per 600 m cell (hundreds of draw calls → a few dozen)
-// materials are matched by appearance, not identity (many props create their own copy of the same colour); night mode only edits textured/tile materials, so untextured ones are safe to share
-{const keep=new Set([PL.g,SCOOT,skyDome,glowPts,...trains.map(t=>t.g)]),tileSet=new Set(TILES.map(t=>t.m)),buckets=new Map(),drop=[],hx=c=>c&&c.getHex?c.getHex():'',sig=m=>[m.type,hx(m.color),hx(m.emissive),m.vertexColors,m.side,m.flatShading,m.roughness,m.metalness,m.shininess,hx(m.specular),m.wireframe,m.opacity].join(',');S.updateMatrixWorld(true);
- S.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||tileSet.has(o)||o.isSkinnedMesh)return;for(let q=o;q;q=q.parent)if(keep.has(q)||q.userData.dynamic)return;
-  const m=o.material;if(Array.isArray(m)||m.map||m.transparent||m.isShaderMaterial||!o.geometry.attributes.normal)return;
-  const g=o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone();for(const a of Object.keys(g.attributes))if(!['position','normal','color'].includes(a))g.deleteAttribute(a);
-  if(m.vertexColors&&!g.attributes.color){const n=g.attributes.position.count;g.setAttribute('color',new THREE.Float32BufferAttribute(new Float32Array(n*3).fill(1),3))}if(!m.vertexColors&&g.attributes.color)g.deleteAttribute('color');
-  g.applyMatrix4(o.matrixWorld);g.computeBoundingSphere();const c=g.boundingSphere.center,k=sig(m)+'|'+Math.floor(c.x/GT)+','+Math.floor(c.z/GT)+'|'+(o.castShadow?1:0);
-  let b=buckets.get(k);if(!b)buckets.set(k,b={m,list:[],cast:o.castShadow,recv:o.receiveShadow});b.list.push(g);drop.push(o)});
+// ---- static merge: non-moving meshes are baked into a few big meshes so the GPU gets far fewer draw calls
+// plain (untextured, opaque): one mesh per look per 600 m cell. Colour is baked into vertex colours, so boxes that differ only in colour share one draw.
+//   Materials that are edited later by reference (night glow, async texture swaps) keep their own colour and identity.
+// textured / see-through: meshes that share the very same material are merged per 120 m cell (uv kept), so night-mode edits on that material still apply.
+//   glTF models (named nodes), LODs, hidden meshes and meshes with custom render hooks stay as they are.
+const TSM=[];// merged small textured / glass cells: drawn only near the camera, like SMALL
+{const keep=new Set([PL.g,SCOOT,skyDome,glowPts,...trains.map(t=>t.g)]),tileSet=new Set(TILES.map(t=>t.m)),buckets=new Map(),drop=[],hx=c=>c&&c.getHex?c.getHex():'',
+  live=new Set([underM,metalM,...TXTM,...Object.values(MAT)]),baseHook=THREE.Object3D.prototype.onBeforeRender,
+  sig=(m,col)=>[m.type,col?hx(m.color):'',hx(m.emissive),m.emissiveIntensity,m.side,m.flatShading,m.roughness,m.metalness,m.shininess,hx(m.specular),m.wireframe,m.opacity,m.envMapIntensity,m.fog].join(','),LIT=new THREE.Color(),TC=120;
+ S.updateMatrixWorld(true);
+ S.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||tileSet.has(o)||o.isSkinnedMesh)return;let named=false;for(let q=o;q;q=q.parent){if(keep.has(q)||q.userData.dynamic||q.isLOD)return;if(q!==S&&q.name)named=true}
+  const m=o.material,G0=o.geometry;if(Array.isArray(m)||m.isShaderMaterial||!G0.attributes.normal||G0.morphAttributes.position)return;
+  const tex=!!(m.map||m.transparent||m.alphaTest);
+  if(tex&&(named||!o.visible||o.onBeforeRender!==baseHook||o.renderOrder||m.clippingPlanes||m.lightMap||m.aoMap||m.alphaMap||m.displacementMap||G0.attributes.position.count>4000||(m.map&&!G0.attributes.uv)))return;
+  const bake=!tex&&!live.has(m),want=['position','normal',...(tex&&G0.attributes.uv?['uv']:[]),...(m.vertexColors||bake?['color']:[])];
+  const g=G0.clone();for(const a of Object.keys(g.attributes))if(!want.includes(a))g.deleteAttribute(a);g.morphAttributes={};
+  const n=g.attributes.position.count;if((m.vertexColors||bake)&&!g.attributes.color)g.setAttribute('color',new THREE.Float32BufferAttribute(new Float32Array(n*3).fill(1),3));
+  if(bake){LIT.copy(m.color);const ca=g.attributes.color;for(let i=0;i<n;i++)ca.setXYZ(i,ca.getX(i)*LIT.r,ca.getY(i)*LIT.g,ca.getZ(i)*LIT.b)}
+  g.applyMatrix4(o.matrixWorld);g.computeBoundingSphere();const c=g.boundingSphere.center,cs=tex?TC:GT;
+  const k=(tex?'t'+m.uuid:bake?'b'+sig(m,false)+m.vertexColors:'p'+sig(m,true)+m.vertexColors)+'|'+Math.floor(c.x/cs)+','+Math.floor(c.z/cs)+'|'+(o.castShadow?1:0)+(o.receiveShadow?1:0)+'|'+want.join();
+  let b=buckets.get(k);if(!b)buckets.set(k,b={m,bake,tex,want,list:[],cast:o.castShadow,recv:o.receiveShadow});b.list.push(g);drop.push(o)});
  drop.forEach(o=>o.parent.remove(o));
- buckets.forEach(b=>{const n=b.list.reduce((a,g)=>a+g.attributes.position.count,0),hasC=!!b.list[0].attributes.color,P=new Float32Array(n*3),N=new Float32Array(n*3),Cc=hasC?new Float32Array(n*3):null;let o=0;
-  b.list.forEach(g=>{P.set(g.attributes.position.array,o*3);N.set(g.attributes.normal.array,o*3);if(Cc)Cc.set(g.attributes.color.array,o*3);o+=g.attributes.position.count});
-  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(P,3));geo.setAttribute('normal',new THREE.BufferAttribute(N,3));if(Cc)geo.setAttribute('color',new THREE.BufferAttribute(Cc,3));geo.computeBoundingSphere();
-  const mm=new THREE.Mesh(geo,b.m);mm.castShadow=b.cast;mm.receiveShadow=b.recv;S.add(mm);TILES.push({m:mm,c:geo.boundingSphere.center.clone(),r:geo.boundingSphere.radius})});
+ // indexed merge (no un-indexing): keeps memory close to the originals
+ buckets.forEach(b=>{let nv=0,ni=0;for(const g of b.list){nv+=g.attributes.position.count;ni+=g.index?g.index.count:g.attributes.position.count}
+  const geo=new THREE.BufferGeometry(),I=nv>65535?new Uint32Array(ni):new Uint16Array(ni);
+  for(const a of b.want){const w=b.list[0].attributes[a].itemSize,A=new Float32Array(nv*w);let o=0;b.list.forEach(g=>{A.set(g.attributes[a].array,o*w);o+=g.attributes.position.count});geo.setAttribute(a,new THREE.BufferAttribute(A,w))}
+  {let o=0,j=0;for(const g of b.list){const c=g.attributes.position.count;if(g.index){const src=g.index.array;for(let i=0;i<src.length;i++)I[j++]=src[i]+o}else for(let i=0;i<c;i++)I[j++]=i+o;o+=c}}
+  geo.setIndex(new THREE.BufferAttribute(I,1));geo.computeBoundingSphere();let mat=b.m;if(b.bake){mat=b.m.clone();mat.color.setRGB(1,1,1);mat.vertexColors=true}
+  const mm=new THREE.Mesh(geo,mat);mm.castShadow=b.cast;mm.receiveShadow=b.recv;S.add(mm);const t={m:mm,c:geo.boundingSphere.center.clone(),r:geo.boundingSphere.radius};(b.tex?TSM:TILES).push(t);b.list.length=0});
  window.__merged=[drop.length,buckets.size]}
-const SMALL=[];function buildSmall(){S.updateMatrixWorld(true);const skip=new Set(TILES.map(t=>t.m));const keep=[PL.g,SCOOT,...trains.map(t=>t.g)];S.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||skip.has(o))return;for(let p=o;p;p=p.parent)if(keep.includes(p))return;if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();const sp=o.geometry.boundingSphere.clone().applyMatrix4(o.matrixWorld);if(sp.radius>45)return;SMALL.push({o,c:sp.center,r:sp.radius,sign:o.geometry.type==='PlaneGeometry'&&!!o.material.map})})}
-let last=performance.now();const t0=last;let winT=-1e9,winX=1e9,winZ=1e9,winV=0,shT=0,fpsN=0,fpsT=0;setOrbitCam();
+const SMALL=[];function buildSmall(){S.updateMatrixWorld(true);const skip=new Set([...TILES,...TSM].map(t=>t.m));const keep=[PL.g,SCOOT,...trains.map(t=>t.g)];S.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||skip.has(o))return;for(let p=o;p;p=p.parent)if(keep.includes(p))return;if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();const sp=o.geometry.boundingSphere.clone().applyMatrix4(o.matrixWorld);if(sp.radius>45)return;SMALL.push({o,c:sp.center,r:sp.radius,sign:o.geometry.type==='PlaneGeometry'&&!!o.material.map})})}
+// static instanced sets (trees, poles, stones, parked scooters…): only instances near the camera are drawn, re-picked with the window update below.
+// Anything that rewrites its own instances later (signals, traffic, NPCs, windows) is left alone; if another writer is detected the set is handed back whole.
+const SIM=[];function buildSIM(){const ex=new Set([...WIN.map(w=>w.m),...SIGL]),keep=[PL.g,SCOOT,...trains.map(t=>t.g)];
+ S.traverse(o=>{if(!o.isInstancedMesh||o.count<24||o.instanceMatrix.usage!==THREE.StaticDrawUsage||ex.has(o))return;for(let q=o;q;q=q.parent)if(keep.includes(q)||q.userData.dynamic)return;
+  const n=o.count,M=o.instanceMatrix.array.slice(0,n*16),Cc=o.instanceColor?o.instanceColor.array.slice(0,n*3):null,P=new Float32Array(n*2),e=o.matrixWorld.elements;
+  for(let i=0;i<n;i++){const x=M[i*16+12],y=M[i*16+13],z=M[i*16+14];P[i*2]=e[0]*x+e[4]*y+e[8]*z+e[12];P[i*2+1]=e[2]*x+e[6]*y+e[10]*z+e[14]}
+  o.computeBoundingSphere();o.computeBoundingBox();// from all instances: three computes these lazily, and a sphere taken while few instances are kept would cull the set for good
+  SIM.push({o,n,M,Cc,P,ver:-1})})}
+function cullSIM(fx,fz,D){for(const s of SIM){const o=s.o;if(s.dead)continue;
+ if(s.ver>=0&&o.instanceMatrix.version!==s.ver){s.dead=true;o.instanceMatrix.array.set(s.M);if(s.Cc){o.instanceColor.array.set(s.Cc);o.instanceColor.needsUpdate=true}o.count=s.n;o.instanceMatrix.needsUpdate=true;continue}
+ const A=o.instanceMatrix.array,C=s.Cc&&o.instanceColor.array;let k=0;
+ for(let i=0;i<s.n;i++)if(Math.abs(s.P[i*2]-fx)<D&&Math.abs(s.P[i*2+1]-fz)<D){A.set(s.M.subarray(i*16,i*16+16),k*16);if(C)C.set(s.Cc.subarray(i*3,i*3+3),k*3);k++}
+ o.count=k;o.instanceMatrix.needsUpdate=true;if(C)o.instanceColor.needsUpdate=true;s.ver=o.instanceMatrix.version}}
+let last=performance.now();const t0=last;let shX=0,shZ=0,winT=-1e9,winX=1e9,winZ=1e9,winV=0,shT=0,fpsN=0,fpsT=0;setOrbitCam();
 function loop(now){const dt=Math.min(.1,(now-last)/1000);last=now;
  if(tween){const k=Math.min(1,(now-tween.t0)/tween.d),e=k<.5?2*k*k:1-(-2*k+2)**2/2;cam.position.lerpVectors(tween.fp,tween.tp,e);cam.quaternion.copy(tween.fq).slerp(tween.tq,e);if(k>=1)tween=null}
  else if(mode==='fly')setOrbitCam();
  if(mode==='walk')walk(dt);
  moveTraffic(dt);updateSignals(performance.now()/1000);moveTrains(window.__ft??(now-t0)/1000);moveNPC(dt);if(mode==='walk')drawMini();else{PL.g.visible=SCOOT.visible=false}
- const fx=mode==='fly'?orbit.tx:cam.position.x,fz=mode==='fly'?orbit.tz:cam.position.z;sun.target.position.set(fx,0,fz);{const sr=mode==='fly'?180:QN==='high'?55:80,sc=sun.shadow.camera;if(sc.right!==sr){sc.left=sc.bottom=-sr;sc.right=sc.top=sr;sc.updateProjectionMatrix()}}skyDome.position.copy(cam.position);S.fog.density=FOGD*(mode==='fly'?.55:1);sun.position.set(fx+SUN.x,SUN.y,fz+SUN.z);
+ const fx=mode==='fly'?orbit.tx:cam.position.x,fz=mode==='fly'?orbit.tz:cam.position.z;
+ // mid quality redraws shadows only now and then: the shadow box moves in 8 m steps, so between redraws shadows stay put instead of sliding
+ const sx=QP.shEvery?Math.round(fx/8)*8:fx,sz=QP.shEvery?Math.round(fz/8)*8:fz;sun.target.position.set(sx,0,sz);{const sr=mode==='fly'?180:QN==='high'?55:80,sc=sun.shadow.camera;if(sc.right!==sr){sc.left=sc.bottom=-sr;sc.right=sc.top=sr;sc.updateProjectionMatrix()}}skyDome.position.copy(cam.position);S.fog.density=FOGD*(mode==='fly'?.55:1);sun.position.set(sx+SUN.x,SUN.y,sz+SUN.z);
  if(now-winT>700){winT=now;const view=mode==='fly'?Math.max(QP.view,orbit.r*(QN==='high'?1.4:1.05)):QP.view;
-  if(Math.hypot(fx-winX,fz-winZ)>25||Math.abs(view-winV)>60){winX=fx;winZ=fz;winV=view;WIN.forEach(w=>{let n=0;const r1=Math.min(view,w.r1);for(const it of w.list){const d=Math.max(Math.abs(it[0]-fx),Math.abs(it[1]-fz));if(d<r1&&d>=w.r0)w.set(it,n++,w.m)}w.m.count=n;w.m.instanceMatrix.needsUpdate=true;if(w.m.instanceColor)w.m.instanceColor.needsUpdate=true})}
-  if(!SMALL.length)buildSmall();{const base=QN==='high'?320:QN==='mid'?170:110,sb=QN==='high'?140:QN==='mid'?100:70;SMALL.forEach(s=>{const d=cam.position.distanceTo(s.c);s.o.visible=s.sign?d<sb+s.r*6:d<base+s.r*35})}// signs are unreadable beyond ~100 m
+  if(Math.hypot(fx-winX,fz-winZ)>25||Math.abs(view-winV)>60){winX=fx;winZ=fz;winV=view;WIN.forEach(w=>{let n=0;const r1=Math.min(w.r1===1e9?view*(QN==='low'?.6:.7):view,w.r1);for(const it of w.list){const d=Math.max(Math.abs(it[0]-fx),Math.abs(it[1]-fz));if(d<r1&&d>=w.r0)w.set(it,n++,w.m)}w.m.count=n;w.m.instanceMatrix.needsUpdate=true;if(w.m.instanceColor)w.m.instanceColor.needsUpdate=true});if(!SIM.built){SIM.built=1;buildSIM()}cullSIM(fx,fz,view*(QN==='low'?.6:.7))}
+  if(!SMALL.length)buildSmall();{const base=QN==='high'?320:QN==='mid'?170:110,sb=QN==='high'?140:QN==='mid'?100:70;SMALL.forEach(s=>{const d=cam.position.distanceTo(s.c);s.o.visible=s.sign?d<sb+s.r*6:d<base+s.r*35});TSM.forEach(t=>{t.m.visible=Math.hypot(t.c.x-cam.position.x,t.c.z-cam.position.z)-t.r<base*1.6})}// signs are unreadable beyond ~100 m
   TILES.forEach(t=>{t.m.visible=Math.hypot(t.c.x-cam.position.x,t.c.z-cam.position.z)-t.r<view+150});trafficWindow(fx,fz,Math.min(view,QP.traffic))}
- if(QP.shEvery&&now-shT>QP.shEvery*1000){shT=now;R.shadowMap.needsUpdate=true}
+ if(QP.shEvery&&(now-shT>QP.shEvery*2000||sx!==shX||sz!==shZ)){shT=now;shX=sx;shZ=sz;R.shadowMap.needsUpdate=true}
  fpsN++;fpsT+=dt;if(fpsT>2.5){const fps=fpsN/fpsT;fpsN=0;fpsT=0;
   // still slow at the lowest resolution: shorten the view distance, then drop shadows (no reload needed)
   if(fps<26&&PR<=.75){if(QP.view>360){QP.view=Math.round(QP.view*.75);QP.traffic=Math.min(QP.traffic,QP.view);winV=0}else if(R.shadowMap.enabled){R.shadowMap.enabled=false;sun.castShadow=false;S.traverse(o=>{if(o.material)[].concat(o.material).forEach(m=>m.needsUpdate=true)})}}

@@ -11,20 +11,20 @@
  ],
  "quality": {
   "high": {
-   "calls": 1700,
-   "tris": 11000000,
+   "calls": 1150,
+   "tris": 7600000,
    "heapMB": 420
   },
   "mid": {
-   "calls": 900,
-   "tris": 4600000,
+   "calls": 800,
+   "tris": 4000000,
    "heapMB": 420
   },
   "low": {
-   "calls": 500,
-   "tris": 2300000,
+   "calls": 490,
+   "tris": 1900000,
    "heapMB": 420
   }
  },
- "_基準": "2026-12-17 (commit cff3cc6)：high 1555 calls/9.92M 三角形、mid 776/4.14M、low 438/1.98M；heap 310–372MB"
+ "_基準": "2026-12-17 (commit cff3cc6)：high 1555 calls/9.92M 三角形、mid 776/4.14M、low 438/1.98M；heap 310–372MB；2026-12-21 效能優化後：high 1026 calls/6.89M、mid 716/3.67M（陰影重畫那幀；平常 525/2.10M）、low 441/1.71M"
 }
