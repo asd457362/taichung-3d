@@ -83,8 +83,8 @@ const ELINE=(()=>{const R0=WORLD.rails[0].p,R1=WORLD.rails[1].p,XE=332,CONC=C(0x
  // railings round the street-stair opening (open toward the top, +t)
  rail(EH[0]-.1,EH[0],EH[2],EH[3],CY);rail(EH[0],EH[1],EH[2]-.1,EH[2],CY);rail(EH[0],EH[1],EH[3],EH[3]+.1,CY);
  // fare gates at t=4: gate cabinets with gaps in the middle, glass barrier to the walls
- for(let o=-6;o<=6;o+=1.6){jb(3.8,4.6,CY,CY+1.05,o-.2,o+.2,0xbcc4cb);ocol(JF,3.8,4.6,o-.2,o+.2,CY,CY+1.2)}
- for(const s of[-1,1]){jb(4.1,4.3,CY,CY+1.2,s>0?6.4:-13,s>0?13:-6.4,0xbfd3dd,{glass:true});ocol(JF,4.0,4.4,s>0?6.4:-13,s>0?13:-6.4,CY,CY+1.3)}
+ for(const o of[-8.9,-6,-4.4,-2.8,-1.2,1.2,2.8,4.4,6,8.9]){jb(3.8,4.6,CY,CY+1.05,o-.2,o+.2,0xbcc4cb);ocol(JF,3.8,4.6,o-.2,o+.2,CY,CY+1.2)}
+ for(const s of[-1,1]){jb(4.1,4.3,CY,CY+1.2,s>0?9.1:-13,s>0?13:-9.1,0xbfd3dd,{glass:true});ocol(JF,4.0,4.4,s>0?9.1:-13,s>0?13:-9.1,CY,CY+1.3)}
  {const P=P2(4.5,0,CY+2.6);textPlane('剪票口 Gates  ←→  月台 Platforms',10,.8,'#1d3557','#ffffff',P[0],P[1],P[2],Math.atan2(-ax[0],-ax[1]))}
  // ticket machines along the -t wall and a ticket counter
  for(let o=-10;o<=-4;o+=1.5){jb(-27.8,-27,CY,CY+1.8,o-.5,o+.5,0x1d4f9c);ocol(JF,-27.9,-26.9,o-.5,o+.5,CY,CY+1.9)}
@@ -98,7 +98,12 @@ const ELINE=(()=>{const R0=WORLD.rails[0].p,R1=WORLD.rails[1].p,XE=332,CONC=C(0x
  const skyT=ctex(256,512,(k)=>{k.fillStyle='#7d8389';k.fillRect(0,0,256,512);k.fillStyle='#5f656b';for(let y=0;y<512;y+=64)k.fillRect(0,y,256,10);k.fillStyle='#eef4f8';for(let y=32;y<512;y+=128){k.beginPath();k.arc(128,y,34,0,6.3);k.fill()}});
  surf(28,48,(a,b)=>{const w=a*2-1,t=(b-.5)*2*HL;const P=P2(t,w*shW(t),shY(w,t));return[P[0],P[1],P[2],a,b*Math.round(HL*2/16)]},new THREE.MeshStandardMaterial({color:0xd4d8db,roughness:.5,metalness:.18,side:THREE.DoubleSide}),new THREE.MeshLambertMaterial({map:skyT,side:THREE.BackSide}));
  {const rib=new THREE.MeshLambertMaterial({color:0x4d5359});for(let t=-HL+6;t<=HL-6;t+=4.5){const pts=[];for(let i=0;i<=16;i++){const w=i/8-1;pts.push(new THREE.Vector3(t,shY(w,t)-.35,w*shW(t)))}g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),24,.16,5),rib))}
-  const lv=new THREE.MeshStandardMaterial({color:0xe2e5e7,roughness:.45,metalness:.2});for(const sd of[-1,1])for(let k=0;k<9;k++){const m=new THREE.Mesh(new THREE.BoxGeometry(HL*2-26,.2,.08),lv);m.position.set(0,16.2+k*.44,sd*(SW2+.15));m.castShadow=true;g.add(m)}
+  const lv=new THREE.MeshStandardMaterial({color:0xe2e5e7,roughness:.45,metalness:.2});{const pos=[],ix=[],T0=-HL+12,T1=HL-12,NS=72,NB=11;// each blade is a 0.55 m aluminium strip that bows outward at mid-height and ripples along the line
+   for(const sd of[-1,1])for(let k=0;k<NB;k++){const b=pos.length/3;for(let i=0;i<=NS;i++){const t=T0+(T1-T0)*i/NS,e=Math.min(1,(1-Math.abs(2*i/NS-1))*5),y=11.3+k*.86+Math.sin(t*.075+k*.45)*.16*e,o=SW2+2.55+e*(1.1*Math.sin(Math.PI*(k+.6)/NB)+.32*Math.sin(t*.09+k*.7));
+     pos.push(t,y,sd*o, t,y+.55,sd*(o+.2), t,y+.55,sd*(o+.13), t,y,sd*(o-.06))}
+    for(let i=0;i<NS;i++)for(let q=0;q<4;q++){const a=b+i*4+q,c=b+i*4+(q+1)%4;ix.push(a,a+4,c,c,a+4,c+4)}}
+   const bg=new THREE.BufferGeometry();bg.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));bg.setIndex(ix);const bn=bg.toNonIndexed();bn.computeVertexNormals();lv.side=THREE.DoubleSide;const bm=new THREE.Mesh(bn,lv);bm.castShadow=true;g.add(bm);
+   const rb=new THREE.InstancedMesh(new THREE.BoxGeometry(.12,9.4,.16),new THREE.MeshLambertMaterial({color:0x6d7479}),2*Math.floor((T1-T0)/6+1)),RM=new THREE.Matrix4();let n=0;for(const sd of[-1,1])for(let t=T0+1;t<T1;t+=6){RM.makeTranslation(t,15.9,sd*(SW2+2.45));rb.setMatrixAt(n++,RM)}rb.count=n;g.add(rb)}
   for(const t of[-HL,HL]){const pts=[];for(let i=0;i<=20;i++){const w=i/10-1;pts.push(new THREE.Vector3(t,shY(w,t),w*shW(t)))}const m=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),30,.45,8),new THREE.MeshStandardMaterial({color:0xdfe3e6,roughness:.4,metalness:.5}));m.castShadow=true;g.add(m)}}
  // V-braces on the outer platform edges carrying the shell
  for(const sd of[-1,1])for(let t=-Lp/2+3,k=0;t<Lp/2-3;t+=6,k++){const b=P2(t,sd*10.4,15.3),top=P2(t+(k%2?3:-3),sd*(SW2-.2),shY(1,t)-.2);STRUT.push([b,top,.14])}

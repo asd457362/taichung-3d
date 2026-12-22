@@ -7,7 +7,8 @@ const longest=p=>{let bi=0,bl=0;for(let i=0;i<p.length;i++){const L=Math.hypot(p
 const MALLSIGN={};
 const TRP0=(WORLD.buildings.find(b=>b.k==='transfer')||{}).p;// OSM shophouses overlapping the transfer centre footprint sit inside its bus hall — drop them
 const inTRP=(p,cx,cz)=>TRP0&&[[cx,cz],...p].some(([x,z])=>inPoly(x,z,TRP0));
-WORLD.buildings.forEach(b=>{let p=b.p;const[cx,cz]=cen(p);if(inHand(cx,cz)||(b.k!=='transfer'&&inTRP(p,cx,cz))||b.n==='精武火車站'||b.n==='舊臺中後站'||b.n==='大魯閣新時代'||b.n==='臺中市公有建國零售市場'||b.n==='天幕空橋'||b.k==='brick'||(b.k==='mall'&&(b.n==='北館'||b.n==='南館')))return;const A=Math.abs(pArea(p));
+// b.x: plots added by scripts/zone_infill.py (last in the list; own random sequence, so the rest of the city stays as it was); b.s: footprint replaced by such plots
+let seedX=null;WORLD.buildings.forEach(b=>{if(b.x&&seedX===null){seedX=seed;seed=4242}if(b.s)return;let p=b.p;const[cx,cz]=cen(p);if(inHand(cx,cz)||(b.k!=='transfer'&&inTRP(p,cx,cz))||b.n==='精武火車站'||b.n==='舊臺中後站'||b.n==='大魯閣新時代'||b.n==='臺中市公有建國零售市場'||b.n==='天幕空橋'||b.k==='brick'||(b.k==='mall'&&(b.n==='北館'||b.n==='南館')))return;const A=Math.abs(pArea(p));
  let H=3.6+(b.lv-1)*3.3;const col0=C(pick(BPAL)).offsetHSL(0,0,(rnd()-.5)*.05),roofC=C(0x9b9893),sty=b.lv>=8?pick([1,3,3,1,2,3]):pick([0,0,2,1,0,2,3]),ftint=col0.clone().lerp(WHITE,.6),fuv=(L,v0,v1)=>[sty*100,v0,sty*100+L/12,v1];
  if(b.k==='warehouse'){H=6.5;wallQuads(p,0,H,'wall',C(0xd8cfbf),L=>[0,0,L/2,H/2]);fillPoly(p,H,'plain',C(0x5f5a55))}
  else if(b.k==='mall'){H=Math.max(18,b.lv*4.2);wallQuads(p,0,6,'shop',WHITE,L=>[0,0,L/16,1]);wallQuads(p,6,H,'office',C(b.n?0xe4d8c4:0xf2f0eb),L=>[0,6/3.6,L/4,H/3.6]);fillPoly(p,H,'plain',C(0xb0b3b6));const i=longest(p);(MALLSIGN[b.n||'lala']=MALLSIGN[b.n||'lala']||[]).push({e:edgeOut(p,i),H,A})}
@@ -16,7 +17,7 @@ WORLD.buildings.forEach(b=>{let p=b.p;const[cx,cz]=cen(p);if(inHand(cx,cz)||(b.k
  else if(b.k==='brick'){H=11;wallQuads(p,0,H,'brick',WHITE,L=>[0,0,L/1.5,H/1.5]);fillPoly(p,H,'plain',C(0x9c4a30));MALLSIGN['宮原眼科']=[{e:edgeOut(p,longest(p)),H,A}]}
  else{const r=streetHouse(b,p,A);p=r.p;H=r.H}
  const poly=p,bb=[Math.min(...p.map(q=>q[0])),Math.max(...p.map(q=>q[0])),Math.min(...p.map(q=>q[1])),Math.max(...p.map(q=>q[1]))],rec={poly,bb,H};BLD.push(rec);
- for(let gx=Math.floor(bb[0]/25);gx<=Math.floor(bb[1]/25);gx++)for(let gz=Math.floor(bb[2]/25);gz<=Math.floor(bb[3]/25);gz++){const k=gx+','+gz;if(!BGRID.has(k))BGRID.set(k,[]);BGRID.get(k).push(rec)}});
+ for(let gx=Math.floor(bb[0]/25);gx<=Math.floor(bb[1]/25);gx++)for(let gz=Math.floor(bb[2]/25);gz<=Math.floor(bb[3]/25);gz++){const k=gx+','+gz;if(!BGRID.has(k))BGRID.set(k,[]);BGRID.get(k).push(rec)}});if(seedX!==null)seed=seedX;
 // building signs for named big buildings
 {const put=(key,txt,h,bg,fg)=>{const L=MALLSIGN[key];if(!L)return;const s=L.reduce((a,b)=>b.A>a.A?b:a);const e=s.e;textPlane(txt,Math.min(e.L*.7,txt.length*h*.75),h,bg,fg,e.mx+e.nx*.3,Math.min(s.H-2,s.H*.8),e.mz+e.nz*.3,e.ry)};
  put('大魯閣新時代','iFG 遠雄台中店',3,'#8b1a1a','#ffffff');put('lala','LaLaport TAICHUNG',3.4,'#ffffff','#1d1d1d');put('transfer','臺中轉運中心 TAICHUNG TRANSFER CENTER',2,'#f4f4f2','#0b5d3b');put('宮原眼科','宮原眼科',1.6,'#2d1e16','#f3d9a4')}
