@@ -10,7 +10,7 @@ const wellCut=(x0,x1,z0,z1,fn)=>{const W=WELLS.filter(w=>w[0]<x1&&w[1]>x0&&w[2]<
 wellCut(-67,280,100,158,(a,b,c,d)=>box(a,b,12.5,14.5,c,d,CON,{s:'wall',t:'plain'}));for(const z of[100,157.4])box(-67,280,14.5,15.8,z,z+.6,CON,'plain');// east of local x 280 the deck follows the real line (東段高架)
 for(let x=-50;x<280;x+=25){if(x>30&&x<165)continue;for(const z of[103,155]){box(x-1,x+1,0,12.5,z-1,z+1,CON,'plain');col(x-1,x+1,z-1,z+1,0,12.5)}}
 [105,121.8,138.1,154.5].forEach(z=>track(z,-67,280,14.5));
-for(const[z0,z1]of[[109.5,117.5],[126.5,134.5],[141,149.5]]){wellCut(-67,272,z0,z1,(a,b,c,d)=>box(a,b,14.5,15.3,c,d,WHITE,{s:'plain',t:'plaza'}));for(const z of[z0+.3,z1-.6])box(-67,272,15.3,15.31,z,z+.3,C(0xf2c230),'plain');
+for(const[z0,z1]of[[109.5,117.5],[126.5,134.5],[141,149.5]]){wellCut(-67,272,z0,z1,(a,b,c,d)=>box(a,b,14.5,15.3,c,d,WHITE,{s:'plain',t:'plaza'}));for(const z of[z0+.3,z1-.6])box(-67,272,15.3,15.31,z,z+.3,C(0xdfae35),'plain');
  const zc=(z0+z1)/2;for(let x=-60;x<272;x+=30){if(x>40&&x<155)continue;STRUT.push([[x,15.3,zc],[x,18,zc],.35]);for(const[dx,dz]of[[-4,-5],[4,-5],[-4,5],[4,5]])STRUT.push([[x,18,zc],[x+dx,20.5,zc+dz],.16]);col(x-.5,x+.5,zc-.5,zc+.5,15,22)}
  for(let x=-60;x<260;x+=55)if(x<40||x>110)box(x,x+1.6,15.3,17.6,zc-.3,zc+.3,C(0x2f3c48),'plain')}
 // curved surfaces
@@ -191,7 +191,7 @@ for(const[zc,side]of[[113.5,1],[130.5,1],[145.25,1]]){for(const x of[30,180]){bo
 for(const[zc,ry]of[[109.7,Math.PI],[117.3,0],[126.7,Math.PI],[134.3,0],[141.2,Math.PI],[149.3,0]]){for(let x=-60;x<260;x+=60){if(x>40&&x<130)continue;
  const g=textPlane('臺中  Taichung',6,1.1,'#ffffff','#1d3557',x,18.2,zc,ry);box(x-3.1,x-2.95,15.3,18.8,zc-.08,zc+.08,C(0x777d83),'plain');box(x+2.95,x+3.1,15.3,18.8,zc-.08,zc+.08,C(0x777d83),'plain');
  const bz=zc+(ry?1.6:-1.6);box(x+8,x+12,15.75,15.85,bz-.3,bz+.3,C(0x2f6fb0),'plain');box(x+8.2,x+8.4,15.3,15.75,bz-.2,bz+.2,C(0x666),'plain');box(x+11.6,x+11.8,15.3,15.75,bz-.2,bz+.2,C(0x666),'plain')}}
-for(const[z0,z1]of[[109.5,117.5],[126.5,134.5],[141,149.5]])for(let x=-67;x<272;x+=1.2)box(x,x+.6,15.31,15.33,z0+.75,z0+1.05,C(0xf2c230),'plain'),box(x,x+.6,15.31,15.33,z1-1.05,z1-.75,C(0xf2c230),'plain');
+// tactile guide strips along the platform edges: station_hall.js
 
 // the city shares one PRNG: leave it exactly where the previous interior left it (1942 draws), or every building after this changes
 seed=(_sd0+Math.imul(1942,0x6D2B79F5))|0;
