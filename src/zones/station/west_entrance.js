@@ -29,8 +29,11 @@
  for(const o of ES)for(const s of[-.62,.62]){add(new THREE.BoxGeometry(.16,1.05,.16),stain,-1.2,.53,o+s);add(new THREE.BoxGeometry(.03,.8,.9),GL,-1.2,.5,o+s*(s<0?1:1)-(s<0?-.0:0)).visible=false}
  for(const o of ES){add(new THREE.BoxGeometry(1.1,.9,.03),GL,-1.75,.5,o-.62);add(new THREE.BoxGeometry(1.1,.9,.03),GL,-1.75,.5,o+.62)}
  // lift: board-formed concrete tower with a full-height glass front, at the head of the stair on the left
- {const t0=RUN-2.2,t1=RUN+1.2,o0=-3.4,o1=-.4;add(new THREE.BoxGeometry(t1-t0,H+4.6,o1-o0),conc,(t0+t1)/2,(H+4.6)/2,(o0+o1)/2);
-  add(new THREE.BoxGeometry(.04,H+3.6,o1-o0-.7),M(0x6f8d99,{roughness:.08,metalness:.3}),t0-.02,(H+3.6)/2+.3,(o0+o1)/2);ocol(FR,t0,t1,o0,o1,0,H+4.6)}
+ {const t0=RUN-2.2,t1=RUN+1.2,o0=-3.4,o1=-.4,oc=(o0+o1)/2;for(const[a,b,c,d,y0,y1]of[[t0,t1,o0,o0+.2,0,H+4.6],[t0,t1,o1-.2,o1,0,H+4.6],[t1-.2,t1,o0,oc-LDW,0,H+4.6],[t1-.2,t1,oc+LDW,o1,0,H+4.6],[t1-.2,t1,oc-LDW,oc+LDW,0,H],[t1-.2,t1,oc-LDW,oc+LDW,H+LDH,H+4.6],[t0,t0+.2,o0,oc-LDW,0,H+4.6],[t0,t0+.2,oc+LDW,o1,0,H+4.6],[t0,t0+.2,oc-LDW,oc+LDW,LDH,H+4.6],[t0,t1,o0,o1,H+4.4,H+4.6]])add(new THREE.BoxGeometry(b-a,y1-y0,d-c),conc,(a+b)/2,(y0+y1)/2,(c+d)/2);
+  lift({cx:O[0]+D[0]*(t0+t1)/2+N[0]*oc,cz:O[1]+D[1]*(t0+t1)/2+N[1]*oc,ax:D[0],az:D[1]},(t1-t0)/2,(o1-o0)/2,[{y:0,v:.1,side:-1},{y:H,v:.09,side:1}]);walkFloor(FR,t1-.1,t1+1.6,o0,o1+.1,H);WALK[WALK.length-1].ymax=11.5;add(new THREE.BoxGeometry(1.6,.3,o1-o0+.1),M(0xdedcd6,{roughness:.8}),t1+.8,H-.07,oc);
+  add(new THREE.BoxGeometry(.04,H+3.6-LDH,o1-o0-.7),M(0x6f8d99,{roughness:.08,metalness:.3}),t0-.02,(H+3.6+LDH)/2+.3,oc)}
+ // one walkable strip across both escalators and the skirt between them
+ walkStair(FR,0,RUN,SW[1],5.95,0,H);
  // landing slab into the hall (covers the part of the 2F opening beyond the flights)
  add(new THREE.BoxGeometry(5,.4,6.6),M(0xdedcd6,{roughness:.8}),RUN+2.5,H-.2,2.9);walkFloor(FR,RUN-.05,RUN+5,-.4,6.2,H);}
 

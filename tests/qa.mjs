@@ -68,6 +68,7 @@ try {
       if (c.yMin != null && y < c.yMin) { ok = false; why = `終點高度 ${y} < ${c.yMin}` }
       if (c.yMax != null && y > c.yMax) { ok = false; why = `終點高度 ${y} > ${c.yMax}` }
       if (c.minMove != null && moved < c.minMove) { ok = false; why += ` 只走了 ${moved.toFixed(1)}m（被擋住？）` }
+      if (c.maxMove != null && moved > c.maxMove) { ok = false; why += ` 走了 ${moved.toFixed(1)}m（應該被擋住）` }
       out.walk.push({name: c.name, ok, end, moved: +moved.toFixed(1), owner: c.owner, trace: tr})
       console.log(`${ok ? '✓' : '✗'} 走路：${c.name}｜終點 ${end.join(',')}｜移動 ${moved.toFixed(1)}m`)
       if (!ok) (c.known ? warn : fail)(`走路「${c.name}」失敗：${why}${c.known ? '（已知問題，見 issues.md）' : ''}`)

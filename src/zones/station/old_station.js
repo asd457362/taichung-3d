@@ -72,15 +72,16 @@
    big={u0:25.6,u1:32.4,y0:5.98,y1:10.85,rise:.85},door={u0:25.6,u1:32.4,y0:0,y1:3.3};
   wall(FP,P0,P1,0,11.0,[...nl,...nu,big,door]);
   nl.forEach(h=>win(FP,h,2,3));nu.forEach(h=>win(FP,h,2,7));win(FP,big,12,6);archRing(FP,big,.45,.1);
-  win(FP,door,6,1,{door:true});bx('frame',FP,25.6,32.4,2.3,2.38,-.2,-.12);for(let u=26.7;u<32.4;u+=1.13)bx('glass',FP,u-.42,u+.42,2.45,3.15,-.27,-.26);
+  // the doorway stands open: transom lights over two slim posts; the folded leaves are in old_station_inside.js
+  bx('wood',FP,25.6,32.4,2.3,2.42,-.3,-.12);for(const u of[25.6,27.8,30.12,32.32])bx('wood',FP,u,u+.08,u<25.7||u>32?0:2.42,3.3,-.3,-.12);for(let u=26.7;u<32.4;u+=1.13)bx('glass',FP,Math.max(25.68,u-.5),Math.min(32.32,u+.5),2.48,3.24,-.24,-.23);bx('wood',FP,25.6,32.4,3.24,3.3,-.3,-.12);
   for(const u of[27.5,29.9])bx('stone',FP,u,u+.55,5.98,10.6,-.3,.1);// stone mullion-pilasters
   band(FP,24.7,33.3,4.95,5.95,.1);for(const u of[25.7,28.15,30.6])bx('stone',FP,u,u+1.8,5.1,5.8,.1,.14);// carved panel band
   for(let y=4.4;y<10.6;y+=1.0)for(const[a,b]of[[P0,25.3],[32.7,P1]])band(FP,a,b,y,y+.26,.04);
-  band(FP,P0,P1,0,.35,.08);band(FP,P0,P1,.95,1.1,.06);band(FP,P0,P1,3.55,3.8,.05);
+  for(const[a,b]of[[P0,25.6],[32.4,P1]]){band(FP,a,b,0,.35,.08);band(FP,a,b,.95,1.1,.06)}band(FP,P0,P1,3.55,3.8,.05);
   for(const[a,b]of[[P0,22.45],[23.55,24.7],[W-24.7,W-23.55],[W-22.45,P1]]){bx('stone',FP,a-.08,b+.08,10.0,11.0,-.02,.25);bx('stone',FP,a-.15,b+.15,9.75,10.0,-.02,.2)}
   cornice(FP,P0,P1,11.0,1.1);
   // corner returns of the pavilion's 0.8 m projection
-  if(gable!==undefined)for(const u of[P0,P1]){const g=new THREE.BoxGeometry(.45,11.4,.8);g.translate(0,5.7,-.4);const M4=new THREE.Matrix4().makeTranslation(u+(u===P0?.22:-.22),0,0);g.applyMatrix4(M4);g.applyMatrix4(FP);put('brick',g)}
+  if(gable!==undefined)for(const u of[P0,P1-.2])bx('brick',FP,u,u+.2,0,11.4,-.8,0);
   // tympanum: brick triangle under the pavilion's gable roof
   {const t=new THREE.Shape([new THREE.Vector2(P0-.3,11.38),new THREE.Vector2(P1+.3,11.38),new THREE.Vector2(29,14.42)]);const g=new THREE.ExtrudeGeometry(t,{depth:.45,bevelEnabled:false});g.translate(0,0,-.5);g.applyMatrix4(FP);put('brick',g);
    for(const sgn of[-1,1]){const L=Math.hypot(7.7+.3,3.04),g2=new THREE.BoxGeometry(L+.4,.28,.5);g2.rotateZ(sgn*Math.atan2(3.04,8));g2.translate(29-sgn*4,12.95,.0);g2.applyMatrix4(FP);put('stone',g2)}}
@@ -102,21 +103,23 @@
   band(F,0,16,0,.35,.08);band(F,0,16,.95,1.1,.06);band(F,0,16,3.6,3.78);band(F,0,16,5.5,5.68);cornice(F,0,16,6.1);bx('stone',F,-.15,16.15,6.52,6.73,-.02,.45)}
  // inner side walls where the wings step up to the middle block and where the middle meets the pavilion
  for(const s of[1,-1]){const x=s*(29-9.96),x2=s*(29-21.29);
-  const g=new THREE.BoxGeometry(.45,8.65-6.1,16);g.translate(x+OX,6.1+(8.65-6.1)/2,OZ);put('brick',g);
-  const g2=new THREE.BoxGeometry(.45,11.4-8.65,16);g2.translate(x2+OX,8.65+(11.4-8.65)/2,OZ);put('brick',g2)}
+  const g=new THREE.BoxGeometry(.295,8.65-6.1,16);g.translate(x+s*.078+OX,6.1+(8.65-6.1)/2,OZ);put('brick',g);
+  const g2=new THREE.BoxGeometry(.4,11.4-8.65,16);g2.translate(x2+s*.025+OX,8.65+(11.4-8.65)/2,OZ);put('brick',g2)}
  // ---- roofs (slate) ----
- function hipR(x0,x1,z0,z1,y0,y1,i0,i1){const zc=(z0+z1)/2,a=[x0,y0,z0],b=[x1,y0,z0],c=[x1,y0,z1],d=[x0,y0,z1],r0=[x0+i0,y1,zc],r1=[x1-i1,y1,zc];
+ function hipR(x0,x1,z0,z1,y0,y1,i0,i1){// i = 0: that end is cut off square and left open
+  const zc=(z0+z1)/2,a=[x0,y0,z0],b=[x1,y0,z0],c=[x1,y0,z1],d=[x0,y0,z1],r0=[x0+i0,y1,zc],r1=[x1-i1,y1,zc];
   const tri=(P)=>{const g=new THREE.BufferGeometry(),pos=[],uv=[];const n=new THREE.Vector3().crossVectors(new THREE.Vector3(...P[1]).sub(new THREE.Vector3(...P[0])),new THREE.Vector3(...P[2]).sub(new THREE.Vector3(...P[0]))).normalize();
    const t=new THREE.Vector3(n.z,0,-n.x).normalize(),bt=new THREE.Vector3().crossVectors(n,t);P.forEach(p=>{pos.push(p[0]+OX,p[1],p[2]+OZ);const v=new THREE.Vector3(...p);uv.push(v.dot(t),v.dot(bt))});
    g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.computeVertexNormals();put('slate',g)};
   const quadR=(A,B,C2,D)=>{tri([A,B,C2]);tri([A,C2,D])};
-  quadR(b,a,r0,r1);quadR(d,c,r1,r0);tri([a,d,r0]);tri([c,b,r1]);
+  quadR(b,a,r0,r1);quadR(d,c,r1,r0);if(i0)tri([a,d,r0]);if(i1)tri([c,b,r1]);
   // copper ridge and hip rolls
   const roll=(p,q)=>{const v=new THREE.Vector3(...q).sub(new THREE.Vector3(...p)),L=v.length(),g=new THREE.CylinderGeometry(.07,.07,L,6);g.translate(0,L/2,0);g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),v.normalize()));g.translate(p[0]+OX,p[1]+.04,p[2]+OZ);put('copper',g)};
-  roll(r0,r1);roll(a,r0);roll(d,r0);roll(b,r1);roll(c,r1)}
+  roll(r0,r1);if(i0){roll(a,r0);roll(d,r0)}if(i1){roll(b,r1);roll(c,r1)}}
  const ov=.45;
  hipR(29-9.96,29+ov,ZF-ov,ZB+ov,6.73,8.48,.2,3.3);hipR(-29-ov,-29+9.96,ZF-ov,ZB+ov,6.73,8.48,3.3,.2);
- hipR(-29+9.96,29-9.96,ZF-ov,ZB+ov,8.62,13.5,5.2,5.2);
+ // the middle roof stops at the hall's side walls below 11 m, so it does not cut through the hall
+ {const PX=7.71,zs=(8+ov)*(1-(11.02-8.62)/(13.5-8.62));hipR(-29+9.96,-PX,ZF-ov,ZB+ov,8.62,13.5,5.2,0);hipR(PX,29-9.96,ZF-ov,ZB+ov,8.62,13.5,0,5.2);hipR(-PX,PX,-zs,zs,11.02,13.5,0,0)}
  // pavilion: gable roof running front-back up to 14.4
  {const y0=11.4,y1=14.4,x0=29-36.71-.3,x1=29-21.29+.3,z0=-ZP-.4,z1=ZP+.4;for(const[a,b]of[[x1,0],[x0,0]]){const g=new THREE.BufferGeometry(),P=[[a,y0,z0],[a,y0,z1],[b,y1,z1],[b,y1,z0]];
    const pos=[],uv=[];P.forEach(p=>{pos.push(p[0]+OX,p[1],p[2]+OZ);uv.push(p[2],Math.hypot(p[0]-a,p[1]-y0))});g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.setIndex(a>0?[0,2,1,0,3,2]:[0,1,2,0,2,3]);g.computeVertexNormals();put('slate',g)}}
@@ -135,10 +138,11 @@
  // ---- verandas: copper canopy on slender cream columns with fretted brackets, front and back ----
  const COLS=[.77,4.92,10.56,16.2,21.86,24.2,33.8,36.09,41.72,47.39,52.9,57.2];
  for(const F of[FR,BK]){const ya=4.45,yb=3.68,D=4.25,u0=-.6,u1=W+.6;
-  const roofG=new THREE.BufferGeometry(),P=[[u0,ya,0],[u1,ya,0],[u1,yb,D],[u0,yb,D]];roofG.setAttribute('position',new THREE.Float32BufferAttribute(P.flat(),3));roofG.setAttribute('uv',new THREE.Float32BufferAttribute([u0,0,u1,0,u1,D,u0,D],2));roofG.setIndex([0,2,1,0,3,2]);roofG.computeVertexNormals();roofG.applyMatrix4(F);put('copper',roofG);
-  const und=roofG.clone();und.translate(0,-.1,0);und.index.array.reverse();und.computeVertexNormals();put('under',und);
-  {const L=Math.hypot(D,ya-yb),sl=Math.atan2(ya-yb,D);for(let u=u0+.5;u<u1;u+=.9){const g=new THREE.BoxGeometry(.04,.05,L);g.rotateX(sl);g.translate(u,(ya+yb)/2+.03,D/2);g.applyMatrix4(F);put('copper',g)}}// standing seams
-  bx('copper',F,u0,u1,yb-.3,yb+.02,D-.06,D);bx('cream',F,u0,u1,yb-.38,yb-.3,.2,D-.04);
+  const bays=[[u0,21.29,0],[21.29,36.71,.8],[36.71,u1,0]],yd=d=>ya-(ya-yb)*d/D;// behind the pavilion's front the canopy starts 0.8 m further out
+  for(const[a,b,d]of bays){const roofG=new THREE.BufferGeometry(),P=[[a,yd(d),d],[b,yd(d),d],[b,yb,D],[a,yb,D]];roofG.setAttribute('position',new THREE.Float32BufferAttribute(P.flat(),3));roofG.setAttribute('uv',new THREE.Float32BufferAttribute([a,d,b,d,b,D,a,D],2));roofG.setIndex([0,2,1,0,3,2]);roofG.computeVertexNormals();roofG.applyMatrix4(F);put('copper',roofG);
+   const und=roofG.clone();und.translate(0,-.1,0);und.index.array.reverse();und.computeVertexNormals();put('under',und);bx('cream',F,a,b,yb-.38,yb-.3,Math.max(.2,d),D-.04)}
+  {const L=Math.hypot(D,ya-yb),sl=Math.atan2(ya-yb,D);for(let u=u0+.5;u<u1;u+=.9){const d=u>21.29&&u<36.71?.8:0,g=new THREE.BoxGeometry(.04,.05,L*(1-d/D));g.rotateX(sl);g.translate(u,(yd(d)+yb)/2+.03,(D+d)/2);g.applyMatrix4(F);put('copper',g)}}// standing seams
+  bx('copper',F,u0,u1,yb-.3,yb+.02,D-.06,D);
   for(const u of COLS){const pr=[[.16,0],[.16,.35],[.11,.42],[.075,.55],[.065,3.0],[.11,3.08],[.09,3.12]].map(p=>new THREE.Vector2(...p)),g=new THREE.LatheGeometry(pr,10);g.translate(u,0,D-.3);g.applyMatrix4(F);put('cream',g);
    for(const s of[-1,1]){const sh=new THREE.Shape();sh.moveTo(0,0);sh.lineTo(s*.9,0);sh.quadraticCurveTo(s*.25,-.15,0,-.7);sh.closePath();const h2=new THREE.Path();h2.absarc(s*.35,-.18,.1,0,Math.PI*2,true);sh.holes.push(h2);
     const bg=new THREE.ExtrudeGeometry(sh,{depth:.05,bevelEnabled:false,curveSegments:6});bg.translate(u,yb-.38,D-.32);bg.applyMatrix4(F);put('cream',bg)}
@@ -146,5 +150,5 @@
  // build: one mesh per material
  for(const k in GS){const geos=GS[k].map(g=>{const gg=g.index?g.toNonIndexed():g;['normal','uv'].forEach(a=>{if(!gg.attributes[a])gg.computeVertexNormals()});for(const a of Object.keys(gg.attributes))if(!['position','normal','uv'].includes(a))gg.deleteAttribute(a);if(!gg.attributes.uv)gg.setAttribute('uv',new THREE.Float32BufferAttribute(new Float32Array(gg.attributes.position.count*2),2));return gg});
   const m=new THREE.Mesh(mergeGeometries(geos),M[k]);m.castShadow=!['glass','under','dark','clock'].includes(k);m.receiveShadow=true;S.add(m)}
- col(-29.2+OX,29.2+OX,-8.9+OZ,8.9+OZ,0,20);
+ // walls: colliders are in old_station_inside.js, with the doorways left open
  box(-29.8+OX,29.8+OX,0,.16,-12.6+OZ,-8+OZ,C(0xbdb6a8),'plain');box(-29.8+OX,29.8+OX,0,.16,8+OZ,12.6+OZ,C(0xbdb6a8),'plain')}

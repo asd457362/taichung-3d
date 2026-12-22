@@ -7,6 +7,8 @@ try{
  const p=await browser.newPage({viewport:{width:1280,height:800}}),errs=[]
  p.setDefaultTimeout(120000) // swiftshader 截圖常超過 30 秒（見 docs/requests.md B→C）
  p.on('pageerror',e=>errs.push(String(e)))
+ // 軟體算圖會自動選 low，這裡固定測最重的 high
+ await p.addInitScript(()=>localStorage.setItem('tc3dQ','high'))
  await p.goto('http://localhost:3000');await p.waitForTimeout(6000)
  await p.screenshot({path:'/tmp/fly.png'})
  for(const[n,js]of[['tour','__t.tour(0)'],['walk','__t.walk(2)'],['night','__t.night(true)']]){await p.evaluate(js);await p.waitForTimeout(3500);await p.screenshot({path:`/tmp/${n}.png`})}
