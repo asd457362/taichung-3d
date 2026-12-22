@@ -28,7 +28,7 @@ function makeHuman(shirt,pants,skin=0xe0b48f,longHair=false){const g=new THREE.G
  g.traverse(o=>{if(o.isMesh)o.castShadow=true});return{g,legs,arms}}
 
 const PL=makeHuman(0x2f6fb0,0x30343a);S.add(PL.g);PL.g.visible=false;
-const SCOOT=new THREE.Group();{const b=new THREE.Mesh(ST.body,new THREE.MeshPhongMaterial({color:0xc62828,shininess:80}));const d=new THREE.Mesh(ST.det,vmDet);b.castShadow=d.castShadow=true;SCOOT.add(b,d);SCOOT.visible=false;S.add(SCOOT)}
+const SCOOT=new THREE.Group();{const m=VEH.material();m.color.set(0xb3201f);const b=new THREE.Mesh(VGEO.scooter[0],m);b.rotation.y=Math.PI;b.castShadow=true;SCOOT.add(b);SCOOT.visible=false;S.add(SCOOT)}
 
 // pedestrians (instanced, 4 parts each)
 const NPC=[],PATHS=[[50+SDX,75+SDZ,145+SDX,92+SDZ,L2],[52+SDX,92+SDZ,140+SDX,78+SDZ,L2],[64+SDX,93.5+SDZ,130+SDX,93.5+SDZ,L2],[0+SDX,110.3+SDZ,200+SDX,110.3+SDZ,15.3],[10+SDX,127.3+SDZ,210+SDX,127.3+SDZ,15.3],[-20+SDX,148.6+SDZ,200+SDX,148.6+SDZ,15.3],[64+SDX,106+SDZ,108+SDX,106+SDZ,L2],[114+SDX,145.5+SDZ,138+SDX,119+SDZ,L2],[-60,-25,55,-25,0],[-50,-38,40,-15,0],[-40,-12,30,-12,0]];
