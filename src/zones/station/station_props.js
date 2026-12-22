@@ -2,6 +2,13 @@
 // Modelled once each (curved shells, tapered legs, turned bowls) and drawn as InstancedMesh, so a detailed chair costs one draw call for the whole station.
 // Vertex colours carry the materials and a little top-to-bottom shading. Every instance takes its light from the baked light map at the floor
 // under it, so furniture is as bright or dim as the spot it stands on. station_hall.js calls stationProps(K) first and K.props.build() at the very end.
+// Only the pieces near the camera and in front of it are drawn: every set is repacked when the camera has moved or turned. Reach in metres by size.
+const PROPSETS=[],PROPR={pack:26,bott:26,cup:18,drink:18,bowl:20,loaf:18,pot:26,pos:30,brew:30,dryer:30,grab:30,bulb:60,shade:60,blob:45,spray:80,arm:50,basin:40,wc:40,urinal:40,pole:220,'pack@':40},propC=new THREE.Vector3(1e9,0,0),propD=new THREE.Vector3(),propE=new THREE.Vector3();
+function cullProps(){if(!PROPSETS.length)return;cam.getWorldDirection(propE);const p=cam.position;if(p.distanceToSquared(propC)<.64&&propE.dot(propD)>.992)return;propC.copy(p);propD.copy(propE);
+ const t=Math.tan(cam.fov*Math.PI/360),co=Math.cos(Math.min(1.5,Math.atan(t*Math.hypot(1,cam.aspect))+.2));
+ for(const s of PROPSETS){let k=0;const r2=s.r*s.r;for(let i=0;i<s.n;i++){const x=s.X[i]-p.x,y=s.YY[i]-p.y,z=s.Z[i]-p.z,d=x*x+y*y+z*z;if(d>r2||(d>16&&x*propD.x+y*propD.y+z*propD.z<co*Math.sqrt(d)-1.2))continue;
+   for(const{a,full}of s.at){const w=a.itemSize;for(let j=0;j<w;j++)a.array[k*w+j]=full[i*w+j]}k++}
+  s.o.count=k;s.o.visible=k>0;if(k)for(const{a}of s.at){a.clearUpdateRanges();a.addUpdateRange(0,k*a.itemSize);a.needsUpdate=true}}}
 function stationProps({M,lowQ}){
  const LIST={},hex=c=>{const k=new THREE.Color(c);return[k.r,k.g,k.b]};
  // ---- small modelling kit: faces go in as smooth patches
@@ -75,7 +82,8 @@ function stationProps({M,lowQ}){
   const probe=(x,y,z)=>{let best=null;for(const u of cell.get(ky(x,z))||[])if(x>=u.x0&&x<=u.x1&&z>=u.z0&&z<=u.z1&&u.y<=y+.15&&(!best||u.y>best.y))best=u;if(!best)return LUV.none;const[a,b,,d]=best.r.q.slice(2),U=[b[0]-a[0],b[2]-a[2]],V=[d[0]-a[0],d[2]-a[2]],det=U[0]*V[1]-U[1]*V[0]||1,px=x-a[0],pz=z-a[2],q=v=>Math.max(.02,Math.min(.98,v));return LUV.at(best.r,q((px*V[1]-pz*V[0])/det),q((U[0]*pz-U[1]*px)/det))};
   const mat=M(0xffffff,{roughness:.42,side:THREE.DoubleSide,envMapIntensity:.8});mat.vertexColors=true;const outM=new THREE[lowQ?'MeshLambertMaterial':'MeshStandardMaterial']({vertexColors:true,side:THREE.DoubleSide,...(lowQ?{}:{roughness:.5})});
   const m4=new THREE.Matrix4(),q4=new THREE.Quaternion(),Yx=new THREE.Vector3(0,1,0),blobs=[],cc=new THREE.Color();
-  const mesh=(g,m,L,name)=>{const o=new THREE.InstancedMesh(g,m,L.length);o.name='prop_'+name;L.forEach(([x,y,z,yaw,s,c],i)=>{const S=Array.isArray(s)?s:[s,s,s];m4.compose(new THREE.Vector3(x-org.x,y-org.y,z-org.z),q4.setFromAxisAngle(Yx,yaw),new THREE.Vector3(...S));o.setMatrixAt(i,m4);if(c!=null)o.setColorAt(i,cc.set(c))});o.computeBoundingSphere();o.receiveShadow=false;parent.add(o);return o};
+  const mesh=(g,m,L,name)=>{const o=new THREE.InstancedMesh(g,m,L.length);o.name='prop_'+name;L.forEach(([x,y,z,yaw,s,c],i)=>{const S=Array.isArray(s)?s:[s,s,s];m4.compose(new THREE.Vector3(x-org.x,y-org.y,z-org.z),q4.setFromAxisAngle(Yx,yaw),new THREE.Vector3(...S));o.setMatrixAt(i,m4);if(c!=null)o.setColorAt(i,cc.set(c))});o.computeBoundingSphere();o.receiveShadow=false;o.frustumCulled=false;parent.add(o);
+   PROPSETS.push({o,n:L.length,X:L.map(l=>l[0]),YY:L.map(l=>l[1]),Z:L.map(l=>l[2]),r:PROPR[name]||PROPR[name.replace('@','')]||75,at:[o.instanceMatrix,o.instanceColor,g.attributes.lmuv].filter(Boolean).map(a=>({a,full:a.array.slice()}))});return o};
   for(const n in LIST){const d=n.endsWith('@')?{...D[n.slice(0,-1)],out:1}:D[n],L=LIST[n],k=kit();d.f(k);const g=k.geo();
    if(!d.glow&&!d.out){const lm=new Float32Array(L.length*2);L.forEach(([x,y,z,,,,at],i)=>{const v=at?probe(...at):probe(x,y,z);lm[i*2]=v[0];lm[i*2+1]=v[1]});g.setAttribute('lmuv',new THREE.InstancedBufferAttribute(lm,2))}
    mesh(g,d.glow?new THREE.MeshBasicMaterial({color:d.glow,side:THREE.DoubleSide}):d.out?outM:mat,L,n);if(d.r)for(const[x,y,z,yaw,s]of L)blobs.push([x,y+.012,z,yaw,[d.r*2*(+s||1),1,(d.rz||d.r)*2*(+s||1)]])}
