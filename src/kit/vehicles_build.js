@@ -1,23 +1,33 @@
-// ---- assign types & build instanced meshes ----
-const CC=[0xf5f5f5,0xc0c0c0,0x1c1c1c,0x8b0000,0x1e3a8a,0x9e9e9e,0x2f4f4f,0x6b7a8f];
-cars.forEach(c=>{const r=rnd();c.type=c.big&&r<.12?'bus':r<.2?'truck':r<.36?'taxi':r<.6?'suv':'sedan'});
-const VT={sedan:carType('sedan'),suv:carType('suv'),taxi:carType('taxi'),bus:busType(),truck:truckType()},vmBody=new THREE.MeshPhongMaterial({color:0xffffff,shininess:80,specular:0x666666}),vmDet=QN==='low'?new THREE.MeshLambertMaterial({vertexColors:true}):new THREE.MeshStandardMaterial({vertexColors:true,roughness:.35,metalness:.25});
-const FLEET=Object.entries(VT).map(([k,t])=>{const list=cars.filter(c=>c.type===k);if(!list.length)return null;const b=new THREE.InstancedMesh(t.body,vmBody,list.length),d=new THREE.InstancedMesh(t.det,vmDet,list.length);
- list.forEach((c,i)=>{c.type=k;c.col=C(k==='taxi'?0xf5c518:k==='bus'?pick([0x2e8b57,0xf4f4f4,0x1f5fa8]):pick(CC));b.setColorAt(i,c.col)});[b,d].forEach(m=>{m.castShadow=true;m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);S.add(m)});return{list,act:list,meshes:[b,d],cols:[[b,'col']]}}).filter(Boolean);
-const ST=scootType(),RP=riderParts(),SCC2=[0xd32f2f,0x1e88e5,0xfafafa,0x212121,0x9e9e9e,0x43a047,0xfdd835,0x8e24aa,0xf48fb1];
-const scB=new THREE.InstancedMesh(ST.body,vmBody,scs.length),scD=new THREE.InstancedMesh(ST.det,vmDet,scs.length),rB=new THREE.InstancedMesh(RP.base,vmDet,scs.length),rT=new THREE.InstancedMesh(RP.torso,new THREE.MeshLambertMaterial({vertexColors:true}),scs.length),rH=new THREE.InstancedMesh(RP.helmet,new THREE.MeshPhongMaterial({color:0xffffff,shininess:90}),scs.length);
-scs.forEach((c,i)=>{c.col=C(pick(SCC2));c.shirt=C(pick([0xffffff,0x263238,0x1e88e5,0xe53935,0x8d6e63,0x43a047]));c.helm=C(pick([0xffffff,0xfdd835,0xe53935,0x212121,0x1e88e5,0xf48fb1]));scB.setColorAt(i,c.col);rT.setColorAt(i,c.shirt);rH.setColorAt(i,c.helm)});
-const SCF={list:scs,act:scs,meshes:[scB,scD,rB,rT,rH],cols:[[scB,'col'],[rT,'shirt'],[rH,'helm']]};
-[scB,scD,rB,rT,rH].forEach(m=>{m.castShadow=true;m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);S.add(m)});
-// parked scooters use the same model
-{const pb=new THREE.InstancedMesh(ST.body,vmBody,PARK.length),pd=new THREE.InstancedMesh(ST.det,vmDet,PARK.length);PARK.forEach(p=>{p[3]=p[2]+(rnd()-.5)*.3;p[4]=C(pick(SCC2))});const pset=(p,i,m)=>{Q.setFromAxisAngle(UP,p[3]);M4.compose(V.set(p[0],.16,p[1]),Q,SC.set(1,1,1));m.setMatrixAt(i,M4);if(m===pb)m.setColorAt(i,p[4])};PARK.forEach((p,i)=>{pset(p,i,pb);pset(p,i,pd)});[pb,pd].forEach(m=>{m.castShadow=true;S.add(m)});WIN.push({m:pb,list:PARK,set:pset,r0:0,r1:QN==='high'?400:200},{m:pd,list:PARK,set:pset,r0:0,r1:QN==='high'?400:200})}
-// manhole covers: moved to kit/road_surface.js (PBR cast-iron lid on each road's own surface height)
-// scooters parked in the street-house arcades (gen/streethouse.js ZPARK; own hash, no rnd() draws)
-if(ZPARK.length){const pb=new THREE.InstancedMesh(ST.body,vmBody,ZPARK.length),pd=new THREE.InstancedMesh(ST.det,vmDet,ZPARK.length),cc=new THREE.Color();const pset=(p,i,m)=>{Q.setFromAxisAngle(UP,p[2]);M4.compose(V.set(p[0],.19,p[1]),Q,SC.set(1,1,1));m.setMatrixAt(i,M4);if(m===pb)m.setColorAt(i,cc.set(SCC2[p[3]]))};ZPARK.forEach((p,i)=>{pset(p,i,pb);pset(p,i,pd)});[pb,pd].forEach(m=>{m.castShadow=true;m.frustumCulled=false;S.add(m)});WIN.push({m:pb,list:ZPARK,set:pset,r0:0,r1:QN==='high'?90:60},{m:pd,list:ZPARK,set:pset,r0:0,r1:QN==='high'?90:60})}
-// parked cars, rooftop water tanks and wall-mounted air-conditioner units
-{const kinds=['sedan','sedan','suv','sedan','taxi'],CC=[0xf2f2f2,0x1d1d1f,0x9aa0a6,0xc62828,0x1565c0,0x8d6e63,0xe0e0e0,0x37474f];PCAR.forEach(p=>{p[3]=p[3]||pick(kinds);p[4]=C(p[3]==='taxi'?0xfdd835:pick(CC))});
- for(const kd of['sedan','suv','taxi']){const L=PCAR.filter(p=>p[3]===kd);if(!L.length)continue;const set=(p,i,m)=>{Q.setFromAxisAngle(UP,p[2]);M4.compose(V.set(p[0],.06,p[1]),Q,SC.set(1,1,1));m.setMatrixAt(i,M4);if(m.material===vmBody)m.setColorAt(i,p[4])};
-  const r1=QN==='high'?420:QN==='mid'?260:170;inst(VT[kd].body,vmBody,L,set,QP.sh>0,{r1});inst(VT[kd].det,vmDet,L,set,false,{r1})}}
+// ---- vehicles on the road and parked: types, colours, two detail levels ----
+// models and the shared atlas: kit/vehicle_models.js. Every type is one mesh per detail level, so a street full of cars costs a few draws.
+const vmV=VEH.material(),vmP=VEH.material();// moving (lamps on after dark) / parked
+const VKIND={sedan:[l=>VEH.car('sedan',l),4.7],suv:[l=>VEH.car('suv',l),4.7],hatch:[l=>VEH.car('hatch',l),4],taxi:[l=>VEH.car('taxi',l),4.7],truck:[VEH.truck,5.3],bus:[l=>VEH.bus('bus',l),11.8],coach:[l=>VEH.bus('coach',l),12.2],scooter:[VEH.scooter,1.9],rider:[VEH.rider,0],helmet:[VEH.helmet,0]};
+const VGEO={};for(const k in VKIND)VGEO[k]=[VKIND[k][0](QN==='low'?1:0),VKIND[k][0](1)];
+// what Taiwanese streets look like: mostly white, silver, grey and black, a few reds and blues
+const CARC=[0xf2f3f3,0xf2f3f3,0xeef0f0,0xb4b8bb,0xa3a8ab,0x6a6f73,0x4b4f53,0x17181a,0x17181a,0x232a33,0x7d1a1c,0x1f3d6b,0x8c8471],SCC2=[0xf1f1ef,0xf1f1ef,0x1a1b1d,0x1a1b1d,0x5b6065,0xa9adb0,0xb3201f,0x24508c,0xd9b43a,0x2f6b58,0xc98f9b],BUSC=[0x1f7a4d,0x1f7a4d,0xc8571b,0x2766a5],COAC=[0x1d4f9c,0xf0f1ef,0x2a6f4a,0xa52a22];
+const RSHIRT=[0xe9e9e6,0x26292d,0x2c4a73,0x8a2f2c,0x6f6252,0x4c5f4a,0x8c9094],RHELM=[0xf2f2f0,0x1b1c1e,0xb8bcc0,0xb3262a,0x2e5c96,0xe6b9c2,0xd8bd4a];
+const vc=(L,h)=>new THREE.Color(L[Math.floor(h*L.length)%L.length]);
+const vcolor=(k,h)=>k==='taxi'?new THREE.Color(0xf2b200):k==='truck'?vc([0xf1f2f1,0xf1f2f1,0x2d5f9a],h):k==='bus'?vc(BUSC,h):k==='coach'?vc(COAC,h):vc(CARC,h);
+cars.forEach(c=>{const r=rnd(),h=kh(c.s,c.v*31);c.type=c.big&&r<.12?(h<.7?'bus':'coach'):r<.2?'truck':r<.29?'taxi':r<.46?'hatch':r<.7?'suv':'sedan';c.len=VKIND[c.type][1];c.col=vcolor(c.type,kh(c.v*17,c.s))});
+scs.forEach(c=>{const h=kh(c.s,c.v);c.len=1.9;c.col=vc(SCC2,h);c.shirt=vc(RSHIRT,(h*7.3)%1);c.helm=vc(RHELM,(h*13.7)%1)});
+function vmesh(k,l,mat,n,shadow){const m=new THREE.InstancedMesh(VGEO[k][l],mat,Math.max(1,n));m.setColorAt(0,new THREE.Color(1,1,1));m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);m.instanceColor.setUsage(THREE.DynamicDrawUsage);m.count=0;m.visible=false;m.frustumCulled=false;m.castShadow=shadow;m.receiveShadow=true;S.add(m);return m}
+const vpush=(m,c)=>{m.setMatrixAt(m.count,M4);m.setColorAt(m.count++,c)},vflush=m=>{m.visible=m.count>0;if(m.visible){m.instanceMatrix.needsUpdate=true;m.instanceColor.needsUpdate=true}};
+// moving fleet: near = full models, far = light models, each [mesh, colour key]; meshes = the near meshes (used by the test hook)
+const VCAP=420,VCOLS={scooter:[['scooter','col'],['rider','shirt'],['helmet','helm']]};
+const mkFleet=(k,list)=>{if(!list.length)return null;const n=Math.min(VCAP,list.length),P=l=>(VCOLS[k]||[[k,'col']]).map(([g,c])=>[vmesh(g,l,vmV,n,l===0),c]),near=P(0);return{list,act:[],near,far:P(1),meshes:near.map(p=>p[0])}};
+const FLEET=['sedan','suv','hatch','taxi','truck','bus','coach'].map(k=>mkFleet(k,cars.filter(c=>c.type===k))).filter(Boolean),SCF=mkFleet('scooter',scs);
+// parked vehicles, in 40 m cells: detail level re-picked whenever the camera has moved a few metres
+const PKP=[];function parkPool(k,items,r0,r1){if(!items.length)return;const G2=new Map();items.forEach(p=>{const g=Math.floor(p.x/40)+','+Math.floor(p.z/40);(G2.get(g)||G2.set(g,[]).get(g)).push(p)});
+ const cn=Math.min(items.length,300),cf=Math.min(items.length,1500);PKP.push({cells:[...G2].map(([g,L])=>{const[a,b]=g.split(',').map(Number);return{x:a*40+20,z:b*40+20,L}}),r0,r1,cn,cf,near:vmesh(k,0,vmP,cn,true),far:vmesh(k,1,vmP,cf,false)})}
+let pkX=1e9,pkZ=1e9;function parkedLOD(){const x=cam.position.x,z=cam.position.z;if(Math.hypot(x-pkX,z-pkZ)<3)return;pkX=x;pkZ=z;
+ for(const P of PKP){P.near.count=P.far.count=0;for(const c of P.cells){if(Math.hypot(c.x-x,c.z-z)>P.r1+29)continue;for(const p of c.L){const d=Math.hypot(p.x-x,p.z-z);if(d>P.r1)continue;const m=d<P.r0&&P.near.count<P.cn?P.near:P.far;if(m===P.far&&m.count>=P.cf)continue;Q.setFromAxisAngle(UP,p.ry);M4.compose(V.set(p.x,p.y,p.z),Q,SC.set(1,1,1));vpush(m,p.c)}}vflush(P.near);vflush(P.far)}}
+{const rs=QN==='high'?[45,260]:QN==='mid'?[18,150]:[0,90],rc=QN==='high'?[70,420]:QN==='mid'?[32,260]:[0,170];
+ // scooters: kerb rows and lots (PARK), street-house arcades (gen/streethouse.js ZPARK)
+ parkPool('scooter',[...PARK.map(p=>({x:p[0],y:.16,z:p[1],ry:p[2]+(rnd()-.5)*.16,c:vc(SCC2,kh(p[0],p[1]))})),...ZPARK.map(p=>({x:p[0],y:.19,z:p[1],ry:p[2],c:vc(SCC2,kh(p[1],p[0]))}))],...rs);
+ const kinds=['sedan','suv','hatch','sedan','suv'],by={};PCAR.forEach(p=>{const h=kh(p[0],p[1]),k=p[3]||kinds[Math.floor(h*5)];(by[k]=by[k]||[]).push({x:p[0],y:.075,z:p[1],ry:p[2],c:vcolor(k,(h*17.3)%1)})});for(const k in by)parkPool(k,by[k],...rc);
+ // buses standing at the bays
+ const bb={bus:[],coach:[]};[...ZB.bus,...BUS].forEach(p=>{const h=kh(p[0],p[1]),k=h<.5?'bus':'coach';bb[k].push({x:p[0],y:.07,z:p[1],ry:p[2],c:vcolor(k,(h*9.7)%1)})});for(const k in bb)parkPool(k,bb[k],rc[0]+20,rc[1]+100)}
+// ---- rooftop water tanks and wall-mounted air-conditioner units ----
 {const tg=new THREE.CylinderGeometry(.62,.62,1.5,12);tg.translate(0,1.25,0);const sg=new THREE.BoxGeometry(1.4,.5,1.4);sg.translate(0,.25,0);
  const tm=new THREE.MeshPhongMaterial({color:0xffffff,shininess:90,specular:0x888888});
  const set=(p,i,m)=>{M4.compose(V.set(p[0],p[2],p[1]),Q.identity(),SC.set(1,1,1));m.setMatrixAt(i,M4);if(m.geometry===tg)m.setColorAt(i,C(p[3]?0x2f6fb0:0xd6dade))};
@@ -26,15 +36,14 @@ if(ZPARK.length){const pb=new THREE.InstancedMesh(ST.body,vmBody,ZPARK.length),p
  const acM=new THREE.MeshLambertMaterial({color:0xe9e7e1}),fanM=new THREE.MeshBasicMaterial({color:0x3a3d40});
  const aset=(p,i,m)=>{Q.setFromAxisAngle(UP,p[3]);M4.compose(V.set(p[0],p[2],p[1]),Q,SC.set(1,1,1));m.setMatrixAt(i,M4)};
  const r1=QN==='high'?260:QN==='mid'?170:110;inst(ag,acM,ACU,aset,false,{r1});inst(fan,fanM,ACU,aset,false,{r1})}
-// traffic LOD: full models (with shadows) only near the camera; farther cars are 12-triangle boxes without shadows; farther scooters are not drawn
-const LODR={high:[260,200],mid:[170,130],low:[120,90]}[QN];
-const FARC=(()=>{const g=new THREE.BoxGeometry(1.9,1.45,4.4);g.translate(0,.78,0);const m=new THREE.InstancedMesh(g,new THREE.MeshLambertMaterial(),Math.max(1,cars.length));m.count=0;m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);m.frustumCulled=false;S.add(m);return m})();
-function moveTraffic(dt){const t=performance.now()/1000,grp=new Map();
- [...FLEET,SCF].forEach(f=>[f.act,f.far||[]].forEach(L=>L.forEach(m=>{const k=m.path;let g=grp.get(k);if(!g)grp.set(k,g=[]);g.push(m)})));
- grp.forEach(g=>{g.sort((a,b)=>b.s-a.s);let lc=null,ls=null;g.forEach(m=>{const ah=m.sc?ls:lc;m.lim=ah&&ah.s>m.s?ah.s-m.s-(m.sc?2.6:7.5):1e9;if(m.sc)ls=m;else lc=m})});
- const step=m=>{let tv=m.v;for(const st of m.stops){const d=st.s-m.s;if(d<-.5)continue;if(d<55){const c=sigState(st.j,st.g,t);if(c==='R'||(c==='Y'&&d>9))tv=Math.min(tv,Math.max(0,d-.3)*.7)}break}
+// moving traffic: everything in range drives; full models (with shadows) near the camera, light models beyond. [car near, car far, scooter near, scooter far]
+const LODR={high:[90,900,55,260],mid:[38,450,22,170],low:[0,300,0,110]}[QN];
+function moveTraffic(dt){const t=performance.now()/1000,grp=new Map();vmV.userData.lit.value=TOD==='day'?0:TOD==='dusk'?1.2:2.2;parkedLOD();
+ [...FLEET,SCF].forEach(f=>f.act.forEach(m=>{let g=grp.get(m.path);if(!g)grp.set(m.path,g=[]);g.push(m)}));
+ // keep the distance to the vehicle ahead in the same lane
+ grp.forEach(g=>{g.sort((a,b)=>b.s-a.s);const last=new Map();g.forEach(m=>{const ah=last.get(m.lane);m.lim=ah&&ah.s>m.s?ah.s-m.s-(ah.len+m.len)/2-(m.sc?.8:1.8):1e9;last.set(m.lane,m)})});
+ const step=m=>{let tv=m.v;for(const st of m.stops){const d=st.s-m.len/2-m.s;if(d<-.5)continue;if(d<55){const c=sigState(st.j,st.g,t);if(c==='R'||(c==='Y'&&d>9))tv=Math.min(tv,Math.max(0,d-.3)*.7)}break}
   tv=Math.min(tv,Math.max(0,m.lim)*.9);m.cv+=(tv-m.cv)*Math.min(1,dt*(tv<m.cv?3.5:1.1));m.s+=m.cv*dt;if(m.s>m.L)m.s-=m.L;movePos(m)};
- [...FLEET,SCF].forEach(f=>{f.act.forEach((m,i)=>{step(m);M4.compose(V,Q,SC.set(1,1,1));f.meshes.forEach(ms=>ms.setMatrixAt(i,M4))});f.meshes.forEach(m=>{m.count=f.act.length;m.instanceMatrix.needsUpdate=true})});
- let n=0;FLEET.forEach(f=>(f.far||[]).forEach(m=>{step(m);M4.compose(V,Q,SC.set(1,1,m.type==='bus'?2.6:1));FARC.setMatrixAt(n,M4);FARC.setColorAt(n,m.col);n++}));FARC.count=n;FARC.instanceMatrix.needsUpdate=true;if(FARC.instanceColor)FARC.instanceColor.needsUpdate=true}
-function trafficWindow(fx,fz,Rr){[...FLEET,SCF].forEach(f=>{const nr=f===SCF?LODR[1]:LODR[0];f.act=[];f.far=[];f.list.forEach(m=>{movePos(m);const d=Math.max(Math.abs(V.x-fx),Math.abs(V.z-fz));if(d<nr)f.act.push(m);else if(d<Rr&&f!==SCF)f.far.push(m)});f.act.forEach((m,i)=>f.cols.forEach(([ms,k])=>ms.setColorAt(i,m[k])));f.cols.forEach(([ms])=>{if(ms.instanceColor)ms.instanceColor.needsUpdate=true})})}
-// trains
+ const cx=cam.position.x,cz=cam.position.z;[...FLEET,SCF].forEach(f=>{const nr=f===SCF?LODR[2]:LODR[0],all=[...f.near,...f.far];all.forEach(([m])=>m.count=0);
+  f.act.forEach(m=>{step(m);const P=Math.hypot(V.x-cx,V.z-cz)<nr?f.near:f.far;M4.compose(V,Q,SC.set(1,1,1));for(const[ms,c]of P)vpush(ms,m[c])});all.forEach(([m])=>vflush(m))})}
+function trafficWindow(fx,fz,Rr){[...FLEET,SCF].forEach(f=>{const r=Math.min(Rr,f===SCF?LODR[3]:LODR[1]);f.act=[];for(const m of f.list){movePos(m);if(Math.max(Math.abs(V.x-fx),Math.abs(V.z-fz))<r&&f.act.length<VCAP)f.act.push(m)}})}

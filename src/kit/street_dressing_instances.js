@@ -18,7 +18,5 @@
   put(mergeG([wh(-.52),wh(.52),bx(.05,.05,.7,0,.38,0,Y),bx(.05,.5,.05,0,.62,-.22,Y),bx(.05,.55,.06,0,.66,.4,Y),bx(.05,.05,.5,0,.6,.16,Y),bx(.15,.05,.26,0,.9,-.24,0x222222),bx(.56,.04,.04,0,.98,.38,0x333333),bx(.36,.24,.3,0,.86,.62,0xf4f4f4),bx(.1,.04,.5,0,.7,-.5,0xf4f4f4),bx(.1,.04,.4,0,.7,.55,0xf4f4f4)],['position','normal','color']),pm,ZB.bike,p=>at(p[0],p[1],p[2]))}
  // 島式月台: raised granite islands with yellow safety edges
  put(mergeG([bx(1,.18,1,0,.09,0,0xc4c0b8),bx(.06,.005,1,-.44,.182,0,0xf2c230),bx(.06,.005,1,.44,.182,0,0xf2c230)],['position','normal','color']),pm,ZB.island,p=>at(p[0],p[1],p[2],p[3],1,p[4]));
- // parked coaches / city buses at the bays (same model as moving buses)
- if(ZB.bus.length){const bb=new THREE.InstancedMesh(VT.bus.body,vmBody,ZB.bus.length),bd=new THREE.InstancedMesh(VT.bus.det,vmDet,ZB.bus.length),BC=[0x2e8b57,0xf4f4f4,0x1f5fa8,0xe9a23b,0xc62828];
-  ZB.bus.forEach((p,i)=>{at(p[0],p[1],p[2]);bb.setMatrixAt(i,M4);bd.setMatrixAt(i,M4);bb.setColorAt(i,C(BC[Math.floor(zr()*BC.length)]))});[bb,bd].forEach(m=>{m.castShadow=true;m.receiveShadow=true;S.add(m)})}
+ // buses standing at the bays: parkPool in kit/vehicles_build.js
 }
