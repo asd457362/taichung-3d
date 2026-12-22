@@ -14,7 +14,9 @@ JN.forEach(j=>{if(j.n<3||!j.ways.some(r=>MAJOR.has(r.t))||inHand(j.p[0],j.p[1])|
  const wide=j.ways.reduce((a,b)=>b.w>a.w?b:a),wi=wide.p.findIndex(p=>jk(p)===jk(j.p)),q=wide.p[wi+1]||wide.p[wi-1];j.sig={off:rnd()*CYC,axis:Math.atan2(q[0]-j.p[0],q[1]-j.p[1])};SIGJ.push(j);
  const R=j.w/2+2.5;j.ways.forEach(r=>{if(r.w<6.5)return;const i=r.p.findIndex(p=>jk(p)===jk(j.p));for(const k of[i-1,i+1]){const p=r.p[k];if(!p)continue;if(r.o&&k===i+1)continue;const L=Math.hypot(j.p[0]-p[0],j.p[1]-p[1]);if(L<R+5)continue;
   const ux=(j.p[0]-p[0])/L,uz=(j.p[1]-p[1])/L,nx=-uz,nz=ux,hw=r.w/2,g=sigGroup(j,ux,uz);
-  const px=j.p[0]-ux*(R+3.6)+nx*(hw+1.1),pz=j.p[1]-uz*(R+3.6)+nz*(hw+1.1),La=Math.min(r.o?r.w*.55:hw*.85,7.5),hx=px-nx*La,hz=pz-nz*La;
+  // the pole must stand off every carriageway: slide it outward past a side road if needed, otherwise leave this approach without one
+  let ex=0;const bx0=j.p[0]-ux*(R+3.6)+nx*(hw+1.1),bz0=j.p[1]-uz*(R+3.6)+nz*(hw+1.1);while(ex<=6&&roadsAt(bx0+nx*ex,bz0+nz*ex,.3))ex+=.5;if(ex>6)continue;
+  const px=bx0+nx*ex,pz=bz0+nz*ex,La=Math.min(r.o?r.w*.55:hw*.85,7.5)+ex,hx=px-nx*La,hz=pz-nz*La;
   SIGH.push({j,g,r,pole:[px,pz],arm:[Math.atan2(-nx,-nz),La],head:[hx,hz,Math.atan2(-ux,-uz)],st:''});
   SIGP.push({j,g:1-g,pos:[px-nx*.32,pz-nz*.32],face:Math.atan2(-nx,-nz),st:'',d:-1});col(px-.2,px+.2,pz-.2,pz+.2,0,7)}})});
 {const n=Math.max(1,SIGH.length),vm=lampM,HB=0x17191b,HY=0x2b2e30;
