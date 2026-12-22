@@ -79,7 +79,7 @@ function TS_species(t){const s=t[3];if(typeof s==='number')return((s|0)%4+4)%4;i
  if(TRANSFER){const k=TREES.filter(t=>![[0,0],[4,0],[-4,0],[0,4],[0,-4]].some(([a,b])=>inPoly(t[0]+a,t[1]+b,TRANSFER)));TREES.length=0;TREES.push(...k)}// nothing grows through the transfer centre deck
  // same rnd() draws per tree as before (scale, heading, 3× tint) so later parts see the same sequence
  const per=[[],[],[],[]];TREES.forEach(t=>{const sp=TS_species(t),h=TS_rng((t[0]*73856093^t[1]*19349663)|0);per[sp].push([t[0],t[1],t[2]*(.8+rnd()*.4),rnd()*6.28,C(0xffffff).offsetHSL((rnd()-.5)*.04,(rnd()-.5)*.1,(rnd()-.5)*.1),.88+h()*.24,.88+h()*.24])});
- const NEAR={high:140,mid:60,low:0}[QN],set=(t,i,m)=>{Q.setFromAxisAngle(UP,t[3]);M4.compose(V.set(t[0],0,t[1]),Q,SC.set(t[2]*t[5],t[2],t[2]*t[6]));m.setMatrixAt(i,M4);m.setColorAt(i,t[4])};
+ const NEAR={high:105,mid:60,low:0}[QN],set=(t,i,m)=>{Q.setFromAxisAngle(UP,t[3]);M4.compose(V.set(t[0],0,t[1]),Q,SC.set(t[2]*t[5],t[2],t[2]*t[6]));m.setMatrixAt(i,M4);m.setColorAt(i,t[4])};
  per.forEach((L,sp)=>{if(!L.length)return;if(NEAR)inst(TS_build(sp,0),trM,L,set,true,{r1:NEAR});inst(TS_build(sp,1),trM,L,set,false,{r0:NEAR})})}
 // lamps
 // road markings

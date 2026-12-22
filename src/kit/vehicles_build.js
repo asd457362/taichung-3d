@@ -37,7 +37,7 @@ let pkX=1e9,pkZ=1e9;function parkedLOD(){const x=cam.position.x,z=cam.position.z
  const aset=(p,i,m)=>{Q.setFromAxisAngle(UP,p[3]);M4.compose(V.set(p[0],p[2],p[1]),Q,SC.set(1,1,1));m.setMatrixAt(i,M4)};
  const r1=QN==='high'?260:QN==='mid'?170:110;inst(ag,acM,ACU,aset,false,{r1});inst(fan,fanM,ACU,aset,false,{r1})}
 // moving traffic: everything in range drives; full models (with shadows) near the camera, light models beyond. [car near, car far, scooter near, scooter far]
-const LODR={high:[90,900,55,260],mid:[38,450,22,170],low:[0,300,0,110]}[QN];
+const LODR={high:[70,480,45,200],mid:[38,450,22,170],low:[0,300,0,110]}[QN];
 function moveTraffic(dt){const t=performance.now()/1000,grp=new Map();vmV.userData.lit.value=TOD==='day'?0:TOD==='dusk'?1.2:2.2;parkedLOD();
  [...FLEET,SCF].forEach(f=>f.act.forEach(m=>{let g=grp.get(m.path);if(!g)grp.set(m.path,g=[]);g.push(m)}));
  // keep the distance to the vehicle ahead in the same lane
