@@ -66,6 +66,7 @@ function loop(now){const real=Math.min(1,(now-last)/1000),dt=Math.min(.1,real);l
   if(fps<26&&PR<=.75){if(QP.view>360){QP.view=Math.round(QP.view*.75);QP.traffic=Math.min(QP.traffic,QP.view);winV=0}else if(R.shadowMap.enabled){R.shadowMap.enabled=false;sun.castShadow=false;S.traverse(o=>{if(o.material)[].concat(o.material).forEach(m=>m.needsUpdate=true)})}}
   if(FXAA)FXAA.on=FXAA.on?fps>38:fps>57;// smoothing only when there is time for it
   if(fps<28&&PR>.75){PR=Math.max(.75,PR-.2);R.setPixelRatio(PR);if(COMP)COMP.setPixelRatio(PR)}else if(fps>55&&PR<Math.min(devicePixelRatio,QP.pr)){PR=Math.min(Math.min(devicePixelRatio,QP.pr),PR+.1);R.setPixelRatio(PR);if(COMP)COMP.setPixelRatio(PR)}}
+ cullLabels(now);cullProps();
  if(COMP)COMP.render();else{R.render(S,cam);if(FXAA&&FXAA.on)FXAA.run()}requestAnimationFrame(loop)}
 requestAnimationFrame(loop);
 // #fps in the address: frame counter, for checking a real machine (fps · longest frame in ms · resolution · smoothing)

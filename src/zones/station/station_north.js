@@ -3,7 +3,7 @@
 // Plan: TRA 2F drawing (12 m grid) and the 鐵鹿大街 floor guide; sources in refs/station_hall_SOURCES.md. World coordinates.
 //   passage x 197.5 → 244, z 50–57.6 · shop row F1–F4 z 31.6–38.6 facing the walkway z 27.5–31.6 · 7-ELEVEN (F5) on the corner
 //   slanted corridor parallel to 大智北路 · exit 3 well x 203–217 · bridge over the road z 50.4–55.4 · exit 4 hall x 270–299
-function stationNorth(K){const{Y,CH,M,MT,UNLIT,cv,speck,rr,Q4,B,up,down,post,prism,rrect,spot,put,print,patch,T1,plate,hang,wall,wallW,win,rail,bank,hyd,cam2,seat,exS,COLS,WHT,BLK,YEL,lowQ,SE}=K;
+function stationNorth(K){const{Y,CH,M,MT,UNLIT,cv,speck,rr,Q4,B,up,down,post,prism,rrect,spot,put,print,patch,T1,plate,hang,wall,wallW,win,rail,bank,hyd,cam2,seat,exS,COLS,WHT,BLK,YEL,lowQ,SE,props}=K;
  const SL=-.441,L1=z=>243.4+SL*(z-31.6),L2x=z=>231.4+SL*(z-57.6),RX=z=>z<33.5?251.7:251.7+SL*(z-33.5),SB=L2-1;// slanted edges: shop side, south arm, road side; SB: underside of the slab
  // ---- materials only used here
  const tWood=cv(512,512,(k,w)=>{for(let i=0;i<8;i++){const v=rr()*16;k.fillStyle=`rgb(${104+v},${68+v*.8},${44+v*.6})`;k.fillRect(i*64,0,64,w);for(let j=0;j<26;j++){k.fillStyle=`rgba(${rr()<.6?'52,30,16':'160,112,76'},${.05+rr()*.12})`;k.fillRect(i*64+rr()*60,rr()*w*.4,1+rr()*2,w*(.3+rr()*.7))}k.fillStyle='rgba(30,16,8,.75)';k.fillRect(i*64,0,2,w)}});tWood.repeat.set(1/1.6,1/2.6);
@@ -66,9 +66,8 @@ function stationNorth(K){const{Y,CH,M,MT,UNLIT,cv,speck,rr,Q4,B,up,down,post,pri
  for(let i=0;i<3;i++){const x=214.6+i*1.65;B('white',x-.81,x+.81,Y,Y+1.88,50,50.5);print(lk,x,Y+.94,50.506,1.6,1.8,'pz')}col(213.8,218.8,50,50.55,L2,Y+1.9);plate([['置物櫃','Lockers',BLK]],216.25,L2+2.6,50.03,2.2,.42,'pz');plate([['自動提款機','ATM',BLK]],207,L2+2.6,50.03,2,.42,'pz');hyd&&B('red',220.2,220.9,Y+.5,Y+1.5,50,50.14);
  put(exS,221.2,L2+3.2,50.03,.6,.22,'pz');
  // ---- lifts to the car park and restrooms, in the bay beside 7-ELEVEN
- wall('tile',221.9,222.1,44.3,47);wall('tile',221.9,222.1,49.6,50);/* between them: the working lift, station_mall.js */col(204.5,204.7,31.5,50,L2,CH);wall('tile',222,228.5,44.1,44.3);
- for(const z of[45.8,48.3]){if(z<47){B('steel',222.1,222.14,Y,Y+2.2,z-.6,z+.6);B('black',222.1,222.145,Y,Y+2.2,z-.008,z+.008)}for(const o of[-.74,.6])B('white',222.1,222.18,Y,Y+2.34,z+o,z+o+.14);B('white',222.1,222.18,Y+2.2,Y+2.34,z-.6,z+.6);B('steel',222.1,222.13,Y+.95,Y+1.3,z+.86,z+1);B('lamp',222.1,222.135,Y+1.15,Y+1.2,z+.91,z+.95)}plate([['P 停車場電梯','Parking Lifts',BLK]],222.13,L2+2.85,47.05,2.6,.5,'px');
- for(const[x,t,en,c1,m]of[[223.5,'男','Men','#1c4687','navy'],[225.3,'無障礙','Accessible','#2b7f6d','white'],[227.1,'女','Women','#c42a22','red']]){B('dark',x-.5,x+.5,Y,Y+2.12,44.3,44.32);for(const e of[-.55,.5])B('steel',x+e,x+e+.05,Y,Y+2.17,44.3,44.39);B('steel',x-.55,x+.55,Y+2.12,Y+2.17,44.3,44.39);B(m,x-.5,x+.5,Y+1.9,Y+2.1,44.32,44.33);B('steel',x+.3,x+.44,Y+.95,Y+1.05,44.32,44.36);plate([[t,en,[c1,'#fff']]],x,L2+2.5,44.38,.9,.42,'pz')}
+ wall('tile',221.9,222.1,49.6,50);/* between them: the working lift, station_mall.js */col(204.5,204.7,31.5,50,L2,CH);
+ for(const z of[48.3]){if(z<47){B('steel',222.1,222.14,Y,Y+2.2,z-.6,z+.6);B('black',222.1,222.145,Y,Y+2.2,z-.008,z+.008)}for(const o of[-.74,.6])B('white',222.1,222.18,Y,Y+2.34,z+o,z+o+.14);B('white',222.1,222.18,Y+2.2,Y+2.34,z-.6,z+.6);B('steel',222.1,222.13,Y+.95,Y+1.3,z+.86,z+1);B('lamp',222.1,222.135,Y+1.15,Y+1.2,z+.91,z+.95)}plate([['P 停車場電梯','Parking Lifts',BLK]],222.13,L2+2.85,48.3,2.2,.42,'px');
  hang([['↑ 洗手間','Restrooms',WHT],['← P 停車場電梯','Parking',BLK]],null,225.2,L2+3.15,49.6,4.6,.5,'pz');
 
  // ---- shops: printed shelves, lit fridges, baked light from their own ceiling panels
@@ -86,14 +85,25 @@ function stationNorth(K){const{Y,CH,M,MT,UNLIT,cv,speck,rr,Q4,B,up,down,post,pri
   // corridor side: cladding at the ends, glass between, low plinth
   const S=z=>[L1(z),z];OW('wood',S(50),S(48.3),Y,CH,.16);OW('wood',S(41.6),S(40),Y,CH,.16);OW('wood',S(48.3),S(41.6),Y+2.75,CH,.16);OW('dark',S(48.3),S(41.6),Y,Y+.25,.16);pane(S(48.3),S(41.6),Y+.25,Y+2.75);for(let i=0;i<=4;i++){const p=at(S(48.3),S(41.6),i/4);post('dark',p[0],p[1],.03,Y+.2,Y+2.75)}solid(S(50),S(40),L2,CH,.12);
   put(letters(2.2,.38,(k,w,h)=>{T1(k,'7',.18,h*.52,.38,'#ff5a24','center');T1(k,'-ELEVEN',.31,h*.54,.31,'#19c46a','left',1.8)}),L1(50)-1.0,Y+2.15,z1+.075,1.3,.225,'pz','cut');
-  // counter, coffee machine, till, hot food
-  B('white',229.95,230.55,Y,Y+.98,42.6,48.6);B('green',230.55,230.565,Y+.12,Y+.3,42.6,48.6);B('red',230.55,230.565,Y+.3,Y+.36,42.6,48.6);B('black',229.9,230.62,Y+.98,Y+1.03,42.55,48.65);col(229.9,230.6,42.5,48.7,L2,Y+1.1);print(patch(2.2,.4,(k,w,h)=>{k.fillStyle='#f4f2ec';k.fillRect(0,0,w,h);T1(k,'CITY CAFE',w/2,h/2,.24,'#4a2f20','center')}),230.572,Y+.66,47.2,2.2,.4,'px');
-  for(const z of[43.6,45.2]){B('black',230.02,230.3,Y+1.03,Y+1.42,z-.2,z+.2);B('steel',230.3,230.5,Y+1.03,Y+1.16,z-.12,z+.12)}B('steel',229.98,230.45,Y+1.03,Y+1.55,46.4,47);B('glass',229.98,230.5,Y+1.03,Y+1.5,47.6,48.5);B('yellow',230.02,230.45,Y+1.03,Y+1.2,47.7,48.4);
-  const menu=patch(1.5,.8,(k,w,h)=>{k.fillStyle='#2a1c14';k.fillRect(0,0,w,h);T1(k,'CITY CAFE 現煮咖啡',.08,.12,.12,'#ffe6b0');['美式咖啡  45','拿鐵咖啡  55','珍珠奶茶  60','茶葉蛋  13'].forEach((t,i)=>T1(k,t,.1,.3+i*.13,.095,'#fff'));k.fillStyle='#b9733a';k.beginPath();k.arc(1.2,.5,.18,0,7);k.fill()});for(const z of[43.6,45.6,47.6])put(menu,xl+.5,Y+2.55,z,1.5,.8,'px');B('dark',xl+.4,xl+.48,Y+2.1,Y+3,42.7,48.5);B('white',xl+.06,xl+.45,Y,Y+1.9,42.6,46.8);print(gB,xl+.456,Y+1.15,44.7,2.4,1.5,'px');
-  CLERKS.push([229.4,45.2,-Math.PI/2+Math.PI,L2],[229.4,47.4,Math.PI/2,L2]);
-  // fridges along the back wall, two gondolas, magazine rack by the window
-  for(const x of[232.2,235.4]){B('white',x-1.6,x+1.6,Y,Y+2.12,z0+.1,z0+.8);put(fridge,x,Y+1.05,z0+.806,3.2,2,'pz')}col(230.6,237,z0,z0+.85,L2,Y+2.1);
-  shelf(232.2,235.4,43,43.7,gA);shelf(232.2,234.6,45.6,46.3,gB);shelf(234.4,235.6,49,49.8,gA,'nz',1.3)}
+  const PK=[0xd9d2c2,0xa33a30,0xcaa04a,0x3c6450,0x3f567f,0xc08050,0xdedbd2,0x7d4a38,0x7c9a68,0xa9bcc8,0x5c4a62,0xcfa5a6],pb=[232.6,Y+.1,48.4],row=(ax,p,a,b,y,h,yaw,bk=.3)=>{let u=a;while(u<b-.08){const cc=PK[(rr()*PK.length)|0],bt=rr()<bk,w=bt?.066:.07+rr()*.085,n=2+(rr()*3|0),hh=h*(.5+rr()*.45);for(let k=0;k<n&&u+w<=b;k++){props.add(bt?'bott':'pack',ax==='x'?u+w/2:p,y,ax==='x'?p:u+w/2,yaw,[w*.92,hh,bt?w*.92:.12],cc,pb);u+=w+.006}u+=.015}};
+  // counter (photo): white with CITY CAFE, lit edge, coffee machines behind, screens on arms above
+  B('white',229.95,230.6,Y+.08,Y+.96,42.6,48.6);B('dark',229.98,230.55,Y,Y+.08,42.65,48.55);B('stone3' in MT?'stone3':'white',229.88,230.7,Y+.96,Y+1.0,42.52,48.68);B('cove',230.6,230.615,Y+.93,Y+.955,42.6,48.6);for(const[y0,y1,n]of[[.62,.68,'green'],[.7,.74,'red'],[.76,.8,'orange']])B(MT[n]?n:'yellow',230.6,230.607,Y+y0-.5,Y+y1-.5,42.6,48.6);col(229.9,230.7,42.5,48.7,L2,Y+1.1);
+  put(patch(2.4,.42,(k,w,h)=>T1(k,'CITY CAFE',w/2,h/2,.34,'#6b4a34','center')),230.612,Y+.62,47,2.4,.42,'px','cut');
+  for(const z of[43.3,43.9])props.add('brew',229.62-.35,Y+.92,z,Math.PI/2,1.1,null,pb);B('white',228.55,229.0,Y,Y+.92,42.6,48.4);B('black',228.52,229.4-.3,Y+.9,Y+.92,42.6,48.4);for(const z of[45.2,47.4])props.add('pos',230.3,Y+1,z,-Math.PI/2,1,null,pb);
+  for(let i=0;i<4;i++)props.add('cup',230.15+(i%2)*.1,Y+1,44+i*.11,0,1,null,pb);// hot snack case and tea eggs
+  B('steel',230.02,230.5,Y+1,Y+1.06,45.75,46.75);B('glass',230.02,230.5,Y+1.06,Y+1.5,45.75,46.75);B('ss' in MT?'ss':'steel',230.02,230.5,Y+1.5,Y+1.54,45.75,46.75);for(let i=0;i<8;i++)props.add('loaf',230.14+(i%2)*.2,Y+1.06+(i>3?.2:0),45.95+(i%4)*.2,i,.75,null,pb);props.add('pot',230.3,Y+1,48.15,0,.95,null,pb);
+  for(let i=0;i<5;i++)row('z',230.58,42.7+i*.55,43.15+i*.55,Y+1,.12,Math.PI/2,.1);
+  const menu=patch(1.5,.8,(k,w,h)=>{k.fillStyle='#24160f';k.fillRect(0,0,w,h);const g=k.createLinearGradient(.9,0,w,0);g.addColorStop(0,'rgba(150,92,48,0)');g.addColorStop(1,'rgba(176,112,60,.9)');k.fillStyle=g;k.fillRect(.8,0,.7,h);T1(k,'CITY CAFE 現煮咖啡',.08,.12,.11,'#ffe6b0');['美式咖啡  45','拿鐵咖啡  55','珍珠奶茶  60','茶葉蛋  13'].forEach((t,i)=>T1(k,t,.1,.3+i*.13,.09,'#fff'));k.fillStyle='#f3e9da';k.beginPath();k.ellipse(1.22,.42,.13,.05,0,0,7);k.fill();k.fillRect(1.1,.42,.24,.2);k.fillStyle='#5b3018';k.beginPath();k.ellipse(1.22,.42,.11,.035,0,0,7);k.fill()});
+  for(const z of[43.8,45.6,47.4]){B('black',230.0,230.06,Y+2.05,Y+2.89,z-.78,z+.78);put(menu,230.066,Y+2.47,z,1.5,.8,'px');for(const o of[-.4,.4])B('black',230.01,230.04,Y+2.89,Y+3.2,z+o-.015,z+o+.015)}
+  // back wall behind the counter: cigarettes and spirits
+  for(let r=0;r<4;r++){B('white',xl+.06,xl+.4,Y+1.0+r*.38,Y+1.02+r*.38,42.7,47.6);row('z',xl+.26,42.75,47.5,Y+1.02+r*.38,.27,Math.PI/2,.35)}
+  CLERKS.push([229.45,45.2,Math.PI/2,L2],[229.45,47.4,Math.PI/2,L2]);
+  // glass-door fridges along the back wall: lit shelves of bottles behind framed doors
+  for(let d=0;d<8;d++){const a=230.7+d*.8,b=a+.8;B('dark',a,a+.04,Y,Y+2.15,z0+.1,z0+.8);B('white',a+.04,b,Y+.1,Y+2.1,z0+.1,z0+.13,'nypypxnx');for(let r=0;r<5;r++){const y=Y+.14+r*.39;B('ss' in MT?'ss':'steel',a+.04,b,y-.02,y,z0+.13,z0+.7);row('x',z0+.55,a+.06,b-.03,y,.32,0,.72)}B('ss' in MT?'ss':'steel',b-.09,b-.06,Y+.8,Y+1.4,z0+.82,z0+.86);Q4('glass',[a+.04,Y+.1,z0+.81],[b,Y+.1,z0+.81],[b,Y+2.1,z0+.81],[a+.04,Y+2.1,z0+.81])}B('dark',230.7,237.14,Y+2.1,Y+2.2,z0+.1,z0+.84);B('dark',230.7,237.14,Y,Y+.1,z0+.1,z0+.8);B('dark',237.1,237.14,Y,Y+2.15,z0+.1,z0+.8);B('lamp',230.75,237.1,Y+2.07,Y+2.095,z0+.7,z0+.74);put(patch(5,.34,(k,w,h)=>{k.fillStyle='#f0f4f4';k.fillRect(0,0,w,h);T1(k,'冷藏飲料　DRINKS　鮮食便當',w/2,h/2,.2,'#1d6b45','center')}),233.9,Y+2.4,z0+.12,5,.34,'pz');col(230.6,237.2,z0,z0+.86,L2,Y+2.1);
+  // gondolas: open shelves with goods on both sides
+  const gond=(x0,x1,zc)=>{B('white',x0,x1,Y+.1,Y+1.42,zc-.015,zc+.015);B('dark',x0,x1,Y,Y+.1,zc-.38,zc+.38);for(const x of[x0,x1-.03])B('white',x,x+.03,Y,Y+1.45,zc-.38,zc+.38);for(let r=0;r<4;r++){const y=Y+.12+r*.33,d=r?.34:.38;B('white',x0,x1,y,y+.02,zc-d,zc+d);for(const s of[-1,1]){B(r%2?'yellow':'white',x0+.03,x1-.03,y-.012,y+.028,s>0?zc+d:zc-d-.006,s>0?zc+d+.006:zc-d);row('x',zc+s*.22,x0+.05,x1-.05,y+.02,.27,s>0?0:Math.PI)}}col(x0,x1,zc-.38,zc+.38,L2,Y+1.45)};gond(232.3,235.7,43.3);gond(232.3,235.1,45.9);
+  // wire racks and magazines by the door
+  for(const[x,z]of[[234.6,49.2],[235.4,49.2]]){for(const e of[-.28,.28])for(const o of[-.16,.16])post('green',x+e,z+o,.012,Y+.06,Y+1.4);for(let r=0;r<4;r++){B('ss' in MT?'ss':'steel',x-.29,x+.29,Y+.15+r*.34,Y+.17+r*.34,z-.17,z+.17);row('x',z,x-.27,x+.27,Y+.17+r*.34,.24,0,.1)}}col(234.3,235.7,49,49.4,L2,Y+1.4)}
  // shop row F1–F4: walnut front, lit sign, glass with an open doorway, counter and menu wall inside
  const unit=(a,b,o)=>{const x1=b??L1(31.6),z0=31.6,z1=38.6,w=x1-a,right=b?c(b):L1,d0=a+w*(o.door??.35),d1=d0+2.3;
   strip('nfloor',z0,z1,c(a),b?c(b):L1,Y);strip('white',z0+.1,z1-.1,c(a+.1),b?c(b-.1):z=>L1(z)-.1,Y+3.2,true,4);for(const z of[33.4,35.6,37.4])for(let x=a+.8;x<right(z)-1.6;x+=2.1)down('lamp',x,x+1.2,z-.14,z+.14,Y+3.188);
@@ -102,10 +112,11 @@ function stationNorth(K){const{Y,CH,M,MT,UNLIT,cv,speck,rr,Q4,B,up,down,post,pri
   put(o.sign,(a+x1)/2,Y+3.3,z0-.135,o.sw,o.sh,'nz','cut');
   // inside
   B('panel',a+.1,(b||L1(z1))-.1,Y,Y+3.2,z1-.1,z1);B('white',a,a+.1,Y,CH,z0+.06,z1);col(a-.05,a+.1,z0,z1,L2,CH);col(a,b||L1(z1),z1-.2,z1,L2,CH);if(b)col(b-.05,b+.05,z0,z1,L2,CH);
-  const cz=35.4,ca=a+.6,cb=(b||L1(cz))-1.4;B(o.face||'wood',ca,cb,Y,Y+1,cz,cz+.6);B('white',ca-.04,cb+.04,Y+1,Y+1.05,cz-.05,cz+.65);col(ca,(b||L1(cz))-.1,cz,cz+.6,L2,Y+1.1);B('glass',ca+.3,ca+1.9,Y+1.05,Y+1.4,cz+.02,cz+.5);for(let i=0;i<5;i++)B(['yellow','red','green','white','leaf'][i],ca+.4+i*.3,ca+.6+i*.3,Y+1.05,Y+1.18,cz+.12,cz+.4);B('black',cb-.6,cb-.25,Y+1.05,Y+1.4,cz+.2,cz+.3);
+  const cz=35.4,ca=a+.6,cb=(b||L1(cz))-1.4;B(o.face||'wood',ca,cb,Y,Y+1,cz,cz+.6);B('white',ca-.04,cb+.04,Y+1,Y+1.05,cz-.05,cz+.65);col(ca,(b||L1(cz))-.1,cz,cz+.6,L2,Y+1.1);B('glass',ca+.3,ca+1.9,Y+1.05,Y+1.4,cz+.02,cz+.5);
   const mw=Math.min(3,(cb-ca)*.8),mp=patch(mw,.85,(k,W,h)=>{k.fillStyle=o.mbg;k.fillRect(0,0,W,h);T1(k,o.mt,.1,.14,.15,'#fff');o.items.forEach((t,i)=>T1(k,t,.1+(i%2)*W/2,.36+(i>>1)*.17,.105,'#fff','left',W/2-.15));k.fillStyle=o.dot;for(let i=0;i<3;i++){k.beginPath();k.arc(W-.2-i*.26,.14,.09,0,7);k.fill()}});B('dark',(ca+cb)/2-mw/2-.03,(ca+cb)/2+mw/2+.03,Y+2.02,Y+2.93,z1-.16,z1-.1);put(mp,(ca+cb)/2,Y+2.48,z1-.17,mw,.85,'nz');
   B('steel',ca,cb,Y,Y+.95,z1-.75,z1-.1);B('white',ca+.2,ca+1,Y+.95,Y+1.6,z1-.6,z1-.12);B('steel',cb-1,cb-.4,Y+.95,Y+1.45,z1-.6,z1-.12);CLERKS.push([(ca+cb)/2,37,Math.PI,L2]);
-  if(o.seats)for(let x=d1+1;x<x1-1;x+=1.9){post('dark',x,33.2,.04,Y,Y+.72);prism('wood',rrect(x-.34,x+.34,32.86,33.54,.1),Y+.72,Y+.76);for(const s of[-.6,.6]){post('dark',x+s,33.2,.03,Y,Y+.44);prism('black',rrect(x+s-.19,x+s+.19,33.01,33.39,.1),Y+.44,Y+.49)}col(x-.7,x+.7,32.9,33.5,L2,Y+.75)}};
+  if(o.seats)for(let x=d1+1;x<x1-1;x+=1.9){props.add('round',x,Y,33.2);for(const s of[-.62,.62])props.add('chair',x+s,Y,33.2,s<0?Math.PI/2:-Math.PI/2);col(x-.8,x+.8,32.9,33.5,L2,Y+.75)}
+  for(let x=ca+.8;x<cb-.4;x+=1.7){props.add('shade',x,Y+1.75,cz+.3);props.add('bulb',x,Y+1.75,cz+.3)}props.add('pos',cb-.45,Y+1.05,cz+.25,Math.PI);props.add('brew',ca+2.5,Y+1.05,cz+.3,0,.9);for(let i=0;i<4;i++)props.add(i%2?'cup':'drink',ca+3.1+i*.12,Y+1.05,cz+.2+(i%2)*.1);for(let i=0;i<5;i++)props.add('loaf',ca+.5+i*.28,Y+1.05,cz+.25,i,1.1);for(let x=ca+1.4;x<cb-1.2;x+=.3)props.add((x*9|0)%2?'cup':'pack',x,Y+.95,z1-.4,0,(x*9|0)%2?1:[.16,.2,.14],(x*9|0)%2?null:0xb98a5a)};
  const nm=(w,h,zh,en,c1,c2=c1)=>letters(w,h,(k)=>{T1(k,zh,w/2,en?h*.36:h*.52,en?h*.56:h*.8,c1,'center',w*.98);if(en)T1(k,en,w/2,h*.82,h*.26,c2,'center',w*.95)});
  unit(204.6,210.4,{sign:nm(4.2,.72,'豐牧手作乳品','研製牧場','#ffffff','#ffe9b8'),sw:4.2,sh:.72,mbg:'#2f5d50',dot:'#fff',mt:'手作鮮乳',items:['鮮乳  60','優酪乳  70','鮮奶茶  65','奶酪  55'],door:.3,face:'mint'});
  unit(210.4,221.6,{sign:nm(5,.78,'西雅圖極品咖啡','BARISTA COFFEE','#ffffff','#ffd9a0'),sw:5,sh:.78,mbg:'#3a2418',dot:'#d9a560',mt:'咖啡 COFFEE',items:['美式  80','拿鐵  110','卡布奇諾  110','摩卡  120'],door:.12,seats:true});
@@ -116,11 +127,11 @@ function stationNorth(K){const{Y,CH,M,MT,UNLIT,cv,speck,rr,Q4,B,up,down,post,pri
  for(const z of[36.2,41.4]){const x=RX(z)-1.6;seat(x-2.4,z,3)}seat(224,56.6,4);seat(206.8,56.7,4);seat(211,56.7,4);for(const x of[224,206.8,211])col(x,x+2.48,56.4,57.6,L2,Y+.9);cam2(229,L2+3.7,51,-1,.6);cam2(204.4,L2+3.5,50.4,1,.5);
 
  // ---- exit 3: stairs between two escalators down to 大智北路
- bank(217.2,0,-1,14,Y,[['e',57.95,59.35],['s',59.45,63.95],['e',64.05,65.45]],{soffit:'conc',flank:'conc'});{const s=STAIRS[STAIRS.length-1];s.y0=0;s.y1=L2}
+ bank(217.2,0,-1,14,Y,[['e',57.95,59.35],['s',59.45,63.95],['e',64.05,65.45]],{soffit:'conc',flank:'ss'});{const s=STAIRS[STAIRS.length-1];s.y0=0;s.y1=L2}
  rail(217.2,217.3,ZP1,65.6);
  hang([['↓ 3 出口 大智北路','Exit 3  Dazhi N. Rd.',YEL,1.4],['↓ 公車站・計程車','Bus / Taxi',WHT,1]],[['剪票口・售票處 ↑','Ticket Gate / Tickets',WHT]],203.6,L2+3.05,61.7,6.2,.6,'nx');
  // street end: post with the exit sign, station name on the viaduct pier
- for(const z of[57.4,66]){post('white',219.6,z,.1,0,3.7);col(219.5,219.7,z-.1,z+.1,0,3.6)}B('white',219.5,219.7,3.62,3.74,57.3,66.1);hang([['3 出口','Exit 3',YEL,1],['↑ 售票處・剪票口・月台','Tickets / Ticket Gate / Platforms',WHT,2]],[['← 大智北路　復興路 →','Dazhi N. Rd. / Fuxing Rd.',YEL]],219.6,3.15,61.7,6.4,.62,'px',3.62);
+ hang([['← 大智北路　復興路 →','Dazhi N. Rd. / Fuxing Rd.',YEL]],[['3 出口','Exit 3',YEL,1],['↑ 2F 大廳・月台','Hall / Platforms',WHT,1.6]],216.4,4.5,61.7,5.4,.56,'nx',SB);
 
  // ---- bridge over 大智北路 and exit 4
  const BX0=RX(50.4),HX4=270,EX4=279,FT=293,LX=299,z0=50.4,z1=55.4,zS=64.2;

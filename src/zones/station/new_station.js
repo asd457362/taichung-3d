@@ -117,13 +117,13 @@ for(const[a,b]of[[42,90],[141.5,153]]){box(a,b,L2-.4,12.5,158,158.3,CON,'plain')
 // 復興路 side of the ticket hall is open above the 2F floor (natural ventilation, as built): wall below, balustrade in station_hall.js
 box(90,141.5,L2-.4,L2,158,158.3,CON,'plain');col(89,141.5,157.8,158.5,L2-.4,L2+1.3);
 // deck front face seen from the atrium
-box(42,153,12.2,14.6,99.6,100,C(0xe7e2d8),'plain');textPlane('臺 中 車 站   Taichung Station',22,1.3,'#e7e2d8','#1c3f94',97.5,13.4,99.55,Math.PI);
+box(42,153,12.2,14.6,99.6,100,C(0xe7e2d8),'plain');
 // ---------- floors: 1F bus station + entrance lobby, 2F train hall over the whole footprint, 3F platforms on the deck ----------
 // 2F slab z 71→158 (covers the 1F bus bays C/D), open wells over the 1F→2F escalators
 const H2=[[46,62,95,98.6],[133,149,95,98.6],[42,50.5,77,93.5],[83.3,90.7,73.3,76.6],[92.5,107.5,154.2,157.7],[115.5,129.5,107.5,112.1]],MALLW=[168,182,22.5,27.1];/* last: 鐵鹿大街 escalators (station_mall.js) */// last but one: west entrance flights; last: bus island C stair// last: west entrance flights
 {const xs=[...new Set([42,153,...H2.flatMap(h=>[h[0],h[1]])])].sort((a,b)=>a-b),zs=[...new Set([71,100,158,...H2.flatMap(h=>[h[2],h[3]])])].sort((a,b)=>a-b);
  for(let i=1;i<xs.length;i++)for(let j=1;j<zs.length;j++){const x0=xs[i-1],x1=xs[i],z0=zs[j-1],z1=zs[j];if(H2.some(h=>x0>=h[0]&&x1<=h[1]&&z0>=h[2]&&z1<=h[3]))continue;
-  if(z0<100)flat(x0,x1,z0,z1,L2+.09,'floor');flat(x0,x1,z0,z1,FASC-.02,'lit',C(0xe4e2dc))}
+  flat(x0,x1,z0,z1,FASC-.02,'lit',C(0xe4e2dc))}
  box(42,153,FASC,L2,70.9,71.4,WH,'plain');
  // inside face of the 2F front: white lining behind the photo fascia (so the elevation isn't seen mirrored from the hall), open at the skybridge and the two plaza-stair entries
  // 2F front is open to the station-front deck (natural ventilation, no curtain wall at walking level): structural columns on a 12 m grid only
@@ -185,19 +185,18 @@ function shop(R,dir,name,sc,kind){const W=along(dir)?R.x1-R.x0:R.z1-R.z0,D=along
  if(kind==='books'){back('books',3);const r=Lr(.25,.85,1,D-1);box(r[0],r[1],0,2.6,r[2],r[3],C(0x6b4a2f),{s:'plain',f:along(dir)?{px:{g:'books',uv:[0,0,2,1]}}:{pz:{g:'books',uv:[0,0,2,1]}}});col(r[0],r[1],r[2],r[3],0,2.6);
   const t=Lr(W*.45,W*.45+2.4,2.4,3.6);box(t[0],t[1],0,.8,t[2],t[3],C(0x8d6e4f),'plain');col(t[0],t[1],t[2],t[3],0,1);for(let j=0;j<8;j++){const q=Lr(W*.45+.1+(j%4)*.58,W*.45+.6+(j%4)*.58,2.5+Math.floor(j/4)*.55,2.95+Math.floor(j/4)*.55);box(q[0],q[1],.8,.86,q[2],q[3],C(pick(SB.map(h=>parseInt(h.slice(1),16)))),'plain')}counter(W-2.4,W-.4,.9,1.6);clerk(W-1.4,2.1)}
  if(kind==='tech'){back('goods',2.6);const t=Lr(1.2,W-3.2,2.6,3.6);box(t[0],t[1],0,.85,t[2],t[3],C(0xf5f5f5),'plain');col(t[0],t[1],t[2],t[3],0,1);for(let j=0;j<5;j++){const q=Lr(1.5+j*1.2,2.1+j*1.2,2.9,3.3);box(q[0],q[1],.85,.88,q[2],q[3],C(0x111111),'plain')}counter(W-2.6,W-.4,.9,1.6,0x37474f);clerk(W-1.5,2.1)}}
-// butterfly-roof forecourt (outside the gates): benches and planters only
+// butterfly-roof forecourt (outside the gates): colliders of the benches and planters, which are drawn by station_front.js
 YB=L2;
-for(const x of[52,58,137,143])for(const z of[80,88]){box(x,x+4,.45,.55,z,z+.6,C(0xc9a26b),'plain');box(x+.2,x+.4,0,.45,z+.1,z+.5,C(0x555),'plain');box(x+3.6,x+3.8,0,.45,z+.1,z+.5,C(0x555),'plain');col(x,x+4,z,z+.6,0,.6)}
-for(const[x,z]of[[47,76],[150.5,93],[80,74.5],[115,74.5]]){const p=new THREE.Mesh(new THREE.CylinderGeometry(.45,.35,.8,14),lmat(0x5b5f63));p.position.set(x,.4,z);S.add(p);const f=new THREE.Mesh(new THREE.IcosahedronGeometry(.75,1),lmat(0x3f7a35));f.position.set(x,1.4,z);f.scale.set(1,1.3,1);f.castShadow=true;S.add(f);col(x-.5,x+.5,z-.5,z+.5,0,2)}
+for(const x of[52,58,137,143])for(const z of[80,88]){col(x,x+4,z,z+.6,0,.6)}
+for(const[x,z]of[[47,76],[150.5,93],[80,74.5],[115,74.5]])col(x-.5,x+.5,z-.5,z+.5,0,2);
 YB=0;
 // platform extras: vending machines, waiting rooms
-for(const[zc,side]of[[113.5,1],[130.5,1],[145.25,1]]){for(const x of[30,180]){box(x,x+1,15.3,17.2,zc+side*2.2,zc+side*2.2+.8,C(0xc62828),'plain');quad('plain',[x+.1,16,zc+side*2.2-.01],[x+.9,16,zc+side*2.2-.01],[x+.9,17,zc+side*2.2-.01],[x+.1,17,zc+side*2.2-.01],[0,0,1,1],C(0xdfe9ef));col(x,x+1,zc+1.6,zc+3.2,15,18)}
+for(const[zc,side]of[[113.5,1],[130.5,1],[145.25,1]]){for(const x of[30,180])col(x,x+1,zc+.95,zc+1.85,15,18);// the machines themselves: station_front.js
  box(150,158,15.3,18,zc-2,zc+2,WHITE,{s:'glass'});box(150,158,18,18.15,zc-2,zc+2,C(0xdddddd),'plain');col(150,158,zc-2,zc+2,15,18);textPlane('候車室 Waiting Room',5,.6,'#1d3557','#fff',154,18.6,zc-2.05,Math.PI)}
 
 // platform furniture: name boards, benches, signs
 for(const[zc,ry]of[[109.7,Math.PI],[117.3,0],[126.7,Math.PI],[134.3,0],[141.2,Math.PI],[149.3,0]]){for(let x=-60;x<260;x+=60){if(x>40&&x<130)continue;
- const g=textPlane('臺中  Taichung',6,1.1,'#ffffff','#1d3557',x,18.2,zc,ry);box(x-3.1,x-2.95,15.3,18.8,zc-.08,zc+.08,C(0x777d83),'plain');box(x+2.95,x+3.1,15.3,18.8,zc-.08,zc+.08,C(0x777d83),'plain');
- const bz=zc+(ry?1.6:-1.6);box(x+8,x+12,15.75,15.85,bz-.3,bz+.3,C(0x2f6fb0),'plain');box(x+8.2,x+8.4,15.3,15.75,bz-.2,bz+.2,C(0x666),'plain');box(x+11.6,x+11.8,15.3,15.75,bz-.2,bz+.2,C(0x666),'plain')}}
+ const g=textPlane('臺中  Taichung',6,1.1,'#ffffff','#1d3557',x,18.2,zc,ry);box(x-3.1,x-2.95,15.3,18.8,zc-.08,zc+.08,C(0x777d83),'plain');box(x+2.95,x+3.1,15.3,18.8,zc-.08,zc+.08,C(0x777d83),'plain');}}// seats: station_front.js
 // tactile guide strips along the platform edges: station_hall.js
 
 // the city shares one PRNG: leave it exactly where the previous interior left it (1942 draws), or every building after this changes

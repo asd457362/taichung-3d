@@ -1,5 +1,5 @@
 {
- "date": "2026-12-22T07:55:29.843Z",
+ "date": "2026-12-22T10:08:29.761Z",
  "walk": [
   {
    "name": "新站 1F→2F 西側手扶梯",
@@ -399,8 +399,12 @@
   }
  ],
  "fails": [
-  "[high] JS heap 521.3MB 超過預算 420MB",
-  "[mid] JS heap 532.8MB 超過預算 420MB"
+  "[high] draw calls 1157 超過預算 1150（新站正面（站前路口））",
+  "[high] JS heap 565.9MB 超過預算 420MB",
+  "[mid] draw calls 867 超過預算 800（新站正面（站前路口））",
+  "[mid] JS heap 1374.2MB 超過預算 420MB",
+  "[low] draw calls 518 超過預算 490（新站正面（站前路口））",
+  "[low] JS heap 480.8MB 超過預算 420MB"
  ],
  "warns": [],
  "errors": {
@@ -409,166 +413,166 @@
  },
  "perf": {
   "high": {
-   "loadMs": 7702,
+   "loadMs": 8986,
    "errors": [],
    "rows": [
     {
      "name": "新站正面（站前路口）",
-     "calls": 1010,
-     "tris": 6953390,
-     "geos": 793,
-     "texs": 306,
-     "heapMB": 521.3,
-     "fps": 1.2
+     "calls": 1157,
+     "tris": 5878561,
+     "geos": 961,
+     "texs": 364,
+     "heapMB": 549.4,
+     "fps": 0.9
     },
     {
      "name": "新站 2F 大廳",
-     "calls": 860,
-     "tris": 5753355,
-     "geos": 879,
-     "texs": 308,
-     "heapMB": 441,
+     "calls": 944,
+     "tris": 4801360,
+     "geos": 1073,
+     "texs": 365,
+     "heapMB": 565.9,
      "fps": 1.1
     },
     {
      "name": "站前廣場鳥瞰",
-     "calls": 887,
-     "tris": 6337662,
-     "geos": 880,
-     "texs": 308,
-     "heapMB": 457.3,
-     "fps": 1.2
+     "calls": 1003,
+     "tris": 5434730,
+     "geos": 1081,
+     "texs": 366,
+     "heapMB": 545.8,
+     "fps": 0.9
     },
     {
      "name": "iFG 遠雄台中店街景",
-     "calls": 522,
-     "tris": 5711468,
-     "geos": 953,
-     "texs": 334,
-     "heapMB": 439.1,
-     "fps": 1.1
+     "calls": 596,
+     "tris": 4992836,
+     "geos": 1162,
+     "texs": 394,
+     "heapMB": 557.7,
+     "fps": 0.9
     },
     {
      "name": "湧泉公園星泉湖",
-     "calls": 947,
-     "tris": 6538993,
-     "geos": 1052,
-     "texs": 385,
-     "heapMB": 440.1,
-     "fps": 1.2
+     "calls": 1045,
+     "tris": 7364209,
+     "geos": 1281,
+     "texs": 447,
+     "heapMB": 543.9,
+     "fps": 1.1
     }
    ],
-   "maxCalls": 1010,
-   "maxTris": 6953390,
-   "heapMB": 521.3
+   "maxCalls": 1157,
+   "maxTris": 7364209,
+   "heapMB": 565.9
   },
   "mid": {
-   "loadMs": 7102,
+   "loadMs": 10038,
    "errors": [],
    "rows": [
     {
      "name": "新站正面（站前路口）",
-     "calls": 768,
-     "tris": 3848482,
-     "geos": 605,
-     "texs": 197,
-     "heapMB": 524,
-     "fps": 1.8
+     "calls": 867,
+     "tris": 3674497,
+     "geos": 716,
+     "texs": 220,
+     "heapMB": 1374.2,
+     "fps": 2
     },
     {
      "name": "新站 2F 大廳",
-     "calls": 515,
-     "tris": 1779368,
-     "geos": 679,
-     "texs": 222,
-     "heapMB": 532.8,
+     "calls": 567,
+     "tris": 2122929,
+     "geos": 800,
+     "texs": 244,
+     "heapMB": 1362.3,
      "fps": 2
     },
     {
      "name": "站前廣場鳥瞰",
-     "calls": 491,
-     "tris": 2427468,
-     "geos": 679,
-     "texs": 222,
-     "heapMB": 509.4,
-     "fps": 2.1
+     "calls": 532,
+     "tris": 2561866,
+     "geos": 806,
+     "texs": 244,
+     "heapMB": 1370.6,
+     "fps": 1.7
     },
     {
      "name": "iFG 遠雄台中店街景",
-     "calls": 227,
-     "tris": 1556382,
-     "geos": 733,
-     "texs": 233,
-     "heapMB": 516.5,
-     "fps": 2.3
+     "calls": 406,
+     "tris": 2744041,
+     "geos": 892,
+     "texs": 282,
+     "heapMB": 520.3,
+     "fps": 1.9
     },
     {
      "name": "湧泉公園星泉湖",
-     "calls": 249,
-     "tris": 1192950,
-     "geos": 821,
-     "texs": 270,
-     "heapMB": 436.7,
-     "fps": 3.2
+     "calls": 359,
+     "tris": 2483760,
+     "geos": 987,
+     "texs": 319,
+     "heapMB": 520.8,
+     "fps": 2.8
     }
    ],
-   "maxCalls": 768,
-   "maxTris": 3848482,
-   "heapMB": 532.8
+   "maxCalls": 867,
+   "maxTris": 3674497,
+   "heapMB": 1374.2
   },
   "low": {
-   "loadMs": 5501,
+   "loadMs": 8813,
    "errors": [],
    "rows": [
     {
      "name": "新站正面（站前路口）",
-     "calls": 438,
-     "tris": 1837516,
-     "geos": 473,
-     "texs": 125,
-     "heapMB": 409.2,
-     "fps": 3.6
+     "calls": 518,
+     "tris": 1702336,
+     "geos": 547,
+     "texs": 137,
+     "heapMB": 459.9,
+     "fps": 3.2
     },
     {
      "name": "新站 2F 大廳",
-     "calls": 412,
-     "tris": 1461911,
-     "geos": 502,
-     "texs": 135,
-     "heapMB": 420,
-     "fps": 3.9
+     "calls": 483,
+     "tris": 1448641,
+     "geos": 635,
+     "texs": 165,
+     "heapMB": 480.8,
+     "fps": 3.5
     },
     {
      "name": "站前廣場鳥瞰",
-     "calls": 376,
-     "tris": 1688609,
-     "geos": 576,
-     "texs": 178,
-     "heapMB": 401.7,
-     "fps": 3.6
+     "calls": 400,
+     "tris": 1326556,
+     "geos": 734,
+     "texs": 226,
+     "heapMB": 463.3,
+     "fps": 4.1
     },
     {
      "name": "iFG 遠雄台中店街景",
-     "calls": 158,
-     "tris": 1094496,
-     "geos": 591,
-     "texs": 183,
-     "heapMB": 390.8,
-     "fps": 5.7
+     "calls": 202,
+     "tris": 913345,
+     "geos": 759,
+     "texs": 239,
+     "heapMB": 472.2,
+     "fps": 4.8
     },
     {
      "name": "湧泉公園星泉湖",
-     "calls": 169,
-     "tris": 832027,
-     "geos": 637,
-     "texs": 200,
-     "heapMB": 391.1,
-     "fps": 6.8
+     "calls": 187,
+     "tris": 979776,
+     "geos": 806,
+     "texs": 255,
+     "heapMB": 462.7,
+     "fps": 4.8
     }
    ],
-   "maxCalls": 438,
-   "maxTris": 1837516,
-   "heapMB": 420
+   "maxCalls": 518,
+   "maxTris": 1702336,
+   "heapMB": 480.8
   }
  },
  "zfight": [
