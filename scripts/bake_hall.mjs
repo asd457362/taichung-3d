@@ -13,7 +13,7 @@ await p.addInitScript(() => localStorage.setItem('tc3dQ', 'low'))
 await p.goto(URL + '/?hallbake'); await p.waitForFunction(() => window.__hallBake, null, {timeout: 90000})
 const d = await p.evaluate(() => window.__hallBake); await b.close()
 // 平均反照率：有貼圖的材質乘上貼圖平均亮度
-const TEX = {floor: .5, hfloor: .5, tile: .6, conc: .36, panel: .78, gran: .27, tread: .12, print: .45, nfloor: .5, pave: .27, wood: .1}
+const TEX = {floor: .5, hfloor: .5, tile: .6, conc: .36, panel: .78, gran: .27, tread: .12, print: .45, nfloor: .5, pave: .27, wood: .1, mfloor: .33, mesh: .22, mosaic: .45, subway: .75, plank: .5, oak: .42, cream2: .7, wcf: .16}
 const alb = n => { const c = d.cols[n] || [1, 1, 1]; return Math.min(.85, (c[0] * .3 + c[1] * .55 + c[2] * .15) * (TEX[n] ?? 1)) }
 const rows = d.quads.map(q => [q[1], q[2], q[3], q[4], alb(q[0]), ...q.slice(5)])
 // 不在匯出清單裡但會擋光的東西：便當店正面
