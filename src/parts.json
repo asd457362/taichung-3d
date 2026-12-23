@@ -40,6 +40,7 @@
  "kit/sidewalks.js",
  "gen/streethouse_mesh.js",
  "kit/trees.js",
+ "kit/street_lamps.js",
  "kit/vehicle_models.js",
  "kit/traffic.js",
  "kit/lamp_model.js",
