@@ -73,7 +73,7 @@ function TS_build(sp,lod){const r=TS_rng(101+sp*977),V3=(x,y,z)=>new THREE.Vecto
  const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(out3.p,3));G.setAttribute('normal',new THREE.Float32BufferAttribute(out3.n,3));G.setAttribute('uv',new THREE.Float32BufferAttribute(out3.u,2));G.setAttribute('color',new THREE.Float32BufferAttribute(out3.c,3));return mergeVertices(G,1e-4)}
 function TS_species(t){const s=t[3];if(typeof s==='number')return((s|0)%4+4)%4;if(typeof s==='string'){const i=TS_NAMES.indexOf(s);if(i>=0)return i}
  const h=TS_rng(Math.floor(t[0]/70)*7919+Math.floor(t[1]/70)*104729)(),W=[.34,.26,.26,.14];let a=0;for(let i=0;i<4;i++){a+=W[i];if(h<a)return i}return 0}
-{seed=99;
+{seed=99;const rnd0=rnd;
  const trM=new (QN==='low'?THREE.MeshLambertMaterial:THREE.MeshStandardMaterial)({map:TS_tex,vertexColors:true,alphaTest:.42,side:THREE.DoubleSide,alphaToCoverage:!!QP.aa});if(QN!=='low'){trM.roughness=.85;trM.metalness=0}
  if(PLATF){const k=TREES.filter(t=>!inPoly(t[0],t[1],PLATF)||t[2]===.8);TREES.length=0;TREES.push(...k)}
  if(TRANSFER){const k=TREES.filter(t=>![[0,0],[4,0],[-4,0],[0,4],[0,-4]].some(([a,b])=>inPoly(t[0]+a,t[1]+b,TRANSFER)));TREES.length=0;TREES.push(...k)}// nothing grows through the transfer centre deck
@@ -99,7 +99,7 @@ function TS_species(t){const s=t[3];if(typeof s==='number')return((s|0)%4+4)%4;i
   if(x!==t[0])TFIT[3]++;for(let k=1;k*s>.3;k*=.9)for(const q of[1,.8,.62])if(crownFits(x,z,f[1],f[2],R*k*q,R*k)){TFIT[1]++;return{x,z,k,q,h:Math.atan2(-f[2],f[1])}}
   TFIT[2]++;return false};
  // same rnd() draws per tree as before (scale, heading, 3× tint), also for trees left out, so later parts see the same sequence
- const per=[[],[],[],[]],out=new Set();TREES.forEach(t=>{const sp=TS_species(t),h=TS_rng((t[0]*73856093^t[1]*19349663)|0),e=[t[0],t[1],t[2]*(.8+rnd()*.4),rnd()*6.28,C(0xffffff).offsetHSL((rnd()-.5)*.04,(rnd()-.5)*.1,(rnd()-.5)*.1),.88+h()*.24,.88+h()*.24];
+ const per=[[],[],[],[]],out=new Set();TREES.forEach(t=>{const rnd=XTREE.has(t)?TS_rng((t[0]*19349663^t[1]*73856093)|0):rnd0,sp=TS_species(t),h=TS_rng((t[0]*73856093^t[1]*19349663)|0),e=[t[0],t[1],t[2]*(.8+rnd()*.4),rnd()*6.28,C(0xffffff).offsetHSL((rnd()-.5)*.04,(rnd()-.5)*.1,(rnd()-.5)*.1),.88+h()*.24,.88+h()*.24];
   const r=fit(t,sp,e[2],e[5],e[6]);if(r===false){out.add(t);return}if(r){t[0]=e[0]=r.x;t[1]=e[1]=r.z;e[2]*=r.k;e[3]=r.h+(e[3]>3.14?Math.PI:0);const m=Math.max(e[5],e[6]);e[5]=m*r.q;e[6]=m}per[sp].push(e)});
  {const k=TREES.filter(t=>!out.has(t));TREES.length=0;TREES.push(...k)}window.__trees={fit:TFIT,per,bld:BLD,rad:RAD};
  const NEAR={high:105,mid:60,low:0}[QN],set=(t,i,m)=>{Q.setFromAxisAngle(UP,t[3]);M4.compose(V.set(t[0],0,t[1]),Q,SC.set(t[2]*t[5],t[2],t[2]*t[6]));m.setMatrixAt(i,M4);m.setColorAt(i,t[4])};

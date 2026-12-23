@@ -1,7 +1,7 @@
 // QA 自動檢查：頁面錯誤、載入時間、各畫質效能、走路測試、破圖偵測。
 // 用法（先 `npx vite build && npx vite preview --port 3000 &`）：
 //   node tests/qa.mjs              全部
-//   node tests/qa.mjs perf walk    只跑指定項目（trees / errors / perf / drive / walk / zfight）
+//   node tests/qa.mjs perf walk    只跑指定項目（trees / errors / perf / drive / street / walk / zfight）
 // 結果寫到 docs/quality/checks/latest.json；最後印出 ok 或失敗清單（exit code 1）。
 // 門檻在 tests/budgets.json，走路案例在 tests/walk_cases.json。
 import fs from 'node:fs'
@@ -102,6 +102,25 @@ try {
     console.log(`開車：${r.steps} 步、${r.dist} 公尺，違規 ${r.bad.length}`)
     r.bad.forEach(v => fail('開車：' + v.join(' ')))
     if (r.dist < 500) fail('開車：車子幾乎開不動')
+    await page.close()
+  }
+
+  // ---------- 東區街道設施：紅綠燈照實際位置、路全線有路燈、桿子不站在車道上 ----------
+  if (on('street')) {
+    const {page} = await openScene(b, {width: 800, height: 450})
+    const r = await page.evaluate(() => {
+      const T = __t.STREET, E = p => T.nearEast(p[0], p[1]) && !T.inHand(p[0], p[1]), onAsph = p => T.roadsAt(p[0], p[1]) || T.onGap(p[0], p[1])
+      const J = T.SIGJ.filter(j => T.nearEast(...j.p)), near = (L, p, d) => L.some(q => Math.hypot(q[0] - p[0], q[1] - p[1]) < d)
+      return {signals: J.length, dark: J.filter(j => !near(T.SIGH.map(h => h.j.p), j.p, 32)).map(j => j.p),
+        poles: [...T.SIGH.map(h => h.pole), ...__signs.STK, ...T.LAMPS.filter(l => l[3] && l[3] < 1)].filter(p => E(p) && onAsph(p)).map(p => p.slice(0, 2)),
+        unlit: T.RD.filter(q => T.MAJOR.has(q.t) || ['residential', 'unclassified'].includes(q.t)).flatMap(q => q.p).filter(p => E(p) && !near(T.LAMPS, p, 40)), signs: __signs.used}
+    })
+    out.street = r
+    console.log(`街道設施：東區紅綠燈路口 ${r.signals}、沒有燈的 ${r.dark.length}、站在車道上的桿子 ${r.poles.length}、附近沒路燈的路段點 ${r.unlit.length}`)
+    if (r.signals < 150) fail(`街道設施：東區紅綠燈路口只有 ${r.signals} 個（world.json 的 signals 不見了？跑 scripts/kit_signals.py）`)
+    r.dark.forEach(p => fail(`街道設施：${p.join(',')} 有號誌但沒有燈桿`))
+    r.poles.forEach(p => fail(`街道設施：${p.join(',')} 的桿子站在車道上`))
+    if (r.unlit.length > 5) fail(`街道設施：${r.unlit.length} 個路段點 40 m 內沒有路燈`)
     await page.close()
   }
 
