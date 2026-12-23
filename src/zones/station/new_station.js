@@ -79,7 +79,7 @@ const rustT=ctex(256,256,k=>{let q=31;const r=()=>(q=q*16807%2147483647)/2147483
 function treeCol(x,z){{const g=new THREE.BoxGeometry(2.8,13.5,2.8),p=g.attributes.position,n=g.attributes.normal,uv=g.attributes.uv;for(let i=0;i<p.count;i++)uv.setXY(i,(Math.abs(n.getX(i))>.5?p.getZ(i):p.getX(i))/2.4+.5,(p.getY(i)+6.75)/2.4);const m=new THREE.Mesh(g,rustM);m.position.set(x,6.75,z);m.castShadow=m.receiveShadow=true;S.add(m);box(x-1.5,x+1.5,13.5,13.72,z-1.5,z+1.5,WH,'plain')}col(x-1.45,x+1.45,z-1.45,z+1.45,0,13.7);const k=Math.max(14.8,Math.min(18,roofY(x,z)-6.5));
  for(let i=0;i<3;i++){const a=i*2.094+.5;STRUT.push([[x+Math.cos(a)*.5,13.5,z+Math.sin(a)*.5],[x+Math.cos(a)*.42,k,z+Math.sin(a)*.42],.3])}
  for(const dx of[-9,9])for(const dz of[-6.5,6.5]){let X2=x+dx,Z2=z+dz;X2=Math.max(ROOF.cx-ROOF.a+1,Math.min(ROOF.cx+ROOF.a-1,X2));Z2=Math.max(ROOF.cz-ROOF.b+1,Math.min(ROOF.cz+ROOF.b-1,Z2));STRUT.push([[x+Math.sign(dx)*.3,k-.4,z+Math.sign(dz)*.3],[X2,roofY(X2,Z2)-.9,Z2],.26])}}
-for(const z of[VZ0,VZ1])for(const x of[42,97.5,153])treeCol(x,z);
+for(const[x,z]of[[42,VZ0],[87.5,63.3],[153,VZ0],[42,VZ1],[97.5,VZ1],[153,VZ1]])treeCol(x,z);// the front middle one stands on bus island B, clear of the lanes
 for(const z of[94,161])for(const x of[42,153])treeCol(x,z);
 // side platform roofs with solar panels
 for(const[xa,xb]of[[-67,42],[153,272]]){surf(30,16,(a,b)=>{const x=xa+(xb-xa)*a,z=98+62*b,w=b*2-1;return[x,18.8+3.6*Math.sqrt(Math.max(0,1-w*w)),z,a*(xb-xa)/12,b*4.7]},solarM,underM);
@@ -155,7 +155,7 @@ box(90,141.5,L2-.4,L2,158,158.3,CON,'plain');col(89,141.5,157.8,158.5,L2-.4,L2+1
 box(42,153,12.2,14.6,99.6,100,C(0xe7e2d8),'plain');
 // ---------- floors: 1F bus station + entrance lobby, 2F train hall over the whole footprint, 3F platforms on the deck ----------
 // 2F slab z 71→158 (covers the 1F bus bays C/D), open wells over the 1F→2F escalators
-const H2=[[46,62,95,98.6],[133,149,95,98.6],[42,50.5,77,93.5],[83.3,90.7,73.3,76.6],[92.5,107.5,154.2,157.7],[115.5,129.5,107.5,112.1]],MALLW=[168,182,22.5,27.1];/* last: 鐵鹿大街 escalators (station_mall.js) */// last but one: west entrance flights; last: bus island C stair// last: west entrance flights
+const H2=[[46,62,95,98.6],[133,149,95,98.6],[42,50.5,77,93.5],[111.6,119,74.9,78.1],[92.5,107.5,154.2,157.7],[115.5,129.5,107.5,112.1]],MALLW=[168,182,22.5,27.1];/* last: 鐵鹿大街 escalators (station_mall.js) */// last but one: west entrance flights; last: bus island C stair// last: west entrance flights
 {const xs=[...new Set([42,153,...H2.flatMap(h=>[h[0],h[1]])])].sort((a,b)=>a-b),zs=[...new Set([71,100,158,...H2.flatMap(h=>[h[2],h[3]])])].sort((a,b)=>a-b);
  for(let i=1;i<xs.length;i++)for(let j=1;j<zs.length;j++){const x0=xs[i-1],x1=xs[i],z0=zs[j-1],z1=zs[j];if(H2.some(h=>x0>=h[0]&&x1<=h[1]&&z0>=h[2]&&z1<=h[3]))continue;
   flat(x0,x1,z0,z1,FASC-.02,'lit',C(0xe4e2dc))}
