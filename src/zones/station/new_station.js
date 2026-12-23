@@ -29,7 +29,7 @@ const metalM=new THREE.MeshPhongMaterial({map:T.metal,shininess:40,specular:0x55
 // to the tree columns at the corners and is creased along one diagonal (復興路 east corner → plaza west corner), so it reads as two wings.
 // Raised skylight bands cross the crease at right angles, each over a trussed arch; grey standing-seam panels between; the crease opens into glass
 // toward the corners; all four arches carry a lens of glass with vertical fins.
-const VZ0=70,VZ1=170,ROOF={cx:97.5,cz:120,a:58,b:57,y0:17};
+const VZ0=70,VZ1=170,ROOF={cx:97.5,cz:111.75,a:58,b:65.25,y0:17};// the front edge reaches over the whole station-front deck, as in the 2026-08 aerial footage: local z 46.5 = world z -38.5
 // side: which wing the point belongs to (sign of u - v), so slopes on the crease stay one-sided
 const roofUV=(u,v,side)=>{const s=Math.min(1,Math.abs(u+v)/2),d=Math.max(0,(u-v)/2*side);return ROOF.y0+8*(1-u*u)+9*(1-v*v)-3.6*Math.exp(-d/.13)*(.35+.65*Math.min(1,s*1.25))*(1-Math.pow(s,8))},
  roofY=(x,z)=>{const u=(x-ROOF.cx)/ROOF.a,v=(z-ROOF.cz)/ROOF.b;return roofUV(u,v,u>=v?1:-1)};
@@ -160,11 +160,7 @@ const H2=[[46,62,95,98.6],[133,149,95,98.6],[42,50.5,77,93.5],[83.3,90.7,73.3,76
  for(let i=1;i<xs.length;i++)for(let j=1;j<zs.length;j++){const x0=xs[i-1],x1=xs[i],z0=zs[j-1],z1=zs[j];if(H2.some(h=>x0>=h[0]&&x1<=h[1]&&z0>=h[2]&&z1<=h[3]))continue;
   flat(x0,x1,z0,z1,FASC-.02,'lit',C(0xe4e2dc))}
  box(42,153,FASC,L2,70.9,71.4,WH,'plain');
- // inside face of the 2F front: white lining behind the photo fascia (so the elevation isn't seen mirrored from the hall), open at the skybridge and the two plaza-stair entries
- // 2F front is open to the station-front deck (natural ventilation, no curtain wall at walking level): structural columns on a 12 m grid only
- for(const[a,b,y0]of[[42,44,L2],[151,153,L2],[44,151,12.6]])box(a,b,y0,15.8,71.15,71.3,C(0xeeece7),{s:'wall',t:'plain'});
- for(const[a,b]of[[42,44],[151,153]])col(a,b,71,71.4,L2,15.8);
- for(const x of[56,68,80,92,116,128,140]){box(x-.45,x+.45,L2,12.6,70.6,71.5,C(0xd8d5cd),'plain');col(x-.5,x+.5,70.5,71.6,L2,12.6)}
+ // (nothing stands on the old front line z 71: the roof is carried by the tree columns alone, so deck and hall forecourt are one open floor)
  // glass balustrades round the wells (open on the arrival side)
  for(const[x0,x1,z0,z1,open]of[[...H2[0],'px'],[...H2[1],'nx']]){const G2=(a,b,c,d)=>{box(a,b,L2,L2+1.1,c,d,WHITE,{s:'glass',k:'py'});box(a,b,L2+1.1,L2+1.18,c,d,C(0xb0b6bb),'plain');col(a,b,c,d,L2,L2+1.2)};
   G2(x0,x1,z0-.1,z0);G2(x0,x1,z1,z1+.1);if(open!=='nx')G2(x0-.1,x0,z0,z1);if(open!=='px')G2(x1,x1+.1,z0,z1)}}
