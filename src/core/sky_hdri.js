@@ -1,3 +1,4 @@
+await LOAD.step(.76,'打上天光');
 // ---------- photographic sky + image-based light (Poly Haven CC0 pure-sky HDRIs, see public/sky/SOURCES.md) ----------
 // env_*.hdr (1k, sun disc clamped) lights PBR materials through PMREM; bg_*.jpg is the visible sky.
 // The HDRI is spun about +y so its sun sits on the same azimuth as the scene's directional light (TODS[t].sun).

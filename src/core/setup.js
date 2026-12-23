@@ -11,7 +11,17 @@ import {mergeGeometries,mergeVertices} from 'three/examples/jsm/utils/BufferGeom
 import ZONE from './zones/station.js'
 import EAST from './zones/east.js'
 import SHOPS from './zones/shops.js'
+// ---------- loading screen ----------
+// It stays up until every file has arrived, every material is compiled and a few finished frames have been drawn (LOAD.finish, called at the end of loop.js).
+// step() also hands the main thread back for a moment, so the bar really moves while the city is being built.
+const LOAD={el:document.getElementById('load'),p:0,busy:0,idle:performance.now(),done:false,
+ show(p,t){if(!this.el)return;this.p=Math.max(this.p,p);this.el.querySelector('#lbar i').style.transform=`scaleX(${this.p})`;if(t)this.el.querySelector('#ltxt').textContent=`${t} ${Math.round(this.p*100)}%`},
+ async step(p,t){this.show(p,t);await new Promise(r=>setTimeout(r,0))},
+ track(pr){this.busy++;const e=()=>{this.busy--;this.idle=performance.now()};pr.then(e,e);return pr}};
+THREE.DefaultLoadingManager.onStart=()=>{LOAD.mgr=true};THREE.DefaultLoadingManager.onLoad=()=>{LOAD.mgr=false;LOAD.idle=performance.now()};
+LOAD.show(.04,'讀取地圖資料');
 const WORLD=await (await fetch('world.json')).json();
+await LOAD.step(.1,'鋪設道路');
 
 const $=id=>document.getElementById(id);
 const mobile='ontouchstart' in window;
@@ -32,7 +42,7 @@ const R=new THREE.WebGLRenderer({antialias:QP.aa,logarithmicDepthBuffer:QP.log&&
 let PR=Math.min(devicePixelRatio,QP.pr);R.setPixelRatio(PR);R.setSize(innerWidth,innerHeight);R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1;
 R.shadowMap.enabled=QP.sh>0;R.shadowMap.type=THREE.PCFShadowMap;/* r187: PCFSoftShadowMap was folded into PCFShadowMap; softness comes from shadow.radius */if(QP.shEvery)R.shadowMap.autoUpdate=false;
 
-document.body.prepend(R.domElement);$('load').remove();
+document.body.prepend(R.domElement);
 const S=new THREE.Scene();
 const cam=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,QP.log?0.3:0.6,QP.far);
 const ANISO=R.capabilities.getMaxAnisotropy();

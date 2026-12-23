@@ -21,7 +21,7 @@ export async function openScene(browser, {quality = 'high', width = 1280, height
   page.on('pageerror', e => errors.push(String(e)))
   page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errors.push('console: ' + m.text()) })
   page.on('response', r => { if (r.status() >= 400) errors.push(`HTTP ${r.status()}: ${r.url().replace(URL, '')}`) })
-  if (quality) await page.addInitScript(q => { try { localStorage.setItem('tc3dQ', q) } catch (e) {} }, quality)
+  if (quality) await page.addInitScript(q => { try { localStorage.setItem('tc3dQ', q); localStorage.setItem('tc3dTier', '0!') } catch (e) {} }, quality)
   const t0 = Date.now()
   await page.goto(URL)
   await page.waitForFunction(() => !document.getElementById('load') && window.__t, null, {timeout: 120000})
