@@ -1,0 +1,6 @@
+# 模型來源
+
+- `hero.glb`（主角）：由 `scripts/hero_build.py` 從 MakeHuman 1.1.1 的核心素材（基礎人體、亞洲男性變形、外套牛仔褲、球鞋、短髮、皮膚貼圖）轉出。
+  素材授權 CC0：<https://static.makehumancommunity.org/about/license.html>（核心素材一律 CC0；程式本身是 AGPL，本專案沒有使用它的程式碼）。
+  Ubuntu 套件檔頭仍寫 AGPL，那是 2020 年授權說明更新前的文字，貼圖上也印有 CC0 標記。
+- `ns_facades.glb`：由 `scripts/ns_facade.py` 產生。

@@ -31,6 +31,9 @@ function wall(p,off,y0,y1,col){for(let i=1;i<p.length;i++){const[x0,z0]=p[i-1],[
 // dual carriageways: find the opposite one-way of the same street and the gap between them
 const ONE=RD.filter(r=>r.o&&r.n&&CARROAD.has(r.t));
 function partner(r,x,z){let best=null;ONE.forEach(q=>{if(q===r||q.n!==r.n)return;for(let i=1;i<q.p.length;i++){const a=q.p[i-1],b=q.p[i],dx=b[0]-a[0],dz=b[1]-a[1],L2=dx*dx+dz*dz||1;let t=((x-a[0])*dx+(z-a[1])*dz)/L2;t=Math.max(0,Math.min(1,t));const px=a[0]+dx*t,pz=a[1]+dz*t,d=Math.hypot(x-px,z-pz);if(!best||d<best.d)best={d,px,pz,w:q.w}}});return best}
+// where a vehicle may be: DRV.isl = islands (kept off), DRV.gap = asphalt between two carriageways (allowed). Rectangles along a segment, in 30 m cells; used by core/driving.js
+const DRV={isl:new Map(),gap:new Map(),add(M,a,b,o0,o1){const L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<.05)return;const ux=(b[0]-a[0])/L,uz=(b[1]-a[1])/L,q={a,ux,uz,L,o0:Math.min(o0,o1),o1:Math.max(o0,o1)},n=Math.ceil(L/8),ks=new Set();
+ for(let k=0;k<=n;k++)for(const o of[q.o0,0,q.o1])ks.add(rkey(a[0]+ux*L*k/n-uz*o,a[1]+uz*L*k/n+ux*o));ks.forEach(k=>{if(!M.has(k))M.set(k,[]);M.get(k).push(q)})}};
 // MEDOK: trees and lamps that stand on an island (already kept clear of crossings)
 const MEDOK=new Set(),CURB=C(0xcfccc4),CURBW=C(0xb3afa6),GUTC=C(0xa9a69e),MEDTREE=[],MANH=[],GRATE=[];
 // sloped strip between two offsets/heights along a polyline (kerb bevel); outward normal faces the road
@@ -60,7 +63,7 @@ function isle(kind,cs0,f,c,own,y,capS,capE,trees,r){const L0=Math.hypot(cs0[1][0
  R.forEach(([cs,s,e])=>isle1(kind,cs,f,c,own,y,capS||s,capE||e,trees));return R.map(q=>q[0])}
 function isle1(kind,cs,f,c,own,y,capS,capE,trees){const[a,b]=cs,L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<.3)return;const ux=(b[0]-a[0])/L,uz=(b[1]-a[1])/L,nx=-uz,nz=ux,sg=Math.sign(c-f)||1,w=Math.abs(c-f),fr={cx:a[0],cz:a[1],ax:ux,az:uz};
  const H=kind==='D'?.2:.25,mid=(o0,o1)=>(o0+o1)/2,band=(o0,o1,hh,g,col)=>{if(Math.abs(o1-o0)>.01)ribbon(cs,Math.abs(o1-o0),hh,g,col,mid(o0,o1)||1e-6)};
- wall(cs,f,0,H,CURBW);
+ wall(cs,f,0,H,CURBW);DRV.add(DRV.isl,a,b,f,c);
  const caps=[],hedge=(o0,o1,hh)=>{wall(cs,o0,H,H+hh,HEDGE);band(o0,o1,H+hh,'grass',HEDGE2);shrubs(cs,o0,o1,H+hh);ocol(fr,0,L,Math.min(o0,o1),Math.max(o0,o1),0,H+hh);caps.push([o0,o1,H,H+hh,HEDGE])};
  if(kind==='A'){band(f,c,H,'plain',MEDK);
   if(own){wall(cs,c,H+.32,H+.38,FENCEW);wall(cs,c,H+.62,H+.68,FENCEW);for(let s2=1;s2<L;s2+=2.5)FENCEP.push([a[0]+ux*s2+nx*c,a[1]+uz*s2+nz*c,H,Math.atan2(ux,uz)]);ocol(fr,0,L,c-.08,c+.08,0,H+.75)}}
@@ -96,7 +99,7 @@ RD.forEach(r=>{const y=ROADY[r.t]||.07,py=y+.012,major=MAJOR.has(r.t),wide=r.w>=
    if(major){for(const sd of[-1,1]){const rv=sd!==oldMed?rnd():kh(mx+sd,mz);if(sd!==med)kerb(sd,rv)}}
    const line=(o,col)=>freeRuns(seg,[o],(x,z)=>!onCross(x,z,r,ux,uz,1)).forEach(([p])=>ribbon(p,.15,py,'plain',col,o));
    // asphalt between the two carriageways, up to the junction itself: where the island stops, the gap must read as road
-   if(med&&gap>-3&&gap<14){const reach=p=>r.p.reduce((m,v)=>{const d=Math.hypot(v[0]-p[0],v[1]-p[1]);return d<m[0]?[d,jR(v)]:m},[1e9,0])[1]+6,e0=gi?0:reach(a),e1=next?0:reach(b);ribbon([[a[0]-ux*e0,a[1]-uz*e0],[b[0]+ux*e1,b[1]+uz*e1]],Math.max(0,gap/2)+4,y-.004,'asph',WHITE,med*(r.w/2+Math.max(0,gap/4)))}
+   if(med&&gap>-3&&gap<14){const reach=p=>r.p.reduce((m,v)=>{const d=Math.hypot(v[0]-p[0],v[1]-p[1]);return d<m[0]?[d,jR(v)]:m},[1e9,0])[1]+6,e0=gi?0:reach(a),e1=next?0:reach(b);const ga=[a[0]-ux*e0,a[1]-uz*e0],gb=[b[0]+ux*e1,b[1]+uz*e1];ribbon([ga,gb],Math.max(0,gap/2)+4,y-.004,'asph',WHITE,med*(r.w/2+Math.max(0,gap/4)));if(gap>0)DRV.add(DRV.gap,ga,gb,med*(r.w/2-.5),med*(r.w/2+gap/2+.3))}
    // island pieces of this segment, clipped back from the junction ends
    const cs=clipSeg(a,b,g.s0,L,lo,hi),capS=cs&&(g.s0<=lo+.01||!prev||prev.kind!==kind),capE=cs&&(g.s0+L>=hi-.01||!next||next.kind!==kind);
    let face=0;// offset of the island face on the median side (for lane range / inner edge line)
@@ -124,6 +127,6 @@ JN.forEach(j=>{if(j.n<2)return;const R=j.w/2+2.5,jy=Math.max(...j.ways.map(w=>RO
  if(MAJOR.has(r.t)&&r.w>=12){const bx=j.p[0]+ux*(R+6.8),bz=j.p[1]+uz*(R+6.8),o=r.o?0:-r.w/4,w2=r.o?r.w/2-1:r.w/4-.6;for(const s2 of[-1,1])DASH.push([bx+nx*(o+s2*w2),bz+nz*(o+s2*w2),.15,3,a,0,jy]);for(const t2 of[-1.5,1.5])DASH.push([bx+ux*t2+nx*o,bz+uz*t2+nz*o,w2*2,.15,a,0,jy])}}})});
 // rails at grade / viaducts beyond the hand-made deck
 WORLD.rails.forEach(r=>{const el=+r.l>0||r.b;for(let i=1;i<r.p.length;i++){const a=r.p[i-1],b=r.p[i];const mid=[(a[0]+b[0])/2,(a[1]+b[1])/2];if(inHand(mid[0],mid[1]))continue;
- if(el){ribbon([a,b],6,14.4,'plain',C(0xbdb8ae));ribbon([a,b],3,14.6,'gravel');const L=Math.hypot(b[0]-a[0],b[1]-a[1]);for(let s=0;s<L;s+=28){const t=s/L,x=a[0]+(b[0]-a[0])*t,z=a[1]+(b[1]-a[1])*t;box(x-.9,x+.9,0,14.4,z-.9,z+.9,C(0xbdb8ae),'plain');col(x-.9,x+.9,z-.9,z+.9,0,14)}}
+ if(el){ribbon([a,b],6,14.4,'plain',C(0xbdb8ae));ribbon([a,b],3,14.6,'gravel');const L=Math.hypot(b[0]-a[0],b[1]-a[1]);for(let s=0;s<L;s+=28){const at=q=>[a[0]+(b[0]-a[0])*q/L,a[1]+(b[1]-a[1])*q/L],q=[0,4,-4,8,-8,12,-12].map(d=>s+d).find(q=>q>=0&&q<=L&&!roadsAt(...at(q),1.4));if(q===undefined)continue;/* no pier on a carriageway: the deck spans the street */const[x,z]=at(q);box(x-.9,x+.9,0,14.4,z-.9,z+.9,C(0xbdb8ae),'plain');col(x-.9,x+.9,z-.9,z+.9,0,14)}}
  else{ribbon([a,b],3,.12,'gravel');ribbon([a,b],.12,.3,'plain',C(0x9aa0a6),.72);ribbon([a,b],.12,.3,'plain',C(0x9aa0a6),-.72)}}});
 function roadFacing(e){const mx=e.mx+e.nx,mz=e.mz+e.nz;for(let dx=-1;dx<=1;dx++)for(let dz=-1;dz<=1;dz++){const L=RSEG.get((Math.floor(mx/30)+dx)+','+(Math.floor(mz/30)+dz));if(!L)continue;for(const s2 of L){const ex=s2.b[0]-s2.a[0],ez=s2.b[1]-s2.a[1],l2=ex*ex+ez*ez||1;let t=((mx-s2.a[0])*ex+(mz-s2.a[1])*ez)/l2;t=Math.max(0,Math.min(1,t));const qx=s2.a[0]+ex*t,qz=s2.a[1]+ez*t,d=Math.hypot(qx-mx,qz-mz);if(d<s2.w/2+6&&(qx-e.mx)*e.nx+(qz-e.mz)*e.nz>0)return true}}return false}
