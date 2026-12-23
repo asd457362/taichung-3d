@@ -10,7 +10,8 @@
  const rbox=(f,s0,s1,t0,t1,y0,y1,c,bottom)=>{const q=(s,t,y)=>{const p=AT(f,s,t);return[p[0],y,p[1]]},m=q((s0+s1)/2,(t0+t1)/2,(y0+y1)/2),F=(a,b,d,e)=>quadOut('plain',[a,b,d,e],m,[0,0,1,1],c);
   F(q(s0,t0,y0),q(s1,t0,y0),q(s1,t0,y1),q(s0,t0,y1));F(q(s0,t1,y0),q(s1,t1,y0),q(s1,t1,y1),q(s0,t1,y1));F(q(s0,t0,y0),q(s0,t1,y0),q(s0,t1,y1),q(s0,t0,y1));F(q(s1,t0,y0),q(s1,t1,y0),q(s1,t1,y1),q(s1,t0,y1));F(q(s0,t0,y1),q(s1,t0,y1),q(s1,t1,y1),q(s0,t1,y1));if(bottom)F(q(s0,t0,y0),q(s1,t0,y0),q(s1,t1,y0),q(s0,t1,y0))};
  const depth=(p,f)=>Math.max(...p.map(q=>(q[0]-f.o[0])*f.v[0]+(q[1]-f.o[1])*f.v[1])),span=(p,f)=>{const s=p.map(q=>(q[0]-f.o[0])*f.u[0]+(q[1]-f.o[1])*f.u[1]);return[Math.min(...s),Math.max(...s)]};
- for(const l of WORLD.lots||[]){const p=l.p,k=LK[l.t],[cx,cz]=cen(p),A=Math.abs(pArea(p));if(!k)continue;if(l.t!=='river'||!WORLD.riv)fillPoly(p,k[0],k[1],k[2]);
+ for(const l of WORLD.lots||[]){const p=l.p,k=LK[l.t],[cx,cz]=cen(p),A=Math.abs(pArea(p));if(!k||l.t==='parking'&&inPoly(cx,cz,NMLOT))continue;// (the car park the night market stands on is shown with its stalls up)
+  if(l.t!=='river'||!WORLD.riv)fillPoly(p,k[0],k[1],k[2]);
   if(l.t==='parking'){for(let i=0;i<p.length;i++){const e=edgeOut(p,i),L=e.L;if(L<6)continue;const f=FR(p,i);
     // low kerb, broken where a driveway could pass
     for(const[t0,t1]of L>16?[[0,L/2-3.5],[L/2+3.5,L]]:[[0,L]])rbox(f,t0,t1,0,.18,0,.16,C(0xb5b3ac))}
@@ -18,7 +19,9 @@
    // lots whose bays nobody mapped: rows of 2.5 x 5.2 m bays either side of 6 m aisles, laid out along the longest side
    if(!bays.some(b=>inPoly(b[0],b[1],p))){const f=FR(p,longest(p)),D=depth(p,f),[s0,s1]=span(p,f);let row=0;for(let t=1;t<D-4;t+=row++%2?5.4:11.4)for(let s=s0+1;s<s1-1;s+=2.5){const ok=[[s+.2,t+.2],[s+2.3,t+.2],[s+.2,t+5],[s+2.3,t+5]].every(([a,b])=>{const q=AT(f,a,b);return inPoly(q[0],q[1],p)});if(!ok)continue;flat(f,s,s+.1,t,t+5.2,.062,LINE);
      const c=AT(f,s+1.25,t+2.6),r=h(c[0],c[1]);if(r<.1)PCAR.push([c[0],c[1],Math.atan2(-f.v[1],f.v[0])+(r<.05?Math.PI:0)])}}}
-  else if(l.t==='farm'){const f=FR(p,longest(p)),D=depth(p,f),[s0,s1]=span(p,f),c=C([0x6f9a3c,0x86a84c,0x5c8a3a][Math.floor(h(cx,cz)*3)]);for(let t=1;t<D;t+=2.2){let a=null;for(let s=s0;s<=s1+3;s+=3){const q=AT(f,s,t+.6),r=AT(f,s,t),i=s<=s1&&inPoly(q[0],q[1],p)&&inPoly(r[0],r[1],p);if(i&&a===null)a=s;if(!i&&a!==null){if(s-3-a>2)flat(f,a,s-3,t,t+1.2,.3,c);a=null}}}}
+  else if(l.t==='farm'){// raised beds of earth with rows of leafy vegetables, each bed its own crop and age
+   const f=FR(p,longest(p)),D=depth(p,f),[s0,s1]=span(p,f),SOIL=C(0x5f4c38);let bed=0;
+   for(let t=1;t<D;t+=1.9,bed++){let a=null;const crop=[0x5f7f3e,0x6d8747,0x4f6f38,0x7f8f55,0][Math.floor(h(cx+bed*3.1,cz)*5)];for(let s=s0;s<=s1+3;s+=3){const q=AT(f,s,t+1.2),r=AT(f,s,t-.1),i=s<=s1&&inPoly(q[0],q[1],p)&&inPoly(r[0],r[1],p);if(i&&a===null)a=s;if(!i&&a!==null){const e=s-3;if(e-a>2){rbox(f,a,e,t,t+1.15,0,.16,SOIL);if(crop)for(let x=a+.4;x<e-.3;x+=1.15)for(const w of[.32,.84]){const g=AT(f,x+(h(x,t)-.5)*.2,t+w),z=.17+h(t,x)*.13;LEAFY.push(['veg',g[0],.13,g[1],z*1.15,z,z*1.15,h(x,w)*6,crop])}}a=null}}}}
   else if((l.t==='site'||l.t==='frame')&&A>180){// hoarding round the site: white sheets with a green band
    for(let i=0;i<p.length;i++){const e=edgeOut(p,i);if(e.L<2)continue;const f=FR(p,i);rbox(f,0,e.L,.1,.16,0,2.4,C(0xe9ebe8));rbox(f,0,e.L,.06,.1,1.5,1.9,C(0x3f8f5f))}
    if(l.t==='frame'){// a concrete frame going up: columns and slabs on a grid that stays inside the plot
