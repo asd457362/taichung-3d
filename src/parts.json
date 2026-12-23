@@ -30,6 +30,7 @@
  "zones/east/jianguo_market.js",
  "zones/east/hanxi_lecheng.js",
  "zones/east/ground.js",
+ "zones/east/shop_signs.js",
  "zones/station/front_platform.js",
  "zones/east/transfer.js",
  "kit/street_dressing.js",

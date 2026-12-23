@@ -9,15 +9,18 @@ const MALLSIGN={};
 const BUSY=(x,z)=>[ZONE.busStation.asphalt,ZONE.taxiLane.rim,ZONE.taxiLane.poly].some(P=>inPoly(x,z,P));// bus and taxi lanes: nothing is parked there
 const TRP0=(WORLD.buildings.find(b=>b.k==='transfer')||{}).p;// OSM shophouses overlapping the transfer centre footprint sit inside its bus hall — drop them
 const inTRP=(p,cx,cz)=>TRP0&&[[cx,cz],...p].some(([x,z])=>inPoly(x,z,TRP0));
+// station-front deck and grand stair (zones/station/front_platform.js): an infill plot in here is hidden inside the stair and only its collision shows
+const DECKP=[[111.5,-14.2],[59.6,-29.7],[64.6,-46.6],[116.5,-31.1]];
 // b.x: plots added by scripts/zone_infill.py (last in the list; own random sequence, so the rest of the city stays as it was); b.s: footprint replaced by such plots
 let seedX=null;WORLD.buildings.forEach(b=>{if(b.x&&seedX===null){seedX=seed;seed=4242}if(b.s)return;let p=b.p;if(b.k==='house'&&Math.hypot(p[0][0]-143.4,p[0][1]+44.1)<.2)p=p.map(([x,z])=>[x-43,z+20]);/* the station-front lift tower is modelled in front_platform.js: its plain box goes inside the solid podium, so the shared random sequence stays the same */const[cx,cz]=cen(p);if(inHand(cx,cz)||(b.k!=='transfer'&&inTRP(p,cx,cz))||b.n==='精武火車站'||b.n==='舊臺中後站'||b.n==='大魯閣新時代'||b.n==='臺中市公有建國零售市場'||b.n==='天幕空橋'||b.k==='brick'||(b.k==='mall'&&(b.n==='北館'||b.n==='南館')))return;const A=Math.abs(pArea(p));
  let H=3.6+(b.lv-1)*3.3;const col0=C(pick(BPAL)).offsetHSL(0,0,(rnd()-.5)*.05),roofC=C(0x9b9893),sty=b.lv>=8?pick([1,3,3,1,2,3]):pick([0,0,2,1,0,2,3]),ftint=col0.clone().lerp(WHITE,.6),fuv=(L,v0,v1)=>[sty*100,v0,sty*100+L/12,v1];
+ if(b.x&&inPoly(cx,cz,DECKP)){rnd();return}// same number of draws as if it were built, so the plots that follow keep their looks
  if(b.k==='warehouse'){H=6.5;wallQuads(p,0,H,'wall',C(0xd8cfbf),L=>[0,0,L/2,H/2]);fillPoly(p,H,'plain',C(0x5f5a55))}
  else if(b.k==='mall'){H=Math.max(18,b.lv*4.2);wallQuads(p,0,6,'shop',WHITE,L=>[0,0,L/16,1]);wallQuads(p,6,H,'office',C(b.n?0xe4d8c4:0xf2f0eb),L=>[0,6/3.6,L/4,H/3.6]);fillPoly(p,H,'plain',C(0xb0b3b6));const i=longest(p);(MALLSIGN[b.n||'lala']=MALLSIGN[b.n||'lala']||[]).push({e:edgeOut(p,i),H,A})}
  else if(b.k==='transfer'){TRANSFER=p;return}
  else if(b.k==='temple'){H=7;wallQuads(p,0,H,'plain',C(0xa3261f),L=>[0,0,1,1]);fillPoly(p,H,'plain',C(0xc46a2c))}
  else if(b.k==='brick'){H=11;wallQuads(p,0,H,'brick',WHITE,L=>[0,0,L/1.5,H/1.5]);fillPoly(p,H,'plain',C(0x9c4a30));MALLSIGN['宮原眼科']=[{e:edgeOut(p,longest(p)),H,A}]}
- else{const r=streetHouse(b,p,A);p=r.p;H=r.H}
+ else{const r=streetHouse(b,p,A);p=r.p;H=r.H;b.ty=r.ty}
  const poly=p,bb=[Math.min(...p.map(q=>q[0])),Math.max(...p.map(q=>q[0])),Math.min(...p.map(q=>q[1])),Math.max(...p.map(q=>q[1]))],rec={poly,bb,H};BLD.push(rec);
  for(let gx=Math.floor(bb[0]/25);gx<=Math.floor(bb[1]/25);gx++)for(let gz=Math.floor(bb[2]/25);gz<=Math.floor(bb[3]/25);gz++){const k=gx+','+gz;if(!BGRID.has(k))BGRID.set(k,[]);BGRID.get(k).push(rec)}});if(seedX!==null)seed=seedX;
 // building signs for named big buildings
