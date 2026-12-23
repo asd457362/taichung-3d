@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Real shop names for 東區 → data/shops_east.json.gz, each checked against its street address.
 
-usage: python3 scripts/zone_shops.py place.parquet   (Overture Maps places for the city centre bbox)
+usage: python3 scripts/zone_shops.py place.parquet [central]   (Overture Maps places for the city centre bbox; 'central' writes data/shops_central.json.gz for 中區)
 
 A place's map pin is often off, or on the wrong street. Its address is checked against the house numbers of all other
 places on that road: numbers run along a road, so neighbours with close numbers show where a number really is.
@@ -23,7 +23,9 @@ ROOT = os.path.join(os.path.dirname(__file__), '..')
 W = json.load(open(os.path.join(ROOT, 'public/world.json')))
 OSM = json.load(gzip.open(os.path.join(ROOT, 'data/osm.json.gz')))
 OSM = OSM.get('elements', OSM) if isinstance(OSM, dict) else OSM
-EAST = Polygon(W['east'] if isinstance(W['east'][0][0], (int, float)) else W['east'][0]).buffer(0)
+CENTRAL = sys.argv[2:3] == ['central']
+_d = [json.load(gzip.open(os.path.join(ROOT, 'data/overture_central.json.gz')))['district']] if CENTRAL else W['east']
+EAST = Polygon(_d if isinstance(_d[0][0], (int, float)) else _d[0]).buffer(0)
 
 # ---- roads: Chinese name → centre-line segments; romanised name → Chinese name
 SEG = collections.defaultdict(list); W_OF = {}
@@ -151,7 +153,7 @@ Miss Energy 低GI廚房|復興路四段60號
 小語甘食所|東英路536號
 火板大叔韓國烤肉|十甲東路579號
 Muni Brunch|雙十路一段8號'''.split('\n')]
-for n, a in LISTED:
+for n, a in [] if CENTRAL else LISTED:
     q = dict(ad=parse(a)); e = expect(q)
     if not e: print('no position for', n, a); continue
     twin = next((p for p in P if p['n'] and p['ad'] and p['ad'][:2] == q['ad'][:2] and re.sub(r'\W', '', p['n'])[:2] == re.sub(r'\W', '', n)[:2]), None)
@@ -193,5 +195,5 @@ for c, s, ph, how in out:
     if any(math.hypot(s[0] - k[0], s[1] - k[1]) < 70 and (key(s[2])[:3] == key(k[2])[:3]) for k in keep) or ph and (ph, key(s[2])[:2]) in seenp: stat['dup'] += 1; continue
     keep.append(s); seenp.add((ph, key(s[2])[:2]))
 print(stat); print(len(keep), 'shops')
-json.dump({'release': '2026-12-16.0', 'places': keep}, gzip.open(os.path.join(ROOT, 'data/shops_east.json.gz'), 'wt'), ensure_ascii=False, separators=(',', ':'))
+json.dump({'release': '2026-12-16.0', 'places': keep}, gzip.open(os.path.join(ROOT, 'data/shops_%s.json.gz' % ('central' if CENTRAL else 'east')), 'wt'), ensure_ascii=False, separators=(',', ':'))
 json.dump(LOG, open('/tmp/sh/log.json', 'w'), ensure_ascii=False)
