@@ -72,7 +72,7 @@ function streetHouse(b,p0,A){
  const FH0=ty==='shop'||ty==='tower'||ty==='office'?3.6:3.3,FF=b.h&&lv>1?Math.max(2.8,(b.h-FH0)/(lv-1)):ty==='office'||ty==='inst'?3.6:ty==='tower'?3.05:3.1,H=lv>1?FH0+(lv-1)*FF:Math.max(3.2,b.h||3.4);
  const wm=ty==='office'?'zpaint':ty==='inst'||ty==='low'?'zpaint':ty==='apt'?(R(5)<.55?'zmos':'ztile'):ty==='tower'?(R(5)<.75?'ztile':'zmos'):(R(5)<.5?'ztile':R(5)<.8?'zmos':'zpaint');
  const wc=ty==='office'?C(pick([0xcfd3d6,0xb8bec2,0xe4e2dc])):zcol(wm,R(6)),sideC=zcol('zpaint',R(7)).multiplyScalar(.95);
- const arc=(ty==='shop'||(ty==='apt'&&R(8)<.6)||(ty==='tower'&&R(8)<.75))&&nFront>0&&A<5000,D=ty==='tower'?3:2.6;
+ const arc=(ty==='shop'||(ty==='apt'&&R(8)<.6)||(ty==='tower'&&R(8)<.75))&&nFront>0&&A<5000,D=ty==='tower'?3:2.6;b.arc=arc;
  const shift=p0.map(()=>[0,0]),ctr=[cx,cz];let cum=0;
  const winStyle=e=>ty==='office'?3:ty==='inst'?2:ty==='tower'?(e.front?2:0):ty==='shop'?(e.front?1:0):0;
  E.forEach((e,i)=>{if(!e)return;const f=e.f,L=e.L,u0=cum;cum+=L;if(e.hid)return;
@@ -135,7 +135,7 @@ function streetHouse(b,p0,A){
   // horizontal signs on the arcade beam, vertical blade signs on shop units
   if(e.front&&(ty==='shop'||ty==='apt'||(ty==='tower'&&arc))){const nu2=Math.max(1,Math.round(L/4.2)),uw2=L/nu2;for(let k=0;k<nu2;k++){const r=zh(cx+k*1.7,cz-i,18);if(r<.15)continue;const ii=Math.floor(r*997)%16,cc=ii%2,rr=Math.floor(ii/2),v1=1-(512+rr*64)/1024;
     if(!east)quadOut('sign',[EP(f,k*uw2+.15,.26,FH0+.12),EP(f,(k+1)*uw2-.15,.26,FH0+.12),EP(f,(k+1)*uw2-.15,.26,FH0+1.25),EP(f,k*uw2+.15,.26,FH0+1.25)],EP(f,k*uw2+uw2/2,-1,FH0),[cc*.5,v1-.0625,cc*.5+.5,v1],WHITE);
-    if(lv>=2&&r>.25){const t=k*uw2+(r>.6?.35:uw2-.35),sx=EP(f,t,.2,0),kk=Math.floor(r*31)%16,top=Math.min(H-.5,FH0+FF*(r>.9?3:2)+.2),uv=[kk/16,.5,(kk+1)/16,1];if(top>FH0+3){const p0q=[sx[0],FH0+1.5,sx[2]],p1q=[sx[0]+e.nx*1.2,FH0+1.5,sx[2]+e.nz*1.2],p2q=[p1q[0],top,p1q[2]],p3q=[sx[0],top,sx[2]];quad('sign',p0q,p1q,p2q,p3q,uv,WHITE);quad('sign',p1q,p0q,p3q,p2q,uv,WHITE)}}}}
+    if(!east&&lv>=2&&r>.25){const t=k*uw2+(r>.6?.35:uw2-.35),sx=EP(f,t,.2,0),kk=Math.floor(r*31)%16,top=Math.min(H-.5,FH0+FF*(r>.9?3:2)+.2),uv=[kk/16,.5,(kk+1)/16,1];if(top>FH0+3){const p0q=[sx[0],FH0+1.5,sx[2]],p1q=[sx[0]+e.nx*1.2,FH0+1.5,sx[2]+e.nz*1.2],p2q=[p1q[0],top,p1q[2]],p3q=[sx[0],top,sx[2]];quad('sign',p0q,p1q,p2q,p3q,uv,WHITE);quad('sign',p1q,p0q,p3q,p2q,uv,WHITE)}}}}
  });
  // ---------- roof: parapet with coping, roof slab, sheds, tanks, machine rooms ----------
  ZDET=!!b.x;const pc=ty==='office'?C(0xb8bcbf):wc.clone().multiplyScalar(.93),ph=ty==='office'?1.3:1.05;

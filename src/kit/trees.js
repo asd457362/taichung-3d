@@ -82,10 +82,28 @@ function TS_species(t){const s=t[3];if(typeof s==='number')return((s|0)%4+4)%4;i
   // sight clearance: no trunk within the corner and crosswalk zone of a main junction
   const corner=(x,z)=>{for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)for(const q of JG.get(jg(x+a*40,z+b*40))||[])if(Math.hypot(x-q[0],z-q[1])<q[2])return true;return false};
   keep(TREES,t=>inHand(t[0],t[1])||!corner(t[0],t[1]));keep(TREES,t=>MEDOK.has(t)||inHand(t[0],t[1])||!roadsAt(t[0],t[1],.6));keep(LAMPS,t=>MEDOK.has(t)||inHand(t[0],t[1])||!roadsAt(t[0],t[1],.2));keep(PARK,t=>!roadsAt(t[0],t[1],.2));keep(PCAR,t=>t[3]||roadsAt(t[0],t[1])<2)}
- // same rnd() draws per tree as before (scale, heading, 3× tint) so later parts see the same sequence
- const per=[[],[],[],[]];TREES.forEach(t=>{const sp=TS_species(t),h=TS_rng((t[0]*73856093^t[1]*19349663)|0);per[sp].push([t[0],t[1],t[2]*(.8+rnd()*.4),rnd()*6.28,C(0xffffff).offsetHSL((rnd()-.5)*.04,(rnd()-.5)*.1,(rnd()-.5)*.1),.88+h()*.24,.88+h()*.24])});
+ // crowns stay clear of buildings: a tree beside a wall first moves toward the kerb, then its crown is trimmed on the wall side (as pruned street trees are),
+ // then the whole tree gets smaller; where not even a small tree fits, none is planted. Wall clearance covers balconies (1.05 m) and blade signs (1.2 m).
+ const geo=[0,1,2,3].map(sp=>TS_build(sp,1)),RAD=geo.map(g=>{const P=g.attributes.position;let m=0;for(let i=0;i<P.count;i++)m=Math.max(m,Math.hypot(P.getX(i),P.getZ(i)));return m});
+ const OG=new Map(),og=(x,z)=>Math.floor(x/12)+','+Math.floor(z/12),addO=(poly,gap)=>{const xs=poly.map(p=>p[0]),zs=poly.map(p=>p[1]),o={poly,gap};for(let i=Math.floor((Math.min(...xs)-gap)/12);i<=Math.floor((Math.max(...xs)+gap)/12);i++)for(let j=Math.floor((Math.min(...zs)-gap)/12);j<=Math.floor((Math.max(...zs)+gap)/12);j++){const k=i+','+j;(OG.get(k)||OG.set(k,[]).get(k)).push(o)}};
+ BLD.forEach(b=>addO(b.poly,1.25));
+ // hand-built zones have no footprint in BLD: their collision boxes stand in (walls and blocks, not poles or low planters)
+ COL.forEach(c=>{if(c.y1>3&&c.y0<9&&c.y1-c.y0>2.5&&Math.max(c.x1-c.x0,c.z1-c.z0)>1.5&&(inHand((c.x0+c.x1)/2,(c.z0+c.z1)/2)))addO([[c.x0,c.z0],[c.x1,c.z0],[c.x1,c.z1],[c.x0,c.z1]],.4)});
+ const near=(p,q)=>{let best=null;for(let i=0;i<q.length;i++){const a=q[i],b=q[(i+1)%q.length],ex=b[0]-a[0],ez=b[1]-a[1],l2=ex*ex+ez*ez||1,t=Math.max(0,Math.min(1,((p[0]-a[0])*ex+(p[1]-a[1])*ez)/l2)),x=a[0]+ex*t,z=a[1]+ez*t,d=Math.hypot(p[0]-x,p[1]-z);if(!best||d<best[0])best=[d,x,z]}return best};
+ // free distance from a point to the nearest wall (negative inside its clearance), and the direction away from it
+ const free=(x,z,c=0)=>{let m=[99,1,0];for(let i=-c;i<=c;i++)for(let j=-c;j<=c;j++)for(const o of OG.get(og(x+i*12,z+j*12))||[]){const n=near([x,z],o.poly),inn=inPoly(x,z,o.poly),d=(inn?-n[0]:n[0])-o.gap;if(d<m[0]){const s=(inn?-1:1)/(n[0]||1);m=[d,(x-n[1])*s,(z-n[2])*s]}}return m};
+ const crownFits=(x,z,ux,uz,w,l)=>{for(const f of[1,.8,.55,.25])for(let i=0;i<24;i++){const a=i*.2618,c=Math.cos(a)*w*f,s=Math.sin(a)*l*f;if(free(x+ux*c-uz*s,z+uz*c+ux*s)[0]<0)return false}return true};
+ const TFIT=[0,0,0,0];// kept, trimmed or smaller, left out, moved
+ const fit=(t,sp,s,kx,kz)=>{const R=RAD[sp]*s*Math.max(kx,kz);let x=t[0],z=t[1];if(crownFits(x,z,1,0,R,R)){TFIT[0]++;return null}
+  let f=free(x,z,1);for(let i=0;i<6&&f[0]<R;i++){const nx=x+f[1]*.35,nz=z+f[2]*.35;if(MEDOK.has(t)||roadsAt(nx,nz,.65))break;const g=free(nx,nz,1);if(g[0]<=f[0])break;x=nx;z=nz;f=g}
+  if(x!==t[0])TFIT[3]++;for(let k=1;k*s>.3;k*=.9)for(const q of[1,.8,.62])if(crownFits(x,z,f[1],f[2],R*k*q,R*k)){TFIT[1]++;return{x,z,k,q,h:Math.atan2(-f[2],f[1])}}
+  TFIT[2]++;return false};
+ // same rnd() draws per tree as before (scale, heading, 3× tint), also for trees left out, so later parts see the same sequence
+ const per=[[],[],[],[]],out=new Set();TREES.forEach(t=>{const sp=TS_species(t),h=TS_rng((t[0]*73856093^t[1]*19349663)|0),e=[t[0],t[1],t[2]*(.8+rnd()*.4),rnd()*6.28,C(0xffffff).offsetHSL((rnd()-.5)*.04,(rnd()-.5)*.1,(rnd()-.5)*.1),.88+h()*.24,.88+h()*.24];
+  const r=fit(t,sp,e[2],e[5],e[6]);if(r===false){out.add(t);return}if(r){t[0]=e[0]=r.x;t[1]=e[1]=r.z;e[2]*=r.k;e[3]=r.h+(e[3]>3.14?Math.PI:0);const m=Math.max(e[5],e[6]);e[5]=m*r.q;e[6]=m}per[sp].push(e)});
+ {const k=TREES.filter(t=>!out.has(t));TREES.length=0;TREES.push(...k)}window.__trees={fit:TFIT,per,bld:BLD,rad:RAD};
  const NEAR={high:105,mid:60,low:0}[QN],set=(t,i,m)=>{Q.setFromAxisAngle(UP,t[3]);M4.compose(V.set(t[0],0,t[1]),Q,SC.set(t[2]*t[5],t[2],t[2]*t[6]));m.setMatrixAt(i,M4);m.setColorAt(i,t[4])};
- per.forEach((L,sp)=>{if(!L.length)return;if(NEAR)inst(TS_build(sp,0),trM,L,set,true,{r1:NEAR});inst(TS_build(sp,1),trM,L,set,false,{r0:NEAR})})}
+ per.forEach((L,sp)=>{if(!L.length)return;if(NEAR)inst(TS_build(sp,0),trM,L,set,true,{r1:NEAR});inst(geo[sp],trM,L,set,false,{r0:NEAR})})}
 // lamps
 // road markings
 const dashG=new THREE.BoxGeometry(1,.04,1),paintG=new THREE.BoxGeometry(1,.008,1);// paintG: road paint, d[6]/d[5] = paint height (bottom 0.4 cm above it)
