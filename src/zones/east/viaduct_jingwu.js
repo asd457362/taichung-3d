@@ -46,7 +46,10 @@ const ELINE=(()=>{const R0=WORLD.rails[0].p,R1=WORLD.rails[1].p,XE=332,CONC=C(0x
  {let prev=null;for(let x=XW;x>=-566;x-=3){const d=deckZ(x);if(!d)continue;if(prev){const[x0,a]=prev,b=d,q=(xx,z,y)=>[xx,y,z];
    quadOut('plain',[q(x0,a[0],14.5),q(x,b[0],14.5),q(x,b[1],14.5),q(x0,a[1],14.5)],[x,10,(b[0]+b[1])/2],[0,0,1,1],CONC);quadOut('plain',[q(x0,a[0],12.5),q(x,b[0],12.5),q(x,b[1],12.5),q(x0,a[1],12.5)],[x,20,(b[0]+b[1])/2],[0,0,1,1],C(0xb9b4a9));
    for(const k of[0,1]){const sg=k?1:-1;quadOut('wall',[q(x0,a[k],12.5),q(x,b[k],12.5),q(x,b[k],15.8),q(x0,a[k],15.8)],[x,13,(b[0]+b[1])/2],[0,0,1,1],CONC);quadOut('plain',[q(x0,a[k]-sg*.6,14.5),q(x,b[k]-sg*.6,14.5),q(x,b[k]-sg*.6,15.8),q(x0,a[k]-sg*.6,15.8)],[x,15,(b[0]+b[1])/2],[0,0,1,1],CONC);quadOut('plain',[q(x0,a[k],15.8),q(x,b[k],15.8),q(x,b[k]-sg*.6,15.8),q(x0,a[k]-sg*.6,15.8)],[x,10,(b[0]+b[1])/2],[0,0,1,1],CONC)}}prev=[x,d]}
-  for(let x=-40;x>-560;x-=24){const d=deckZ(x);if(!d)continue;const offs=d[1]-d[0]>15?[d[0]+3.5,d[1]-3.5]:[(d[0]+d[1])/2];for(const z of offs){box(x-1.1,x+1.1,0,12.5,z-1.1,z+1.1,CONC,'plain');col(x-1.2,x+1.2,z-1.2,z+1.2,0,12.5)}}}
+  // same rule as the east side: shift along the line off any carriageway, or leave the pier out
+  const wRoad=(x,z)=>[[0,0],[1.4,1.4],[1.4,-1.4],[-1.4,1.4],[-1.4,-1.4]].some(([a,b])=>roadsAt(x+a,z+b,.3));
+  for(let x0=-40;x0>-560;x0-=24)for(const k of[0,1])for(const s of[0,4,-4,8,-8,12,-12]){const x=x0+s,d=deckZ(x);if(!d)continue;const w=d[1]-d[0]>15;if(k&&!w)break;const z=w?(k?d[1]-3.5:d[0]+3.5):(d[0]+d[1])/2;if(wRoad(x,z))continue;
+   box(x-1.1,x+1.1,0,12.5,z-1.1,z+1.1,CONC,'plain');col(x-1.2,x+1.2,z-1.2,z+1.2,0,12.5);break}}
  [W0,W1,W2,W3].forEach(P=>ptrack(P.filter(p=>p[0]>-570)));
  // 精武車站 (refs: real photos via ChatGPT search + refs/jingwu_gpt_street.jpg), walkable: 1F stair → 2F concourse (tickets, gates) → stairs → 3F side platforms.
  // Local frame: t along the line (JAX), o across (JN); platform A (o<0) beside the north line (eastbound T1), platform B (o>0) beside the south line (westbound T2).
