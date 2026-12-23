@@ -11,6 +11,7 @@
  "gen/buildings.js",
  "zones/station/old_station.js",
  "zones/station/plaza.js",
+ "zones/station/plaza_art.js",
  "zones/station/new_station.js",
  "zones/station/west_entrance.js",
  "zones/station/station_props.js",

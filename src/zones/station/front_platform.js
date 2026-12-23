@@ -25,15 +25,24 @@ let STEM7=null;{const D=[81.3,-23.2],U=[0.958,0.286],V=[-U[1],U[0]],LT=31.5,LO=2
  {const mt=ctex(64,160,k=>{k.fillStyle='#1b3047';k.fillRect(0,0,64,160);for(let i=0;i<260;i++){const x=(Math.sin(i*12.9)*43758%1+1)%1*64,y=(Math.sin(i*78.2)*12543%1+1)%1*160,v=(Math.sin(i*3.1)*999%1+1)%1;k.fillStyle=v<.35?'#7fa7c4':v<.6?'#2e5878':'#132235';k.fillRect(x|0,y|0,4,4)}
    k.strokeStyle='#a9c6da';k.lineWidth=2;for(let j=0;j<6;j++){k.beginPath();k.arc(32+Math.sin(j)*14,20+j*24,8+j%3*3,0,5);k.stroke()}}),mm=new THREE.MeshStandardMaterial({map:mt,roughness:.3,metalness:.1}),fr=MS(0x6f7378,{metalness:.5,roughness:.4});
   for(const o of[-2.6,-6.5,-10.4,-14.3]){add(new THREE.BoxGeometry(.5,3,1.3),mm,2.8,HP+1.5,o);add(new THREE.BoxGeometry(.56,.12,1.36),fr,2.8,HP+.06,o);ocol(FP,2.5,3.1,o-.7,o+.7,HP,HP+3)}}
+ // foliage for the planters: cards of small leaves set round an ellipsoid, all tufts of one frame in one mesh
+ const leafT=ctex(128,128,k=>{k.clearRect(0,0,128,128);let q=5;const r=()=>(q=q*16807%2147483647)/2147483647;for(let i=0;i<46;i++){const x=14+r()*100,y=14+r()*100,a=r()*6.28,v=r();k.fillStyle=`rgb(${120+v*110|0},${140+v*110|0},${90+v*70|0})`;k.save();k.translate(x,y);k.rotate(a);k.beginPath();k.ellipse(0,0,11,4.6,0,0,6.3);k.fill();k.strokeStyle='rgba(30,50,20,.5)';k.beginPath();k.moveTo(-10,0);k.lineTo(10,0);k.stroke();k.restore()}}),
+  leafM=new THREE.MeshStandardMaterial({map:leafT,alphaTest:.45,side:THREE.DoubleSide,vertexColors:true,roughness:.8});let lq=11;const lr=()=>(lq=lq*16807%2147483647)/2147483647;
+ const leaves=()=>({p:[],n:[],u:[],c:[],i:[]}),tuft=(L,x,y,z,rx,ry,n,sz,hue)=>{const c0=new THREE.Color(hue);if(QN==='low'){n=Math.ceil(n*.5);sz*=1.3}for(let i=0;i<n;i++){const a=lr()*6.283,e=Math.acos(1-1.5*lr()),d=.55+.45*Math.sqrt(lr()),N=new THREE.Vector3(Math.sin(e)*Math.cos(a),Math.cos(e),Math.sin(e)*Math.sin(a)),P=new THREE.Vector3(x+N.x*rx*d,y+N.y*ry*d,z+N.z*rx*d),
+   F=new THREE.Vector3(N.x+lr()-.5,N.y*.6+lr()-.3,N.z+lr()-.5).normalize(),U1=new THREE.Vector3(lr()-.5,lr()-.5,lr()-.5).cross(F).normalize().multiplyScalar(sz*(.35+.3*lr())),V1=U1.clone().cross(F),o=L.p.length/3,sh=.62+.38*d*(.5+.5*Math.max(0,N.y))+lr()*.12;
+   for(const[s1,s2]of[[-1,-1],[1,-1],[1,1],[-1,1]]){L.p.push(P.x+U1.x*s1+V1.x*s2,P.y+U1.y*s1+V1.y*s2,P.z+U1.z*s1+V1.z*s2);L.n.push(N.x,N.y,N.z);L.u.push((s1+1)/2,(s2+1)/2);L.c.push(c0.r*sh,c0.g*sh,c0.b*sh)}L.i.push(o,o+1,o+2,o,o+2,o+3)}},
+  leafMesh=(L,to)=>{const ge=new THREE.BufferGeometry();for(const[k,a,m]of[['position','p',3],['normal','n',3],['uv','u',2],['color','c',3]])ge.setAttribute(k,new THREE.Float32BufferAttribute(L[a],m));ge.setIndex(L.i);const o=new THREE.Mesh(ge,leafM);o.castShadow=o.receiveShadow=true;to.add(o)};
+ const LF1=leaves(),bark=MS(0x6b5a48,{roughness:.95});
  // planters with trees on the platform
  for(const[t,o]of[[8,-11],[18,-11.5],[29,-9.5]]){add(new THREE.BoxGeometry(5,.7,2.4),stone,t,HP+.35,o);add(new THREE.BoxGeometry(4.6,.05,2),soil,t,HP+.68,o,false);ocol(FP,t-2.6,t+2.6,o-1.3,o+1.3,HP,HP+.8);TREES.push([...W(t,o),.8]);// (that city tree now sits inside the podium; kept so the shared rnd() sequence is unchanged)
-  add(new THREE.CylinderGeometry(.09,.13,3.4,6),MS(0x5b4a3a),t,HP+2.4,o);const cr=add(new THREE.IcosahedronGeometry(1.4,1),MS(0x5f8240,{roughness:.95,flatShading:true}),t,HP+4.4,o);cr.scale.set(1,.75,1)}
+  add(new THREE.CylinderGeometry(.09,.13,3.4,6),MS(0x5b4a3a),t,HP+2.4,o);for(const[dx,dy,dz,r]of[[0,4.7,0,1.15],[.7,4.2,.4,.8],[-.7,4.3,-.3,.85],[.1,4.1,-.7,.75]])tuft(LF1,t+dx,HP+dy,o+dz,r,r*.8,46,.62,0x7fa050);for(let j=0;j<7;j++)tuft(LF1,t-2+j*.66,HP+.85,o+(j%2-.5)*.9,.42,.4,16,.3,j%3?0x6f9348:0x8a9a50)}
+ leafMesh(LF1,g);
  // 第 7 號出入口景觀大階梯（水逗娘下方；refs/station_exit7_grandstair_2020.jpg）: one full-width flight set in grey stone, three runs with
  // two landings, blue-and-white mosaic bands on the risers, big board-formed concrete planters with grass and small trees on the landings,
  // thick sloped concrete cheek walls with stainless rails, and the 水逗娘 stem rising out of the centre planter.
  {const F2_={cx:D[0],cz:D[1],ax:-U[0],az:-U[1]},RISE=HP/54,TREAD=.32,LS=16.5,O0=.45,O1=LS-.45;// stair stops at o 16.5: the bus lane runs past its south side// t outward (0 at the platform edge), o toward A
   const g2=new THREE.Group();g2.position.set(D[0],0,D[1]);g2.rotation.y=Math.atan2(U[1],-U[0]);S.add(g2);const add2=(geo,m,x,y,z,rz=0)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.rotation.z=rz;o.castShadow=o.receiveShadow=true;g2.add(o);return o};
-  const gstone=MS(0x8f918e,{roughness:.85}),cwall=new THREE.MeshStandardMaterial({map:tx('tc_conc_c',1/2.4),normalMap:tx('tc_conc_n',1/2.4),color:0xb9bab5,roughness:.9}),steel=MS(0xc3c7ca,{metalness:.7,roughness:.3});
+  const gstone=MS(0x6c6f70,{roughness:.8}),cwall=new THREE.MeshStandardMaterial({map:tx('tc_conc_c',1/2.4),normalMap:tx('tc_conc_n',1/2.4),color:0xb9bab5,roughness:.9}),steel=MS(0xc3c7ca,{metalness:.7,roughness:.3});
   const mos=ctex(256,32,k=>{k.fillStyle='#eef1f4';k.fillRect(0,0,256,32);for(let x=0;x<256;x+=8)for(let y=0;y<32;y+=8){const r=Math.sin(x*12.9+y*7.1)*43758%1;k.fillStyle=Math.abs(r)<.55?['#1f4f9c','#2b67b8','#163d7a'][Math.floor(Math.abs(r)*5)%3]:'#e9eef3';k.fillRect(x+.5,y+.5,7,7)}});mos.wrapS=THREE.RepeatWrapping;mos.repeat.set((O1-O0)/4,1);
   const mosM=new THREE.MeshStandardMaterial({map:mos,roughness:.35});
   // profile: three flights of 10 risers with 2.5 m landings
@@ -49,30 +58,39 @@ let STEM7=null;{const D=[81.3,-23.2],U=[0.958,0.286],V=[-U[1],U[0]],LT=31.5,LO=2
     const r=add2(new THREE.CylinderGeometry(.035,.035,len,8),steel,(s.t0+s.t1)/2,(s.y0+s.y1)/2+1.0,oa===0?O0+.08:O1-.08);r.rotation.z=a+Math.PI/2}
    ocol(F2_,0,RUNS,oa,ob,0,HP+1.2)}
   // planters (board-formed concrete, ~0.9 m above where they stand) with grass, shrubs and slim trees
-  const grass=MS(0x6f8f3e,{roughness:.95}),shrub=MS(0x4f7d3a,{roughness:.9});
+  const grass=MS(0x5c7038,{roughness:.95}),LF2=leaves();
   const LA=SEG[1],LB=SEG[3],PL=[[LA.t0+.2,LA.t1-.2,1.6,5.0],[LA.t0+.2,LA.t1-.2,9.0,12.4],[LB.t0+.2,LB.t1-.2,7.0,11.8],[LB.t0+.2,LB.t1-.2,O0,3.4],[LB.t0+.2,LB.t1-.2,O1-2.6,O1],[RUNS+.6,RUNS+3.4,.6,6.4]];
   for(const[t0,t1,o0,o1]of PL){const base=Math.min(yAt(t0),yAt(t1)),top=Math.max(yAt(t0),yAt(t1))+.9;add2(new THREE.BoxGeometry(t1-t0,top,o1-o0),cwall,(t0+t1)/2,top/2,(o0+o1)/2);
    add2(new THREE.BoxGeometry(t1-t0-.3,.06,o1-o0-.3),grass,(t0+t1)/2,top+.02,(o0+o1)/2);ocol(F2_,t0,t1,o0,o1,0,top+.3);
-   for(let j=0;j<Math.max(2,Math.round((o1-o0)/1.6));j++){const s=add2(new THREE.IcosahedronGeometry(.45,1),shrub,t0+.5+((j*.37)%1)*(t1-t0-1),top+.25,o0+.6+j*1.5);s.scale.y=.6}
-   if(o1-o0>5)for(const f of[.3,.75]){const tt=(t0+t1)/2,oo=o0+(o1-o0)*f;add2(new THREE.CylinderGeometry(.06,.09,3.2,6),MS(0x5b4a3a),tt,top+1.6,oo);const c=add2(new THREE.IcosahedronGeometry(.75,0),MS(0x6c8a45,{roughness:.95,flatShading:true}),tt,top+3.2,oo);c.scale.set(.7,1.2,.7)}}
+   for(let j=0,n=Math.round((o1-o0)*(t1-t0)*1.5);j<n;j++)tuft(LF2,t0+.35+lr()*(t1-t0-.7),top+.05,o0+.35+lr()*(o1-o0-.7),.24+lr()*.2,.22+lr()*.4,9,.26,[0x7c9a4a,0x5f8a40,0x9aa056,0x86a65a][j%4]);
+   if(o1-o0>4.5)for(const f of o0===7?[.58,.88]:[.24,.72]){const tt=(t0+t1)/2,oo=o0+(o1-o0)*f;add2(new THREE.CylinderGeometry(.035,.07,3.6,7),bark,tt,top+1.8,oo);for(const[e,h2]of[[.32,2.3],[-.36,2.7],[.22,3.1]]){const b2=add2(new THREE.CylinderGeometry(.014,.03,1.1,5),bark,tt+e*.8,top+h2,oo+e);b2.rotation.set(e*1.6,0,-e*1.6)}
+     for(const[dx,dy,dz,r]of[[0,3.7,0,.62],[.45,3.1,.4,.52],[-.45,3.3,-.4,.56],[.1,2.7,-.45,.42],[-.2,2.9,.5,.42]])tuft(LF2,tt+dx,top+dy,oo+dz,r,r*.8,20,.4,0x86a552)}}
+  leafMesh(LF2,g2);
   // two stainless rails down the open runs
   for(const oc of[(O0+7.0)/2,(11.8+O1)/2])for(const s of SEG){if(!s.n)continue;const len=Math.hypot(s.t1-s.t0,s.y0-s.y1),r=add2(new THREE.CylinderGeometry(.03,.03,len,8),steel,(s.t0+s.t1)/2,(s.y0+s.y1)/2+.95,oc);r.rotation.z=Math.atan2(s.y1-s.y0,s.t1-s.t0)+Math.PI/2;
    for(const tt of[s.t0+.2,s.t1-.2])add2(new THREE.CylinderGeometry(.03,.03,.95,6),steel,tt,yAt(tt)+.47,oc)}
   // kerb + 1.2 m footway between the stair's south cheek wall and the bus lane
   add2(new THREE.BoxGeometry(RUNS+4,.15,1.2),MS(0xb4b5b0),(RUNS+4)/2-.5,.075,LS+.6);add2(new THREE.BoxGeometry(RUNS+4,.18,.15),MS(0x9c9d99),(RUNS+4)/2-.5,.09,LS+1.25);
-  {const tc=(LB.t0+LB.t1)/2;STEM7=[D[0]-U[0]*tc-V[0]*9.4,D[1]-U[1]*tc-V[1]*9.4,yAt(tc)+.9]}}
- // 水逗娘 (public art, 2016): a 10.3 m bending green water-grass blade rising out of the centre planter, the 9 x 6 m steel damselfly perched beside its tip on a slanted steel leg
- {const[sx,sz,sb]=STEM7,K=.8,stem=new THREE.CatmullRomCurve3([[0,0,0],[.3,4,0],[1.2,8,.3],[3.2,11.5,.8],[5.6,13,1.2],[7.4,12.2,1.4]].map(p=>new THREE.Vector3(p[0]*K,sb+p[1]*K,p[2]*K)));
-  const sg=new THREE.Group();sg.position.set(sx,0,sz);sg.rotation.y=Math.atan2(-U[0],-U[1])+.25;S.add(sg);// blade bends toward the station side as seen from the plaza, damselfly on the old-station side
-  const st=new THREE.Mesh(new THREE.TubeGeometry(stem,60,.35,12),new THREE.MeshStandardMaterial({color:0x5fd13a,roughness:.35,metalness:.2}));st.castShadow=true;sg.add(st);col(sx-.6,sx+.6,sz-.6,sz+.6,sb,sb+6);
-  const steel=new THREE.MeshStandardMaterial({color:0x3a3f44,roughness:.4,metalness:.8}),wing=new THREE.MeshStandardMaterial({color:0xb8d4e0,roughness:.2,metalness:.5,transparent:true,opacity:.55,side:THREE.DoubleSide,depthWrite:false});
-  const df=new THREE.Group();df.position.set(-1.6,sb+9.2,-1.4);df.rotation.set(0,.4,-.25);sg.add(df);
-  for(let i=0;i<9;i++){const r=i<2?.55:.32-.015*i,s=new THREE.Mesh(new THREE.SphereGeometry(r,12,8),steel);s.position.set(1.4-i*.75,0,0);s.scale.set(1.2,1,1);df.add(s)}
-  for(const e of[-1,1]){const eye=new THREE.Mesh(new THREE.SphereGeometry(.4,12,8),new THREE.MeshStandardMaterial({color:0x2b3a1f,roughness:.2,metalness:.6}));eye.position.set(2,.2,e*.4);df.add(eye)}
-  for(const[x,sx2]of[[.9,1],[.1,.9]])for(const e of[-1,1]){const w=new THREE.Mesh(new THREE.CircleGeometry(1,24),wing);w.scale.set(.9*sx2,4.2*sx2,1);w.rotation.x=Math.PI/2;w.position.set(x,.3,e*3.9*sx2);df.add(w);
-   const vein=new THREE.Mesh(new THREE.CylinderGeometry(.04,.04,8*sx2,6),steel);vein.rotation.x=Math.PI/2;vein.position.set(x,.3,e*3.9*sx2);df.add(vein)}
-  {const A=new THREE.Vector3(-1.6,sb+8.9,-1.4),B=new THREE.Vector3(-4.2,sb+.2,-3.2),lg=new THREE.Mesh(new THREE.CylinderGeometry(.16,.22,A.distanceTo(B),10),steel);lg.position.copy(A).add(B).multiplyScalar(.5);lg.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),A.clone().sub(B).normalize());lg.castShadow=true;sg.add(lg)}
-  for(const e of[-1,1])for(const x of[1.4,.7,0]){const l=new THREE.Mesh(new THREE.CylinderGeometry(.06,.05,2.2,6),steel);l.position.set(x,-1,e*.6);l.rotation.x=e*.5;df.add(l)}}}
+  {const tc=(LB.t0+LB.t1)/2;STEM7=[D[0]-U[0]*tc-V[0]*8,D[1]-U[1]*tc-V[1]*8,yAt(tc)+.9]}}
+ // 水逗娘 (public art, 2016): a 10.9 m tapering green blade of water grass rising out of the centre planter, and a dark steel damselfly holding on to its
+ // tip, head up, the long jointed tail reaching down to the planter at the street side of the same landing (photos from the plaza and from the stair head)
+ {const[sx,sz,sb]=STEM7,LQ=QN==='low',sg=new THREE.Group();sg.position.set(sx,sb,sz);sg.rotation.y=Math.atan2(U[0],U[1])-.02;S.add(sg);col(sx-.6,sx+.6,sz-.6,sz+.6,sb,sb+6);
+  const V3=(x,y,z=0)=>new THREE.Vector3(x,y,z),M=(g,m,sh=true)=>{const o=new THREE.Mesh(g,m);o.castShadow=sh;o.receiveShadow=sh;sg.add(o);return o};
+  const steel=new THREE.MeshStandardMaterial({color:0x2c3034,roughness:.38,metalness:.75}),gold=new THREE.MeshStandardMaterial({color:0x8a7434,roughness:.25,metalness:.7});
+  // blade: lens-shaped section, widest a third of the way up, running out to a point
+  {const cv=new THREE.CatmullRomCurve3([V3(0,-.1),V3(.12,3),V3(.62,6),V3(1.6,8.6),V3(2.8,10.15),V3(4.15,10.95)]),N=LQ?24:48,K=8,p=[],ix=[];for(let i=0;i<=N;i++){const t=i/N,c=cv.getPoint(t),d=cv.getTangent(t),w=Math.max(.012,.40*Math.pow(1-t,.62)*(.78+.5*Math.sin(Math.min(1,t*2.2)*Math.PI/1.4)*.6)),h=w*.42;for(let j=0;j<K;j++){const a=j/K*Math.PI*2,u=Math.cos(a)*w,v=Math.sin(a)*h;p.push(c.x-d.y*u,c.y+d.x*u,v)}if(i)for(let j=0;j<K;j++){const a=(i-1)*K+j,b=(i-1)*K+(j+1)%K;ix.push(a,b,a+K,b,b+K,a+K)}}
+   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setIndex(ix);g.computeVertexNormals();M(g,new THREE.MeshStandardMaterial({color:0x3fc428,roughness:.35,side:THREE.DoubleSide}))}
+  const D=[],E=[],put=(l,g)=>{l.push(g);return g},rod=(l,a,b,r0,r1,s=8)=>{const g=new THREE.CylinderGeometry(r1,r0,a.distanceTo(b),s);g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(V3(0,1),b.clone().sub(a).normalize()));g.translate((a.x+b.x)/2,(a.y+b.y)/2,(a.z+b.z)/2);return put(l,g)},ball=(l,c,r,sx2=1,sy=1,sz2=1,rz=0)=>{const g=new THREE.SphereGeometry(r,LQ?8:14,LQ?6:10);g.scale(sx2,sy,sz2);g.rotateZ(rz);g.translate(c.x,c.y,c.z);return put(l,g)};
+  const H=V3(4.0,10.55),T=V3(4.75,9.75),A0=V3(5.15,9.0),A1=V3(7.35,.05),ax=Math.atan2(T.y-H.y,T.x-H.x);
+  ball(D,T,.5,1.75,.92,.9,ax);ball(D,T.clone().add(V3(-.32,.3)),.4,1.2,1,.95,ax);rod(D,H,T,.14,.2);ball(D,H,.3,.8,1,1.3);for(const e of[-1,1]){ball(E,H.clone().add(V3(-.08,.1,e*.36)),.27);rod(D,H.clone().add(V3(-.2,.2,e*.1)),H.clone().add(V3(-.75,.62,e*.3)),.03,.012,5)}
+  // tail: nine tapered joints with collars, the last ones thicker, ending in the planter
+  for(let i=0;i<9;i++){const f=t=>A0.clone().lerp(A1,t).add(V3(Math.sin(t*Math.PI)*.35,0)),a=f(i/9),b=f((i+1)/9),r=i<1?.24:i>6?.2:.135;rod(D,a,b,r,r*.86,LQ?6:10);ball(D,b,r*1.12)}rod(D,T,A0,.36,.24);
+  // legs: knee out to the side, feet on the blade
+  for(const[x,y,fx,fy]of[[4.3,10.2,3.35,10.5],[4.6,9.9,2.9,10.15],[4.85,9.5,2.45,9.7]])for(const e of[-1,1]){const k=V3((x+fx)/2+.1,(y+fy)/2-.55,e*.75);rod(D,V3(x,y,e*.25),k,.045,.035,5);rod(D,k,V3(fx,fy,e*.1),.035,.02,5)}
+  // two pairs of net-veined wings held out level
+  const net=ctex(512,128,(k,w,h)=>{k.clearRect(0,0,w,h);const out=()=>{k.beginPath();k.moveTo(4,70);k.bezierCurveTo(120,30,330,2,470,18);k.bezierCurveTo(515,30,512,70,470,92);k.bezierCurveTo(340,132,150,112,4,78);k.closePath()};out();k.save();k.clip();k.fillStyle='rgba(150,165,170,.16)';k.fillRect(0,0,w,h);k.strokeStyle='rgba(38,42,46,.95)';k.lineWidth=1.6;for(let j=0;j<9;j++){k.beginPath();k.moveTo(0,72);k.quadraticCurveTo(200,8+j*14,w,-6+j*17);k.stroke()}for(let i=0;i<44;i++){const x=20+i*11.4;k.beginPath();k.moveTo(x,0);k.lineTo(x+(i%2?7:-5),h);k.stroke()}k.restore();out();k.strokeStyle='#23272b';k.lineWidth=6;k.stroke();k.fillStyle='#23272b';k.fillRect(420,16,34,12)}),wm=new THREE.MeshStandardMaterial({map:net,transparent:true,side:THREE.DoubleSide,roughness:.4,metalness:.4,depthWrite:false});
+  for(const e of[-1,1])for(const[dx,dy,len,wd,sw]of[[-.1,.42,4.6,1.05,-.72],[.38,.12,4.3,1.15,.3]]){const g=new THREE.PlaneGeometry(len,wd);g.translate(len/2,0,0);g.rotateX(-Math.PI/2+(e>0?.85:Math.PI-.85));g.rotateY(-e*(Math.PI/2)+e*(sw+.22));g.rotateX(-e*.1);M(g,wm,false).position.set(T.x+dx,T.y+dy,e*.2)}
+  M(mergeG(D,['position','normal','uv']),steel);M(mergeG(E,['position','normal','uv']),gold)}}
 // ---------- 2F 站前平台 east of the stair platform (Street View 2020, ChatGPT research): one continuous granite deck at the station's 2F level over
 // 臺中轉運中心南站 bays A/B, running into the 2F hall through the facade openings; the station's rust-stone tree columns stand on it, glass lift/stair
 // towers rise from the A/B islands, the skybridge from the transfer centre lands on its south edge. Buses run underneath.

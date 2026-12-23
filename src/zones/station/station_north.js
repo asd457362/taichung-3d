@@ -143,7 +143,7 @@ function stationNorth(K){const{Y,CH,M,MT,UNLIT,cv,speck,rr,Q4,B,up,down,post,pri
  winO([HX4,zS],[HX4,z1]);winO([EX4,zS],[HX4,zS]);OW('white',[LX,zS+.02],[HX4,zS+.02],CH-.26,CH+.05,.2);OW('white',[HX4,zS],[HX4,z1],CH-.26,CH+.05,.2);
  // stair hall: tall windows on the road side of the escalators, tiled wall on the stairs side
  winO([LX,zS],[EX4,zS],Y-3.6,CH-.35,.9);B('tile',268,LX,0,Y-3.6,zS-.08,zS+.08);B('tile',268,EX4,Y-3.6,Y,zS-.08,zS+.08);col(268,LX,zS-.12,zS+.12,0,L2-3);
- B('tile',EX4,LX,0,CH,57.1,57.3);col(EX4,FT,57.1,57.35,0,CH);col(LX-.1,LX+.1,z0,zS,0,CH);B('tile',LX-.1,LX+.1,0,CH,z0-.1,zS+.1);
+ B('tile',EX4,FT,0,CH,57.1,57.3);B('tile',FT,LX,3.4,CH,57.1,57.3);B('dark',FT,LX,3.28,3.4,57.05,57.35);col(EX4,FT,57.1,57.35,0,CH);
  bank(FT,0,-1,14,Y,[['s',57.55,60.35],['e',60.5,62.0],['e',62.1,63.6]],{soffit:'conc',flank:'tile'});{const s=STAIRS[STAIRS.length-1];s.y0=0;s.y1=L2}
  rail(EX4,EX4+.1,63.65,zS-.05);
  // 2F: railway police office beside the stairs
@@ -152,13 +152,47 @@ function stationNorth(K){const{Y,CH,M,MT,UNLIT,cv,speck,rr,Q4,B,up,down,post,pri
  hang([['↓ 行李房','Baggage Room',WHT,1],['↓ P 4A停車場','Parking Lot 4A',WHT,1.2],['4 出口 大智路 ↓','Exit 4  Dazhi Rd.',YEL,1.3]],[['售票處・剪票口 ↑','Tickets / Ticket Gate',WHT,1.3],['月台 ↑','Platform',BLK,1]],EX4-1.6,L2+3.05,60.4,6,.56,'nx');
  // 1F: the way out turns back under the hall to the pavement of 大智北路, shop windows either side of the mouth (photo)
  const C1=SB-.15;B('tile',268,LX,0,Y,z0-.1,z0+.1);col(268,LX,z0-.12,z0+.12,0,CH);B('tile',EX4,EX4+.1,0,Y,57.3,zS);col(EX4-.1,EX4+.1,57.3,zS,0,5);col(268,EX4,57.2,57.4,0,Y);strip('panel',z0,57.2,c(266.8),c(LX),C1,true);strip('panel',57.2,zS,c(268),c(EX4),C1,true);
- strip('gran',z0+.1,57.2,c(266),c(LX),.13);strip('gran',57.2,zS,c(268),c(EX4),.13);strip('gran',57.3,zS,c(FT),c(LX),.13);
+ strip('gran',z0+.1,57.2,c(266),c(LX),.13);strip('gran',57.2,zS,c(268),c(EX4),.13);strip('gran',57.2,zS,c(FT),c(LX),.13);
  for(const z of[52,55.4])for(let x=268.4;x<298;x+=2.6)down('lamp',x,x+1.5,z-.1,z+.1,C1-.01);for(let x=269.4;x<278;x+=2.4)down('lamp',x,x+1.4,60.6,60.9,C1-.01);
  B('white',266.8,267,C1-.1,Y+.12,z0-.1,zS+.1);
  const front=(a,b)=>{OW('dark',a,b,0,.3,.14);OW('dark',a,b,3.1,3.3,.14);OW('tile',a,b,3.3,C1,.16);pane(a,b,.3,3.1);const n=Math.max(1,Math.round(seg(a,b).l/1.5));for(let i=0;i<=n;i++){const p=at(a,b,i/n);post('steel',p[0],p[1],.035,.3,3.1)}solid(a,b,0,C1)};
  front([268,57.3],[EX4,57.3].map((v,i)=>i?v:276));B('tile',276,EX4,0,C1,57.2,57.4);front([266.9,zS],[266.9,59.4]);front([266.9,59.4],[268,57.3]);for(let i=0;i<3;i++){const x=270+i*2.6;B('white',x-.9,x+.9,.13,1.1,60.8,61.4);B(['red','navy','yellow'][i],x-.5,x+.5,1.1,1.5,60.9,61.3)}
  plate([['4 出口','Exit 4',YEL,1],['大智路・4A 停車場','Dazhi Rd. / Parking 4A',WHT,1.4]],266.78,SB+.35,53.8,4.6,.7,'nx');
- hang([['↑ 售票處・剪票口','Tickets / Ticket Gate',WHT,1.4],['↑ 月台','Platform',BLK,1]],null,294.6,3.3,60.5,5.2,.56,'px',C1);
+ // ---- the end wall at the foot of the stairs: glass from floor to ceiling, automatic doors standing open to the pavement and the 4A car park
+ const DA=58.5,DB=62.7,DH=2.75,wx=(n,y0,y1,a,b,t=.1)=>B(n,LX-t,LX+t,y0,y1,a,b);
+ wx('tile',0,CH,z0-.1,50.8);wx('tile',0,CH,57.0,57.5);wx('tile',0,CH,63.8,zS+.1);wx('tile',C1-.1,CH,50.8,57);wx('dark',DH,DH+.34,57.5,63.8,.16);wx('dark',C1-.45,C1-.1,50.8,57,.12);
+ {const mull=(a,b,y0,y1,n)=>{pane([LX,a],[LX,b],y0,y1);for(let i=0;i<=n;i++)post('steel',LX,a+(b-a)*i/n,.04,y0,y1)};
+  wx('dark',.1,.35,50.8,57);mull(50.8,57,.35,C1-.45,4);wx('steel',2.7,2.78,50.8,57,.05);
+  mull(57.5,63.8,DH+.34,CH-.4,4);wx('white',CH-.4,CH-.3,57.5,63.8);wx('tile',CH-.3,CH,57.5,63.8);for(const y of[5.4,8])wx('white',y,y+.07,57.5,63.8,.06);
+  for(const[a,b]of[[57.5,DA],[DB,63.8]]){wx('steel',.13,.2,a,b,.04);mull(a,b,.2,DH,1)}
+  // the sliding leaves, parked in front of the fixed panes, with the usual coloured strip at eye height
+  for(const[a,b]of[[57.55,DA+.12],[DB-.12,63.75]]){B('steel',LX+.12,LX+.17,.14,.2,a,b);B('steel',LX+.12,LX+.17,DH-.07,DH,a,b);for(const z of[a,b-.06])B('steel',LX+.12,LX+.17,.2,DH-.07,z,z+.06);pane([LX+.145,a],[LX+.145,b],.2,DH-.07);B('green',LX+.14,LX+.15,1.3,1.4,a+.06,b-.06)}
+  B('black',LX-.17,LX-.14,DH+.1,DH+.24,60.3,60.9)}
+ col(LX-.12,LX+.12,z0,DA,0,CH);col(LX-.12,LX+.12,DB,zS,0,CH);col(LX-.12,LX+.12,DA,DB,DH,CH);
+ for(const z of[59.9,61.3]){post('steel',LX+1.5,z,.07,.05,.95,3);col(LX+1.42,LX+1.58,z-.08,z+.08,0,1)}
+ // the foot of the flight, seen on the way down: exit 4 to the left, the car park straight ahead
+ hang([['← 4 出口 大智路','Exit 4  Dazhi Rd.',YEL,1.3],['↑ P 4A停車場','Parking Lot 4A',WHT,1.1]],[['↑ 售票處・剪票口','Tickets / Ticket Gate',WHT,1.3],['↑ 月台','Platform',BLK,.9]],295.4,3.45,60.5,5.6,.6,'nx',CH);
+ // ---- outside: granite apron round the building to the pavement, the 4A car park under the viaduct
+ K.zone('~fr');
+ {const pv=(pts,y=.1)=>Q4('pave',...pts.map(p=>[p[0],y,p[1]]),pts.flatMap(p=>[p[0],-p[1]]));
+  pv([[259.2,65.4],[266.95,65.4],[266.95,50.3],[266.2,50.3]]);pv([[257.8,68],[LX,68],[LX,zS+.05],[259.7,zS+.05]],.098);pv([[LX,68],[308,68],[308,47],[LX,47]]);pv([[266.2,50.3],[LX,50.3],[LX,47],[267.8,47]],.098);
+  B('conc',308,308.2,0,.16,47,68);
+  // daylight skin over the outer faces of the box: the walls themselves carry the indoor light map and would glow at night
+  for(const[a,b,y0,y1]of[[z0-.12,50.8,0,CH],[57,57.5,0,CH],[63.8,zS+.12,0,CH],[50.8,57,C1-.1,CH],[57.5,63.8,CH-.3,CH]])B('tile',LX+.1,LX+.13,y0,y1,a,b);
+  B('tile',268,LX+.13,0,Y-3.6,zS+.085,zS+.1);B('tile',268,LX+.13,0,CH,z0-.13,z0-.115);
+  // plinth, light boxes and lamps on the long blank sides
+  for(const[a,b,z]of[[268,LX,zS+.1],[268,LX,z0-.13]])B('dark',a,b,0,.45,z-.02,z+.04);
+  for(const x of[274,281,288]){B('steel',x-1.6,x+1.6,.95,2.75,zS+.08,zS+.2);put(patch(3,1.6,(k,w,h)=>{k.fillStyle=['#e9efe8','#1f5f8f','#f0e2c4'][(x-274)/7];k.fillRect(0,0,w,h);const t=[['臺中驛鐵道文化園區','Taichung Station Cultural Park'],['臺中車站','Taichung Station'],['鐵鹿大街','Tielu Avenue']][(x-274)/7],f=x===281?'#ffffff':'#2f3a34';T1(k,t[0],w/2,h*.42,.27,f,'center');T1(k,t[1],w/2,h*.66,.13,f,'center')}),x,1.85,zS+.205,3,1.6,'pz')}
+  wx('dark',DH+.36,DH+.42,57.2,64,.9);B('dark',LX+.1,LX+1.9,3.1,3.2,57.4,63.9);for(const z of[59,62.2])B('steel',LX+.1,LX+1.85,3.2,3.26,z-.04,z+.04);
+  plate([['4 出口','Exit 4',YEL,1],['售票處・剪票口・月台','Tickets / Gates / Platforms',WHT,1.9]],LX+.2,3.75,60.6,5.2,.7,'px')}
+ fillPoly([[308.2,66.6],[344,66.6],[344,33],[308.2,33]],.072,'asph');
+ {const bay=(x,z,s)=>{fillPoly([[x-.05,z],[x+.05,z],[x+.05,z+5.2*s],[x-.05,z+5.2*s]],.085,'plain')},car=(x,z,r)=>PCAR.push([x,z,r]);
+  for(const[z,s]of[[66.4,-1],[51,1],[51,-1],[33.2,1]]){let i=0;for(let x=312;x<=342;x+=2.5,i++){bay(x,z,s);if(x<342&&(i*7+Math.round(z))%5<3)car(x+1.25,z+2.6*s,Math.PI/2*((i%3)?1:-1))}}
+  // lot sign and ticket machine by the walk to the door
+  const bx=(a,b,c,d,e,f,h)=>box(a,b,c,d,e,f,C(h),'plain');bx(308.6,308.75,0,3.6,56.1,56.25,0x9aa0a6);bx(308.6,308.75,2.2,3.6,54.7,56.1,0x1c4fa8);{const m=textPlane('P 4A',1.3,.62,'#1c4fa8','#ffffff',308.58,2.95,55.4,-Math.PI/2);textPlane('P 4A',1.3,.62,'#1c4fa8','#ffffff',308.77,2.95,55.4,Math.PI/2)}
+  bx(308.7,309.2,0,1.5,57.6,58.2,0xe0a92a);bx(308.69,308.7,.9,1.3,57.7,58.1,0x20262b);col(308.5,309.3,55.9,58.3,0,1.6);
+  for(let z=48;z<67;z+=2.3)if(Math.abs(z-61)>2.4&&Math.abs(z-56)>1.6)bx(308.35,308.5,0,.75,z-.07,z+.07,0xd8b23a)}
+ K.zone('');
  hang([['售票處・剪票口 ↰','Tickets / Ticket Gate',WHT,1.4],['月台 ↰','Platform',BLK,1]],[['4 出口 大智路 ↑','Exit 4  Dazhi Rd.',YEL]],269.6,3.3,53.8,5,.56,'nx',C1);
  for(const x of[272,280,288]){B('red',x-.36,x+.36,.65,1.65,z0+.1,z0+.22)}
 
