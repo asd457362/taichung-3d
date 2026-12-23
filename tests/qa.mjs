@@ -1,7 +1,7 @@
 // QA 自動檢查：頁面錯誤、載入時間、各畫質效能、走路測試、破圖偵測。
 // 用法（先 `npx vite build && npx vite preview --port 3000 &`）：
 //   node tests/qa.mjs              全部
-//   node tests/qa.mjs perf walk    只跑指定項目（errors / perf / drive / walk / zfight）
+//   node tests/qa.mjs perf walk    只跑指定項目（trees / errors / perf / drive / walk / zfight）
 // 結果寫到 docs/quality/checks/latest.json；最後印出 ok 或失敗清單（exit code 1）。
 // 門檻在 tests/budgets.json，走路案例在 tests/walk_cases.json。
 import fs from 'node:fs'
@@ -17,6 +17,25 @@ const fail = m => { fails.push(m); console.log('✗ ' + m) }
 const warn = m => { warns.push(m); console.log('! ' + m) }
 const b = await launch()
 try {
+  // ---------- 樹冠不可伸進房子（樹冠外圈取 48 點、共三圈） ----------
+  if (on('trees')) {
+    const r = await (async () => {
+      const {page: p} = await openScene(b, {quality: 'mid', wait: 0})
+      const v = await p.evaluate(() => {
+        const T = window.__trees, G = new Map(), key = (x, z) => Math.floor(x / 25) + ',' + Math.floor(z / 25)
+        for (const o of T.bld) for (let i = Math.floor(o.bb[0] / 25); i <= Math.floor(o.bb[1] / 25); i++) for (let j = Math.floor(o.bb[2] / 25); j <= Math.floor(o.bb[3] / 25); j++) { const k = i + ',' + j; if (!G.has(k)) G.set(k, []); G.get(k).push(o) }
+        const inside = (x, z, P) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) { const [a, b] = P[i], [d, e] = P[j]; if ((b > z) !== (e > z) && x < (d - a) * (z - b) / (e - b) + a) c = !c } return c }
+        let n = 0; const bad = []
+        T.per.forEach((L, sp) => L.forEach(t => { n++; const R = T.rad[sp] * t[2], c = Math.cos(t[3]), s = Math.sin(t[3])
+          for (let i = 0; i < 48; i++) for (const f of [1, .7, .35]) { const a = i * Math.PI / 24, lx = Math.cos(a) * R * f * t[5], lz = Math.sin(a) * R * f * t[6], x = t[0] + lx * c + lz * s, z = t[1] - lx * s + lz * c
+            if ((G.get(key(x, z)) || []).some(o => inside(x, z, o.poly))) { bad.push([Math.round(t[0]), Math.round(t[1])]); return } } }))
+        return {n, bad}
+      }); await p.close(); return v })()
+    out.trees = {count: r.n, inBuildings: r.bad.length}
+    console.log(`樹 ${r.n} 棵，樹冠碰到房子 ${r.bad.length} 棵`)
+    if (r.bad.length) fail(`樹冠碰到房子：${JSON.stringify(r.bad.slice(0, 8))}`)
+  }
+
   // ---------- 1. 頁面錯誤＋載入時間（預設畫質） ----------
   if (on('errors')) {
     const {page, errors, loadMs} = await openScene(b, {wait: 4000})
