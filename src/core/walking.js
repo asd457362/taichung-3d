@@ -10,6 +10,7 @@ function groundAt(x,z,cy){const lg=liftGround(x,z,cy);if(lg!==null)return lg;let
  if(cy>11.5&&x<340){if(PLAT.some(r=>inR(r,x,z)))return 15.3;return 14.65}
  if(TRF2&&cy>4&&cy<12&&TRF2.on(x,z))return TRF2.y;
  if(cy>4&&L2R.some(r=>inR(r,x,z))&&!L2H.some(r=>inR(r,x,z)))return L2;
+ if(RIVER&&cy<3){const g=RIVER.ground(x,z,cy);if(g!==null)return g}
  if(LAKEP&&cy<3){const g=LAKEP.ground(x,z);if(g!==null)return g}
  return 0}
 function collide(y,O=OCOL,B=COL){const r=.35;for(const c of O){if(y+1.6<c.y0||y+.3>c.y1)continue;const[t,o]=fLoc(c,pos.x,pos.z);if(t<c.t0-r||t>c.t1+r||o<c.o0-r||o>c.o1+r)continue;

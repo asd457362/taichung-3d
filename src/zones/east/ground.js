@@ -10,7 +10,7 @@
  const rbox=(f,s0,s1,t0,t1,y0,y1,c,bottom)=>{const q=(s,t,y)=>{const p=AT(f,s,t);return[p[0],y,p[1]]},m=q((s0+s1)/2,(t0+t1)/2,(y0+y1)/2),F=(a,b,d,e)=>quadOut('plain',[a,b,d,e],m,[0,0,1,1],c);
   F(q(s0,t0,y0),q(s1,t0,y0),q(s1,t0,y1),q(s0,t0,y1));F(q(s0,t1,y0),q(s1,t1,y0),q(s1,t1,y1),q(s0,t1,y1));F(q(s0,t0,y0),q(s0,t1,y0),q(s0,t1,y1),q(s0,t0,y1));F(q(s1,t0,y0),q(s1,t1,y0),q(s1,t1,y1),q(s1,t0,y1));F(q(s0,t0,y1),q(s1,t0,y1),q(s1,t1,y1),q(s0,t1,y1));if(bottom)F(q(s0,t0,y0),q(s1,t0,y0),q(s1,t1,y0),q(s0,t1,y0))};
  const depth=(p,f)=>Math.max(...p.map(q=>(q[0]-f.o[0])*f.v[0]+(q[1]-f.o[1])*f.v[1])),span=(p,f)=>{const s=p.map(q=>(q[0]-f.o[0])*f.u[0]+(q[1]-f.o[1])*f.u[1]);return[Math.min(...s),Math.max(...s)]};
- for(const l of WORLD.lots||[]){const p=l.p,k=LK[l.t],[cx,cz]=cen(p),A=Math.abs(pArea(p));if(!k)continue;fillPoly(p,k[0],k[1],k[2]);
+ for(const l of WORLD.lots||[]){const p=l.p,k=LK[l.t],[cx,cz]=cen(p),A=Math.abs(pArea(p));if(!k)continue;if(l.t!=='river'||!WORLD.riv)fillPoly(p,k[0],k[1],k[2]);
   if(l.t==='parking'){for(let i=0;i<p.length;i++){const e=edgeOut(p,i),L=e.L;if(L<6)continue;const f=FR(p,i);
     // low kerb, broken where a driveway could pass
     for(const[t0,t1]of L>16?[[0,L/2-3.5],[L/2+3.5,L]]:[[0,L]])rbox(f,t0,t1,0,.18,0,.16,C(0xb5b3ac))}
@@ -26,7 +26,7 @@
     const N=6,cc=C(0xb9b6ae),seen=new Set();for(const[s,t]of cell){for(let n=1;n<=N;n++)rbox(f,s,s+S,t,t+S,n*3.3-.22,n*3.3,cc,true);for(const[a,b]of[[s,t],[s+S,t],[s,t+S],[s+S,t+S]]){const k=a.toFixed(1)+','+b.toFixed(1);if(seen.has(k))continue;seen.add(k);rbox(f,a-.3,a+.3,b-.3,b+.3,0,N*3.3+1.4,cc);const q=AT(f,a,b);col(q[0]-.4,q[0]+.4,q[1]-.4,q[1]+.4,0,20)}}}}
   else if(l.t==='river'){// flood wall with a handrail along the river roads
    for(let i=0;i<p.length;i++){const e=edgeOut(p,i);if(e.L<3)continue;const a=p[i],b=p[(i+1)%p.length];let nx=-(b[1]-a[1])/e.L,nz=(b[0]-a[0])/e.L;if(inPoly(e.mx+nx*2,e.mz+nz*2,p)){nx=-nx;nz=-nz}const f={o:a,u:[(b[0]-a[0])/e.L,(b[1]-a[1])/e.L],v:[-nx,-nz]};
-    const n=Math.ceil(e.L/12);for(let j=0;j<n;j++){const s0=e.L*j/n,s1=e.L*(j+1)/n;if([s0,(s0+s1)/2,s1].some(s=>{const q=AT(f,s,.5);return roadsAt(q[0],q[1],.4)}))continue;flat(f,s0,s1,.3,5,.034,C(0xa3a298));rbox(f,s0,s1,0,.3,0,.5,C(0x9f9d94));rbox(f,s0,s1,.12,.18,.95,1.02,C(0x777d7d));rbox(f,s0,s0+.08,.1,.2,.5,1,C(0x777d7d))}}}
+    const n=Math.ceil(e.L/12);for(let j=0;j<n;j++){const s0=e.L*j/n,s1=e.L*(j+1)/n;if([s0,(s0+s1)/2,s1].some(s=>{const q=AT(f,s,.5);return roadsAt(q[0],q[1],.4)}))continue;flat(f,s0,s1,.3,WORLD.riv?1.1:5,.034,C(0xa3a298));rbox(f,s0,s1,0,.3,0,.5,C(0x9f9d94));rbox(f,s0,s1,.12,.18,.95,1.02,C(0x777d7d));rbox(f,s0,s0+.08,.1,.2,.5,1,C(0x777d7d))}}}
   else if(l.t==='drive'){// 駕訓場: lane loops, reversing bays and S-bends painted on concrete
    const f=FR(p,longest(p)),D=depth(p,f),[s0,s1]=span(p,f),Y=C(0xe8c33a),ln=(s,t,s2,t2,c)=>{const n=Math.max(1,Math.round(Math.hypot(s2-s,t2-t)/4));for(let i=0;i<n;i++){const a=AT(f,s+(s2-s)*i/n,t+(t2-t)*i/n),b=AT(f,s+(s2-s)*(i+1)/n,t+(t2-t)*(i+1)/n);if(!inPoly(a[0],a[1],p)||!inPoly(b[0],b[1],p))continue;const L=Math.hypot(b[0]-a[0],b[1]-a[1])||1,g={o:a,u:[(b[0]-a[0])/L,(b[1]-a[1])/L],v:[-(b[1]-a[1])/L,(b[0]-a[0])/L]};flat(g,0,L,-.07,.07,.062,c)}};
    for(const m of[3,7.5]){ln(s0+m,m,s1-m,m,LINE);ln(s1-m,m,s1-m,D-m,LINE);ln(s1-m,D-m,s0+m,D-m,LINE);ln(s0+m,D-m,s0+m,m,LINE)}

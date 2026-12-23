@@ -14,7 +14,12 @@ const ZB={bollard:[],bench:[],planter:[],pit:[],dock:[],bike:[],island:[],bus:[]
  const along=(c,k,gap,off)=>[c.x+c.tx*k*gap+c.nx*off,c.z+c.tz*k*gap+c.nz*off];
  const rowSlots=(c,n,gap)=>{const out=[];for(let k=0;k<n;k++)out.push(k-(n-1)/2);return out.map(k=>k*gap)};
  // ground: sidewalk paving under the whole zone, granite forecourt in front of the new station
- Z.pave.forEach(([x0,x1,z0,z1])=>flat(x0,x1,z0,z1,.035,'pave'));
+ // (cut around the open 綠川 channel: each convex channel polygon is taken out edge by edge)
+ const side=(P,a,b,k)=>{const o=[],f=q=>k*((b[0]-a[0])*(q[1]-a[1])-(b[1]-a[1])*(q[0]-a[0]));P.forEach((q,i)=>{const r=P[(i+1)%P.length],u=f(q),v=f(r);if(u>=0)o.push(q);if(u>0&&v<0||u<0&&v>0){const t=u/(u-v);o.push([q[0]+(r[0]-q[0])*t,q[1]+(r[1]-q[1])*t])}});return o};
+ const minus=(P,c)=>{const k=Math.sign(pArea(c)),out=[];let rest=P;for(let i=0;i<c.length&&rest.length>2;i++){const a=c[i],b=c[(i+1)%c.length],o=side(rest,a,b,-k);if(o.length>2&&Math.abs(pArea(o))>.05)out.push(o);rest=side(rest,a,b,k)}return rest.length>2?out:[P]};
+ const convex=c=>{let s=0;return c.every((a,i)=>{const b=c[(i+1)%c.length],d=c[(i+2)%c.length],v=(b[0]-a[0])*(d[1]-b[1])-(b[1]-a[1])*(d[0]-b[0]);if(Math.abs(v)<1e-3)return true;if(!s)s=Math.sign(v);return Math.sign(v)===s})};
+ Z.pave.forEach(([x0,x1,z0,z1])=>{const R=[[x0,z0],[x1,z0],[x1,z1],[x0,z1]];let ps=[R];for(const c of RIVER?RIVER.CH:[]){if(!convex(c)||c.every(q=>q[0]<x0)||c.every(q=>q[0]>x1)||c.every(q=>q[1]<z0)||c.every(q=>q[1]>z1))continue;ps=ps.flatMap(P=>minus(P,c))}
+  if(ps.length===1&&ps[0]===R)flat(x0,x1,z0,z1,.035,'pave');else ps.forEach(P=>fillPoly(P,.035,'pave'))});
  Z.forecourt.forEach(([x0,x1,z0,z1])=>flat(x0,x1,z0,z1,.058,'plaza2'));
  // tactile paving (導盲磚)
  Z.tactile.forEach(pl=>{for(let i=1;i<pl.length;i++){const[a,b]=[pl[i-1],pl[i]],dx=b[0]-a[0],dz=b[1]-a[1],L=Math.hypot(dx,dz);DASH.push([(a[0]+b[0])/2,(a[1]+b[1])/2,.6,L+.6,Math.atan2(dx,dz),1])}});
