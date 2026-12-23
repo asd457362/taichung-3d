@@ -1,5 +1,5 @@
 {
- "date": "2026-12-23T14:48:47.436Z",
+ "date": "2026-12-23T15:00:34.249Z",
  "walk": [
   {
    "name": "新站 1F→2F 西側手扶梯",
@@ -682,6 +682,39 @@
    ],
    "moved": 12.7,
    "owner": "B 分區"
+  },
+  {
+   "name": "中區 中山綠橋 走過橋面",
+   "ok": true,
+   "end": [
+    -125.1,
+    0,
+    -136.6
+   ],
+   "moved": 80.8,
+   "owner": "B 分區"
+  },
+  {
+   "name": "中區 中山綠橋 欄杆擋人",
+   "ok": true,
+   "end": [
+    -147.6,
+    0,
+    -188.9
+   ],
+   "moved": 5.7,
+   "owner": "B 分區"
+  },
+  {
+   "name": "中區 第四信用合作社 走進騎樓、玻璃擋人",
+   "ok": true,
+   "end": [
+    -209.8,
+    0,
+    -349.1
+   ],
+   "moved": 5.3,
+   "owner": "B 分區"
   }
  ],
  "fails": [],
@@ -995,26 +1028,28 @@
   }
  ],
  "trees": {
-  "count": 8244,
+  "count": 7872,
   "inBuildings": 0
  },
  "street": {
-  "signals": 184,
+  "signals": 256,
   "dark": [],
   "poles": [],
   "unlit": [],
   "signs": {
    "yield": 24,
    "stop": 5,
-   "nopark": 933,
-   "cross": 230,
-   "slow": 258,
-   "school": 44,
-   "sp50": 195,
-   "moto": 40,
-   "sp40": 90,
+   "nopark": 962,
+   "cross": 208,
+   "slow": 262,
+   "school": 43,
+   "sp50": 190,
+   "moto": 59,
+   "sp40": 89,
    "oneway": 58,
    "noentry": 43
-  }
+  },
+  "stops": 47,
+  "hydrants": 389
  }
 }
