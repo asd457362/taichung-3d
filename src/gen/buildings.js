@@ -1,3 +1,4 @@
+await LOAD.step(.2,'蓋街屋');
 // buildings
 let PLATF=null,TRANSFER=null,TRF2=null,TRCOLS=[],BAKECTL=null;const BLD=[],BGRID=new Map(),gkey=(x,z)=>Math.floor(x/25)+','+Math.floor(z/25);
 const BPAL=[0xf1ede4,0xe6dccb,0xd9d9d6,0xe8d4cc,0xcfd8cf,0xc9b6a0,0xdfe3e8,0xbfae99,0xe3d7c1,0xd4c7b8,0xeae3d2,0xc8ccd0];

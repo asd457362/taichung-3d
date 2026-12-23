@@ -26,15 +26,16 @@ button:focus-visible{outline:2px solid #fff}
 @media (max-width:520px){#bar{gap:4px;padding:6px}#bar b{display:none}#bar button{padding:0 9px;min-height:36px;font-size:14px;flex:1 1 auto}#help{top:58px!important;font-size:12px}#mini{top:58px!important;width:110px!important;height:110px!important}}
 #mini{position:fixed;right:8px;top:66px;width:130px;height:130px;z-index:5}
 #note{position:fixed;right:8px;bottom:4px;font-size:12px;color:#223;z-index:4;text-shadow:0 0 4px #fff}
-#load{position:fixed;inset:0;display:grid;place-items:center;color:#223;font-size:18px}
 #ride{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:rgba(22,26,30,.82);color:#fff;padding:7px 16px;border-radius:9px;font-size:17px;font-variant-numeric:tabular-nums;white-space:nowrap;z-index:5}
 @media (max-width:520px){#ride{bottom:auto;top:96px;left:8px;transform:none;font-size:14px;padding:5px 10px}}
 #fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:4}#fade.go{animation:fade .45s ease-out}@keyframes fade{0%{opacity:1}100%{opacity:0}}
+#load{position:fixed;inset:0;z-index:20;display:grid;place-content:center;justify-items:center;gap:14px;background:linear-gradient(#8fb6d3,#dbe8f0);color:#1d2b38;font-size:16px;transition:opacity .5s}
+#load.done{opacity:0;pointer-events:none}#load b{font-size:24px}#lbar{width:min(300px,70vw);height:8px;border-radius:4px;background:rgba(255,255,255,.6);overflow:hidden}#lbar i{display:block;height:100%;width:100%;background:#1f6f96;transform:scaleX(.02);transform-origin:left;transition:transform .35s}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
-<div id="load">載入 3D 中…</div>
+<div id="load" role="status"><b>台中車站</b><div id="lbar"><i></i></div><span id="ltxt">載入 3D 中…</span></div>
 <header id="bar">
   <b>台中 3D・台中車站＋東區</b>
   <button id="bTour">導覽</button><button id="bWalk">下去走走</button><button id="bFly" class="on">空拍</button><button id="bNight">夜景</button><button id="bQ">畫質</button>

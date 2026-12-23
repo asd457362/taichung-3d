@@ -1,3 +1,4 @@
+await LOAD.step(.5,'蓋東區');
 // ---------- 後站: 20號倉庫群 (臺中驛第二貨物倉庫群, 1917–19)・綠空鐵道・舊臺中後站 (refs/houzhan_gpt_warehouse.png, 臺中市文化資產處 survey via ChatGPT) ----------
 const HZP=[];{const NB=name=>WORLD.buildings.find(b=>b.n===name),bbx=p=>[Math.min(...p.map(q=>q[0])),Math.max(...p.map(q=>q[0])),Math.min(...p.map(q=>q[1])),Math.max(...p.map(q=>q[1]))];
  // textures: one 4 m brick bay (old red brick, mortar, pilaster, barred high window, whitewash patches), dark grey tiles, steel sliding door, cream plaster for the back station

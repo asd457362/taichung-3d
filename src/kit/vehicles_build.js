@@ -1,21 +1,23 @@
 // ---- vehicles on the road and parked: types, colours, two detail levels ----
 // models and the shared atlas: kit/vehicle_models.js. Every type is one mesh per detail level, so a street full of cars costs a few draws.
 const vmV=VEH.material(),vmP=VEH.material();// moving (lamps on after dark) / parked
-const VKIND={sedan:[l=>VEH.car('sedan',l),4.7],suv:[l=>VEH.car('suv',l),4.7],hatch:[l=>VEH.car('hatch',l),4],taxi:[l=>VEH.car('taxi',l),4.7],truck:[VEH.truck,5.3],bus:[l=>VEH.bus('bus',l),11.8],coach:[l=>VEH.bus('coach',l),12.2],scooter:[VEH.scooter,1.9],rider:[VEH.rider,0],helmet:[VEH.helmet,0]};
+const VKIND={sedan:[l=>VEH.car('sedan',l),4.7],suv:[l=>VEH.car('suv',l),4.7],hatch:[l=>VEH.car('hatch',l),4],taxi:[l=>VEH.car('taxi',l),4.7],truck:[VEH.truck,5.3],bus:[l=>VEH.bus('bus',l),11.8],coach:[l=>VEH.bus('coach',l),12.2],bus2:[l=>VEH.bus('bus2',l),11.8],bus3:[l=>VEH.bus('bus3',l),11.8],ubus:[l=>VEH.bus('ubus',l),12.2],scooter:[VEH.scooter,1.9],rider:[VEH.rider,0],helmet:[VEH.helmet,0]};
 const VGEO={};for(const k in VKIND)VGEO[k]=[VKIND[k][0](QN==='low'?1:0),VKIND[k][0](1)];
 // what Taiwanese streets look like: mostly white, silver, grey and black, a few reds and blues
-const CARC=[0xf2f3f3,0xf2f3f3,0xeef0f0,0xb4b8bb,0xa3a8ab,0x6a6f73,0x4b4f53,0x17181a,0x17181a,0x232a33,0x7d1a1c,0x1f3d6b,0x8c8471],SCC2=[0xf1f1ef,0xf1f1ef,0x1a1b1d,0x1a1b1d,0x5b6065,0xa9adb0,0xb3201f,0x24508c,0xd9b43a,0x2f6b58,0xc98f9b],BUSC=[0x1f7a4d,0x1f7a4d,0xc8571b,0x2766a5],COAC=[0x1d4f9c,0xf0f1ef,0x2a6f4a,0xa52a22];
+const CARC=[0xf2f3f3,0xf2f3f3,0xeef0f0,0xb4b8bb,0xa3a8ab,0x6a6f73,0x4b4f53,0x17181a,0x17181a,0x232a33,0x7d1a1c,0x1f3d6b,0x8c8471],SCC2=[0xf1f1ef,0xf1f1ef,0x1a1b1d,0x1a1b1d,0x5b6065,0xa9adb0,0xb3201f,0x24508c,0xd9b43a,0x2f6b58,0xc98f9b],BUSC=[0x1c78ad,0x1c78ad,0xb5302a],COAC=[0x1d4f9c,0xf0f1ef,0xa52a22],BUSW=new THREE.Color(0xf3f4f2),UGRN=new THREE.Color(0x86bd3a);
+// operator of a bus, picked from a hash so the shared rnd() sequence stays as it was: electric city buses are the most common at the station
+const busOp=(k,h)=>{const q=(h*23.7)%1;return k==='bus'?(q<.45?'bus2':q<.75?'bus3':'bus'):k==='coach'?(q<.5?'ubus':'coach'):k};
 const RSHIRT=[0xe9e9e6,0x26292d,0x2c4a73,0x8a2f2c,0x6f6252,0x4c5f4a,0x8c9094],RHELM=[0xf2f2f0,0x1b1c1e,0xb8bcc0,0xb3262a,0x2e5c96,0xe6b9c2,0xd8bd4a];
 const vc=(L,h)=>new THREE.Color(L[Math.floor(h*L.length)%L.length]);
-const vcolor=(k,h)=>k==='taxi'?new THREE.Color(0xf2b200):k==='truck'?vc([0xf1f2f1,0xf1f2f1,0x2d5f9a],h):k==='bus'?vc(BUSC,h):k==='coach'?vc(COAC,h):vc(CARC,h);
-cars.forEach(c=>{const r=rnd(),h=kh(c.s,c.v*31);c.type=c.big&&r<.12?(h<.7?'bus':'coach'):r<.2?'truck':r<.29?'taxi':r<.46?'hatch':r<.7?'suv':'sedan';c.len=VKIND[c.type][1];c.col=vcolor(c.type,kh(c.v*17,c.s))});
+const vcolor=(k,h)=>k==='bus2'||k==='bus3'?BUSW.clone():k==='ubus'?UGRN.clone():k==='taxi'?new THREE.Color(0xf2b200):k==='truck'?vc([0xf1f2f1,0xf1f2f1,0x2d5f9a],h):k==='bus'?vc(BUSC,h):k==='coach'?vc(COAC,h):vc(CARC,h);
+cars.forEach(c=>{const r=rnd(),h=kh(c.s,c.v*31);c.type=c.big&&r<.12?busOp(h<.7?'bus':'coach',h):r<.2?'truck':r<.29?'taxi':r<.46?'hatch':r<.7?'suv':'sedan';c.len=VKIND[c.type][1];c.col=vcolor(c.type,kh(c.v*17,c.s))});
 scs.forEach(c=>{const h=kh(c.s,c.v);c.len=1.9;c.col=vc(SCC2,h);c.shirt=vc(RSHIRT,(h*7.3)%1);c.helm=vc(RHELM,(h*13.7)%1)});
 function vmesh(k,l,mat,n,shadow){const m=new THREE.InstancedMesh(VGEO[k][l],mat,Math.max(1,n));m.setColorAt(0,new THREE.Color(1,1,1));m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);m.instanceColor.setUsage(THREE.DynamicDrawUsage);m.count=0;m.visible=false;m.frustumCulled=false;m.castShadow=shadow;m.receiveShadow=true;S.add(m);return m}
 const vpush=(m,c)=>{m.setMatrixAt(m.count,M4);m.setColorAt(m.count++,c)},vflush=m=>{m.visible=m.count>0;if(m.visible){m.instanceMatrix.needsUpdate=true;m.instanceColor.needsUpdate=true}};
 // moving fleet: near = full models, far = light models, each [mesh, colour key]; meshes = the near meshes (used by the test hook)
 const VCAP=420,VCOLS={scooter:[['scooter','col'],['rider','shirt'],['helmet','helm']]};
 const mkFleet=(k,list)=>{if(!list.length)return null;const n=Math.min(VCAP,list.length),P=l=>(VCOLS[k]||[[k,'col']]).map(([g,c])=>[vmesh(g,l,vmV,n,l===0),c]),near=P(0);return{list,act:[],near,far:P(1),meshes:near.map(p=>p[0])}};
-const FLEET=['sedan','suv','hatch','taxi','truck','bus','coach'].map(k=>mkFleet(k,cars.filter(c=>c.type===k))).filter(Boolean),SCF=mkFleet('scooter',scs);
+const FLEET=['sedan','suv','hatch','taxi','truck','bus','bus2','bus3','coach','ubus'].map(k=>mkFleet(k,cars.filter(c=>c.type===k))).filter(Boolean),SCF=mkFleet('scooter',scs);
 // parked vehicles, in 40 m cells: detail level re-picked whenever the camera has moved a few metres
 const PKP=[];function parkPool(k,items,r0,r1){if(!items.length)return;const G2=new Map();items.forEach(p=>{const g=Math.floor(p.x/40)+','+Math.floor(p.z/40);(G2.get(g)||G2.set(g,[]).get(g)).push(p)});
  const cn=Math.min(items.length,300),cf=Math.min(items.length,1500);PKP.push({len:VKIND[k][1],wid:k==='scooter'?.7:k==='bus'||k==='coach'?2.5:1.8,cells:[...G2].map(([g,L])=>{const[a,b]=g.split(',').map(Number);return{x:a*40+20,z:b*40+20,L}}),r0,r1,cn,cf,near:vmesh(k,0,vmP,cn,true),far:vmesh(k,1,vmP,cf,false)})}
@@ -26,7 +28,7 @@ let pkX=1e9,pkZ=1e9;function parkedLOD(){const x=cam.position.x,z=cam.position.z
  parkPool('scooter',[...PARK.map(p=>({x:p[0],y:.16,z:p[1],ry:p[2]+(rnd()-.5)*.16,c:vc(SCC2,kh(p[0],p[1]))})),...ZPARK.map(p=>({x:p[0],y:.19,z:p[1],ry:p[2],c:vc(SCC2,kh(p[1],p[0]))}))],...rs);
  const kinds=['sedan','suv','hatch','sedan','suv'],by={};PCAR.forEach(p=>{const h=kh(p[0],p[1]),k=p[3]||kinds[Math.floor(h*5)];(by[k]=by[k]||[]).push({x:p[0],y:.075,z:p[1],ry:p[2],c:vcolor(k,(h*17.3)%1)})});for(const k in by)parkPool(k,by[k],...rc);
  // buses standing at the bays
- const bb={bus:[],coach:[]};[...ZB.bus,...BUS].forEach(p=>{const h=kh(p[0],p[1]),k=h<.5?'bus':'coach';bb[k].push({x:p[0],y:.07,z:p[1],ry:p[2],c:vcolor(k,(h*9.7)%1)})});for(const k in bb)parkPool(k,bb[k],rc[0]+20,rc[1]+100)}
+ const bb={bus:[],coach:[],bus2:[],bus3:[],ubus:[]};[...ZB.bus,...BUS].forEach(p=>{const h=kh(p[0],p[1]),k=busOp(h<.5?'bus':'coach',h);bb[k].push({x:p[0],y:.07,z:p[1],ry:p[2],c:vcolor(k,(h*9.7)%1)})});for(const k in bb)parkPool(k,bb[k],rc[0]+20,rc[1]+100)}
 // ---- rooftop water tanks and wall-mounted air-conditioner units ----
 {const tg=new THREE.CylinderGeometry(.62,.62,1.5,12);tg.translate(0,1.25,0);const sg=new THREE.BoxGeometry(1.4,.5,1.4);sg.translate(0,.25,0);
  const tm=new THREE.MeshPhongMaterial({color:0xffffff,shininess:90,specular:0x888888});

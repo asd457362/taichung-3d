@@ -1,15 +1,16 @@
+await LOAD.step(.7,'安排車流');
 // ---------- kit：車輛模型（轎車、休旅、小車、貨車、市區公車、國道客運、機車） ----------
 // 車身是沿車長方向放樣的圓滑曲面（含輪拱開口），正面／背面／側面／頂面各投影到一張共用圖集。
 // 圖集規則：透明＝車漆（用 instanceColor 上色），有畫的地方蓋在車漆上（玻璃、車燈、車門縫、車牌、輪框）。
 // 一種車只有一個網格、所有車共用一個材質，所以每種車每級 LOD 只要一次 draw call。
 // 座標：+z 前進方向，y 向上，公尺；右側（靠人行道、車門側）是 -x。
 const VEH=(()=>{
- const AT=2048,SCL={high:1,mid:.75,low:.5}[QN],cv=document.createElement('canvas');cv.width=cv.height=AT*SCL;const K=cv.getContext('2d');K.scale(SCL,SCL);
+ const AT=2048,AH=3520,SCL={high:1,mid:.75,low:.5}[QN],cv=document.createElement('canvas');cv.width=AT*SCL;cv.height=AH*SCL;const K=cv.getContext('2d');K.scale(SCL,SCL);
  let sx=0,sy=0,sh=0;// shelf packer
  // cell of w×h metres at ppm px/m. draw(k) works in metres with y up, origin at (x0,y0). Returns uv(x,y).
- function cell(w,h,ppm,x0,y0,draw,mirrored){flip=mirrored?-1:1;const pw=Math.ceil(w*ppm),ph=Math.ceil(h*ppm);if(sx+pw+8>AT){sx=0;sy+=sh;sh=0}const px=sx+4,py=sy+4;sx+=pw+8;sh=Math.max(sh,ph+8);if(sy+sh>AT)console.warn('vehicle atlas full',sy+sh);
+ function cell(w,h,ppm,x0,y0,draw,mirrored){flip=mirrored?-1:1;const pw=Math.ceil(w*ppm),ph=Math.ceil(h*ppm);if(sx+pw+8>AT){sx=0;sy+=sh;sh=0}const px=sx+4,py=sy+4;sx+=pw+8;sh=Math.max(sh,ph+8);if(sy+sh>AH)console.warn('vehicle atlas full',sy+sh);
   K.save();K.beginPath();K.rect(px-3,py-3,pw+6,ph+6);K.clip();K.translate(px,py+ph);K.scale(ppm,-ppm);K.translate(-x0,-y0);draw(K);K.restore();
-  return(x,y)=>[(px+(x-x0)*ppm)/AT,1-(py+ph-(y-y0)*ppm)/AT]}
+  return(x,y)=>[(px+(x-x0)*ppm)/AT,1-(py+ph-(y-y0)*ppm)/AH]}
  const GL='#131f2c',RUB='#161616',GREY='#5a5a5a',CHR='#b9bfc4',HEAD='#fff3c0',TAILC='#c81414',AMB='#ff9a1f',SEAM='rgba(10,10,12,.62)';
  const poly=(k,P,f)=>{k.fillStyle=f;k.beginPath();P.forEach((p,i)=>k[i?'lineTo':'moveTo'](p[0],p[1]));k.closePath();k.fill()};
  const line=(k,P,w=.012,c=SEAM)=>{k.strokeStyle=c;k.lineWidth=w;k.lineJoin='round';k.beginPath();P.forEach((p,i)=>k[i?'lineTo':'moveTo'](p[0],p[1]));k.stroke()};
@@ -131,28 +132,38 @@ const VEH=(()=>{
   for(const q of[-1,1]){const c=new THREE.CylinderGeometry(.013,.013,.008,12);c.rotateZ(Math.PI/2);c.translate(q*.139,.02,.02);G.add(c,'blk');G.tube([[q*.12,-.05,.01],[q*.085,-.105,.035],[0,-.128,.055]],.005,'blk',6,6)}return G.build()}
  function steeringWheel(){const G=new Geo(),t=new THREE.TorusGeometry(.18,.016,8,28);G.add(t,'blk');const h=new RoundedBoxGeometry(.15,.11,.05,3,.02);G.add(h,'seat');G.box(.3,.032,.018,0,0,0,'grey');G.box(.032,.17,.018,0,-.09,0,'grey');G.box(.03,.03,.004,0,0,-.028,'chr');const c=new THREE.CylinderGeometry(.03,.045,.42,10);c.rotateX(Math.PI/2);c.translate(0,0,.22);G.add(c,'blk');return G.build()}
  // ---- buses ----
- const ROUTE={city:['台中客運','300','台灣大道 — 臺中車站'],coach:['國道客運','6187','台中 — 台北']};
- function busSpec(kind){const city=kind==='city',L=city?11.6:12,W=2.5,H=city?3.12:3.5,hl=L/2,hw=W/2,ax=city?[3.05,-2.9]:[3.55,-3.1],r=.49,wy0=city?1.12:1.72,wy1=city?2.42:2.92,ppm=84,fl=city?.34:.42;
+ // (the material reads some colours as glass or lamps: keep green and blue-grey paint b <= r, and yellow / red paint below r 0xdd / above g 0x38)
+ // Taichung liveries, from photos of buses at the station. The painted body colour is the instance colour (white for power and fy).
+ //  city: 台中客運, blue with a white and yellow sweep; power: the electric city buses "Taichung Power", white with a green and yellow sweep and a bolt;
+ //  fy: 豐原客運, white with a spray of coloured petals; coach: highway coach; ubus: 統聯客運, lime green with red lettering
+ const ROUTE={city:['台中客運','304','臺中車站','EAL-0386'],power:['台中電動公車','300','臺中車站','EAL-0117'],fy:['豐原客運','51','臺中車站','FAE-859'],coach:['國道客運','6187','台中－台北','KKA-6172'],ubus:['統聯客運','1620','台中－台北','KKB-0528']};
+ const PETAL=['#dcae2a','#8f9699','#4a9c40','#cc4438','#1f3f8a','#dc7a28'],petals=(k,L)=>L.forEach(([x,y,r,a,c])=>{k.save();k.translate(x,y);k.rotate(a);k.fillStyle=PETAL[c];k.beginPath();k.moveTo(-r,0);k.quadraticCurveTo(0,r*.62,r,0);k.quadraticCurveTo(0,-r*.62,-r,0);k.fill();k.restore()}),
+  bolt=(k,x,y,h,f)=>poly(k,[[x+.16*h,y+.5*h],[x-.26*h,y-.06*h],[x-.02*h,y-.06*h],[x-.16*h,y-.5*h],[x+.26*h,y+.1*h],[x+.02*h,y+.1*h]],f);
+ function busSpec(kind){const city=kind!=='coach'&&kind!=='ubus',lv=kind,white=lv==='power'||lv==='fy',RT=ROUTE[kind],L=city?11.6:12,W=2.5,H=city?3.12:3.5,hl=L/2,hw=W/2,ax=city?[3.05,-2.9]:[3.55,-3.1],r=.49,wy0=city?1.12:1.72,wy1=city?2.42:2.92,ppm=84,fl=city?.34:.42;
   const top=curve([[hl,H-.2],[hl-.18,H-.05],[hl-.6,H],[-hl+.4,H],[-hl+.1,H-.06],[-hl,H-.16]]),belt=()=>H-.62,bot=curve([[hl,.36],[hl-.4,.3],[-hl+.4,.3],[-hl,.42]]);
   const side=door=>k=>{// window band with thin black joints
    rect(k,-hl+.5,wy0,L-.62,wy1-wy0,'#0f1113',.06);const zs=[];for(let z=-hl+.62;z<hl-1.5;z+=1.36)zs.push(z);zs.forEach(z=>{rect(k,z,wy0+.06,1.29,wy1-wy0-.12,GL,.05);if(city)line(k,[[z+.02,wy1-.38],[z+1.27,wy1-.38]],.022,'#0c0d0e')});rect(k,hl-1.42,wy0-.1,1.0,wy1-wy0+.05,GL,.08);
    rect(k,-hl,wy1+.07,L,.05,'rgba(0,0,0,.22)');// gutter
-   if(city){poly(k,[[-hl-.1,.3],[-hl-.1,1.02],[-1.5,.98],[.8,.62],[2.2,.3]],'#f3f4f2');poly(k,[[-hl-.1,1.02],[-1.5,.98],[.8,.62],[2.2,.3],[2.5,.3],[.9,.72],[-1.5,1.08],[-hl-.1,1.12]],'#f2b51d');text(k,ROUTE.city[0],-.2,2.74,.24,'#f7f7f4');rect(k,door?1.55:.2,wy1-.36,1.05,.3,'#060606');text(k,'300 臺中車站',door?2.07:.72,wy1-.2,.17,AMB)}
-   else{for(let z=-2.2;z<2.9;z+=1.3){k.strokeStyle='rgba(0,0,0,.4)';k.lineWidth=.014;k.strokeRect(z,.42,1.24,.78);rect(k,z+.52,.98,.2,.05,'#2a2c2e',.01)}poly(k,[[-hl-.1,1.24],[-hl-.1,1.62],[1.5,1.62],[hl+.1,1.2],[hl+.1,1.02],[1.2,1.34]],'#f2f3f1');poly(k,[[-hl-.1,1.14],[-hl-.1,1.2],[1.2,1.29],[hl+.1,.98],[hl+.1,.92],[1.2,1.22]],'#d8342a');text(k,ROUTE.coach[0],-3.9,3.13,.26,'#f7f7f4')}
+   if(white){rect(k,-hl+.02,wy1-.02,L-.5,.1,'#0f1113');rect(k,-hl+.1,wy0,.5,wy1-wy0,'#0f1113',.05);rect(k,hl-1.5,wy0-.1,.12,wy1-wy0+.06,'#0f1113')}
+   if(lv==='power'){const g='#4a9c40',y='#dcbc2a';poly(k,[[-hl-.1,.3],[-hl-.1,1.12],[-3.6,1.12],[-1.2,.9],[1.4,.56],[3.0,.3]],g);poly(k,[[-hl-.1,1.12],[-3.6,1.12],[-1.2,.9],[1.4,.56],[3.0,.3],[3.5,.3],[1.6,.66],[-1.0,1.01],[-2.6,1.12]],y);poly(k,[[-hl-.1,wy1+.12],[-hl-.1,H+.1],[-3.4,H+.1],[-4.6,wy1+.12]],g);bolt(k,-4.6,.74,.62,y);text(k,'Taichung Power',-2.55,.62,.27,'#f7f8f4');text(k,'台中市公車',door?.9:1.2,2.76,.22,g);bolt(k,3.55,.78,.5,g);rect(k,door?1.55:.2,wy1-.36,1.05,.3,'#060606');text(k,'300 臺中車站',door?2.07:.72,wy1-.2,.17,AMB)}
+   else if(lv==='fy'){petals(k,[[-5.3,.75,.62,.5,0],[-4.75,.95,.5,-.5,2],[-4.35,.58,.52,.35,4],[-3.75,.86,.46,1.0,3],[-3.3,.55,.44,-.35,1],[-2.8,.86,.36,.5,0],[-2.35,.58,.32,-.6,2],[-1.9,.82,.26,.3,4],[1.0,.6,.3,.6,1],[1.4,.85,.34,-.5,3],[1.9,.62,.4,.4,0],[2.5,.84,.42,-.3,2],[3.1,.6,.32,.7,4],[-5.35,2.8,.5,.2,2],[-4.6,2.86,.36,-.3,0],[-4.0,2.8,.3,.4,3]]);text(k,'豐原客運',-1.4,2.75,.27,'#1f3f8a');rect(k,door?.95:1.4,wy0-.42,.0001,.0001,'#fff');rect(k,2.15,2.6,1.2,.3,'#f3c62b',.02);text(k,'豐原客運',2.75,2.75,.21,'#1c1c1c');rect(k,door?1.55:.2,wy1-.36,1.05,.3,'#060606');text(k,'51 臺中車站',door?2.07:.72,wy1-.2,.17,AMB)}
+   else if(city){poly(k,[[-hl-.1,.3],[-hl-.1,1.02],[-1.5,.98],[.8,.62],[2.2,.3]],'#f3f4f2');poly(k,[[-hl-.1,1.02],[-1.5,.98],[.8,.62],[2.2,.3],[2.5,.3],[.9,.72],[-1.5,1.08],[-hl-.1,1.12]],'#dcae2a');text(k,ROUTE.city[0],-.2,2.74,.24,'#f7f7f4');rect(k,door?1.55:.2,wy1-.36,1.05,.3,'#060606');text(k,'304 臺中車站',door?2.07:.72,wy1-.2,.17,AMB)}
+   else{for(let z=-2.2;z<2.9;z+=1.3){k.strokeStyle='rgba(0,0,0,.4)';k.lineWidth=.014;k.strokeRect(z,.42,1.24,.78);rect(k,z+.52,.98,.2,.05,'#2a2c2e',.01)}if(lv==='ubus'){poly(k,[[-hl-.1,1.3],[-hl-.1,1.6],[.6,1.6],[hl+.1,1.34],[hl+.1,1.22],[.6,1.42]],'#f4f6ee');text(k,'統聯客運',-.2,.86,.52,'#c23a30');text(k,'UBUS',-4.35,.88,.42,'#f4f6ee');text(k,'統聯客運',-3.9,3.13,.28,'#c23a30')}else{poly(k,[[-hl-.1,1.24],[-hl-.1,1.62],[1.5,1.62],[hl+.1,1.2],[hl+.1,1.02],[1.2,1.34]],'#f2f3f1');poly(k,[[-hl-.1,1.14],[-hl-.1,1.2],[1.2,1.29],[hl+.1,.98],[hl+.1,.92],[1.2,1.22]],'#d8342a');text(k,ROUTE.coach[0],-3.9,3.13,.26,'#f7f7f4')}}
    if(door){const D=(z,w,y1)=>{rect(k,z,fl,w,y1-fl,'#0d0f11',.05);for(const q of[0,1]){rect(k,z+.05+q*(w/2-.01),fl+.1,w/2-.09,y1-fl-.18,GL,.04);line(k,[[z+w*(q?.6:.4),fl+.7],[z+w*(q?.6:.4),fl+1.2]],.03,'#e8b417')}};if(city){D(hl-1.5,1.12,2.5);D(-.55,1.36,2.5)}else D(hl-1.35,.95,2.75)}
    else line(k,[[hl-1.45,2.4],[hl-1.45,.5]],.012);
    rect(k,-hl,.24,L,.12,'#1b1d1f');for(const a of ax){k.strokeStyle='#17181a';k.lineWidth=.06;k.beginPath();k.arc(a,r,r+.1,0,Math.PI);k.stroke()}
    for(let z=-hl+.7;z<hl-.6;z+=2.1)rect(k,z,.44,.1,.05,'#ff9a1f',.01);rect(k,-hl-.05,.95,.12,.5,TAILC)};
+  const lamps=k=>{for(const s of[-1,1]){rect(k,s*.92-.27,.72,.54,.2,'#1d2226',.09);for(const q of[-.13,.1]){k.fillStyle=HEAD;k.beginPath();k.arc(s*.92+q,.82,.082,0,7);k.fill()}rect(k,s*1.13-.06,.94,.12,.05,'#ff9a1f',.02);rect(k,s*.9-.1,.47,.2,.07,'#d9dad4',.03)}};
   const front=k=>{const y0=city?1.02:1.12;rect(k,-hw-.05,y0,W+.1,(city?2.9:3.25)-y0,'#0c0e10',.12);poly(k,[[-1.13,y0+.12],[1.13,y0+.12],[1.13,city?2.42:2.78],[-1.13,city?2.42:2.78]],GL);line(k,[[0,y0+.12],[0,city?2.42:2.78]],city?.0001:.02,'#0a0b0c');for(const s of[-.95,.1])line(k,[[s,y0+.1],[s+.85,y0+.32]],.028,'#050505');
-   const ly=city?2.65:3.02;rect(k,-1.0,ly-.15,2.0,.3,'#050505',.03);text(k,ROUTE[kind][1]+'  '+(city?'臺中車站':'台中－台北'),0,ly-.01,.23,AMB);
-   for(const s of[-1,1]){rect(k,s*.92-.27,.72,.54,.2,'#1d2226',.09);for(const q of[-.13,.1]){k.fillStyle=HEAD;k.beginPath();k.arc(s*.92+q,.82,.082,0,7);k.fill()}rect(k,s*1.13-.06,.94,.12,.05,'#ff9a1f',.02);rect(k,s*.9-.1,.47,.2,.07,'#d9dad4',.03)}
-   rect(k,-.62,.58,1.24,.1,'#232628',.03);line(k,[[-hw,.6],[hw,.6]],.012);rect(k,-hw,.26,W,.12,'#1b1d1f');plate(k,0,.47,'EAL-0'+(city?'386':'172'));text(k,ROUTE[kind][0],0,.92,.12,'#f4f4f0')};
-  const back=k=>{rect(k,-.95,city?1.75:2.1,1.9,city?.75:.7,GL,.1);rect(k,-.5,(city?2.62:2.95),1.0,.24,'#050505',.02);text(k,ROUTE[kind][1],0,(city?2.74:3.07),.2,AMB);rect(k,-.85,.72,1.7,.62,'#2a2d30',.03);for(let i=0;i<7;i++)line(k,[[-.8,.8+i*.08],[.8,.8+i*.08]],.016,'#121314');for(const s of[-1,1]){rect(k,s*1.08-.1,.75,.2,.28,TAILC,.04);rect(k,s*1.08-.1,1.05,.2,.14,'#ff9a1f',.03);rect(k,s*1.08-.1,1.21,.2,.1,'#e8e6df',.03);rect(k,s*1.0-.06,H-.42,.12,.06,TAILC)}rect(k,-hw,.3,W,.26,'#232628');plate(k,0,.62,'EAL-0'+(city?'386':'172'))};
+   const ly=city?2.65:3.02;rect(k,-1.0,ly-.15,2.0,.3,'#050505',.03);text(k,RT[1]+'  '+RT[2],0,ly-.01,.23,AMB);
+   lamps(k);
+   rect(k,-.62,.58,1.24,.1,'#232628',.03);line(k,[[-hw,.6],[hw,.6]],.012);rect(k,-hw,.26,W,.12,'#1b1d1f');plate(k,0,.47,RT[3]);if(lv==='power'){poly(k,[[-hw-.05,.6],[-hw-.05,.98],[-.5,.66],[.5,.66],[hw+.05,.98],[hw+.05,.6]],'#4a9c40');poly(k,[[-hw-.05,.98],[-.5,.66],[.5,.66],[hw+.05,.98],[hw+.05,1.03],[.5,.72],[-.5,.72],[-hw-.05,1.03]],'#dcbc2a');bolt(k,0,.84,.3,'#4a9c40');lamps(k)}else if(lv==='fy'){text(k,'豐原',-.36,.84,.24,'#1f3f8a');text(k,'客運',.36,.84,.24,'#1f3f8a');for(let i=0;i<6;i++){const a=i*1.047;petals(k,[[Math.cos(a)*.07,.84+Math.sin(a)*.07,.07,a,i]])}}else text(k,RT[0],0,lv==='ubus'?.86:.92,lv==='ubus'?.24:.12,lv==='ubus'?'#c23a30':'#f4f4f0')};
+  const back=k=>{if(lv==='power'){rect(k,-hw-.1,.3,W+.2,1.12,'#4a9c40');rect(k,-hw-.1,1.42,W+.2,.1,'#dcbc2a')}else if(lv==='fy')petals(k,[[-.9,1.5,.4,.6,0],[-.45,1.58,.3,-.4,2],[.9,1.5,.4,-.6,3],[.45,1.58,.3,.4,4]]);rect(k,-.95,city?1.75:2.1,1.9,city?.75:.7,GL,.1);rect(k,-.5,(city?2.62:2.95),1.0,.24,'#050505',.02);text(k,RT[1],0,(city?2.74:3.07),.2,AMB);rect(k,-.85,.72,1.7,.62,'#2a2d30',.03);for(let i=0;i<7;i++)line(k,[[-.8,.8+i*.08],[.8,.8+i*.08]],.016,'#121314');for(const s of[-1,1]){rect(k,s*1.08-.1,.75,.2,.28,TAILC,.04);rect(k,s*1.08-.1,1.05,.2,.14,'#ff9a1f',.03);rect(k,s*1.08-.1,1.21,.2,.1,'#e8e6df',.03);rect(k,s*1.0-.06,H-.42,.12,.06,TAILC)}rect(k,-hw,.3,W,.26,'#232628');plate(k,0,.62,RT[3])};
   const topv=k=>{rect(k,-hl-.1,-hw-.1,L+.2,W+.2,'#e4e6e6');for(let z=-hl+1;z<hl;z+=1.5)line(k,[[z,-hw],[z,hw]],.015,'rgba(0,0,0,.2)')};
   const uv={R:cell(L+.3,H+.05,ppm,-hl-.15,.2,side(true)),L:cell(L+.3,H+.05,ppm,-hl-.15,.2,side(false),true),F:cell(W+.1,H+.05,ppm,-hw-.05,.2,front),B:cell(W+.1,H+.05,ppm,-hw-.05,.2,back,true),T:cell(L+.3,W+.1,18,-hl-.15,-hw-.05,topv)};
   const pl=curve([[hl,.9],[hl-.08,.95],[hl-.3,.99],[hl-.6,1],[-hl+.3,1],[-hl+.05,.97],[-hl,.94]]);
   return{z0:-hl+.05,z1:hl-.12,ends:[0,.05,.15,.35,.6],step:1.6,stepFar:4,top,belt,bot,half:z=>hw*pl(z),roofIn:.12,roofH:.5,sill:.012,exp:3.6,axles:ax,ry:r,ra:r+.09,bulge:.14,lean:y=>y>1.2?-(y-1.2)*(city?.03:.1):0,uv,fz:.8,well:.62,r,hw,hl,H,city}}
- SPEC.bus=busSpec('city');SPEC.coach=busSpec('coach');
+ SPEC.bus=busSpec('city');SPEC.coach=busSpec('coach');SPEC.bus2=busSpec('power');SPEC.bus3=busSpec('fy');SPEC.ubus=busSpec('ubus');
  function bus(kind,lod){const G=new Geo(),o=SPEC[kind],{H,hl,hw,city}=o;loft(G,o,lod);
   for(const s of[-1,1])for(const z of o.axles)wheel(G,s*(hw-.17),o.r,z,o.r,.3,uvSteel,lod);
   const pod=(w,h,l,z)=>{const g=new THREE.CylinderGeometry(1,1.08,h,4,1);g.rotateY(Math.PI/4);g.scale(w/1.414,1,l/1.414);g.translate(0,H+h/2-.02,z);const n=g.toNonIndexed();n.computeVertexNormals();G.add(n,'wht')};

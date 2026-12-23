@@ -84,7 +84,7 @@ function settle(P,x,z,h,dt,O){let rub=0;const h0=h;for(let it=0;it<6;it++){let d
   x+=dx*1.04;z+=dz*1.04;rub+=Math.min(6,Math.hypot(dx,dz)*30);if(Math.abs(h-h0)<.05)h+=Math.sign(tq)*Math.min(.02,Math.abs(DV.v)*dt*.12)}
  return null}
 function placeRide(){for(const k of['car','scooter']){const P=PV[k],g=P.g,on=k===ride;g.visible=on||!!P.at&&Math.hypot(P.at.x-cam.position.x,P.at.z-cam.position.z)<(QN==='low'?90:180);if(!g.visible)continue;const q=on?DV:P.at;g.position.set(q.x,DV.y,q.z);g.rotation.y=q.h}
- PV.lights();if(!ride||!HERO.ready)return;const P=PV[ride];P.pose(DV);HERO.g.position.set(DV.x,DV.y,DV.z);HERO.g.rotation.set(0,DV.h,0,'YXZ');P.seat(DV);HERO.g.visible=true;PV.blob.visible=false}
+ PV.lights();PV.cast();if(!ride||!HERO.ready)return;const P=PV[ride];P.pose(DV);HERO.g.position.set(DV.x,DV.y,DV.z);HERO.g.rotation.set(0,DV.h,0,'YXZ');P.seat(DV);HERO.g.visible=true;PV.blob.visible=false}
 // is a point inside a building?
 const _p={x:0,z:0};const inBld=(x,z)=>{_p.x=x;_p.z=z;collideBld(_p,1,.3);return _p.x!==x||_p.z!==z};
 const NEAR=cam.near,nearClip=n=>{if(cam.near!==n){cam.near=n;cam.updateProjectionMatrix()}};
