@@ -35,7 +35,7 @@ function stationFront(K){const{Y,CH,M,MT,cv,speck,rr,Q4,B,up,down,post,prism,rre
  for(let x=97;x<204;x+=3)down('lamp',x-.35,x+.35,14.12,14.28,12.195);
  const mapB=patch(1.9,1.3,(k,w,h)=>{k.fillStyle='#f4f3ee';k.fillRect(0,0,w,h);k.fillStyle='#1c4f9a';k.fillRect(0,0,w,.2);T1(k,'臺中車站周邊導覽圖　Area Map',w/2,.1,.1,'#fff','center');k.strokeStyle='#d9c9a0';k.lineWidth=.05;for(let i=0;i<7;i++){k.beginPath();k.moveTo(.1+i*.28,.26);k.lineTo(.02+i*.3,h-.05);k.stroke()}for(let i=0;i<4;i++){k.beginPath();k.moveTo(.04,.4+i*.22);k.lineTo(w-.05,.34+i*.24);k.stroke()}k.fillStyle='#a9cf8e';k.fillRect(1.3,.45,.36,.2);k.fillStyle='#c0504a';k.fillRect(.72,.72,.5,.09);T1(k,'臺中車站',.97,.9,.08,'#b3271e','center')});
  for(const x of[162.3,185.2,116,136.9]){B('ss',x-1.02,x+1.02,Y+.75,Y+2.2,F0-.09,F0-.03,'pz');put(mapB,x,Y+1.48,F0-.1,1.9,1.3,'nz','print')}
- for(const x of[112,130.6,149,167.4,185.8])for(const z of[-9.5,7.2]){if(Math.abs(x-134)<6&&z<0)continue;props.add('pole',x,Y,z);col(x-.17,x+.17,z-.17,z+.17,L2,Y+3)}
+ for(const x of[112,130.6,149,167.4,185.8])for(const z of[-9.5,7.2]){if(Math.abs(x-169)<6&&z<0)continue;props.add('pole',x,Y,z);col(x-.17,x+.17,z-.17,z+.17,L2,Y+3)}
  for(const x of[173.05,163.2])props.add('globe',x,Y+3.6,F0-.32);
  // the wall is lined inside, over the hall ceiling line it is closed
  K.zone('');B('tile',94.9,205.1,HD,CH+.12,F1,F1+.02,'pynynz');{let p=94.9;for(const[a,b]of OP.concat([[205.1,205.1]])){if(a-p>.05)B('tile',p,a,Y,HD,F1,F1+.02,'pynynz'),B('steel',p,a,Y,Y+.12,F1+.02,F1+.032,'nynz');p=b}}
@@ -114,5 +114,5 @@ function stationFront(K){const{Y,CH,M,MT,cv,speck,rr,Q4,B,up,down,post,prism,rre
   for(const[zc,s]of[[24.7,1],[32.3,-1],[41.7,1],[49.3,-1],[56.2,1],[64.3,-1]])for(const x0 of[0.5,60.5,240.5,300.5]){const z=zc+s*1.6;for(let i=0;i<6;i++)props.add('seatG@',x0+(i+.5)*.62,PY,z,s>0?Math.PI:0);for(let i=0;i<=6;i++)props.add('arm@',x0+i*.62,PY,z,s>0?Math.PI:0);B('steel',x0,x0+3.72,PY+.33,PY+.38,z-.03,z+.03);for(const e of[.31,3.41]){post('steel',x0+e,z,.03,PY,PY+.35);B('steel',x0+e-.03,x0+e+.03,PY,PY+.035,z-.3,z+.3,'ny')}}}
  // ---- benches and planters on the deck
  for(const x of[104.5,110.5,189.5,195.5])for(const z of[-4.7,3.3])for(const o of[1,3])props.add('bench@',x+o,Y,z);
- for(const[x,z]of[[99.5,-9],[203,8],[132.5,-10.5],[167.5,-10.5]])for(let i=0;i<3;i++)props.add('plant@',x+Math.cos(i*2.1)*.32,Y,z+Math.sin(i*2.1)*.32,i*1.9,[1.35,1.15,1][i]);
+ for(const[x,z]of[[99.5,-9],[203,8],[132.5,-10.5],[142,-10.5]])for(let i=0;i<3;i++)props.add('plant@',x+Math.cos(i*2.1)*.32,Y,z+Math.sin(i*2.1)*.32,i*1.9,[1.35,1.15,1][i]);
 }
