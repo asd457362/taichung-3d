@@ -34,6 +34,8 @@ npm test                            # Playwright 截圖測試（需要 Chrome）
 東區沒畫到的建築、停車場、農地、河道與巷道由 `python3 scripts/zone_infill.py` 補上（跑完 `osm2world.py` 後要再跑一次）。資料：
 - 建築位置與店名：[Overture Maps](https://overturemaps.org) 2026-12-16 版（`data/overture_east.json.gz`、`data/shops_east.json.gz`）：© OpenStreetMap contributors（ODbL）、Shi et al., East Asian buildings（[doi:10.5281/zenodo.8174931](https://doi.org/10.5281/zenodo.8174931)）；店名來自 Overture places（CDLA-Permissive-2.0）。
 - 每塊地的用途：內政部國土測繪中心「國土利用現況調查成果圖」（2023 年調查，2025 年版）與 2024 年正射影像，由 `scripts/zone_landuse.py` 轉成 `data/landuse_east.png`、`data/cover_east.png`（政府資料開放授權條款第 1 版）。2023 年後有變的地（干城、振興路駕訓場等）寫在 `zone_infill.py` 的 `FIX`、`DONE`。
+- 溪流與水溝的河道、橋、堤頂步道：再跑 `python3 scripts/zone_rivers.py`（一定要排在 `zone_infill.py` 之後），輪廓、步道和橋的位置來自 OSM；河床深度、護岸坡度、水面寬度和植栽是估計。
+- 草地貼圖由 `scripts/kit_grasstex.py` 產生；河床卵石（Ganges River Pebbles）和砌石（Stone Wall）來自 [Poly Haven](https://polyhaven.com)（CC0）。
 - 估計的部分：樓層、外牆、停車格排列、沒有店名資料的店面。
 
 ## 參考
