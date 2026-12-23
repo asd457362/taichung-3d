@@ -16,7 +16,7 @@ let seedX=null;WORLD.buildings.forEach(b=>{if(b.x&&seedX===null){seedX=seed;seed
  else if(b.k==='transfer'){TRANSFER=p;return}
  else if(b.k==='temple'){H=7;wallQuads(p,0,H,'plain',C(0xa3261f),L=>[0,0,1,1]);fillPoly(p,H,'plain',C(0xc46a2c))}
  else if(b.k==='brick'){H=11;wallQuads(p,0,H,'brick',WHITE,L=>[0,0,L/1.5,H/1.5]);fillPoly(p,H,'plain',C(0x9c4a30));MALLSIGN['宮原眼科']=[{e:edgeOut(p,longest(p)),H,A}]}
- else{const r=streetHouse(b,p,A);p=r.p;H=r.H}
+ else{const r=streetHouse(b,p,A);p=r.p;H=r.H;b.ty=r.ty}
  const poly=p,bb=[Math.min(...p.map(q=>q[0])),Math.max(...p.map(q=>q[0])),Math.min(...p.map(q=>q[1])),Math.max(...p.map(q=>q[1]))],rec={poly,bb,H};BLD.push(rec);
  for(let gx=Math.floor(bb[0]/25);gx<=Math.floor(bb[1]/25);gx++)for(let gz=Math.floor(bb[2]/25);gz<=Math.floor(bb[3]/25);gz++){const k=gx+','+gz;if(!BGRID.has(k))BGRID.set(k,[]);BGRID.get(k).push(rec)}});if(seedX!==null)seed=seedX;
 // building signs for named big buildings
