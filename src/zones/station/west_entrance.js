@@ -38,12 +38,7 @@
  add(new THREE.BoxGeometry(5,.4,6.6),M(0xdedcd6,{roughness:.8}),RUN+2.5,H-.2,2.9);walkFloor(FR,RUN-.05,RUN+5,-.4,6.2,H);}
 
 CLERKS.forEach(c=>{c[0]+=SDX;c[1]+=SDZ});SHOPR.forEach(r=>{r[0]+=SDX;r[1]+=SDX;r[2]+=SDZ;r[3]+=SDZ});STAIRS.forEach(r=>{r.x0+=SDX;r.x1+=SDX;r.z0+=SDZ;r.z1+=SDZ});OPEN.forEach(r=>{r[0]+=SDX;r[1]+=SDX;r[2]+=SDZ;r[3]+=SDZ});
-// skybridge from the 臺中轉運中心 (2026) across 建國路 → station 2F near exit 5. As built (photos, Nov 2026): open-sided, light-grey vertical-bar
-// railings, white round Y-columns carrying a light metal roof with a clear skylight strip down the middle, grey paving; it runs level
-// straight into the 2F hall with no door (the photo facade is clipped open over it in new_station.js).
-{const bx0=SKYB[0]+SDX,bx1=SKYB[1]+SDX,z0=SKYZ+SDZ,z1=71+SDZ,G=C(0xb9bab6),W0=C(0xf1f2f0),RL=C(0xd4d7d9);
- const xm=(bx0+bx1)/2;box(bx0-.5,xm-1,12.1,12.3,z0,z1,W0,'plain');box(xm+1,bx1+.5,12.1,12.3,z0,z1,W0,'plain');box(xm-1,xm+1,12.24,12.26,z0,z1,WHITE,{s:'glass',k:'py'});
- // (the last stretch runs over the 2F station-front deck: open to it on both sides, no railings)
- const wm=new THREE.MeshStandardMaterial({color:0xf4f5f3,roughness:.4,metalness:.3}),cyl=(x0,y0,z,x1,y1,r)=>{const A=new THREE.Vector3(x0,y0,z),B=new THREE.Vector3(x1,y1,z),m=new THREE.Mesh(new THREE.CylinderGeometry(r,r,A.distanceTo(B),12),wm);m.position.copy(A).add(B).multiplyScalar(.5);m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),B.clone().sub(A).normalize());m.castShadow=true;S.add(m)};
- for(let z=z0+3;z<z1-1;z+=8)for(const[x,s]of[[bx0+.3,1],[bx1-.3,-1]]){cyl(x,L2+.09,z,x,10.6,.16);cyl(x,10.6,z,x-s*.3,12.1,.1);cyl(x,10.6,z,x+s*1.4,12.1,.1);col(x-.2,x+.2,z-.2,z+.2,L2,12.1)}
- for(const z of[z0+7,z1-7])for(const x of[bx0+.6,bx1-.6]){box(x-.45,x+.45,0,L2-.5,z-.45,z+.45,C(0xd9d7d0),'plain');col(x-.55,x+.55,z-.55,z+.55,0,L2-.5)}}
+// skybridge from the 臺中轉運中心 (2026): it lands level on the station-front deck near exit 5. Its canopy (transfer.js) slips in under the
+// edge of the station roof, which covers the deck; only the columns under this stretch of the deck are drawn here.
+{const bx0=SKYB[0]+SDX,bx1=SKYB[1]+SDX,z0=SKYZ+SDZ,z1=71+SDZ;
+ for(const z of[-40.3])for(const x of[bx0+.6,bx1-.6]){box(x-.45,x+.45,0,L2-.5,z-.45,z+.45,C(0xd9d7d0),'plain');col(x-.55,x+.55,z-.55,z+.55,0,L2-.5)}}

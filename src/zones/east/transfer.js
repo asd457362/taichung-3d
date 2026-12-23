@@ -24,26 +24,33 @@ if(TRANSFER){const P=TRANSFER,F2=8.2,O=[156.5,-40],U=[0.44891,-0.89357],V=[-U[1]
  const add=(geo,m,x=0,y=0,z=0,sh=true)=>{const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=sh;o.receiveShadow=true;G.add(o);return o};
  const inst=(geo,m,list,fn,sh=true)=>{if(!list.length)return;const im=new THREE.InstancedMesh(geo,m,list.length),M4=new THREE.Matrix4();list.forEach((v,i)=>{fn(M4,v);im.setMatrixAt(i,M4)});im.castShadow=sh;im.receiveShadow=true;G.add(im);return im};
  const seg=(a,b,r)=>{const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),D=B.clone().sub(A),L=D.length();return[A.add(B).multiplyScalar(.5),new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),D.normalize()),new THREE.Vector3(r,L,r)]};
- // --- folded-plate canopy over the deck: ridges and valleys every 13 m along s, thin white edge, translucent bands in the valleys
- const RP=offL(1.6),FOLD=13,SL=2.6,tri=s=>{const t=((s/FOLD)%2+2)%2;return t<1?t:2-t},roofY=(s,o)=>F2+5.2+1.4*tri(s)+.025*o;
- {const clip=(poly,x0,x1,z0,z1)=>{let out=poly;for(const[ax,v,keep]of[[0,x0,1],[0,x1,-1],[1,z0,1],[1,z1,-1]]){const inp=out;out=[];for(let i=0;i<inp.length;i++){const a=inp[i],b=inp[(i+1)%inp.length],ia=(a[ax]-v)*keep>=0,ib=(b[ax]-v)*keep>=0;if(ia)out.push(a);if(ia!==ib){const t=(v-a[ax])/(b[ax]-a[ax]);out.push([a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t])}}if(!out.length)break}return out};
-  const xs=RP.map(p=>p[0]),zs=RP.map(p=>p[1]),pos=[],uv=[],spos=[];for(let x=Math.floor(Math.min(...xs)/SL)*SL;x<Math.max(...xs);x+=SL)for(let z=Math.floor(Math.min(...zs)/SL)*SL;z<Math.max(...zs);z+=SL){const c=clip(RP,x,x+SL,z,z+SL);if(c.length<3)continue;
-   const sky=Math.abs(((x+SL/2)%FOLD+FOLD)%FOLD-FOLD/2)>FOLD/2-SL&&Math.floor((x+SL/2)/FOLD)%2===0&&Math.abs(z)<24,dst=sky?spos:pos;// a translucent band along every other valley
-   const tri2=THREE.ShapeUtils.triangulateShape(c.map(p=>new THREE.Vector2(p[0],p[1])),[]);for(const t of tri2){const[i0,i1,i2]=t,A=c[i0],B=c[i1],Cc=c[i2],up=((B[1]-A[1])*(Cc[0]-A[0])-(B[0]-A[0])*(Cc[1]-A[1]))>0;for(const k of up?[i0,i1,i2]:[i0,i2,i1]){const[s,o]=c[k];dst.push(s,roofY(s,o),o);if(!sky)uv.push(o,s)}}}
+ // --- canopy over the deck (aerial footage 2026-08, photos 2026-11/12): one continuous white standing-seam roof from the station to the far end,
+ // low where it slips under the station roof and rising toward the centre, a glazed strip along the middle of the skybridge, shallow folds over
+ // the main building. Lofted across the outline (the tip runs 5.5 m on, in under the station roof): o = lo … skylight … hi.
+ const RP=offL(1.6).map(p=>p[0]<3?[p[0]-5.5,p[1]]:p),FOLD=13,SL=2.6,ss=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)},tri=s=>{const t=((s/FOLD)%2+2)%2;return t<1?t:2-t};
+ const roofM=(()=>{const T=[];for(let s=0;s<=250;s++){const r=oRange(RP,s);T.push(r?(r[0]+r[1])/2:T[s-1]||0)}const M=T.map((_,i)=>{let a=0,n=0;for(let k=-14;k<=14;k++){const v=T[i+k];if(v!==undefined){a+=v;n++}}return a/n});return s=>{const i=Math.max(0,Math.min(249,Math.floor(s))),t=Math.max(0,Math.min(1,s-i));return M[i]*(1-t)+M[i+1]*t}})();// smoothed middle line
+ const roofY=(s,o)=>{const d=Math.abs(o-roofM(s));return F2+4.7+3.4*ss(16,112,s)-1.6*ss(150,240,s)+1.4*tri(s)*ss(112,142,s)+.5*ss(0,1,1-d/12)*(1-ss(112,142,s))};
+ const SKW=1.5,SKE=128;// half width of the glazed strip, and where it ends
+ {const pos=[],uv=[],spos=[],smin=Math.min(...RP.map(p=>p[0])),smax=Math.max(...RP.map(p=>p[0])),ST=[smin+.02];for(let s=Math.ceil(smin/SL)*SL;s<smax-.05;s+=SL)if(s>smin+.1)ST.push(s);RP.forEach(p=>{if(!ST.some(s=>Math.abs(s-p[0])<.05))ST.push(p[0])});ST.sort((x,y)=>x-y);
+  const row=s=>{const r=oRange(RP,s);if(!r||r[1]-r[0]<.4)return null;const m=Math.max(r[0]+.1,Math.min(r[1]-.1,roofM(s))),w=Math.min(SKW,(r[1]-r[0])/2-.15),a=Math.max(r[0]+.02,m-w),b=Math.min(r[1]-.02,m+w),O=[];for(let k=0;k<=4;k++)O.push(r[0]+(a-r[0])*k/4);for(let k=0;k<=4;k++)O.push(b+(r[1]-b)*k/4);return O.map(o=>[s,roofY(s,o),o])};
+  let P0=null;for(const s of ST){const R1=row(s);if(P0&&R1)for(let k=0;k<9;k++){const sky=k===4&&s<SKE&&s>5,A=P0[k],B=P0[k+1],Cc=R1[k+1],D=R1[k];for(const p of[A,B,Cc,A,Cc,D]){(sky?spos:pos).push(...p);if(!sky)uv.push(p[2],p[0])}}if(R1)P0=R1}
   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));g.computeVertexNormals();add(g,MRoof);
-  const sg2=new THREE.BufferGeometry();sg2.setAttribute('position',new THREE.Float32BufferAttribute(spos,3));sg2.computeVertexNormals();add(sg2,MSky,0,0,0,false);
-  // edge: thin white folded fascia following the roof outline
+  const sg2=new THREE.BufferGeometry();sg2.setAttribute('position',new THREE.Float32BufferAttribute(spos,3));sg2.computeVertexNormals();add(sg2,new THREE.MeshStandardMaterial({color:0x9fc9bf,roughness:.12,metalness:.1,transparent:true,opacity:.5,side:THREE.DoubleSide,depthWrite:false}),0,0,0,false);
+  // edge: thin white fascia following the roof outline
   const fp=[];for(let i=0;i<RP.length;i++){const a=RP[i],b=RP[(i+1)%RP.length],L=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.max(1,Math.ceil(L/1.3));for(let k=0;k<n;k++){const p=[a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n],q=[a[0]+(b[0]-a[0])*(k+1)/n,a[1]+(b[1]-a[1])*(k+1)/n],yp=roofY(...p),yq=roofY(...q);fp.push(p[0],yp+.1,p[1],q[0],yq+.1,q[1],q[0],yq-.35,q[1],p[0],yp+.1,p[1],q[0],yq-.35,q[1],p[0],yp-.35,p[1])}}
   const fg=new THREE.BufferGeometry();fg.setAttribute('position',new THREE.Float32BufferAttribute(fp,3));fg.computeVertexNormals();add(fg,MAT(0xf6f7f7,{roughness:.35,metalness:.3,side:THREE.DoubleSide}))}
- // --- exposed white steel under the canopy: a truss under every ridge and valley (across o), purlins along s
- {const T=[],tr=(a,b,r)=>T.push(seg(a,b,r));for(let s=0;s<244;s+=FOLD/2){const r=oRange(RP,s);if(!r)continue;const o0=r[0]+.5,o1=r[1]-.5,n=Math.max(2,Math.round((o1-o0)/2.4));let pt=null,pb=null;
-   for(let k=0;k<=n;k++){const o=o0+(o1-o0)*k/n,y=roofY(s,o)-.25,t=[s,y,o],b=[s,y-.9,o];if(pt){tr(pt,t,.09);tr(pb,b,.08);tr(k%2?pt:pb,k%2?b:t,.045)}tr(t,b,.04);pt=t;pb=b}}
+ // --- exposed white steel under the canopy: trusses across, a zigzag between neighbouring bottom chords (the triangulated look), glazing bars over the
+ // skylight, purlins along s
+ {const T=[],tr=(a,b,r)=>T.push(seg(a,b,r)),dep=(s,o,r)=>.5+1.1*Math.pow(Math.max(0,1-Math.abs(2*(o-r[0])/(r[1]-r[0])-1)),.6);let pB=null;for(let s=1.2;s<244;s+=FOLD/2){const r=oRange(RP,s);if(!r||r[1]-r[0]<3){pB=null;continue}const o0=r[0]+.5,o1=r[1]-.5,n=Math.max(2,Math.round((o1-o0)/2.4));let pt=null,pb=null;const Bs=[];
+   for(let k=0;k<=n;k++){const o=o0+(o1-o0)*k/n,y=roofY(s,o)-.25,t=[s,y,o],b=[s,y-dep(s,o,r),o];Bs.push(b);if(pt){tr(pt,t,.09);tr(pb,b,.08);tr(k%2?pt:pb,k%2?b:t,.05)}tr(t,b,.045);pt=t;pb=b}
+   if(pB)for(let k=0;k<Bs.length;k++){const q=pB[Math.min(pB.length-1,Math.round(k*(pB.length-1)/Math.max(1,Bs.length-1)))];if(k%2)tr(q,Bs[Math.max(0,k-1)],.05);tr(q,Bs[k],.055)}pB=Bs}
   for(let o=-24;o<=28;o+=3.2){let prev=null;for(let s=0;s<244;s+=SL){const r=oRange(RP,s);if(!r||o<r[0]+.4||o>r[1]-.4){prev=null;continue}const p=[s,roofY(s,o)-.2,o];if(prev)tr(prev,p,.05);prev=p}}
+  for(let s=6.5,k=0;s<SKE-SL;s+=SL,k++){const m=roofM(s),m2=roofM(s+SL),y=(q,o)=>roofY(q,o)+.03,a=[s,y(s,m-SKW),m-SKW],b=[s,y(s,m+SKW),m+SKW],c=[s+SL,y(s+SL,m2-SKW),m2-SKW],d=[s+SL,y(s+SL,m2+SKW),m2+SKW];tr(a,b,.045);tr(a,c,.06);tr(b,d,.06);if(k%2)tr(a,d,.04);else tr(b,c,.04)}
   inst(new THREE.CylinderGeometry(1,1,1,hiQ?8:5,1,true),MSteel,T,(M,[p,q,sc])=>M.compose(p,q,sc))}
  // --- columns: round white steel Y-columns from the deck to the canopy, round grey concrete columns below the deck; none in a road
  const COLS=[];{const br=[],trunk=[],cc=[];for(let s=6.5;s<240;s+=FOLD){const r=oRange(PL,s);if(!r)continue;const w=r[1]-r[0],os=s>150&&s<175?[]:s>MAIN0+10&&s<212?[4.5,-7]:w>26?[r[0]+w*.27,r[0]+w*.73]:[(r[0]+r[1])/2];
   for(const o of os){const[x,z]=toW(s,o);if(roadD(x,z)<1.4||(s>9&&s<31&&Math.abs(o+1)<4))continue;COLS.push([x,z]);trunk.push([s,o]);col(x-.5,x+.5,z-.5,z+.5,0,F2+4);
-   for(const d of[-1,1])br.push(seg([s,F2+3,o],[s+d*3.2,roofY(s+d*3.2,o)-1.1,o],.16));}}
+   for(const d of[-1,1])for(const e of[-1,1]){const q=s+d*4.2,r2=oRange(RP,q)||r,o2=Math.max(r2[0]+.6,Math.min(r2[1]-.6,o+e*2.6));br.push(seg([s,F2+3,o],[q,roofY(q,o2)-.5,o2],.15))}}}
   inst(new THREE.CylinderGeometry(.42,.42,F2-1.2,hiQ?20:10),MConc,trunk,(M,[s,o])=>M.makeTranslation(s,(F2-1.2)/2,o));
   inst(new THREE.CylinderGeometry(.26,.32,3.1,hiQ?20:10),MSteel,trunk,(M,[s,o])=>M.makeTranslation(s,F2+1.55,o));
   inst(new THREE.CylinderGeometry(1,1,1,hiQ?12:6),MSteel,br,(M,[p,q,sc])=>M.compose(p,q,sc))}
