@@ -1,6 +1,6 @@
 // ---------- 街景佈置 street dressing, Taipei-Rush style: data in zones/station.js, built here as parametric/instanced props ----------
 const ZB={bollard:[],bench:[],planter:[],pit:[],dock:[],bike:[],island:[],bus:[],totem:[]};
-{const Z={...ZONE,busStops:[...ZONE.busStops,...EAST.busStops],youbike:[...ZONE.youbike,...EAST.youbike],totems:[...(ZONE.totems||[]),...EAST.totems]};
+{const Z={...ZONE,busStops:[...ZONE.busStops,...EAST.busStops],youbike:[...ZONE.youbike,...EAST.youbike,...BIKES.map(([x,z,n,name])=>({at:[x,z],n,name}))],totems:[...(ZONE.totems||[]),...EAST.totems]};
  // nearest drivable road to a point: curb point on that side, normal toward the point, tangent along the road
  const curb=(px,pz)=>{let best=null;for(let dx=-2;dx<=2;dx++)for(let dz=-2;dz<=2;dz++){const L=RSEG.get((Math.floor(px/30)+dx)+','+(Math.floor(pz/30)+dz));if(!L)continue;
    for(const s of L){const ex=s.b[0]-s.a[0],ez=s.b[1]-s.a[1],l2=ex*ex+ez*ez||1;let t=((px-s.a[0])*ex+(pz-s.a[1])*ez)/l2;t=Math.max(0,Math.min(1,t));const qx=s.a[0]+ex*t,qz=s.a[1]+ez*t,d=Math.hypot(px-qx,pz-qz);

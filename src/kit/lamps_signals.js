@@ -12,17 +12,17 @@ const SIGJ=[],SIGH=[],SIGP=[];const CYC=34;
 function sigPhase(j,g,t){const tt=((t+j.sig.off)%CYC+CYC)%CYC;if(g===0)return tt<13?['G',13-tt]:tt<16?['Y',16-tt]:['R',CYC-tt];return tt<17?['R',17-tt]:tt<30?['G',30-tt]:tt<33?['Y',33-tt]:['R',CYC-tt+17]}
 const sigState=(j,g,t)=>sigPhase(j,g,t)[0];
 const sigGroup=(j,ux,uz)=>Math.abs(Math.cos(Math.atan2(ux,uz)-j.sig.axis))>.7?0:1;
-// 東區: signals stand where the map has them (WORLD.signals, scripts/kit_signals.py); elsewhere at every junction of three or more ways with a main street
-const realSig=(x,z,d,L=WORLD.signals||[])=>L.some(p=>Math.hypot(p[0]-x,p[1]-z)<d);
+// 東區、中區: signals stand where the map has them (SIGNALS in kit/areas.js); elsewhere at every junction of three or more ways with a main street
+const realSig=(x,z,d,L=SIGNALS)=>L.some(p=>Math.hypot(p[0]-x,p[1]-z)<d);
 // mapped beside a junction instead of on its node (五岔路口): they count for the main-street junction next to them
-const sigBeside=(WORLD.signals||[]).filter(p=>{for(const j of JN.values())if(j.n>=2&&Math.hypot(j.p[0]-p[0],j.p[1]-p[1])<3)return false;return true});
+const sigBeside=SIGNALS.filter(p=>{for(const j of JN.values())if(j.n>=2&&Math.hypot(j.p[0]-p[0],j.p[1]-p[1])<3)return false;return true});
 JN.forEach(j=>{const old=j.n>=3&&j.ways.some(r=>MAJOR.has(r.t))&&!inHand(j.p[0],j.p[1])&&inTraffic(j.p[0],j.p[1]),off=old?rnd()*CYC:kh(j.p[0],j.p[1])*CYC;// one rnd() per old junction whatever happens to it
- if(nearEast(j.p[0],j.p[1])?!(j.n>=2&&(realSig(j.p[0],j.p[1],3)||old&&realSig(j.p[0],j.p[1],35,sigBeside))):!old)return;
+ if(kitArea(j.p[0],j.p[1])?!(j.n>=2&&(realSig(j.p[0],j.p[1],3)||old&&realSig(j.p[0],j.p[1],35,sigBeside))):!old)return;
  const wide=j.ways.reduce((a,b)=>b.w>a.w?b:a),wi=wide.p.findIndex(p=>jk(p)===jk(j.p)),q=wide.p[wi+1]||wide.p[wi-1];const mate=SIGJ.find(k=>Math.hypot(k.p[0]-j.p[0],k.p[1]-j.p[1])<32);// the nodes of one divided-road junction change together
  j.sig=mate?mate.sig:{off,axis:Math.atan2(q[0]-j.p[0],q[1]-j.p[1])};SIGJ.push(j);
  const R=j.w/2+2.5;j.ways.forEach(r=>{if(r.w<6.5)return;const i=r.p.findIndex(p=>jk(p)===jk(j.p));for(const k of[i-1,i+1]){let p=r.p[k];if(!p)continue;if(r.o&&k===i+1)continue;let L=Math.hypot(j.p[0]-p[0],j.p[1]-p[1]);
   // a short first piece: look further down the street, up to the next signalled node
-  if(L<R+5&&nearEast(j.p[0],j.p[1]))for(let q=k;L<R+5;){const n=JN.get(jk(r.p[q]));if(n&&n!==j&&n.n>=2&&realSig(...n.p,3))break;q+=k-i;if(!r.p[q])break;p=r.p[q];L=Math.hypot(j.p[0]-p[0],j.p[1]-p[1])}
+  if(L<R+5&&kitArea(j.p[0],j.p[1]))for(let q=k;L<R+5;){const n=JN.get(jk(r.p[q]));if(n&&n!==j&&n.n>=2&&realSig(...n.p,3))break;q+=k-i;if(!r.p[q])break;p=r.p[q];L=Math.hypot(j.p[0]-p[0],j.p[1]-p[1])}
   if(L<R+5)continue;
   const ux=(j.p[0]-p[0])/L,uz=(j.p[1]-p[1])/L,nx=-uz,nz=ux,hw=r.w/2,g=sigGroup(j,ux,uz);
   // the pole must stand off every carriageway: slide it outward past a side road if needed, otherwise leave this approach without one

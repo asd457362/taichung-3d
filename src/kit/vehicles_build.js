@@ -10,7 +10,7 @@ const busOp=(k,h)=>{const q=(h*23.7)%1;return k==='bus'?(q<.45?'bus2':q<.75?'bus
 const RSHIRT=[0xe9e9e6,0x26292d,0x2c4a73,0x8a2f2c,0x6f6252,0x4c5f4a,0x8c9094],RHELM=[0xf2f2f0,0x1b1c1e,0xb8bcc0,0xb3262a,0x2e5c96,0xe6b9c2,0xd8bd4a];
 const vc=(L,h)=>new THREE.Color(L[Math.floor(h*L.length)%L.length]);
 const vcolor=(k,h)=>k==='bus2'||k==='bus3'?BUSW.clone():k==='ubus'?UGRN.clone():k==='taxi'?new THREE.Color(0xf2b200):k==='truck'?vc([0xf1f2f1,0xf1f2f1,0x2d5f9a],h):k==='bus'?vc(BUSC,h):k==='coach'?vc(COAC,h):vc(CARC,h);
-cars.forEach(c=>{const r=rnd(),h=kh(c.s,c.v*31);c.type=c.big&&r<.12?busOp(h<.7?'bus':'coach',h):r<.2?'truck':r<.29?'taxi':r<.46?'hatch':r<.7?'suv':'sedan';c.len=VKIND[c.type][1];c.col=vcolor(c.type,kh(c.v*17,c.s))});
+cars.forEach(c=>{const h=kh(c.s,c.v*31),r=c.x?kh(c.v*17,c.s):rnd();c.type=c.big&&r<.12?busOp(h<.7?'bus':'coach',h):r<.2?'truck':r<.29?'taxi':r<.46?'hatch':r<.7?'suv':'sedan';c.len=VKIND[c.type][1];c.col=vcolor(c.type,kh(c.v*17,c.s))});
 scs.forEach(c=>{const h=kh(c.s,c.v);c.len=1.9;c.col=vc(SCC2,h);c.shirt=vc(RSHIRT,(h*7.3)%1);c.helm=vc(RHELM,(h*13.7)%1)});
 function vmesh(k,l,mat,n,shadow){const m=new THREE.InstancedMesh(VGEO[k][l],mat,Math.max(1,n));m.setColorAt(0,new THREE.Color(1,1,1));m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);m.instanceColor.setUsage(THREE.DynamicDrawUsage);m.count=0;m.visible=false;m.frustumCulled=false;m.castShadow=shadow;m.receiveShadow=true;S.add(m);return m}
 const vpush=(m,c)=>{m.setMatrixAt(m.count,M4);m.setColorAt(m.count++,c)},vflush=m=>{m.visible=m.count>0;if(m.visible){m.instanceMatrix.needsUpdate=true;m.instanceColor.needsUpdate=true}};
