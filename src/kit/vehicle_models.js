@@ -104,13 +104,33 @@ const VEH=(()=>{
   return{z0:-hl+.04,z1:hl-.04,top,belt:z=>Math.min(belt(z),top(z)-.05),bot,half:z=>hw*plan(z),roofIn:c.roofIn,exp:3.1,axles:c.ax,ry:c.r,ra:c.ra,bulge:.07,knots:c.top.map(t=>t[0]).filter(z=>Math.abs(z)<hl-.1),uv:{L:S1,R:S1,F:F1,B:B1,T:T1},c,hw,hl}}
  const taxiSign=cell(.62,.24,300,-.31,0,k=>{rect(k,-.4,-.1,1,.5,'#fff3c0');text(k,'TAXI',0,.11,.17,'#16407c')});
  const SPEC={};['sedan','suv','hatch'].forEach((k,i)=>SPEC[k]=carSpec(k,i));
- function car(kind,lod){const G=new Geo(),o=SPEC[kind==='taxi'?'sedan':kind],c=o.c;loft(G,o,lod);
-  for(const s of[-1,1])for(const z of c.ax)wheel(G,s*(o.hw-.125),c.r,z,c.r,.215,uvAlloy,lod);
-  if(!lod){for(const s of[-1,1]){const z=c.doors[0]-.1,y=o.belt(z)+.1,g=new THREE.SphereGeometry(.12,10,7);g.scale(.85,.6,.55);g.translate(s*(o.hw+.09),y,z);G.add(g,'paint');G.box(.15,.03,.05,s*(o.hw-.01),y-.05,z,'blk');G.box(.17,.1,.012,s*(o.hw+.09),y,z-.065,'gls')}
+ // part: none = everything in one mesh (traffic, parked); 'body' = without wheels (the player's car turns them itself)
+ function car(kind,lod,part){const G=new Geo(),o=SPEC[kind==='taxi'?'sedan':kind],c=o.c;loft(G,o,lod);
+  if(!part)for(const s of[-1,1])for(const z of c.ax)wheel(G,s*(o.hw-.125),c.r,z,c.r,.215,uvAlloy,lod);
+  if(!lod){for(const s of[-1,1]){const z=c.doors[0]-.1,y=o.belt(z)+.1,g=new THREE.SphereGeometry(.12,10,7);g.scale(.85,.6,.55);g.translate(s*(o.hw+.09),y,z);G.add(g,'paint');G.box(.15,.03,.05,s*(o.hw-.01),y-.05,z,'blk');G.box(.17,.1,.012,s*(o.hw+.09),y,z-.065,part?'chr':'gls')}
    const ex=new THREE.CylinderGeometry(.03,.03,.14,8);ex.rotateX(Math.PI/2);ex.translate(-.5,.27,-o.hl+.02);G.add(ex,'chr');if(kind==='suv'||kind==='hatch'){G.box(o.hw*1.35,.03,.2,0,o.top(kind==='suv'?-1.8:-1.42)+.005,(kind==='suv'?-1.9:-1.55),'paint',-.12)}
    const an=new THREE.ConeGeometry(.035,.09,6);an.scale(.6,1,1.8);an.translate(0,o.top(-.95)+.03,-.95);G.add(an,'blk')}
   if(kind==='taxi'){const g=new THREE.BoxGeometry(.62,.2,.2);const y=o.top(-.2)+.1;g.translate(0,y,-.2);G.add(g,(x,Y,z,nx,ny,nz)=>Math.abs(nz)>.5?taxiSign(nz>0?x:-x,Y-y+.12):solid.lit(.05,.05));G.box(.66,.03,.24,0,y-.1,-.2,'blk')}
-  patch(G,c.W+.25,c.L+.2);return G.build()}
+  if(!part)patch(G,c.W+.25,c.L+.2);return G.build()}
+ const carWheel=(kind,s)=>{const G=new Geo(),c=SPEC[kind].c;wheel(G,s*1e-6,0,0,c.r,.215,uvAlloy,0);return G.build()};// s = side, centred on the axle end
+ // cabin of the player's car: seats, dashboard, centre console, floor, door cards. The steering wheel is separate
+ function cabin(kind){const G=new Geo(),o=SPEC[kind],hw=o.hw-.16,rb=(w,h,d,x,y,z,uv,rx=0)=>{const g=new RoundedBoxGeometry(w,h,d,3,Math.min(w,h,d)*.32);if(rx)g.rotateX(rx);g.translate(x,y,z);G.add(g,uv)};
+  G.box(hw*2,.04,2.75,0,.3,-.2,'under');
+  for(const s of[-1,1]){rb(.5,.17,.52,s*.37,.41,-.1,'grey',-.12);rb(.48,.62,.15,s*.37,.75,-.42,'grey',-.24);rb(.26,.17,.09,s*.37,1.14,-.5,'grey',-.16);for(const q of[-1,1]){rb(.08,.12,.48,s*.37+q*.23,.44,-.1,'seat',-.12);rb(.08,.5,.15,s*.37+q*.21,.72,-.4,'seat',-.24)}
+   rb(.05,.42,2.1,s*(o.hw-.1),.62,-.2,'seat');rb(.1,.05,.42,s*(o.hw-.16),.72,-.05,'grey')}
+  rb(hw*2,.19,.5,0,.4,-1.08,'grey');rb(hw*2,.6,.16,0,.73,-1.4,'grey',-.3);for(const x of[-.45,0,.45])rb(.24,.14,.08,x,1.05,-1.5,'grey',-.2);
+  rb(hw*2+.04,.17,.5,0,.86,.86,'seat',.1);rb(hw*2,.26,.24,0,.7,.76,'seat',-.35);rb(.4,.13,.24,.37,.945,.74,'blk',.12);G.box(.3,.075,.004,.37,.955,.615,'gls',.25);rb(.26,.16,.02,0,.93,.66,'blk',.2);G.box(.225,.125,.004,0,.932,.648,'gls',.2);
+  rb(.26,.2,1.0,0,.44,.18,'seat');G.box(.03,.11,.03,0,.59,.22,'chr',-.2);rb(.05,.05,.06,0,.65,.2,'blk');for(const s of[-1,1])G.box(.13,.045,.02,s*.55,.83,.625,'blk');
+  rb(.2,.055,.025,0,1.255,.44,'blk');for(const x of[.3,.45])G.box(.06,.1,.02,x,.42,.98,'blk',.5);return G.build()}
+ // open-face helmet (3/4) around a head centred on the origin, facing +z
+ function openHelmet(){const G=new Geo(),R=[.137,.15,.158],nA=48,nT=12,sm=(a,b,x)=>{const t=Math.max(0,Math.min(1,(x-a)/(b-a)));return t*t*(3-2*t)};
+  // each meridian runs from the crown to its own edge: brow in front, below the ear at the sides, nape behind
+  const end=f=>1.2+1.02*sm(.95,1.22,f)-.12*sm(2.2,3.1,f),at=(i,j)=>{const f=i/nA*2*Math.PI-Math.PI,t=j/nT*end(Math.abs(f));return[Math.sin(t)*Math.sin(f),Math.cos(t),Math.sin(t)*Math.cos(f)]};
+  const mk=(m,uv,sg)=>{const P=[],N=[],I=[];for(let i=0;i<=nA;i++)for(let j=0;j<=nT;j++){const q=at(i,j);P.push(q[0]*R[0]*m,q[1]*R[1]*m,q[2]*R[2]*m);N.push(q[0]*sg,q[1]*sg,q[2]*sg);if(i<nA&&j<nT){const a=i*(nT+1)+j,b=a+1,c=a+nT+1,d=c+1;sg>0?I.push(a,b,c,b,d,c):I.push(a,c,b,b,c,d)}}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));g.setIndex(I);G.add(g,uv)};
+  mk(1,'paint',1);mk(.92,'seat',-1);{const E=[];for(let i=0;i<nA;i++){const q=at(i,nT);E.push(new THREE.Vector3(q[0]*R[0]*.965,q[1]*R[1]*.965,q[2]*R[2]*.965))}G.add(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(E,true),96,.0075,6,true),'blk')}
+  const v=new THREE.SphereGeometry(1,24,5,Math.PI*.12,Math.PI*.76,.98,.34);v.scale(R[0]*1.03,R[1]*1.03,R[2]*1.05);v.translate(0,.012,.004);G.add(v,'gls');
+  for(const q of[-1,1]){const c=new THREE.CylinderGeometry(.013,.013,.008,12);c.rotateZ(Math.PI/2);c.translate(q*.139,.02,.02);G.add(c,'blk');G.tube([[q*.12,-.05,.01],[q*.085,-.105,.035],[0,-.128,.055]],.005,'blk',6,6)}return G.build()}
+ function steeringWheel(){const G=new Geo(),t=new THREE.TorusGeometry(.18,.016,8,28);G.add(t,'blk');const h=new RoundedBoxGeometry(.15,.11,.05,3,.02);G.add(h,'seat');G.box(.3,.032,.018,0,0,0,'grey');G.box(.032,.17,.018,0,-.09,0,'grey');G.box(.03,.03,.004,0,0,-.028,'chr');const c=new THREE.CylinderGeometry(.03,.045,.42,10);c.rotateX(Math.PI/2);c.translate(0,0,.22);G.add(c,'blk');return G.build()}
  // ---- buses ----
  // (the material reads some colours as glass or lamps: keep green and blue-grey paint b <= r, and yellow / red paint below r 0xdd / above g 0x38)
  // Taichung liveries, from photos of buses at the station. The painted body colour is the instance colour (white for power and fy).
@@ -180,6 +200,43 @@ const VEH=(()=>{
    G.tube([[-.13,.27,-.2],[-.17,.27,-.5],[-.18,.34,-.92]],.045,'dark',5,7);G.tube([[-.16,.84,-.75],[-.14,.92,-.98],[.14,.92,-.98],[.16,.84,-.75]],.014,'dark',8,5);}
   const hl=new THREE.SphereGeometry(.085,lod?6:10,6);hl.scale(1.15,.7,.5);hl.translate(0,1.06,.575);G.add(hl,'lit');G.box(.2,.06,.04,0,.76,-.96,'red');const pl=new THREE.BoxGeometry(.24,.15,.012);pl.translate(0,.5,-.98);G.add(pl,(x,y,z,nx,ny,nz)=>nz<-.5?scPlate(-x,y-.425):solid.wht(.05,.05));G.box(.03,.2,.02,0,.62,-.95,'blk');
   return G.build()}
+ // the player's scooter: same size and layout as scooter(), finer surfaces, in pieces so that the bars turn and the wheels spin.
+ // part = 'body' | 'steer' (bars, headlamp, fork, front mudguard; turns about HEADSET) | 'wheel' (centred on its axle)
+ const HEADSET={y:1.02,z:.44,tilt:-.34,front:[.225,.72],rear:[.235,-.66],r:.235};
+ function myScooter(part){const G=new Geo(),n=22,rb=(w,h,d,x,y,z,uv,rx=0,ry=0)=>{const g=new RoundedBoxGeometry(w,h,d,3,Math.min(w,h,d)*.4);g.rotateX(rx);g.rotateY(ry);g.translate(x,y,z);G.add(g,uv)},cyl=(r0,r1,h,x,y,z,uv,ax='x',sg=18)=>{const g=new THREE.CylinderGeometry(r0,r1,h,sg);if(ax==='x')g.rotateZ(Math.PI/2);if(ax==='z')g.rotateX(Math.PI/2);g.translate(x,y,z);G.add(g,uv)};
+  if(part==='wheel'){const r=HEADSET.r,q=[[r*.72,-.045],[r*.86,-.052],[r*.955,-.045],[r*.99,-.025],[r,0],[r*.99,.025],[r*.955,.045],[r*.86,.052],[r*.72,.045]].map(a=>new THREE.Vector2(...a)),t=new THREE.LatheGeometry(q,32);t.rotateZ(Math.PI/2);G.add(t,'blk');
+   for(const s of[-1,1]){const c=new THREE.CircleGeometry(r*.86,32);c.rotateY(s*Math.PI/2);c.translate(s*.03,0,0);G.add(c,(X,Y,Z)=>uvAlloy(Z/r*.82,Y/r*.82))}cyl(.1,.1,.006,.042,0,0,'chr','x',24);cyl(.045,.045,.12,0,0,0,'grey');return G.build()}
+  if(part==='steer'){
+   sweep(G,[[.33,1.03,.05,.03],[.37,1.055,.115,.05],[.45,1.085,.16,.065],[.53,1.08,.145,.075],[.59,1.05,.1,.065],[.615,1.03,.05,.035]],'paint',n);// cowl
+   const hl=new THREE.SphereGeometry(.1,20,12);hl.scale(1.12,.62,.42);hl.rotateX(.28);hl.translate(0,1.045,.585);G.add(hl,'lit');for(const s of[-1,1])rb(.075,.02,.02,s*.115,1.105,.535,'lit',0,s*.45);
+   rb(.2,.012,.1,0,1.128,.405,'blk',-.45);G.box(.15,.004,.065,0,1.137,.4,'gls',-.45);// instrument panel
+   for(const s of[-1,1]){G.tube([[s*.1,1.08,.43],[s*.2,1.115,.42],[s*.36,1.11,.35]],.013,'blk',8,8);
+    const gp=new THREE.CylinderGeometry(.0175,.0175,.125,12);gp.rotateZ(Math.PI/2);gp.rotateY(s*.42);gp.translate(s*.335,1.111,.361);G.add(gp,'seat');cyl(.021,.021,.014,s*.396,1.109,.336,'chr');rb(.055,.05,.05,s*.235,1.115,.408,'blk',0,s*.42);
+    G.tube([[s*.24,1.113,.435],[s*.3,1.108,.43],[s*.39,1.1,.392]],.0065,'chr',8,6);// brake lever
+    G.tube([[s*.2,1.12,.43],[s*.235,1.23,.45],[s*.285,1.325,.44]],.006,'blk',8,6);const m=new RoundedBoxGeometry(.13,.078,.03,3,.015);m.translate(s*.3,1.355,.44);G.add(m,'blk');G.box(.112,.062,.002,s*.3,1.355,.4235,'chr');
+    G.tube([[s*.05,.66,.565],[s*.07,.44,.65],[s*.07,.225,.72]],.019,'chr',6,10);cyl(.026,.026,.2,s*.07,.345,.68,'grey','y',12)}
+   cyl(.02,.02,.17,0,.225,.72,'grey');
+   {const P=[];for(let i=0;i<=9;i++){const a=2.75-i*.235;P.push([.72+Math.cos(a)*.275,.225+Math.sin(a)*.275,.078-Math.abs(i-4.5)*.004,.02,a-1.5708])}sweep(G,P,'paint',14)}
+   return G.build()}
+  // rear body with a tail that rises, darker lower half, long two-step saddle
+  sweep(G,[[-1.0,.85,.035,.018],[-.95,.825,.085,.045],[-.8,.785,.145,.085],[-.6,.735,.178,.125],[-.4,.68,.186,.15],[-.24,.61,.175,.165],[-.13,.53,.15,.15],[-.07,.46,.12,.1]],'paint',n);
+  sweep(G,[[-.86,.66,.08,.05],[-.6,.58,.135,.09],[-.34,.5,.15,.1],[-.12,.42,.13,.07]],'dark',n);
+  sweep(G,[[-.93,.925,.06,.02],[-.8,.94,.135,.04],[-.62,.925,.16,.052],[-.5,.895,.165,.055],[-.36,.875,.155,.055],[-.2,.85,.12,.05],[-.1,.815,.07,.03]],'seat',n);
+  G.tube([[-.13,.86,-.72],[-.15,.915,-.9],[-.1,.945,-1.03],[.1,.945,-1.03],[.15,.915,-.9],[.13,.86,-.72]],.013,'grey',20,8);
+  // floor, tunnel to the apron, leg shield with inner panel and glove box, bag hook
+  sweep(G,[[-.18,.4,.15,.055],[0,.365,.185,.045],[.2,.36,.19,.042],[.36,.38,.17,.05],[.43,.42,.13,.06]],'dark',n);for(let i=0;i<5;i++)for(const s of[-1,1])G.box(.1,.006,.02,s*.095,.408,.02+i*.06,'blk');
+  sweep(G,[[.33,.42,.15,.09,-.2],[.43,.56,.205,.12,-.28],[.485,.72,.225,.13,-.3],[.5,.87,.2,.115,-.32],[.48,.985,.145,.07,-.34],[.455,1.045,.07,.035,-.34]],'paint',n);
+  rb(.3,.46,.05,0,.74,.375,'dark',-.16);rb(.2,.13,.02,0,.83,.35,'blk',-.16);cyl(.012,.012,.05,0,.95,.35,'chr','z',10);rb(.11,.05,.012,0,.7,.61,'blk',-.2);
+  for(const s of[-1,1]){rb(.085,.045,.04,s*.15,.83,.575,'amb',-.3,s*.5);rb(.02,.17,.02,s*.2,.6,.545,'grey',-.25,s*.4)}
+  // engine, belt case, exhaust, shocks, stand
+  rb(.13,.17,.5,.115,.3,-.47,'grey');cyl(.085,.085,.05,.19,.3,-.3,'dark');cyl(.07,.07,.05,.19,.29,-.62,'dark');rb(.16,.18,.26,0,.4,-.32,'dark');
+{const g=new THREE.LatheGeometry([[.001,-.3],[.03,-.3],[.052,-.27],[.064,-.05],[.06,.16],[.035,.27],[.02,.32],[.001,.32]].map(a=>new THREE.Vector2(...a)),20);g.rotateX(Math.PI/2+.12);g.translate(-.165,.335,-.7);G.add(g,'dark')}
+  rb(.012,.08,.26,-.228,.335,-.74,'chr',.04);G.tube([[-.1,.33,-.25],[-.15,.27,-.34],[-.165,.29,-.42]],.018,'grey',8,8);
+  for(const s of[-1,1]){G.tube([[s*.115,.3,-.7],[s*.12,.62,-.62]],.013,'chr',2,8);G.tube([[s*.115,.38,-.68],[s*.12,.58,-.63]],.024,'red',2,10)}
+  G.tube([[.1,.3,-.12],[.15,.18,-.2],[.17,.13,-.27]],.01,'dark',6,6);cyl(.02,.02,.2,0,.235,-.66,'grey');
+  // tail: lamp, indicators, mudguard, plate
+  rb(.19,.05,.045,0,.845,-.975,'red',.3);for(const s of[-1,1])rb(.055,.035,.03,s*.13,.83,-.94,'amb',0,-s*.5);rb(.12,.36,.022,0,.62,-.965,'blk',.16);{const pl=new THREE.BoxGeometry(.24,.15,.008);pl.rotateX(.12);pl.translate(0,.6,-.99);G.add(pl,(x,y,z,nx,ny,nz)=>nz<-.5?scPlate(-x,y-.525):solid.wht(.05,.05))}
+  return G.build()}
  // rider: seated pose; shirt = paint (instanceColor), helmet is a separate mesh with its own colour
  function rider(lod){const G=new Geo(),q=lod?5:7;
   const limb=(P,uv)=>G.add((()=>{const g=mergeG(P.slice(1).map((b,i)=>{const a=P[i],d=new THREE.Vector3(b[0]-a[0],b[1]-a[1],b[2]-a[2]),L=d.length(),c=new THREE.CapsuleGeometry((a[3]+b[3])/2,L,lod?1:2,q);const T=c.attributes.position;for(let k=0;k<T.count;k++){const t=Math.max(0,Math.min(1,T.getY(k)/L+.5)),s=(a[3]+(b[3]-a[3])*t)/((a[3]+b[3])/2);T.setX(k,T.getX(k)*s);T.setZ(k,T.getZ(k)*s)}c.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),d.normalize()));c.translate((a[0]+b[0])/2,(a[1]+b[1])/2,(a[2]+b[2])/2);return c}),['position','normal']);return g})(),uv);
@@ -212,12 +269,15 @@ const VEH=(()=>{
  function panto(){const G=new Geo();for(const s of[-1,1]){G.box(.12,.2,.12,s*.45,TRH+.12,-.7,'red');G.box(.12,.2,.12,s*.45,TRH+.12,.5,'red')}G.box(1.1,.06,1.5,0,TRH+.24,-.1,'dark');G.tube([[0,TRH+.28,-.7],[0,4.55,.85]],.045,'dark',1,6);G.tube([[0,4.55,.85],[0,5.02,-.3]],.03,'dark',1,6);for(const d of[-.16,.16])G.tube([[-.85,4.9,-.3+d],[-.6,5.04,-.3+d],[.6,5.04,-.3+d],[.85,4.9,-.3+d]],.02,'dark',8,4);const g=G.build();g.rotateY(Math.PI/2);return g}
  const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=Math.min(8,ANISO);
  // material: paint where the atlas is clear; glass / lamps are recognised by colour
- function material(){const m=QN==='low'?new THREE.MeshLambertMaterial({map:tex}):new THREE.MeshStandardMaterial({map:tex,roughness:.3,metalness:0});const u={value:0},w={value:0};m.userData.lit=u;m.userData.win=w;m.name='vehicle';
+ // opt 'cut': glass is left out and the inside of the shell reads dark; 'glass': only the glass, see-through (player's car)
+ function material(opt=''){const m=QN==='low'?new THREE.MeshLambertMaterial({map:tex}):new THREE.MeshStandardMaterial({map:tex,roughness:.3,metalness:0});const u={value:0},w={value:0};m.userData.lit=u;m.userData.win=w;m.name='vehicle';
   m.onBeforeCompile=sh=>{sh.uniforms.uLit=u;sh.uniforms.uWin=w;let f=sh.fragmentShader;const std=f.includes('#include <roughnessmap_fragment>');
    f=f.replace('#include <common>','#include <common>\nuniform float uLit,uWin;').replace('#include <map_fragment>','').replace('#include <color_fragment>',`#include <color_fragment>
  vec4 vt=texture2D(map,vMapUv);float gls=vt.a*smoothstep(.006,.014,vt.b-vt.r)*(1.-step(.12,vt.b));
  vec3 paintC=diffuseColor.rgb;diffuseColor=vec4(mix(paintC,vt.rgb,vt.a),1.);
  float lampM=vt.a*max(smoothstep(.75,.95,vt.r)*smoothstep(.62,.45,vt.b),smoothstep(.45,.55,vt.r)*smoothstep(.04,.01,vt.g));`);
    if(std)f=f.replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(mix(roughness,.62,vt.a),.07,gls);').replace('#include <metalnessmap_fragment>','float metalnessFactor=gls*.85;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.2,.235,.26),gls);');
-   f=f.replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=vt.rgb*lampM*uLit+vec3(1.,.86,.62)*gls*uWin;');sh.fragmentShader=f};m.customProgramCacheKey=()=>'vehicle';return m}
- return{train,panto,car,bus,truck,scooter,rider,helmet,material,tex,cv}})();
+   f=f.replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=vt.rgb*lampM*uLit+vec3(1.,.86,.62)*gls*uWin;');if(opt==='cut')f=f.replace(' float lampM=',' if(gls>.5)discard;if(!gl_FrontFacing)diffuseColor.rgb=vec3(.035);\n float lampM=');
+   if(opt==='glass')f=f.replace('#include <opaque_fragment>','if(gls<.5)discard;diffuseColor.a=.42;\n#include <opaque_fragment>').replace('float metalnessFactor=gls*.85','float metalnessFactor=gls*.5');sh.fragmentShader=f};
+  if(opt==='cut')m.side=THREE.DoubleSide;if(opt==='glass'){m.transparent=true;m.depthWrite=false}m.customProgramCacheKey=()=>'vehicle'+opt;return m}
+ return{train,panto,car,bus,truck,scooter,rider,helmet,material,tex,cv,myScooter,HEADSET,carWheel,cabin,steeringWheel,openHelmet,SPEC}})();

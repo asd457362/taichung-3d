@@ -1,7 +1,7 @@
 // QA 自動檢查：頁面錯誤、載入時間、各畫質效能、走路測試、破圖偵測。
 // 用法（先 `npx vite build && npx vite preview --port 3000 &`）：
 //   node tests/qa.mjs              全部
-//   node tests/qa.mjs perf walk    只跑指定項目（errors / perf / walk / zfight）
+//   node tests/qa.mjs perf walk    只跑指定項目（errors / perf / drive / walk / zfight）
 // 結果寫到 docs/quality/checks/latest.json；最後印出 ok 或失敗清單（exit code 1）。
 // 門檻在 tests/budgets.json，走路案例在 tests/walk_cases.json。
 import fs from 'node:fs'
@@ -53,6 +53,37 @@ try {
     // 中低畫質要比高畫質省：draw call 不能比 high 多
     if (out.perf.mid.maxCalls > out.perf.high.maxCalls) warn('mid 畫質的 draw call 比 high 還多')
     if (out.perf.low.maxCalls > out.perf.mid.maxCalls) warn('low 畫質的 draw call 比 mid 還多')
+  }
+
+  // ---------- 開車測試：車身四角不能離開車道、上車要在路上、下車不能在路上 ----------
+  if (on('drive')) {
+    const {page} = await openScene(b, {quality: 'mid', width: 320, height: 180})
+    const r = await page.evaluate(() => {
+      const T = __t.DRIVE, D = T.DV, K = ['KeyW', 'KeyS', 'KeyA', 'KeyD', 'ShiftLeft'], bad = []
+      let seed = 7, steps = 0, dist = 0
+      const rn = () => (seed = seed * 16807 % 2147483647) / 2147483647
+      const off = k => T.outline(T.PV[k], D.x, D.z, D.h).some(p => T.offRoad(p[0], p[1], 0))
+      const starts = [[111, 6.2, 40, 0], [100, 15.3, 140, 0], [-40, 0, -30, 0]]   // 新站大廳、月台、舊站前
+      for (let i = 0; i < 27; i++) starts.push([350 + rn() * 1100, 0, -900 + rn() * 1700, rn() * 6.28])
+      starts.forEach((s, i) => {
+        const k = i % 2 ? 'car' : 'scooter'
+        T.setRide(null, true); T.PV.car.at = T.PV.scooter.at = null; __t.walkTo(...s)
+        if (!T.setRide(k) || off(k)) return bad.push(['上車', k, ...s])
+        for (let q = 0; q < 450; q++) {   // 每 25 步換一次亂數操作
+          if (q % 25 === 0) { const a = rn(), t = rn(); K.forEach((c, j) => { T.keys[c] = [a < .82, a >= .82, t < .38, t > .62, rn() < .4][j] }) }
+          const x = D.x, z = D.z; T.drive(1 / 30); steps++; dist += Math.hypot(D.x - x, D.z - z)
+          if (off(k)) { bad.push(['離開車道', k, D.x, D.z]); break }
+        }
+        K.forEach(c => { T.keys[c] = false }); T.setRide(null)
+        const p = __t.POS; if (T.offRoad(p[0], p[2], 0) === null) bad.push(['下車在路上', k, ...p])
+      })
+      return {steps, dist: Math.round(dist), bad}
+    })
+    out.drive = r
+    console.log(`開車：${r.steps} 步、${r.dist} 公尺，違規 ${r.bad.length}`)
+    r.bad.forEach(v => fail('開車：' + v.join(' ')))
+    if (r.dist < 500) fail('開車：車子幾乎開不動')
+    await page.close()
   }
 
   // ---------- 3. 走路測試：樓梯、手扶梯、天橋 ----------

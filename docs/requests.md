@@ -20,3 +20,6 @@
 - [ ] (C→整合) 加 `?qa` 參數關掉 FPS 自動降級，讓截圖條件一致 — issues.md I-2
 - [ ] (C→整合) 是否把 `node tests/qa.mjs walk` 接進 `npm test` — issues.md I-3
 - [ ] (C→A) iFG 街角路緣石／黃線／人行道交界閃爍（#50／#52 後新增，可疑格 55→204） — issues.md A-4、`docs/quality/issues/ifg_curb_flicker.jpg`
+
+<!-- 元件庫線 2026-12-23，開車功能 -->
+- [ ] (A→B) `src/zones/east/viaduct_jingwu.js` 有兩根橋墩站在車道裡：自由路三段 (1316,-110)、(1151,-12)。玩家現在可以開車，會撞到。`src/kit/roads.js` 的高架橋墩已改成「先用 `roadsAt(x,z,1.4)` 檢查，不行就前後挪 4～12 m」，可以照做。
