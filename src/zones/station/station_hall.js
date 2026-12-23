@@ -1,3 +1,4 @@
+await LOAD.step(.4,'布置車站大廳');
 // ---------- 臺中車站 2F 站內：售票大廳、剪票口、付費區、三個月台的樓梯／電扶梯／電梯、2 號出口 ----------
 // Layout from the TRA floor plans (2F plan and the 12 m column grid drawing) checked against on-site photos; sources: refs/station_hall_SOURCES.md.
 // World coordinates. The gate line runs ACROSS the tracks at x 164: ticket hall on the 太原 side (x 164–194), paid area on the 五權 side (x 114–164),
@@ -297,7 +298,7 @@ outgoingLight+=rc*fr*min(1.,dot(lmL,vec3(.5)));}
  for(const r of LQ){const[n,o]=r.q,l=ACC[n].l,u0=(r.x+.5)/LMW,u1=(r.x+r.w-.5)/LMW,v0=(r.y+.5)/LMH,v1=(r.y+r.h-.5)/LMH;[u0,v0,u1,v0,u1,v1,u0,v1].forEach((v,k)=>l[o*2+k]=v)}
  let key=LQ.length;for(const r of LQ)for(const p of r.q.slice(2))for(const v of p)key=Math.imul(key,31)+Math.round(v*1000)|0;key=(key>>>0).toString(16);// changes with the geometry, so an outdated bake is noticed
  if(new URLSearchParams(location.search).has('hallbake'))window.__hallBake={w:LMW,h:LMH,key,cols:Object.fromEntries(Object.keys(MT).map(n=>[n,MT[n].color.toArray()])),quads:LQ.map(r=>[r.q[0].split('~')[0],r.x,r.y,r.w,r.h,...r.q.slice(2).flat()]),emit:['lamp','cove'].map(n=>{const o=[];for(const m of[n,n+'~old']){const a=ACC[m];for(let i=0;a&&i<a.p.length;i+=12)o.push(a.p.slice(i,i+12))}return[n,o]})};
- fetch('bake/station_hall_lm.json').then(r=>r.json()).then(j=>{if(j.key!==key||j.h!==LMH){console.warn('station_hall: light map is out of date, run scripts/bake_hall.mjs');window.__hallLM='old';return}
+ LOAD.track(fetch('bake/station_hall_lm.json')).then(r=>r.json()).then(j=>{if(j.key!==key||j.h!==LMH){console.warn('station_hall: light map is out of date, run scripts/bake_hall.mjs');window.__hallLM='old';return}
   new THREE.TextureLoader().load('bake/station_hall_lm.jpg?'+key,t=>{t.flipY=false;t.generateMipmaps=false;t.minFilter=t.magFilter=THREE.LinearFilter;LMU.tLM.value=t;window.__hallLM='ok'})}).catch(()=>{});
  if(new URLSearchParams(location.search).has('hallbake'))console.log('sign atlas used',ah,'of',AH);
  // ---- build
