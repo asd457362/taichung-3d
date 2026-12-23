@@ -1,5 +1,13 @@
 // ---------- 東段高架鐵路 + 精武車站: from the station the four tracks converge onto the two real mainlines (OSM rails 0/1) and run on a twin-track viaduct to 精武 and beyond ----------
-const ELINE=(()=>{const R0=WORLD.rails[0].p,R1=WORLD.rails[1].p,XE=332,CONC=C(0xcfc9bc),TRK=C(0x77716a),RAIL=C(0x9aa0a6);
+const ELINE=(()=>{
+ // concrete parts seen from the street: a box girder below the deck slab, piers with a flared head, a plinth and a rain pipe (shuttering marks come from the 'wall' texture, 2 m to the tile)
+ const vQ=(p,ctr,w,h,c)=>quadOut('wall',p,ctr,[0,0,w/2,h/2],c),VC=C(0xb7b2a7),VD=C(0x9c988e);
+ const girder=(a0,a1,b1,b0)=>{// plan corners: a side start/end, b side end/start
+  const L=Math.hypot(a1[0]-a0[0],a1[1]-a0[1]),W=Math.hypot(b0[0]-a0[0],b0[1]-a0[1]),P=(a,b,t,y)=>[a[0]+(b[0]-a[0])*t,y,a[1]+(b[1]-a[1])*t],mx=(a0[0]+b1[0])/2,mz=(a0[1]+b1[1])/2;vQ([P(a0,b0,0,12.5),P(a1,b1,0,12.5),P(a1,b1,1,12.5),P(a0,b0,1,12.5)],[mx,20,mz],L,W,VC);
+  for(const[u0,u1]of W>20?[[.06,.3],[.7,.94]]:[[.2,.8]]){const k=.5/W;vQ([P(a0,b0,u0+k,11.55),P(a1,b1,u0+k,11.55),P(a1,b1,u1-k,11.55),P(a0,b0,u1-k,11.55)],[mx,20,mz],L,W*(u1-u0),VD);const m=P(P(a0,b0,(u0+u1)/2,0).filter((_,i)=>i!==1),P(a1,b1,(u0+u1)/2,0).filter((_,i)=>i!==1),.5,12);vQ([P(a0,b0,u0+k,11.55),P(a1,b1,u0+k,11.55),P(a1,b1,u0,12.5),P(a0,b0,u0,12.5)],m,L,1,VC);vQ([P(a0,b0,u1-k,11.55),P(a1,b1,u1-k,11.55),P(a1,b1,u1,12.5),P(a0,b0,u1,12.5)],m,L,1,VC)}};
+ const vPier=(x,z,ux,uz,y0)=>{const vx=-uz,vz=ux,at=(s,t,y)=>[x+ux*s+vx*t,y,z+uz*s+vz*t],ring=(a,b,y1,a2,b2,y2,c)=>{for(const[s0,t0,s1,t1]of[[-1,-1,1,-1],[1,-1,1,1],[1,1,-1,1],[-1,1,-1,-1]])vQ([at(s0*a,t0*b,y1),at(s1*a,t1*b,y1),at(s1*a2,t1*b2,y2),at(s0*a2,t0*b2,y2)],[x,(y1+y2)/2,z],2*(s0===s1?b:a),y2-y1,c)},top=(a,b,y,up,c)=>vQ([at(-a,-b,y),at(a,-b,y),at(a,b,y),at(-a,b,y)],[x,y+(up?-3:3),z],2*a,2*b,c);
+  ring(1.4,1.55,y0,1.4,1.55,.35,VD);top(1.4,1.55,.35,true,VD);ring(.95,1.15,.35,.95,1.15,9.3,VC);ring(.95,1.15,9.3,1.1,2.7,11.0,VC);ring(1.1,2.7,11,1.1,2.7,11.55,VC);top(1.1,2.7,11.55,true,VC);
+  const p=at(.6,1.24,0);box(p[0]-.08,p[0]+.08,.35,11,p[2]-.08,p[2]+.08,C(0x7f8583),'plain');col(x-1.2,x+1.2,z-1.2,z+1.2,y0,12.5)};const R0=WORLD.rails[0].p,R1=WORLD.rails[1].p,XE=332,CONC=C(0xcfc9bc),TRK=C(0x77716a),RAIL=C(0x9aa0a6);
  const clip=P=>{const o=[];for(const p of P){o.push(p);if(p[0]>2300||p[1]<-1800)break}return o};
  const herm=(p0,d0,p1,d1,n=14)=>{const L=Math.hypot(p1[0]-p0[0],p1[1]-p0[1])*.55,o=[];for(let i=1;i<n;i++){const t=i/n,h1=2*t**3-3*t**2+1,h2=t**3-2*t**2+t,h3=-2*t**3+3*t**2,h4=t**3-t**2;o.push([h1*p0[0]+h2*d0[0]*L+h3*p1[0]+h4*d1[0]*L,h1*p0[1]+h2*d0[1]*L+h3*p1[1]+h4*d1[1]*L])}return o};
  const dir=(a,b)=>{const L=Math.hypot(b[0]-a[0],b[1]-a[1]);return[(b[0]-a[0])/L,(b[1]-a[1])/L]};
@@ -31,25 +39,25 @@ const ELINE=(()=>{const R0=WORLD.rails[0].p,R1=WORLD.rails[1].p,XE=332,CONC=C(0x
  const DK=[...tr.map(p=>[p[0],p[1]]),...mid.slice(1)],HW=[...tr.map(p=>p[2]),...mid.slice(1).map(hwAt)];
  {const N=norms(DK);for(let i=1;i<DK.length;i++){{const ta=tAt(DK[i-1]),tb=tAt(DK[i]);if(Math.abs(ta)<96&&Math.abs(tb)<96){JSK[0]=Math.min(JSK[0],ta,tb);JSK[1]=Math.max(JSK[1],ta,tb);continue}}const q=(k,s,y)=>[DK[k][0]+N[k][0]*HW[k]*s,y,DK[k][1]+N[k][1]*HW[k]*s];
    quadOut('plain',[q(i-1,-1,14.5),q(i,-1,14.5),q(i,1,14.5),q(i-1,1,14.5)],[DK[i][0],10,DK[i][1]],[0,0,1,1],CONC);
-   quadOut('plain',[q(i-1,-1,12.5),q(i,-1,12.5),q(i,1,12.5),q(i-1,1,12.5)],[DK[i][0],20,DK[i][1]],[0,0,1,1],C(0xb9b4a9));
-   for(const s of[-1,1]){quadOut('wall',[q(i-1,s,12.5),q(i,s,12.5),q(i,s,15.8),q(i-1,s,15.8)],[DK[i][0],13,DK[i][1]],[0,0,1,1],CONC);
+   {const f=v=>[v[0],v[2]];girder(f(q(i-1,-1,0)),f(q(i,-1,0)),f(q(i,1,0)),f(q(i-1,1,0)))}
+   for(const s of[-1,1]){quadOut('wall',[q(i-1,s,12.5),q(i,s,12.5),q(i,s,15.8),q(i-1,s,15.8)],[DK[i][0],13,DK[i][1]],[0,0,4,1.65],CONC);
     const r=(k,y)=>[DK[k][0]+N[k][0]*(HW[k]-.6)*s,y,DK[k][1]+N[k][1]*(HW[k]-.6)*s];quadOut('plain',[r(i-1,14.5),r(i,14.5),r(i,15.8),r(i-1,15.8)],[DK[i][0],15,DK[i][1]],[0,0,1,1],CONC);
     quadOut('plain',[q(i-1,s,15.8),q(i,s,15.8),r(i,15.8),r(i-1,15.8)],[DK[i][0],10,DK[i][1]],[0,0,1,1],CONC)}}
   // piers every ~24 m (two under the wide transition / station)
   // none on a carriageway: the deck spans the street, so the pier moves along the line to the nearest free spot (up to 12 m), or is left out
   const onRoad=(p,n,o)=>[[0,0],[1.4,1.4],[1.4,-1.4],[-1.4,1.4],[-1.4,-1.4]].some(([a,b])=>roadsAt(p[0]+n[0]*o+a,p[1]+n[1]*o+b,.3));window.__piers=[0,0];
   for(let i=1;i<DK.length;i+=3){const h=HW[i],offs=h>9?[-(h-3.5),h-3.5]:[0];if(Math.hypot(DK[i][0]-JC[0],DK[i][1]-JC[1])<102)continue;// 精武 has its own hammerhead piers
-  for(const o of offs){const q=[0,4,-4,8,-8,12,-12].map(d=>{const j=Math.max(1,Math.min(DK.length-2,i+Math.trunc(d/8))),k=d%8/8,a=DK[j],b=DK[j+Math.sign(k||1)];return[a[0]+(b[0]-a[0])*Math.abs(k),a[1]+(b[1]-a[1])*Math.abs(k)]}).find(q=>!onRoad(q,N[i],o));__piers[q?0:1]++;if(!q)continue;const p=q,x=p[0]+N[i][0]*o,z=p[1]+N[i][1]*o;box(x-1.1,x+1.1,-5,12.5,z-1.1,z+1.1,CONC,'plain');col(x-1.2,x+1.2,z-1.2,z+1.2,-5,12.5)}}}
+  for(const o of offs){const q=[0,4,-4,8,-8,12,-12].map(d=>{const j=Math.max(1,Math.min(DK.length-2,i+Math.trunc(d/8))),k=d%8/8,a=DK[j],b=DK[j+Math.sign(k||1)];return[a[0]+(b[0]-a[0])*Math.abs(k),a[1]+(b[1]-a[1])*Math.abs(k)]}).find(q=>!onRoad(q,N[i],o));__piers[q?0:1]++;if(!q)continue;const p=q,x=p[0]+N[i][0]*o,z=p[1]+N[i][1]*o;vPier(x,z,N[i][1],-N[i][0],-5)}}}
  [T0.slice(1),T1.slice(W1.length),T2.slice(W2.length),T3.slice(1)].forEach(ptrack);
  // west deck: spans the outermost tracks at each x, piers under it; beyond x −560 the generic OSM viaduct continues
  const deckZ=x=>{const zs=[W0,W1,W2,W3].map(P=>zOn(P,x)).filter(z=>z!==null),pad=x>-40?3.2+1.8*(x+40)/25.5:3.2;return zs.length?[Math.min(...zs)-pad,Math.max(...zs)+pad]:null};
  {let prev=null;for(let x=XW;x>=-566;x-=3){const d=deckZ(x);if(!d)continue;if(prev){const[x0,a]=prev,b=d,q=(xx,z,y)=>[xx,y,z];
-   quadOut('plain',[q(x0,a[0],14.5),q(x,b[0],14.5),q(x,b[1],14.5),q(x0,a[1],14.5)],[x,10,(b[0]+b[1])/2],[0,0,1,1],CONC);quadOut('plain',[q(x0,a[0],12.5),q(x,b[0],12.5),q(x,b[1],12.5),q(x0,a[1],12.5)],[x,20,(b[0]+b[1])/2],[0,0,1,1],C(0xb9b4a9));
-   for(const k of[0,1]){const sg=k?1:-1;quadOut('wall',[q(x0,a[k],12.5),q(x,b[k],12.5),q(x,b[k],15.8),q(x0,a[k],15.8)],[x,13,(b[0]+b[1])/2],[0,0,1,1],CONC);quadOut('plain',[q(x0,a[k]-sg*.6,14.5),q(x,b[k]-sg*.6,14.5),q(x,b[k]-sg*.6,15.8),q(x0,a[k]-sg*.6,15.8)],[x,15,(b[0]+b[1])/2],[0,0,1,1],CONC);quadOut('plain',[q(x0,a[k],15.8),q(x,b[k],15.8),q(x,b[k]-sg*.6,15.8),q(x0,a[k]-sg*.6,15.8)],[x,10,(b[0]+b[1])/2],[0,0,1,1],CONC)}}prev=[x,d]}
+   quadOut('plain',[q(x0,a[0],14.5),q(x,b[0],14.5),q(x,b[1],14.5),q(x0,a[1],14.5)],[x,10,(b[0]+b[1])/2],[0,0,1,1],CONC);girder([x0,a[0]],[x,b[0]],[x,b[1]],[x0,a[1]]);
+   for(const k of[0,1]){const sg=k?1:-1;quadOut('wall',[q(x0,a[k],12.5),q(x,b[k],12.5),q(x,b[k],15.8),q(x0,a[k],15.8)],[x,13,(b[0]+b[1])/2],[0,0,1.5,1.65],CONC);quadOut('plain',[q(x0,a[k]-sg*.6,14.5),q(x,b[k]-sg*.6,14.5),q(x,b[k]-sg*.6,15.8),q(x0,a[k]-sg*.6,15.8)],[x,15,(b[0]+b[1])/2],[0,0,1,1],CONC);quadOut('plain',[q(x0,a[k],15.8),q(x,b[k],15.8),q(x,b[k]-sg*.6,15.8),q(x0,a[k]-sg*.6,15.8)],[x,10,(b[0]+b[1])/2],[0,0,1,1],CONC)}}prev=[x,d]}
   // same rule as the east side: shift along the line off any carriageway, or leave the pier out
   const wRoad=(x,z)=>[[0,0],[1.4,1.4],[1.4,-1.4],[-1.4,1.4],[-1.4,-1.4]].some(([a,b])=>roadsAt(x+a,z+b,.3));
   for(let x0=-40;x0>-560;x0-=24)for(const k of[0,1])for(const s of[0,4,-4,8,-8,12,-12]){const x=x0+s,d=deckZ(x);if(!d)continue;const w=d[1]-d[0]>15;if(k&&!w)break;const z=w?(k?d[1]-3.5:d[0]+3.5):(d[0]+d[1])/2;if(wRoad(x,z))continue;
-   box(x-1.1,x+1.1,0,12.5,z-1.1,z+1.1,CONC,'plain');col(x-1.2,x+1.2,z-1.2,z+1.2,0,12.5);break}}
+   vPier(x,z,1,0,0);break}}
  [W0,W1,W2,W3].forEach(P=>ptrack(P.filter(p=>p[0]>-570)));
  // 精武車站 (refs: real photos via ChatGPT search + refs/jingwu_gpt_street.jpg), walkable: 1F stair → 2F concourse (tickets, gates) → stairs → 3F side platforms.
  // Local frame: t along the line (JAX), o across (JN); platform A (o<0) beside the north line (eastbound T1), platform B (o>0) beside the south line (westbound T2).

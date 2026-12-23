@@ -26,6 +26,10 @@ def clean(r):                                                             # drop
     return o
 
 B = w['buildings']; idx = []
+# mapped as houses by the footprint source, but the aerial photo (docs/quality/refs/yongquan_park_aerial.jpg) shows timber decks by the lake: drawn in sugar_factory.js
+DECKS = [(625, 190), (657, 218)]
+for b in B:
+    if b.get('x') and any(math.hypot(sum(q[0] for q in b['p']) / len(b['p']) - x, sum(q[1] for q in b['p']) / len(b['p']) - z) < 2 for x, z in DECKS): b['s'] = 1
 for i, b in enumerate(B):
     if b.get('s') or len(b['p']) < 3: continue
     P = Polygon(b['p'])
