@@ -76,7 +76,8 @@ keep += [poly(p).buffer(1) for p in W['landmarks'].values()]
 night = Polygon([(1466, 958), (1556, 999), (1550, 1038), (1460, 999)]).buffer(3)
 temple = poly(W['landmarks']['樂成宮']); tc = temple.centroid
 jw = LineString([(1660, -620), (1786, -805)]).buffer(17)
-keep += [night, jw]
+deck = Polygon([(111.5, -14.2), (59.6, -29.7), (64.6, -46.6), (116.5, -31.1)])  # 站前平台與大階梯（zones/station/front_platform.js）
+keep += [night, jw, deck]
 # bus stops and other street furniture placed by zones/east.js
 stops = [Point(float(a), float(b)).buffer(3) for a, b in re.findall(r'near: \[([-\d.]+), ([-\d.]+)\]', open(os.path.join(ROOT, 'zones/east.js')).read())]
 keep += stops
