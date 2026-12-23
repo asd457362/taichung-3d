@@ -1,7 +1,7 @@
 // roads: real widths, junction-aware markings, raised curbs, medians (分隔島), crosswalks, scooter boxes
 const RD=[],MAJOR=new Set(['primary','trunk','secondary','tertiary']);
-// 東區 with a 15 m margin: the kit fills in signals, signs, lamps and islands there; elsewhere it keeps the plain rules
-const nearEast=(x,z)=>(WORLD.east||[]).some(p=>inPoly(x,z,p)||[[15,0],[-15,0],[0,15],[0,-15]].some(([a,b])=>inPoly(x+a,z+b,p)));
+// 東區 and 中區 (kit/areas.js) with a 15 m margin: the kit fills in signals, signs, lamps and islands there; elsewhere it keeps the plain rules
+const kitArea=(x,z)=>AREAS.some(p=>inPoly(x,z,p)||[[15,0],[-15,0],[0,15],[0,-15]].some(([a,b])=>inPoly(x+a,z+b,p)));
 const MKTP=(WORLD.buildings.find(b=>b.n==='臺中市公有建國零售市場')||{p:null}).p;
 WORLD.roads.forEach(r=>{if(MKTP&&r.t==='service'&&r.p.filter(p=>inPoly(p[0],p[1],MKTP)).length*2>=r.p.length)return;// 建國市場 interior aisles are built with the market
  if(r.t==='footway'||r.t==='path'||r.t==='cycleway'){ribbon(r.p,r.w,ROADY[r.t],'side');return}
@@ -86,7 +86,7 @@ RD.forEach(r=>{const y=ROADY[r.t]||.07,py=y+.012,major=MAJOR.has(r.t),wide=r.w>=
   for(let i=1;i<q.length;i++){const a=q[i-1],b=q[i],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<.5){cum+=L;continue}const ux=(b[0]-a[0])/L,uz=(b[1]-a[1])/L,nx=-uz,nz=ux,mx=(a[0]+b[0])/2,mz=(a[1]+b[1])/2;
    // oldMed = the pre-kit rule; only used to keep the shared rnd() call sequence identical (see kerb calls below)
    let oldMed=0,med=0,gap=0,Pd=0;if(r.o&&r.n){const P0=partner(r,mx,mz);if(P0){const g=P0.d-r.w/2-P0.w/2;if(g>.8&&g<40)oldMed=((P0.px-mx)*nx+(P0.pz-mz)*nz)>0?1:-1}
-    const P=partnerAP(r,mx,mz,ux,uz);if(P&&P.d>2.5){const g=P.d-r.w/2-P.w/2;if(g<(major?40:nearEast(mx,mz)?16:6)){gap=g;Pd=P.d;med=((P.px-mx)*nx+(P.pz-mz)*nz)>0?1:-1}}}
+    const P=partnerAP(r,mx,mz,ux,uz);if(P&&P.d>2.5){const g=P.d-r.w/2-P.w/2;if(g<(major?40:kitArea(mx,mz)?16:6)){gap=g;Pd=P.d;med=((P.px-mx)*nx+(P.pz-mz)*nz)>0?1:-1}}}
    const kind=med?(gap<=1.2?'A':gap<3?'B':'C'):wide?'B':'';
    SG.push({a,b,L,ux,uz,nx,nz,mx,mz,s0:cum,med,oldMed,gap,Pd,kind});cum+=L}
   // does this end of the piece meet a crosswalk (same rule as the ZEBRA loop below)?

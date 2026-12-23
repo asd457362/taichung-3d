@@ -1,6 +1,6 @@
 // ---------- moving traffic ----------
 const MOV=[];
-// streets with traffic: around the station, and all of 東區 (east of the station)
+// streets with traffic: around the station, all of 東區 (east of the station) and 中區
 const inTraffic=(x,z)=>Math.hypot(x-150,z)<1300||(x>300&&Math.hypot(x-950,z)<1150);
 // lane centre for a vehicle on road r (offset to the right of its heading) and lane number; scooters keep to the kerb lane
 function laneOff(r,sc,h){const e=r.w/2,n=Math.max(1,Math.round((r.w-1.2)/3.3));if(sc)return[e-1.25-h*.5,-1];
@@ -13,6 +13,10 @@ RD.forEach(r=>{if(!CARROAD.has(r.t))return;const[cx,cz]=cen(r.p);if(!inTraffic(c
   MOV.push({path,cum,L,s:rnd()*L,v:sc?8+rnd()*4:9+rnd()*6,off,lane,sc,big,y:(ROADY[r.t]||.07)+.005})}});
 function movePos(m){let k=1;while(k<m.cum.length-1&&m.cum[k]<m.s)k++;const a=m.path[k-1],b=m.path[k],seg=(m.cum[k]-m.cum[k-1])||1,t=Math.min(1,(m.s-m.cum[k-1])/seg),dx=(b[0]-a[0])/seg,dz=(b[1]-a[1])/seg;
  V.set(a[0]+(b[0]-a[0])*t-dz*m.off,m.y,a[1]+(b[1]-a[1])*t+dx*m.off);Q.setFromAxisAngle(UP,Math.atan2(dx,dz))}
+// the rest of 中區, beyond that circle; `x` = own random numbers, so the shared rnd() sequence stays as it was
+RD.forEach(r=>{if(!CARROAD.has(r.t))return;const[cx,cz]=cen(r.p),L=segLen(r.p);if(inTraffic(cx,cz)||!kitArea(cx,cz)||L<40)return;const big=r.w>=14,n=Math.max(1,Math.round(L/(big?24:r.t==='tertiary'?40:90)));
+ for(let i=0;i<n;i++){const h=k=>kh(cx+i*7.3+k*1.7,cz-i*3.1+k),d=r.o||h(0)<.5?1:-1,sc=h(1)<.45,path=d>0?r.p:(r.rev=r.rev||[...r.p].reverse()),cum=[0];for(let k=1;k<path.length;k++)cum.push(cum[k-1]+Math.hypot(path[k][0]-path[k-1][0],path[k][1]-path[k-1][1]));
+  const[off,lane]=laneOff(r,sc,h(2));MOV.push({path,cum,L,s:h(3)*L,v:sc?8+h(4)*4:9+h(4)*6,off,lane,sc,big,y:(ROADY[r.t]||.07)+.005,x:true})}});
 const cars=MOV.filter(m=>!m.sc),scs=MOV.filter(m=>m.sc);
 // ---- small geometry helpers shared by kit, zones and core (vehicle models: kit/vehicle_models.js) ----
 function vcol(g,c){g=g.index?g.toNonIndexed():g;const n=g.getAttribute('position').count,a=[],cc=new THREE.Color(c);for(let i=0;i<n;i++)a.push(cc.r,cc.g,cc.b);g.setAttribute('color',new THREE.Float32BufferAttribute(a,3));return g}
