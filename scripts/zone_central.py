@@ -110,7 +110,7 @@ for w, L, bi, a, c, r in E:
         f = LineString([(a[0] + ux * s, a[1] + uz * s), (a[0] + ux * e, a[1] + uz * e)]).buffer(.4)
         if q.area > 26 and q.intersection(f).area > .4 * 3 and not q.buffer(-1.5).is_empty and q.area > .5 * (R := q.minimum_rotated_rectangle).area and min(math.dist(*list(R.exterior.coords)[i:i + 2]) for i in (0, 1)) > 4 \
                 and block[bi].intersection(q.centroid.buffer(9)).area > 130:  # not on the strip between a street and a channel
-            h = h01(a[0] + k * 7, a[1], 5); lv = 3 + int(h * 2.6) if w >= 10 else 2 + int(h * 2.8) if w >= 6 else 2 + int(h * 2)
+            h = h01(a[0] + k * 7, a[1], 5); lv = 3 + int(h * 2.6) if w >= 10 else 3 + int(h * 2.2) if w >= 6 else 2 + int(h * 2.5)  # the generator draws 1-2 storeys as plain cottages, so street rows start at 3
             if w >= 10 and q.area > 170 and h01(a[0], a[1] + k, 6) < .16: lv = 6 + int(h * 6)
             add(q, lv, 1); st['front'] += 1
         else: st['no room'] += 1
