@@ -1,5 +1,5 @@
 // ---------- game layer: player character, scooter, pedestrians, minimap, night ----------
-let tp=true,riding=false,heading=0,phase=0,spd=0;
+let tp=true,heading=0,phase=0,spd=0,gaitRun=0,gaitAmt=0,footY=0,walkD=4.4;// walkD: camera distance, shortened so that no wall comes between camera and player
 const lm=c=>new THREE.MeshLambertMaterial({color:c});
 const HG=(()=>{
  const tor=lathe([[.001,.86],[.165,.88],[.18,.98],[.15,1.1],[.172,1.28],[.205,1.42],[.18,1.5],[.1,1.55],[.05,1.57]],10);tor.scale(1,1,.62);
@@ -27,8 +27,10 @@ function makeHuman(shirt,pants,skin=0xe0b48f,longHair=false){const g=new THREE.G
  for(const s of[-1,1]){const p=new THREE.Group();p.position.set(s*.25,1.46,0);p.rotation.z=s*.07;p.add(new THREE.Mesh(HG.arm,mat(skin)),new THREE.Mesh(HG.sleeve,mat(shirt)));g.add(p);arms.push(p)}
  g.traverse(o=>{if(o.isMesh)o.castShadow=true});return{g,legs,arms}}
 
-const PL=makeHuman(0x2f6fb0,0x30343a);S.add(PL.g);PL.g.visible=false;
-const SCOOT=new THREE.Group();{const m=VEH.material();m.color.set(0xb3201f);const b=new THREE.Mesh(VGEO.scooter[0],m);b.rotation.y=Math.PI;b.castShadow=true;SCOOT.add(b);SCOOT.visible=false;S.add(SCOOT)}
+// the player: skinned model from kit/hero.js; the simple figure stands in only if the model cannot be loaded
+const PL={g:HERO.g};S.add(PL.g);PL.g.visible=false;HERO.load.then(ok=>{if(!ok)PL.g.add(makeHuman(0x2f6fb0,0x30343a).g)});
+// height of the surface under the feet: carriageways and sidewalks are raised above the ground plane the walker moves on
+const _sw=[...MAJOR];function surfaceY(x,z){if(roadsAt(x,z))return .085;for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)for(const s of RSEG.get((Math.floor(x/30)+a)+','+(Math.floor(z/30)+b))||[]){if(!_sw.includes(s.r.t))continue;const dx=s.b[0]-s.a[0],dz=s.b[1]-s.a[1],t=((x-s.a[0])*dx+(z-s.a[1])*dz)/(dx*dx+dz*dz||1);if(t>=0&&t<=1&&Math.hypot(x-s.a[0]-dx*t,z-s.a[1]-dz*t)<s.w/2+SW_W)return .165}return .06}
 
 // pedestrians (instanced, 4 parts each)
 const NPC=[],PATHS=[[50+SDX,75+SDZ,145+SDX,92+SDZ,L2],[52+SDX,92+SDZ,140+SDX,78+SDZ,L2],[64+SDX,93.5+SDZ,130+SDX,93.5+SDZ,L2],[0+SDX,110.3+SDZ,200+SDX,110.3+SDZ,15.3],[10+SDX,127.3+SDZ,210+SDX,127.3+SDZ,15.3],[-20+SDX,148.6+SDZ,200+SDX,148.6+SDZ,15.3],[64+SDX,106+SDZ,108+SDX,106+SDZ,L2],[114+SDX,145.5+SDZ,138+SDX,119+SDZ,L2],[-60,-25,55,-25,0],[-50,-38,40,-15,0],[-40,-12,30,-12,0]];
@@ -90,16 +92,18 @@ $('bNight').onclick=()=>setTime({dusk:'night',night:'day',day:'dusk'}[TOD]);setT
 
 {const lab={high:'畫質:高',mid:'畫質:中',low:'畫質:低'};$('bQ').textContent=lab[QN];$('bQ').onclick=()=>{const nx={high:'mid',mid:'low',low:'high'}[QN];QSTORE.set('tc3dQ',nx);location.reload()}}
 $('bView').onclick=()=>{tp=!tp;$('bView').textContent=tp?'第一人稱':'第三人稱'};
-$('bRide').onclick=()=>{riding=!riding;$('bRide').textContent=riding?'下車':'騎機車';$('bRide').classList.toggle('on',riding)};
 function ceilAt(x,z,y=0){for(const w of WALK){if(!w.ceil||Math.abs(w.y-y)>2)continue;const[t,o]=fLoc(w,x,z);if(t>w.t0&&t<w.t1&&o>w.o0&&o<w.o1)return w.ceil}const sh=SHOPR.find(r=>x>r[0]&&x<r[1]&&z>r[2]&&z<r[3]&&Math.abs((r[4]||0)-y)<3);if(sh)return (sh[4]||0)+3.9;const inS=x>42.5+SDX&&x<152.5+SDX;
  if(inS&&y<4&&z>71+SDZ&&z<158+SDZ&&!L2H.some(r=>inR(r,x,z)))return FASC-.4;
  if(inS&&y>4&&y<11.5&&z>100.3+SDZ&&z<158+SDZ&&!OPEN.some(o=>x>o[0]&&x<o[1]&&z>o[2]&&z<o[3]))return L2+4.1;return 1e9}
 function updatePlayer(dt,moving,mvx,mvz,speed){
- if(moving){const th=Math.atan2(-mvx,-mvz);let d=th-heading;d=Math.atan2(Math.sin(d),Math.cos(d));heading+=d*Math.min(1,dt*(riding?4:10))}
- PL.g.visible=tp;SCOOT.visible=tp&&riding;PL.g.position.set(pos.x,pos.y+(riding?.42:0),pos.z);PL.g.rotation.y=heading;SCOOT.position.set(pos.x,pos.y,pos.z);SCOOT.rotation.y=heading;
- if(riding){PL.legs.forEach(l=>l.rotation.x=1.25);PL.arms.forEach(a=>a.rotation.x=1.05)}else{phase+=dt*speed*2.2;const sw=moving?Math.sin(phase)*.65:0;PL.legs[0].rotation.x=sw;PL.legs[1].rotation.x=-sw;PL.arms[0].rotation.x=-sw*.8;PL.arms[1].rotation.x=sw*.8}
+ if(moving){const th=Math.atan2(-mvx,-mvz);let d=th-heading;d=Math.atan2(Math.sin(d),Math.cos(d));heading+=d*Math.min(1,dt*10)}
+ const fy=pos.y<.05&&pos.y>-.05?surfaceY(pos.x,pos.z):0;footY+=(fy-footY)*Math.min(1,dt*12);
+ PL.g.visible=tp;PL.g.position.set(pos.x,pos.y+footY,pos.z);PL.g.rotation.y=heading;
+ // cadence rises with speed, but slower than the ground covered: the game's walk is quicker than a real one
+ if(HERO.ready){const run=Math.max(0,Math.min(1,(speed-4.4)/2.4));gaitAmt+=((moving?Math.min(1,.35+speed/5):0)-gaitAmt)*Math.min(1,dt*9);gaitRun+=((moving?run:0)-gaitRun)*Math.min(1,dt*7);phase+=dt*(speed>.1?.72+speed*.145:0);HERO.hat.visible=false;PV.blob.visible=true;HERO.gait(phase%1,gaitRun,gaitAmt,performance.now()/1000)}
+ placeRide();if((toastT-=dt)<0&&!hud.hidden)hud.hidden=true;
  const indoor=pos.y<11.5&&ceilAt(pos.x,pos.z,pos.y)<pos.y+6;
- if(tp){const D=indoor?3.2:riding?7.5:5,cp=Math.max(-.15,Math.min(1.2,.28-pitch)),tx=pos.x,ty=pos.y+1.6,tz=pos.z;cam.position.set(tx+Math.sin(yaw)*Math.cos(cp)*D,ty+Math.sin(cp)*D,tz+Math.cos(yaw)*Math.cos(cp)*D);if(cam.position.y<pos.y+.4)cam.position.y=pos.y+.4;if(pos.y<11.5){const c=ceilAt(cam.position.x,cam.position.z,pos.y);if(cam.position.y>c)cam.position.y=c}cam.lookAt(tx,ty,tz)}
+ if(tp){const D=indoor?3.2:4.4,cp=Math.max(-.15,Math.min(1.2,.28-pitch)),tx=pos.x,ty=pos.y+1.6,tz=pos.z;let E=D;if(pos.y<3)for(let d=.8;d<=D;d+=.4)if(inBld(tx+Math.sin(yaw)*Math.cos(cp)*d,tz+Math.cos(yaw)*Math.cos(cp)*d)){E=Math.max(.9,d-.4);break}walkD+=(E-walkD)*Math.min(1,dt*(E<walkD?14:3));cam.position.set(tx+Math.sin(yaw)*Math.cos(cp)*walkD,ty+Math.sin(cp)*walkD,tz+Math.cos(yaw)*Math.cos(cp)*walkD);if(cam.position.y<pos.y+.4)cam.position.y=pos.y+.4;if(pos.y<11.5){const c=ceilAt(cam.position.x,cam.position.z,pos.y);if(cam.position.y>c)cam.position.y=c}cam.lookAt(tx,ty,tz)}
  else{cam.position.set(pos.x,pos.y+1.65,pos.z);cam.rotation.set(pitch,yaw,0,'YXZ')}}
 
 window.__lt={R,S,sun,hemi,LT,setTime,THREE,COMP};

@@ -41,7 +41,7 @@ const ZB={bollard:[],bench:[],planter:[],pit:[],dock:[],bike:[],island:[],bus:[]
   for(const bx2 of[-2.2,1])mesh(new THREE.BoxGeometry(.06,.45,.4),steel,bx2,.24,-.9,g);
   const rb=panel(s.routes.length?[s.name,'路線 Routes  '+s.routes.join('・'),'下一班 Next  '+s.routes[0]+' 號  3 分']:[s.name,'公車站 Bus Stop','路線請見站牌 See stop sign'],1.4,1.9,'#0f3a6e','#ffffff');rb.position.set(3.16,1.45,-.3);rb.rotation.y=Math.PI/2;g.add(rb);
   sidePost(['公車站 BUS',s.name],'#1d5fa8','#ffffff',1.1,.75,3.3,g,-3.9,.5);
-  placeGroup(g,x,z,ry);col(x-3.3,x+3.3,z-1.3,z+1.3,0,3)});
+  placeGroup(g,x,z,ry);OCOL.push({cx:x,cz:z,ax:Math.cos(ry),az:-Math.sin(ry),t0:-3.3,t1:3.3,o0:-1.3,o1:1.1,y0:0,y1:3})});
  // 臺中轉運中心南站 + taxi lane (OSM): asphalt bus and taxi lanes, raised island platforms with canopies, benches, letter signs, buses at the bays, queued taxis
  if(Z.taxiLane){const T2=Z.taxiLane;fillPoly(T2.poly,.064,'asph');T2.queue.forEach(([x,z,ry])=>PCAR.push([x,z,ry,'taxi']));
   const g=new THREE.Group();sidePost(['計程車排班','TAXI'],'#f5c518','#111111',.9,.7,2.9,g,0,0);placeGroup(g,T2.sign[0],T2.sign[1],0)}

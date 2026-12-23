@@ -27,6 +27,9 @@ button:focus-visible{outline:2px solid #fff}
 #mini{position:fixed;right:8px;top:66px;width:130px;height:130px;z-index:5}
 #note{position:fixed;right:8px;bottom:4px;font-size:12px;color:#223;z-index:4;text-shadow:0 0 4px #fff}
 #load{position:fixed;inset:0;display:grid;place-items:center;color:#223;font-size:18px}
+#ride{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:rgba(22,26,30,.82);color:#fff;padding:7px 16px;border-radius:9px;font-size:17px;font-variant-numeric:tabular-nums;white-space:nowrap;z-index:5}
+@media (max-width:520px){#ride{bottom:auto;top:96px;left:8px;transform:none;font-size:14px;padding:5px 10px}}
+#fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;z-index:4}#fade.go{animation:fade .45s ease-out}@keyframes fade{0%{opacity:1}100%{opacity:0}}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -40,9 +43,10 @@ button:focus-visible{outline:2px solid #fff}
   <h2 id="ct"></h2><p id="cx"></p>
   <div class="row"><button id="prev">上一站</button><span id="step"></span><button id="next">下一站</button><button id="auto">自動播放</button><button id="here">走進這裡</button></div>
 </aside>
-<div id="help" hidden>WASD 移動・Shift 跑・拖曳轉視角｜手機：左下搖桿、拖曳畫面轉視角｜新站穿堂樓梯可上月台</div>
-<div id="gbar" hidden><button id="bRide">騎機車</button><button id="bView">第一人稱</button></div>
+<div id="help" hidden>WASD 移動・Shift 跑・拖曳轉視角・2 騎機車・3 開車・E 上下車｜手機：左下搖桿、拖曳畫面轉視角｜新站穿堂樓梯可上月台</div>
+<div id="gbar" hidden><button id="bRide">騎機車</button><button id="bCar">開車</button><button id="bView">第一人稱</button></div>
 <canvas id="mini" width="260" height="260" hidden></canvas>
+<div id="ride" hidden></div><div id="fade"></div>
 <div id="stick" hidden><div id="knob"></div></div>
 <div id="note">地圖資料 © OpenStreetMap contributors、Overture Maps｜建築外觀為示意</div>
 

@@ -18,7 +18,7 @@ const mkFleet=(k,list)=>{if(!list.length)return null;const n=Math.min(VCAP,list.
 const FLEET=['sedan','suv','hatch','taxi','truck','bus','coach'].map(k=>mkFleet(k,cars.filter(c=>c.type===k))).filter(Boolean),SCF=mkFleet('scooter',scs);
 // parked vehicles, in 40 m cells: detail level re-picked whenever the camera has moved a few metres
 const PKP=[];function parkPool(k,items,r0,r1){if(!items.length)return;const G2=new Map();items.forEach(p=>{const g=Math.floor(p.x/40)+','+Math.floor(p.z/40);(G2.get(g)||G2.set(g,[]).get(g)).push(p)});
- const cn=Math.min(items.length,300),cf=Math.min(items.length,1500);PKP.push({cells:[...G2].map(([g,L])=>{const[a,b]=g.split(',').map(Number);return{x:a*40+20,z:b*40+20,L}}),r0,r1,cn,cf,near:vmesh(k,0,vmP,cn,true),far:vmesh(k,1,vmP,cf,false)})}
+ const cn=Math.min(items.length,300),cf=Math.min(items.length,1500);PKP.push({len:VKIND[k][1],wid:k==='scooter'?.7:k==='bus'||k==='coach'?2.5:1.8,cells:[...G2].map(([g,L])=>{const[a,b]=g.split(',').map(Number);return{x:a*40+20,z:b*40+20,L}}),r0,r1,cn,cf,near:vmesh(k,0,vmP,cn,true),far:vmesh(k,1,vmP,cf,false)})}
 let pkX=1e9,pkZ=1e9;function parkedLOD(){const x=cam.position.x,z=cam.position.z;if(Math.hypot(x-pkX,z-pkZ)<3)return;pkX=x;pkZ=z;
  for(const P of PKP){P.near.count=P.far.count=0;for(const c of P.cells){if(Math.hypot(c.x-x,c.z-z)>P.r1+29)continue;for(const p of c.L){const d=Math.hypot(p.x-x,p.z-z);if(d>P.r1)continue;const m=d<P.r0&&P.near.count<P.cn?P.near:P.far;if(m===P.far&&m.count>=P.cf)continue;Q.setFromAxisAngle(UP,p.ry);M4.compose(V.set(p.x,p.y,p.z),Q,SC.set(1,1,1));vpush(m,p.c)}}vflush(P.near);vflush(P.far)}}
 {const rs=QN==='high'?[45,260]:QN==='mid'?[18,150]:[0,90],rc=QN==='high'?[70,420]:QN==='mid'?[32,260]:[0,170];
@@ -43,7 +43,7 @@ function moveTraffic(dt){const t=performance.now()/1000,grp=new Map();vmV.userDa
  // keep the distance to the vehicle ahead in the same lane
  grp.forEach(g=>{g.sort((a,b)=>b.s-a.s);const last=new Map();g.forEach(m=>{const ah=last.get(m.lane);m.lim=ah&&ah.s>m.s?ah.s-m.s-(ah.len+m.len)/2-(m.sc?.8:1.8):1e9;last.set(m.lane,m)})});
  const step=m=>{let tv=m.v;for(const st of m.stops){const d=st.s-m.len/2-m.s;if(d<-.5)continue;if(d<55){const c=sigState(st.j,st.g,t);if(c==='R'||(c==='Y'&&d>9))tv=Math.min(tv,Math.max(0,d-.3)*.7)}break}
-  tv=Math.min(tv,Math.max(0,m.lim)*.9);m.cv+=(tv-m.cv)*Math.min(1,dt*(tv<m.cv?3.5:1.1));m.s+=m.cv*dt;if(m.s>m.L)m.s-=m.L;movePos(m)};
+  tv=Math.min(tv,Math.max(0,m.lim)*.9,Math.max(0,yieldGap(m))*.9);m.cv+=(tv-m.cv)*Math.min(1,dt*(tv<m.cv?3.5:1.1));m.s+=m.cv*dt;if(m.s>m.L)m.s-=m.L;movePos(m);m.px=V.x;m.pz=V.z;m.hx=2*(Q.y*Q.w);m.hz=1-2*Q.y*Q.y};
  const cx=cam.position.x,cz=cam.position.z;[...FLEET,SCF].forEach(f=>{const nr=f===SCF?LODR[2]:LODR[0],all=[...f.near,...f.far];all.forEach(([m])=>m.count=0);
   f.act.forEach(m=>{step(m);const P=Math.hypot(V.x-cx,V.z-cz)<nr?f.near:f.far;M4.compose(V,Q,SC.set(1,1,1));for(const[ms,c]of P)vpush(ms,m[c])});all.forEach(([m])=>vflush(m))})}
-function trafficWindow(fx,fz,Rr){[...FLEET,SCF].forEach(f=>{const r=Math.min(Rr,f===SCF?LODR[3]:LODR[1]);f.act=[];for(const m of f.list){movePos(m);if(Math.max(Math.abs(V.x-fx),Math.abs(V.z-fz))<r&&f.act.length<VCAP)f.act.push(m)}})}
+function trafficWindow(fx,fz,Rr){[...FLEET,SCF].forEach(f=>{const r=Math.min(Rr,f===SCF?LODR[3]:LODR[1]);f.act.forEach(m=>{m.px=undefined});f.act=[];for(const m of f.list){movePos(m);if(Math.max(Math.abs(V.x-fx),Math.abs(V.z-fz))<r&&f.act.length<VCAP)f.act.push(m)}})}
