@@ -1,6 +1,7 @@
 [
  "core/setup.js",
  "core/central_data.js",
+  "core/central_landmarks.js",
  "core/textures.js",
  "core/geometry.js",
  "core/lifts.js",
@@ -13,6 +14,7 @@
  "gen/central_plots.js",
  "gen/buildings.js",
  "gen/central_solid.js",
+  "zones/central/old_banks.js",
  "zones/station/old_station.js",
  "zones/station/plaza.js",
  "zones/station/plaza_art.js",
@@ -35,6 +37,7 @@
  "zones/east/hanxi_lecheng.js",
  "zones/east/ground.js",
  "zones/east/river.js",
+  "zones/central/zhongshan_bridge.js",
  "zones/east/shop_signs.js",
  "zones/station/front_platform.js",
  "zones/east/transfer.js",
