@@ -93,7 +93,7 @@ const HZP=[];{const NB=name=>WORLD.buildings.find(b=>b.n===name),bbx=p=>[Math.mi
   ribbon(P,3,.1,'gravel');for(const o of[-.54,.54])ribbon(P,.08,.24,'plain',C(0x8a7a6c),o);
   for(let i=0;i<P.length-1;i++){const[x,z]=P[i],[x2,z2]=P[i+1];for(let t=0;t<1;t+=.17){const sx=x+(x2-x)*t,sz=z+(z2-z)*t;box(sx-.1,sx+.1,.08,.18,sz-1,sz+1,C(0x5d4f43),'plain')}}
   const lane=x=>x>-214?51.6:60.2;
-  for(let i=0;i<P.length-1;i++){const[x,z]=P[i],[x2,z2]=P[i+1],a=z+1.6,b=lane(x),a2=z2+1.6,b2=lane(x2);if(b-a>.5&&b2-a2>.5)quadOut('grass',[[x,.09,a],[x2,.09,a2],[x2,.09,b2],[x,.09,b]],[x,-5,a],[0,0,1,1],WHITE)}
+  for(let i=0;i<P.length-1;i++){const[x,z]=P[i],[x2,z2]=P[i+1],a=z+1.6,b=lane(x),a2=z2+1.6,b2=lane(x2);if(b-a>.5&&b2-a2>.5&&![a+.5,(a+b)/2,b-.5].some(q=>roadsAt((x+x2)/2,q)))quadOut('grass',[[x,.09,a],[x2,.09,a2],[x2,.09,b2],[x,.09,b]],[x,-5,a],[0,0,1,1],WHITE)}
   for(let x=-246;x<-64;x+=7){const d=ELINE.deckZ(x);if(!d)continue;const z=d[1]+1.2,b=lane(x);if(b-z<1)continue;TREES.push([x+1.5,z+(b-z)/2,.35+Math.abs(Math.sin(x))*.15])}
   for(let x=-240;x<-66;x+=26){const d=ELINE.deckZ(x);if(!d||lane(x)-d[1]<5)continue;LAMPS.push([x,lane(x)-1.2,Math.PI])}
   for(let x=-236;x<-70;x+=34){const z=lane(x)-.9;box(x-.9,x+.9,.42,.5,z-.25,z+.25,C(0x7b5a3c),'plain');for(const dx of[-.75,.75])box(x+dx-.05,x+dx+.05,0,.42,z-.2,z+.2,C(0x3d3f42),'plain');col(x-.9,x+.9,z-.3,z+.3,0,.6)}
