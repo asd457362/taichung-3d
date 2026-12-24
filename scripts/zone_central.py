@@ -48,7 +48,7 @@ roads = [(LineString(r['p']), r) for r in W['roads'] if len(r['p']) > 1]
 near = lambda g: g.intersects(D.buffer(40))
 street = [l.buffer(r['w'] / 2 + (1.6 if r['w'] >= 6 else .5), cap_style=2) for l, r in roads if near(l) and r['t'] not in CAR]
 street += [l.buffer(r['w'] / 2 + .3, cap_style=2) for l, r in roads if near(l) and r['t'] in CAR]
-if WEST: W['waterways'] += [{'p': M['liu']['p'], 'w': 11, 'n': '柳川', 'c': 0}]
+if WEST: W['waterways'] += [{'p': M['liu']['p'], 'w': 11, 'n': '柳川', 'c': 0}, {'p': M['liu']['mei']['p'], 'w': 9, 'n': '梅川', 'c': 0}]
 wet = [LineString(w['p']).buffer(w['w'] / 2 + 3.2) for w in W['waterways'] if len(w['p']) > 1 and not w['c'] and w['n'] != '旱溪'] + [poly(p) for p in W['water']]
 lots = []; openg = [poly(p) for p in W['parks'] + W['plazas'] + W['railarea']] + [LineString(r['p']).buffer(9) for r in W['rails'] if len(r['p']) > 1]
 B0 = [poly(b['p']) for b in W['buildings'] if not b.get('s') and len(b['p']) > 2]
@@ -60,6 +60,7 @@ if WEST:
               [(-853, -563), (-797, -587), (-763, -510), (-817, -483)], [(-853, -157), (-660, -237), (-613, -137), (-570, -30), (-790, -23)], [(-1935, -14), (-1935, 60), (-300, 60), (-300, -10), (-1300, -28)])]  # police station, 大同國小, strip along the railway
     openg += [poly(g['p']) for g in M['open']] + [Polygon([(-1929, -186), (-1906, -186), (-1904, -134), (-1921, -126), (-1929, -130)]), Polygon([(-1437, -127), (-1415, -136), (-1414, -128), (-1421, -108), (-1433, -109)]),
               Polygon([(-1400, -336), (-1309, -372), (-1254, -218), (-1335, -184)]), Polygon([(-1456, -309), (-1408, -331), (-1383, -270), (-1435, -253)])]  # petrol station, 光明福德祠, prosecutors' building site and the vacant lot beside it up to 三民路 (nothing stands there on the satellite image)
+    openg += [Polygon([(-1325, -1657), (-1375, -1540), (-1275, -1497), (-1177, -1540), (-1190, -1600)]), Polygon([(-1510, -1587), (-1380, -1537), (-1320, -1665), (-1470, -1645)])]  # forecourts of 財政部中區國稅局 and 臺中英才郵局
     openg += [Polygon([(-1147.8, -727.6), (-1120, -659), (-1078.5, -676), (-1074.5, -685), (-1097.1, -741.2), (-1105.8, -744.4)])]  # 第五市場
     GROUNDS = ('hospital', 'school', 'university', 'courthouse', 'police', 'place_of_worship', 'townhall')
 BT = STRtree(B0)

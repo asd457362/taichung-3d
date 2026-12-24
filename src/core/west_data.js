@@ -8,13 +8,21 @@ const WLIT=WMAP&&WMAP.parks.some(p=>p.n==='台中文學公園')?{park:WMAP.parks
 const WCAM=WMAP&&WMAP.uni||null;
 // round 公館公園 (zones/west/gongguan.js): shrine, store and coffee shop are modelled there
 const WGONG=WMAP&&WMAP.open?{park:(WMAP.parks.find(p=>p.n==='公館公園')||{}).p}:null;if(WGONG)WMAP.buildings=WMAP.buildings.filter(b=>!['光明福德祠','CHI Coffee','7-Eleven'].includes(b.n));
+// 梅川 through the museum park (zones/west/meichuan.js): water and banks
+const WMEI=WMAP&&WMAP.liu&&WMAP.liu.mei||null;
 // 國立臺灣美術館, its sculpture park and 美術園道 (zones/west/museum.js, museum_park.js, art_greenway.js): park outline, footpaths, sculptures; the museum and 大墩文化中心 are modelled there
 const WMUS=WMAP&&WMAP.paths&&WMAP.parks.some(p=>p.n==='臺灣美術館園區')?{park:WMAP.parks.find(p=>p.n==='臺灣美術館園區').p,paths:WMAP.paths,art:WMAP.art,lots:WMAP.lots,green:WMAP.parks.filter(p=>p.n!=='臺灣美術館園區'&&p.p[0][0]<-1800&&p.p[0][1]<-640&&!['上公館公園','樂群公園'].includes(p.n)).map(p=>p.p)}:null;
 if(WMUS){WMAP.buildings=WMAP.buildings.filter(b=>!['國立臺灣美術館','大墩文化中心'].includes(b.n)&&!(Math.hypot(b.p[0][0]+1680.8,b.p[0][1]+1302)<9));WEST.lots.push(...WMUS.lots.map(p=>({t:'parking',p})))}
+// 審計新村 (zones/west/shenji.js): site frame, true north up, origin where 368巷 and 2弄 meet; its houses are modelled there, map pins inside it become signs there
+const WSHEN=WMAP&&WMAP.open&&WMAP.open.some(p=>p.k==='village')?{F:{o:[-1742.8,-1734.6],u:[Math.cos(24.6*Math.PI/180),Math.sin(24.6*Math.PI/180)],n:[-Math.sin(24.6*Math.PI/180),Math.cos(24.6*Math.PI/180)],L:60},p:WMAP.open.find(p=>p.k==='village').p,shops:[]}:null;
+if(WSHEN){const at=q=>{const x=q[0]-WSHEN.F.o[0],z=q[1]-WSHEN.F.o[1],{u,n}=WSHEN.F;return[x*u[0]+z*u[1],x*n[0]+z*n[1]]},inS=q=>{const[a,b]=at(q);return a>-37.5&&a<58&&b>-31&&b<25};WMAP.buildings=WMAP.buildings.filter(b=>!inS([b.p.reduce((s,q)=>s+q[0],0)/b.p.length,b.p.reduce((s,q)=>s+q[1],0)/b.p.length]));
+ WEST.shops=WEST.shops.filter(s=>{if(!inS(s))return true;if(!/Come True|三時福利社|Dope|SUIT|Boho|Just$/.test(s[2]))WSHEN.shops.push(s);return false});WSHEN.shops.push([-1762,-1731,'成真咖啡',0])}
+// 臺中英才郵局 and 財政部中區國稅局 (zones/west/minsheng_offices.js)
+const WOFF=WMAP&&WMAP.buildings.filter(b=>/^(臺中英才郵局|財政部中區國稅局)$/.test(b.n));if(WOFF&&WOFF.length)WEST.lots.push(...[[[-1368,-1548],[-1352,-1541],[-1326,-1600],[-1341,-1606]],[[-1236,-1556],[-1205,-1542],[-1198,-1556],[-1229,-1570]],[[-1455,-1650],[-1395,-1622],[-1387,-1640],[-1447,-1668]]].map(p=>({t:'parking',p})));if(WOFF)WMAP.buildings=WMAP.buildings.filter(b=>!WOFF.includes(b));
 if(WMAP){WORLD.roads.push(...WMAP.roads.filter(r=>!(WCAM&&r.p.every(q=>q[0]<-940&&q[0]>-994&&q[1]<-1080&&q[1]>-1126))/* the round drive of the campus */).map(r=>({...r,...r.n==='公舘路82巷'?{w:4.5}:{}/* squeezed between the garden wall and a block */,late:1})));
  if(SCHOOLG)for(const k of['camp','tracks','courts'])SCHOOLG[k].push(...WMAP[k]);// drawn by kit/school_grounds.js
  // 柳川 from 林森路 up to 五權路: open channel, lawns and ground cut around it (river.js, core/materials.js)
- const L=WMAP.liu,V=WORLD.riv,n=WORLD.parks.length;if(V){V.chan.push(...L.chan);Object.assign(V.gnd,L.gnd);for(const i in L.parks)V.parks[n+ +i]=L.parks[i];WORLD.waterways.push({p:L.p,w:11,n:'柳川'})}
+ const L=WMAP.liu,V=WORLD.riv,n=WORLD.parks.length;if(V){V.chan.push(...L.chan);Object.assign(V.gnd,L.gnd);for(const i in L.parks)V.parks[n+ +i]=L.parks[i];WORLD.waterways.push({p:L.p,w:11,n:'柳川'});if(L.mei)WORLD.waterways.push({p:L.mei.p,w:8.4,n:'梅川'})}
  for(const{p}of WMAP.parks){p.late=1;WORLD.parks.push(p)}
  if(WCAM)WORLD.parks.forEach((p,i)=>{const x=p.reduce((s,q)=>s+q[0],0)/p.length,z=p.reduce((s,q)=>s+q[1],0)/p.length;if(x>-1010&&x<-840&&z>-1190&&z<-1110)(WORLD.pskip||(WORLD.pskip=[])).push(i)})}// the lawn behind 行政樓 is laid in ntcu.js// late: comes after the first data set and must not shift the shared random numbers (lateSeed in core/textures.js)
 // west end of the hand-made viaduct (zones/east/viaduct_jingwu.js, kit/track_works.js): just past 美村路. Rails 4 and 5 get a vertex there
