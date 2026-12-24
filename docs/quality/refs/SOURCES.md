@@ -34,3 +34,8 @@ repo 根目錄 `refs/` 裡的 `*_gpt_*`（AI 生成）和 `new_station_front/sid
 YouTube 影片畫面，用在 `src/kit/track_works.js`：水泥枕木、道碴、鐵鏽色鋼軌、桁架電桿、米色隔音牆、石板月台、站名牌、車廂位置牌、月台盡頭欄杆。
 - https://www.youtube.com/watch?v=3Dtn0zzrw6k 、 https://www.youtube.com/watch?v=Tj1nQGT5HCo 、 https://www.youtube.com/watch?v=V_a0sZ1o3U4 、 https://www.youtube.com/watch?v=fb9YIuMIiNc
 - https://www.youtube.com/watch?v=3nb1mueJuFk （臺中線高架通過集，車站不確定）
+
+## 綠空鐵道1908、臺中綠空廊道
+- Wikimedia Commons「June 2023 臺中綠空鐵道1908 Taichung Overpass」01、02、04、05、07、08、12（鋪面、木棧板、鋼樑、號誌小屋、隧道、電梯塔、門框、指標）
+- 起訖和長度：臺中市政府新聞稿、中央社 202503310263、filmtaichung.org.tw/319；路線位置來自 OSM
+- 推定：路堤高度 5.4 m、小屋、茶亭、隧道、側梯的位置；往精武那段的鋪面、植栽、路燈、指標沒有找到街景照片
