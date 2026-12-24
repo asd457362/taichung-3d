@@ -902,5 +902,11 @@
  {"name": "草悟道 從民生路往北走", "start": [-1540, 0.0, -1650, -0.44], "frames": 600, "yMin": -0.1, "yMax": 0.4, "minMove": 50, "maxMove": 95, "owner": "西區"},
  {"name": "英才路 往北走到向上路", "start": [-1505, 0.0, -1590, -0.418], "frames": 1200, "yMin": -0.1, "yMax": 0.4, "minMove": 90, "maxMove": 180, "owner": "西區"},
  {"name": "向上路 往東南走", "start": [-1700, 0.0, -1982, -1.999], "frames": 1200, "yMin": -0.1, "yMax": 0.4, "minMove": 90, "maxMove": 180, "owner": "西區"},
- {"name": "國稅局 從民生路走到大門", "start": [-1316, 0.0, -1520, -0.381], "frames": 260, "yMin": -0.1, "yMax": 0.5, "minMove": 8, "maxMove": 42, "owner": "西區"}
+ {"name": "國稅局 從民生路走到大門", "start": [-1316, 0.0, -1520, -0.381], "frames": 260, "yMin": -0.1, "yMax": 0.5, "minMove": 8, "maxMove": 42, "owner": "西區"},
+ {"name": "市民廣場 往北走向勤美", "start": [-1345, 0.0, -2262, -0.287], "frames": 600, "yMin": -0.1, "yMax": 0.4, "minMove": 45, "maxMove": 95, "owner": "西區"},
+ {"name": "草悟道 從市民廣場往館前路", "start": [-1384, 0.0, -2364, -0.415], "frames": 1200, "yMin": -0.1, "yMax": 0.4, "minMove": 90, "maxMove": 180, "owner": "西區"},
+ {"name": "草悟廣場 穿過圓環門進中庭", "start": [-1318, 0.0, -2081, 0.062], "frames": 500, "yMin": -0.1, "yMax": 0.6, "minMove": 40, "maxMove": 80, "owner": "西區"},
+ {"name": "勤美術館 走階梯上平台", "start": [-1300, 0.0, -2418, -2.085], "frames": 300, "yMin": 2.5, "yMax": 4.2, "minMove": 15, "maxMove": 50, "owner": "西區"},
+ {"name": "草悟道南側公園 往北走", "start": [-1430, 0.0, -1890, -0.441], "frames": 500, "yMin": -0.1, "yMax": 0.4, "minMove": 40, "maxMove": 80, "owner": "西區"},
+ {"name": "草悟道北段 走到館前路口", "start": [-1263, 0.0, -2621, -0.935], "frames": 1200, "yMin": -0.1, "yMax": 0.4, "minMove": 90, "maxMove": 180, "owner": "西區"}
 ]
