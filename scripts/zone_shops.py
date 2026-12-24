@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Real shop names for 東區 → data/shops_east.json.gz, each checked against its street address.
 
-usage: python3 scripts/zone_shops.py place.parquet [central]   (Overture Maps places for the city centre bbox; 'central' writes data/shops_central.json.gz for 中區)
+usage: python3 scripts/zone_shops.py place.parquet [central|west]   (Overture Maps places for the city centre bbox; 'central' writes data/shops_central.json.gz for 中區, 'west' for 西區)
 
 A place's map pin is often off, or on the wrong street. Its address is checked against the house numbers of all other
 places on that road: numbers run along a road, so neighbours with close numbers show where a number really is.
@@ -23,8 +23,8 @@ ROOT = os.path.join(os.path.dirname(__file__), '..')
 W = json.load(open(os.path.join(ROOT, 'public/world.json')))
 OSM = json.load(gzip.open(os.path.join(ROOT, 'data/osm.json.gz')))
 OSM = OSM.get('elements', OSM) if isinstance(OSM, dict) else OSM
-CENTRAL = sys.argv[2:3] == ['central']
-_d = [json.load(gzip.open(os.path.join(ROOT, 'data/overture_central.json.gz')))['district']] if CENTRAL else W['east']
+PART = next((a for a in sys.argv[2:3] if a in ('central', 'west')), None); CENTRAL = bool(PART)
+_d = [json.load(gzip.open(os.path.join(ROOT, 'data/overture_%s.json.gz' % PART)))['district']] if CENTRAL else W['east']
 EAST = Polygon(_d if isinstance(_d[0][0], (int, float)) else _d[0]).buffer(0)
 
 # ---- roads: Chinese name → centre-line segments; romanised name → Chinese name
@@ -195,5 +195,5 @@ for c, s, ph, how in out:
     if any(math.hypot(s[0] - k[0], s[1] - k[1]) < 70 and (key(s[2])[:3] == key(k[2])[:3]) for k in keep) or ph and (ph, key(s[2])[:2]) in seenp: stat['dup'] += 1; continue
     keep.append(s); seenp.add((ph, key(s[2])[:2]))
 print(stat); print(len(keep), 'shops')
-json.dump({'release': '2026-12-16.0', 'places': keep}, gzip.open(os.path.join(ROOT, 'data/shops_%s.json.gz' % ('central' if CENTRAL else 'east')), 'wt'), ensure_ascii=False, separators=(',', ':'))
-json.dump(LOG, open('/tmp/sh/log.json', 'w'), ensure_ascii=False)
+json.dump({'release': '2026-12-16.0', 'places': keep}, gzip.open(os.path.join(ROOT, 'data/shops_%s.json.gz' % (PART or 'east')), 'wt'), ensure_ascii=False, separators=(',', ':'))
+if os.path.isdir('/tmp/sh'): json.dump(LOG, open('/tmp/sh/log.json', 'w'), ensure_ascii=False)

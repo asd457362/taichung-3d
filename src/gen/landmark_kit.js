@@ -18,6 +18,7 @@ const LMX=()=>{if(LMT.plain)return LMT;const N=(k,w,h,n,a,seed)=>{for(let i=0;i<
  const pane=k=>{const g=(x,a,b)=>{const q=k.createLinearGradient(x,0,x+40,512);q.addColorStop(0,a);q.addColorStop(1,b);k.fillStyle=q;k.fillRect(x,0,128,512)};g(0,'#6d7f88','#2a3438');g(128,'#a49b88','#6f6757');g(256,'#8f9694','#565e5f');g(384,'#7d7a68','#3b382f');k.fillStyle='rgba(50,40,28,.22)';for(let x=132;x<256;x+=13)k.fillRect(x,0,4+zh(x,1,14)*4,512);k.fillStyle='rgba(30,34,36,.3)';for(let y=0;y<512;y+=16)k.fillRect(256,y,128,5);k.fillStyle='rgba(20,18,14,.5)';k.fillRect(392,300,50,212);k.fillRect(460,360,44,152);
   k.fillStyle='rgba(210,228,238,.2)';for(let i=0;i<4;i++){k.beginPath();k.moveTo(i*128,0);k.lineTo(i*128+74,0);k.lineTo(i*128+18,512);k.lineTo(i*128,512);k.fill()}};
  LMT.glass=std({map:T(256,256,pane),roughness:.14,metalness:.25});TXTM.push(LMT.glass);
+ LMT.glz=std({color:0xcfe0e4,transparent:true,opacity:.24,roughness:.08,metalness:.2,depthWrite:false});// clear glazing
  LMT.metal=std({roughness:.42,metalness:.55});LMT.gold=std({roughness:.34,metalness:.55,color:0xffffff});
  LMT.lamp=std({map:ctex(4,4,k=>{k.fillStyle='#fff';k.fillRect(0,0,4,4)}),roughness:.5});LMT.lamp.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n totalEmissiveRadiance*=vColor.rgb*1.4;')};TXTM.push(LMT.lamp);
  return LMT};

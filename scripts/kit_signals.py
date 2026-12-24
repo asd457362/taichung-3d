@@ -4,12 +4,12 @@
   python3 scripts/kit_signals.py --extract infrastructure.parquet division_area.parquet   # Overture Maps, cut to the map's bounding box -> data/signals.json
   python3 scripts/kit_signals.py                                                          # writes src/kit/areas.js
 
-The kit fills in signals, signs, lamps and islands only inside these areas (東區 and 中區, + 15 m):
+The kit fills in signals, signs, lamps and islands only inside these areas (東區, 中區 and the built part of 西區, + 15 m):
   AREAS    district outlines (Overture divisions), scene coordinates
   SIGNALS  signal nodes inside them (OpenStreetMap highway=traffic_signals, via Overture 2026-12-16.0)
   SCHOOLS  school grounds (OpenStreetMap amenity=school) near them
   HYDRANTS fire hydrants inside them (OpenStreetMap emergency=fire_hydrant, via Overture)
-  STOPS    bus stops of 中區 [x, z, name, has a shelter]; BIKES  YouBike stations of 中區 [x, z, docks, name] (OpenStreetMap).
+  STOPS    bus stops of 中區 and 西區 [x, z, name, has a shelter]; BIKES  YouBike stations of 中區 and 西區 [x, z, docks, name] (OpenStreetMap).
            Those of 東區 and the station front are listed by hand in zones/east.js and zones/station.js.
 To add a district: put its name in NAMES, extract again, then run without arguments.
 """
@@ -40,10 +40,12 @@ if len(sys.argv) > 3 and sys.argv[1] == '--extract':
     json.dump({'release': '2026-12-16.0', 'areas': {n: area[n] for n in NAMES}, 'signals': pts('traffic_signals'), 'hydrants': pts('fire_hydrant')}, open(SJ, 'w'), ensure_ascii=False, separators=(',', ':'))
 
 J = json.load(open(SJ))
+# 西區 so far only as far as it is built (scripts/zone_central.py west)
+J['areas']['西區'] = [json.load(gzip.open(os.path.join(ROOT, 'data/overture_west.json.gz')))['district']]
 A = unary_union([Polygon(p).buffer(0) for q in J['areas'].values() for p in q]).buffer(15)
 signals = [p for p in J['signals'] if A.contains(Point(p))]
 hydrants = [p for p in J['hydrants'] if A.contains(Point(p))]
-central = unary_union([Polygon(p).buffer(0) for p in J['areas']['中區']]).buffer(15)
+central = unary_union([Polygon(p).buffer(0) for n in ('中區', '西區') for p in J['areas'][n]]).buffer(15)
 near = lambda p, key, d: any(math.dist(p, q) < d for q in DONE[key])
 src = open(os.path.join(ROOT, 'zones/station.js')).read()
 DONE = {k: [(float(a), float(b)) for a, b in re.findall(k + r': \[(-?[\d.]+), (-?[\d.]+)\]', src)] for k in ('near', 'at')}
