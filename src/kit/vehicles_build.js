@@ -28,7 +28,7 @@ let pkX=1e9,pkZ=1e9;function parkedLOD(){const x=cam.position.x,z=cam.position.z
  parkPool('scooter',[...PARK.map(p=>({x:p[0],y:SWH,z:p[1],ry:p[2]+(rnd()-.5)*.16,c:vc(SCC2,kh(p[0],p[1]))})),...ZPARK.map(p=>({x:p[0],y:.19,z:p[1],ry:p[2],c:vc(SCC2,kh(p[1],p[0]))}))],...rs);
  const kinds=['sedan','suv','hatch','sedan','suv'],by={};PCAR.forEach(p=>{const h=kh(p[0],p[1]),k=p[3]||kinds[Math.floor(h*5)];(by[k]=by[k]||[]).push({x:p[0],y:.075,z:p[1],ry:p[2],c:vcolor(k,(h*17.3)%1)})});for(const k in by)parkPool(k,by[k],...rc);
  // buses standing at the bays
- const bb={bus:[],coach:[],bus2:[],bus3:[],ubus:[]};[...ZB.bus,...BUS].forEach(p=>{const h=kh(p[0],p[1]),k=busOp(h<.5?'bus':'coach',h);bb[k].push({x:p[0],y:.07,z:p[1],ry:p[2],c:vcolor(k,(h*9.7)%1)})});for(const k in bb)parkPool(k,bb[k],rc[0]+20,rc[1]+100)}
+ const bb={bus:[],coach:[],bus2:[],bus3:[],ubus:[]};[...ZB.bus,...BUS].forEach(p=>{const h=kh(p[0],p[1]),k=p[3]||busOp(h<.5?'bus':'coach',h);bb[k].push({x:p[0],y:.07,z:p[1],ry:p[2],c:vcolor(k,(h*9.7)%1)})});for(const k in bb)parkPool(k,bb[k],rc[0]+20,rc[1]+100)}
 // ---- rooftop water tanks and wall-mounted air-conditioner units ----
 {const tg=new THREE.CylinderGeometry(.62,.62,1.5,12);tg.translate(0,1.25,0);const sg=new THREE.BoxGeometry(1.4,.5,1.4);sg.translate(0,.25,0);
  const tm=new THREE.MeshPhongMaterial({color:0xffffff,shininess:90,specular:0x888888});

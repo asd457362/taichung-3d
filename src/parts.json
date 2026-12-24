@@ -45,7 +45,7 @@
   "zones/west/ntcu.js", "zones/west/gongguan.js", "zones/central/green_rail.js", "zones/central/green_path.js", "kit/school_grounds.js",
  "zones/east/shop_signs.js",
  "zones/station/front_platform.js",
- "zones/east/transfer.js",
+ "zones/east/transfer.js", "zones/east/transfer_hall.js",
  "kit/street_dressing.js",
  "kit/grass_mask.js","core/materials.js",
  "kit/road_surface.js",
