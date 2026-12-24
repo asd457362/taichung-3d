@@ -27,10 +27,10 @@ const TSM=[];// merged small textured / glass cells: drawn only near the camera,
  // indexed merge (no un-indexing): keeps memory close to the originals
  buckets.forEach(b=>{let nv=0,ni=0;for(const g of b.list){nv+=g.attributes.position.count;ni+=g.index?g.index.count:g.attributes.position.count}
   const geo=new THREE.BufferGeometry(),I=nv>65535?new Uint32Array(ni):new Uint16Array(ni);
-  for(const a of b.want){const w=b.list[0].attributes[a].itemSize,A=new Float32Array(nv*w);let o=0;b.list.forEach(g=>{A.set(g.attributes[a].array,o*w);o+=g.attributes.position.count});geo.setAttribute(a,new THREE.BufferAttribute(A,w))}
+  for(const a of b.want){const w=b.list[0].attributes[a].itemSize,A=new Float32Array(nv*w);let o=0;b.list.forEach(g=>{A.set(g.attributes[a].array,o*w);o+=g.attributes.position.count});geo.setAttribute(a,a==='normal'?pack8(A,Int8Array,127):a==='color'&&w===3?pack8(A,Uint8Array,255):new THREE.BufferAttribute(A,w))}// normals and colours in 4 bytes each instead of 12
   {let o=0,j=0;for(const g of b.list){const c=g.attributes.position.count;if(g.index){const src=g.index.array;for(let i=0;i<src.length;i++)I[j++]=src[i]+o}else for(let i=0;i<c;i++)I[j++]=i+o;o+=c}}
   geo.setIndex(new THREE.BufferAttribute(I,1));geo.computeBoundingSphere();let mat=b.m;if(b.bake){mat=b.m.clone();mat.color.setRGB(1,1,1);mat.vertexColors=true}
-  const mm=new THREE.Mesh(geo,mat);mm.castShadow=b.cast;mm.receiveShadow=b.recv;S.add(mm);const t={m:mm,c:geo.boundingSphere.center.clone(),r:geo.boundingSphere.radius};(b.tex?TSM:TILES).push(t);b.list.length=0});
+  const mm=new THREE.Mesh(geo,mat);mm.castShadow=b.cast;mm.receiveShadow=b.recv;S.add(mm);const t={m:mm,c:geo.boundingSphere.center.clone(),r:geo.boundingSphere.radius};(b.tex?TSM:TILES).push(t);gpuOnly(geo);b.list.length=0});
  window.__merged=[drop.length,buckets.size]}
 const SMALL=[];function buildSmall(){S.updateMatrixWorld(true);const skip=new Set([...TILES,...TSM].map(t=>t.m));const keep=[PL.g,PV.car.g,PV.scooter.g,...trains.map(t=>t.g)];S.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||skip.has(o))return;for(let p=o;p;p=p.parent)if(keep.includes(p))return;if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();const sp=o.geometry.boundingSphere.clone().applyMatrix4(o.matrixWorld);if(sp.radius>45)return;SMALL.push({o,c:sp.center,r:sp.radius,sign:o.geometry.type==='PlaneGeometry'&&!!o.material.map})})}
 // static instanced sets (trees, poles, stones, parked scooters…): only instances near the camera are drawn, re-picked with the window update below.

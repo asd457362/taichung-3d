@@ -31,13 +31,12 @@ const ELINE=(()=>{
  const ptrack=P=>{if(P.length<2)return;strip(P,-1.6,1.6,14.75,'plain',TRK);wallStrip(P,-1.6,14.5,14.75,'plain',TRK,-1);wallStrip(P,1.6,14.5,14.75,'plain',TRK,1);for(const o of[-.72,.72]){strip(P,o-.05,o+.05,14.92,'plain',RAIL)}};
  // deck centreline: midpoint of the two mainlines, resampled every 8 m; station-side transition blends from the 4-track deck
  const mid=[];{const cA=cum(r0);for(let s=0;s<cA[cA.length-1];s+=8){const a=at(r0,cA,s);let best=null;for(let i=1;i<r1.length;i++){const p=r1[i-1],q=r1[i],ex=q[0]-p[0],ez=q[1]-p[1],l2=ex*ex+ez*ez||1,t=Math.max(0,Math.min(1,((a[0]-p[0])*ex+(a[1]-p[1])*ez)/l2)),x=p[0]+ex*t,z=p[1]+ez*t,d=Math.hypot(x-a[0],z-a[1]);if(!best||d<best[2])best=[x,z,d]}if(best[2]<8)mid.push([(a[0]+best[0])/2,(a[1]+best[1])/2])}}
- // 精武: platforms from OSM; the deck widens around them
+ // 精武: platforms from OSM; the deck keeps its width and the platforms hang beside it
  const JP=[[[1666.3,-639.1],[1762.9,-796.2],[1767.5,-793.4],[1670.9,-636.3]],[[1678.5,-631.4],[1775.2,-788.5],[1779.8,-785.7],[1683.1,-628.6]]],JC=[(1666.3+1779.8)/2,(-639.1+-785.7)/2];
  const JAX=dir(JP[0][0],JP[0][1]),JN=[-JAX[1],JAX[0]],tAt=p=>(p[0]-JC[0])*JAX[0]+(p[1]-JC[1])*JAX[1],JSK=[1e9,-1e9];
- const hwAt=p=>{const d=Math.hypot(p[0]-JC[0],p[1]-JC[1]);return d<95?13.5:d<125?13.5-(d-95)/30*7.5:6};
  const tr=[];for(let i=0;i<=8;i++){const t=i/8,x=XE+(mid[0][0]-XE)*t,z=44.75+(mid[0][1]-44.75)*t;tr.push([x,z,29-(29-6.5)*t])}
- const DK=[...tr.map(p=>[p[0],p[1]]),...mid.slice(1)],HW=[...tr.map(p=>p[2]),...mid.slice(1).map(hwAt)];
- {const N=norms(DK);for(let i=1;i<DK.length;i++){{const ta=tAt(DK[i-1]),tb=tAt(DK[i]);if(Math.abs(ta)<96&&Math.abs(tb)<96){JSK[0]=Math.min(JSK[0],ta,tb);JSK[1]=Math.max(JSK[1],ta,tb);continue}}const q=(k,s,y)=>[DK[k][0]+N[k][0]*HW[k]*s,y,DK[k][1]+N[k][1]*HW[k]*s];
+ const DK=[...tr.map(p=>[p[0],p[1]]),...mid.slice(1)],HW=[...tr.map(p=>p[2]),...mid.slice(1).map(()=>6)];
+ {const N=norms(DK);for(let i=1;i<DK.length;i++){{const ta=tAt(DK[i-1]),tb=tAt(DK[i]);if(Math.min(Math.abs(ta),Math.abs(tb))<92.5){JSK[0]=Math.min(JSK[0],ta,tb);JSK[1]=Math.max(JSK[1],ta,tb);continue}}const q=(k,s,y)=>[DK[k][0]+N[k][0]*HW[k]*s,y,DK[k][1]+N[k][1]*HW[k]*s];
    quadOut('plain',[q(i-1,-1,14.5),q(i,-1,14.5),q(i,1,14.5),q(i-1,1,14.5)],[DK[i][0],10,DK[i][1]],[0,0,1,1],CONC);
    {const f=v=>[v[0],v[2]];girder(f(q(i-1,-1,0)),f(q(i,-1,0)),f(q(i,1,0)),f(q(i-1,1,0)))}
    for(const s of[-1,1]){quadOut('wall',[q(i-1,s,12.5),q(i,s,12.5),q(i,s,15.8),q(i-1,s,15.8)],[DK[i][0],13,DK[i][1]],[0,0,4,1.65],CONC);
@@ -59,77 +58,6 @@ const ELINE=(()=>{
   for(let x0=-40;x0>-560;x0-=24)for(const k of[0,1])for(const s of[0,4,-4,8,-8,12,-12]){const x=x0+s,d=deckZ(x);if(!d)continue;const w=d[1]-d[0]>15;if(k&&!w)break;const z=w?(k?d[1]-3.5:d[0]+3.5):(d[0]+d[1])/2;if(wRoad(x,z))continue;
    vPier(x,z,1,0,0);break}}
  [W0,W1,W2,W3].forEach(P=>ptrack(P.filter(p=>p[0]>-570)));
- // 精武車站 (refs: real photos via ChatGPT search + refs/jingwu_gpt_street.jpg), walkable: 1F stair → 2F concourse (tickets, gates) → stairs → 3F side platforms.
- // Local frame: t along the line (JAX), o across (JN); platform A (o<0) beside the north line (eastbound T1), platform B (o>0) beside the south line (westbound T2).
- const ax=JAX,nx=JN,ry=Math.atan2(-ax[1],ax[0]),P2=(t,o,y)=>[JC[0]+ax[0]*t+nx[0]*o,y,JC[1]+ax[1]*t+nx[1]*o],JF={cx:JC[0],cz:JC[1],ax:ax[0],az:ax[1]};
- const Lp=184.4,SW2=11.1,HL=Lp/2+9,PA=[-9.95,-4.56],PB=[4.48,9.95],CY=8.9,CC=12.3,ST=[6,19],SA=[-8.6,-6.2],SB=[6.2,8.6],EH=[-14,2,-3,3];
- const g=new THREE.Group();g.position.set(JC[0],0,JC[1]);g.rotation.y=ry;S.add(g);
- const MC={};const mat=(c,o={})=>{const k=c+JSON.stringify(o);return MC[k]||(MC[k]=o.glass?new THREE.MeshStandardMaterial({color:c,transparent:true,opacity:.35,roughness:.1,metalness:.2,depthWrite:false}):new THREE.MeshLambertMaterial({color:c}))};
- const jb=(t0,t1,y0,y1,o0,o1,c,o={})=>{const m=new THREE.Mesh(new THREE.BoxGeometry(t1-t0,y1-y0,o1-o0),mat(c,o));m.position.set((t0+t1)/2,(y0+y1)/2,(o0+o1)/2);m.castShadow=!o.glass;m.receiveShadow=true;g.add(m);return m};
- // slab with rectangular holes: split into a grid at the hole edges
- const slab=(t0,t1,o0,o1,y0,y1,c,holes)=>{const ts=[...new Set([t0,t1,...holes.flatMap(h=>[h[0],h[1]])])].filter(v=>v>=t0&&v<=t1).sort((a,b)=>a-b),os=[...new Set([o0,o1,...holes.flatMap(h=>[h[2],h[3]])])].filter(v=>v>=o0&&v<=o1).sort((a,b)=>a-b);
-  for(let i=1;i<ts.length;i++)for(let j=1;j<os.length;j++){const a=ts[i-1],b=ts[i],c0=os[j-1],c1=os[j];if(holes.some(h=>a>=h[0]&&b<=h[1]&&c0>=h[2]&&c1<=h[3]))continue;jb(a,b,y0,y1,c0,c1,c)}};
- const rail=(t0,t1,o0,o1,y)=>{jb(t0,t1,y,y+1.1,o0,o1,0xbfd3dd,{glass:true});jb(t0,t1,y+1.1,y+1.16,o0,o1,0x9aa1a7);ocol(JF,t0,t1,o0,o1,y,y+1.2)};
- const stairs=(t0,t1,o0,o1,y0,y1,c)=>{const n=Math.round((y1-y0)/.17),d=(t1-t0)/n;for(let i=0;i<n;i++){const y=y0+(i+1)/n*(y1-y0);jb(t0+i*d,t0+(i+1)*d,Math.max(y0,y-.35),y,o0,o1,c)}walkStair(JF,t0,t1,o0,o1,y0,y1)};
- const PH=[[ST[0],ST[1],SA[0],SA[1]],[ST[0],ST[1],SB[0],SB[1]]];
- // deck inside the station (replaces the ribbon there so it can have stair openings)
- slab(JSK[0],JSK[1],-13.5,13.5,12.5,14.5,0xcfc9bc,PH);for(const s of[-1,1]){jb(JSK[0],JSK[1],14.5,15.8,s>0?12.9:-13.5,s>0?13.5:-12.9,0xcfc9bc)}
- // platforms (slab 14.5–15.3) with the stair openings, yellow lines, name/direction boards
- slab(-92.2,92.2,-10.7,PA[1],14.5,15.3,0xd9d6cf,PH);slab(-92.2,92.2,PB[0],10.7,14.5,15.3,0xd9d6cf,PH);rail(-92.2,92.2,PA[0]-.1,PA[0],15.3);rail(-92.2,92.2,PB[1],PB[1]+.1,15.3);
- for(const[o,sd]of[[PA[1],-1],[PB[0],1]]){const a=o+sd*.6,b=o+sd*.9;jb(-91,91,15.3,15.31,Math.min(a,b),Math.max(a,b),0xf2c230)}
- for(const[o0,o1,sd,dirTxt]of[[PA[0],PA[1],-1,'往 太原・豐原'],[PB[0],PB[1],1,'往 臺中・彰化']]){const oc=(o0+o1)/2;
-  for(let t=-70;t<80;t+=45){const P=P2(t,oc,17.4);textPlane('精武  Jingwu',5,1,'#ffffff','#1d3557',P[0],P[1],P[2],Math.atan2(-sd*nx[0],-sd*nx[1]));STRUT.push([P2(t-2.6,oc,15.3),P2(t-2.6,oc,16.9),.05]);STRUT.push([P2(t+2.6,oc,15.3),P2(t+2.6,oc,16.9),.05])}
-  const Q=P2(ST[1]+3,oc,19.1);textPlane(dirTxt,4.2,.7,'#1d3557','#ffffff',Q[0],Q[1],Q[2],Math.atan2(-ax[0],-ax[1]));
-  // railings round each platform stair opening (open toward the top of the stair, +t)
-  const h=sd<0?SA:SB;rail(ST[0]-.1,ST[0],h[0],h[1],15.3);rail(ST[0],ST[1],h[0]-.1,h[0],15.3);rail(ST[0],ST[1],h[1],h[1]+.1,15.3);
-  // benches
-  for(let t=-60;t<70;t+=30){if(t>0&&t<25)continue;jb(t-1,t+1,.45+15.3,.53+15.3,oc-.25,oc+.25,0x2f6fb0);ocol(JF,t-1,t+1,oc-.3,oc+.3,15.3,15.9)}}
- walkFloor(JF,-92.2,92.2,PA[0],PA[1],15.3,PH);walkFloor(JF,-92.2,92.2,PB[0],PB[1],15.3,PH);walkFloor(JF,-92.2,92.2,PA[1],PB[0],14.65);
- // keep walkers on the station: louvre sides and platform ends
- for(const s of[-1,1]){ocol(JF,s>0?92.2:-92.8,s>0?92.8:-92.2,-11.6,11.6,14.5,20)}
- // 2F concourse: hollow box under the deck, glass band, floor opening for the street stair, gate line, ticketing
- slab(-28,28,-13,13,CY-.5,CY,0xd8d4cc,[EH]);slab(-28,28,-13,13,CC,CC+.12,0xe9e7e2,PH);
- for(const s of[-1,1]){jb(-28,28,CY,9.8,s*13-.2,s*13+.2,0xd2cfc8);jb(-28,28,9.8,11.6,s*13-.08,s*13+.08,0x8fb1c4,{glass:true});jb(-28,28,11.6,CC,s*13-.2,s*13+.2,0xd2cfc8);ocol(JF,-28,28,s*13-.3,s*13+.3,CY,CC);
-  jb(s*28-.2,s*28+.2,CY,CC,-13,13,0xd2cfc8);ocol(JF,s*28-.3,s*28+.3,-13,13,CY,CC)}
- walkFloor(JF,-28,28,-13,13,CY,[EH],CC-.3);
- {const lm=new THREE.MeshBasicMaterial({color:0xfffbea});for(let t=-24;t<=24;t+=8)for(const o of[-8,0,8]){const l=new THREE.Mesh(new THREE.BoxGeometry(3,.04,.4),lm);l.position.set(t,CC-.03,o);g.add(l)}}
- // railings round the street-stair opening (open toward the top, +t)
- rail(EH[0]-.1,EH[0],EH[2],EH[3],CY);rail(EH[0],EH[1],EH[2]-.1,EH[2],CY);rail(EH[0],EH[1],EH[3],EH[3]+.1,CY);
- // fare gates at t=4: gate cabinets with gaps in the middle, glass barrier to the walls
- for(const o of[-8.9,-6,-4.4,-2.8,-1.2,1.2,2.8,4.4,6,8.9]){jb(3.8,4.6,CY,CY+1.05,o-.2,o+.2,0xbcc4cb);ocol(JF,3.8,4.6,o-.2,o+.2,CY,CY+1.2)}
- for(const s of[-1,1]){jb(4.1,4.3,CY,CY+1.2,s>0?9.1:-13,s>0?13:-9.1,0xbfd3dd,{glass:true});ocol(JF,4.0,4.4,s>0?9.1:-13,s>0?13:-9.1,CY,CY+1.3)}
- {const P=P2(4.5,0,CY+2.6);textPlane('剪票口 Gates  ←→  月台 Platforms',10,.8,'#1d3557','#ffffff',P[0],P[1],P[2],Math.atan2(-ax[0],-ax[1]))}
- // ticket machines along the -t wall and a ticket counter
- for(let o=-10;o<=-4;o+=1.5){jb(-27.8,-27,CY,CY+1.8,o-.5,o+.5,0x1d4f9c);ocol(JF,-27.9,-26.9,o-.5,o+.5,CY,CY+1.9)}
- jb(-27.6,-24,CY,CY+1.1,5,11,0xd8d2c4);ocol(JF,-27.6,-24,5,11,CY,CY+1.2);{const P=P2(-23.9,8,CY+2.3);textPlane('售票 Tickets',4,.7,'#1c4f9c','#ffffff',P[0],P[1],P[2],Math.atan2(ax[0],ax[1]))}
- {const P=P2(-27.7,-7,CY+2.5);textPlane('售票機 Ticket Machines',5,.6,'#1c4f9c','#ffffff',P[0],P[1],P[2],Math.atan2(ax[0],ax[1]))}
- // stairs: street → concourse (rising +t), concourse → each platform
- stairs(EH[0],EH[1],EH[2],EH[3],0,CY,0xa7a9ab);stairs(ST[0],ST[1],SA[0],SA[1],CY,15.3,0xa7a9ab);stairs(ST[0],ST[1],SB[0],SB[1],CY,15.3,0xa7a9ab);
- for(const[h,txt]of[[SA,'1 月台 往 太原・豐原'],[SB,'2 月台 往 臺中・彰化']]){const P=P2(ST[0]-.3,(h[0]+h[1])/2,CY+2.7);textPlane(txt,3.6,.55,'#1d3557','#ffffff',P[0],P[1],P[2],Math.atan2(-ax[0],-ax[1]))}
- // shell: arched section over both platforms, ends run past the platforms and curl upward into a rounded nose
- const shY=(w,t)=>{const u=Math.min(1,Math.max(0,(Math.abs(t)-(HL-11))/11));return 19.6+5.2*(1-w*w)+u*u*3.2},shW=t=>{const u=Math.min(1,Math.max(0,(Math.abs(t)-(HL-11))/11));return SW2*(1-.25*u*u)};
- const skyT=ctex(256,512,(k)=>{k.fillStyle='#7d8389';k.fillRect(0,0,256,512);k.fillStyle='#5f656b';for(let y=0;y<512;y+=64)k.fillRect(0,y,256,10);k.fillStyle='#eef4f8';for(let y=32;y<512;y+=128){k.beginPath();k.arc(128,y,34,0,6.3);k.fill()}});
- surf(28,48,(a,b)=>{const w=a*2-1,t=(b-.5)*2*HL;const P=P2(t,w*shW(t),shY(w,t));return[P[0],P[1],P[2],a,b*Math.round(HL*2/16)]},new THREE.MeshStandardMaterial({color:0xd4d8db,roughness:.5,metalness:.18,side:THREE.DoubleSide}),new THREE.MeshLambertMaterial({map:skyT,side:THREE.BackSide}));
- {const rib=new THREE.MeshLambertMaterial({color:0x4d5359});for(let t=-HL+6;t<=HL-6;t+=4.5){const pts=[];for(let i=0;i<=16;i++){const w=i/8-1;pts.push(new THREE.Vector3(t,shY(w,t)-.35,w*shW(t)))}g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),24,.16,5),rib))}
-  const lv=new THREE.MeshStandardMaterial({color:0xe2e5e7,roughness:.45,metalness:.2});{const pos=[],ix=[],T0=-HL+12,T1=HL-12,NS=72,NB=11;// each blade is a 0.55 m aluminium strip that bows outward at mid-height and ripples along the line
-   for(const sd of[-1,1])for(let k=0;k<NB;k++){const b=pos.length/3;for(let i=0;i<=NS;i++){const t=T0+(T1-T0)*i/NS,e=Math.min(1,(1-Math.abs(2*i/NS-1))*5),y=11.3+k*.86+Math.sin(t*.075+k*.45)*.16*e,o=SW2+2.55+e*(1.1*Math.sin(Math.PI*(k+.6)/NB)+.32*Math.sin(t*.09+k*.7));
-     pos.push(t,y,sd*o, t,y+.55,sd*(o+.2), t,y+.55,sd*(o+.13), t,y,sd*(o-.06))}
-    for(let i=0;i<NS;i++)for(let q=0;q<4;q++){const a=b+i*4+q,c=b+i*4+(q+1)%4;ix.push(a,a+4,c,c,a+4,c+4)}}
-   const bg=new THREE.BufferGeometry();bg.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));bg.setIndex(ix);const bn=bg.toNonIndexed();bn.computeVertexNormals();lv.side=THREE.DoubleSide;const bm=new THREE.Mesh(bn,lv);bm.castShadow=true;g.add(bm);
-   const rb=new THREE.InstancedMesh(new THREE.BoxGeometry(.12,9.4,.16),new THREE.MeshLambertMaterial({color:0x6d7479}),2*Math.floor((T1-T0)/6+1)),RM=new THREE.Matrix4();let n=0;for(const sd of[-1,1])for(let t=T0+1;t<T1;t+=6){RM.makeTranslation(t,15.9,sd*(SW2+2.45));rb.setMatrixAt(n++,RM)}rb.count=n;g.add(rb)}
-  for(const t of[-HL,HL]){const pts=[];for(let i=0;i<=20;i++){const w=i/10-1;pts.push(new THREE.Vector3(t,shY(w,t),w*shW(t)))}const m=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),30,.45,8),new THREE.MeshStandardMaterial({color:0xdfe3e6,roughness:.4,metalness:.5}));m.castShadow=true;g.add(m)}}
- // V-braces on the outer platform edges carrying the shell
- for(const sd of[-1,1])for(let t=-Lp/2+3,k=0;t<Lp/2-3;t+=6,k++){const b=P2(t,sd*10.4,15.3),top=P2(t+(k%2?3:-3),sd*(SW2-.2),shY(1,t)-.2);STRUT.push([b,top,.14])}
- // rust-orange girder band below the platforms (both faces, station length)
- for(const sd of[-1,1]){const o=sd*(13.5+.06);quadOut('plain',[P2(-Lp/2-6,o,11),P2(Lp/2+6,o,11),P2(Lp/2+6,o,14.6),P2(-Lp/2-6,o,14.6)],P2(0,0,13),[0,0,1,1],C(0x9b5a34))}
- // hammerhead piers + signage piers beside the street stair (vertical 精武車站 board, blue-white tiles)
- {const con=0xb9b6ae;for(let t=-Lp/2+8;t<Lp/2;t+=24){if(Math.abs(t)<30)continue;jb(t-1.3,t+1.3,0,9.2,-1.3,1.3,con);jb(t-1.3,t+1.3,9.2,12.5,-11,11,con);ocol(JF,t-1.4,t+1.4,-1.4,1.4,0,9)}
-  const vt=document.createElement('canvas');vt.width=128;vt.height=512;{const k=vt.getContext('2d');k.fillStyle='#f6f7f8';k.fillRect(0,0,128,512);k.fillStyle='#1b8a9a';k.font='bold 92px "Noto Sans TC",sans-serif';k.textAlign='center';k.textBaseline='middle';[...'精武車站'].forEach((ch,i)=>k.fillText(ch,64,70+i*124))}
-  const vtx=new THREE.CanvasTexture(vt);vtx.colorSpace=THREE.SRGBColorSpace;const vm=new THREE.MeshLambertMaterial({map:vtx,emissiveMap:vtx,side:THREE.DoubleSide});TXTM.push(vm);
-  const tt=ctex(128,256,(k)=>{k.fillStyle='#1f5fa8';k.fillRect(0,0,128,256);k.fillStyle='#ffffff';for(let y=8;y<256;y+=24)for(let x=8;x<128;x+=24){k.beginPath();k.arc(x+6,y+6,5,0,6.3);k.fill()}});
-  for(const[t,kind]of[[-17,'name'],[-17,'tile']])for(const s of(kind==='name'?[-1]:[1])){jb(t-1.2,t+1.2,0,CY-.5,s*4.5-1.2,s*4.5+1.2,con);ocol(JF,t-1.3,t+1.3,s*4.5-1.3,s*4.5+1.3,0,CY);
-   const pl=new THREE.Mesh(new THREE.PlaneGeometry(1.6,kind==='name'?5.2:4),kind==='name'?vm:new THREE.MeshLambertMaterial({map:tt}));pl.position.set(t-1.22,4.2,s*4.5);pl.rotation.y=-Math.PI/2;g.add(pl)}}
- // pedestrians: concourse, both platforms
- const npcPaths=[[P2(-24,-6,0),P2(2,-9,0),CY],[P2(-20,7,0),P2(24,9,0),CY],[P2(-80,(PA[0]+PA[1])/2,0),P2(80,(PA[0]+PA[1])/2,0),15.3],[P2(-70,(PB[0]+PB[1])/2,0),P2(85,(PB[0]+PB[1])/2,0),15.3]].map(([a,b,y])=>[a[0],a[2],b[0],b[2],y]);
- const stations=[{name:'臺中',stop:{T1:240.5,T2:84.5}},{name:'精武',frame:JF,platforms:[{id:1,o:PA,track:'T1',to:'太原・豐原'},{id:2,o:PB,track:'T2',to:'臺中・彰化'}],walk:[...P2(-24,0,0).filter((v,i)=>i!==1),Math.atan2(-ax[0],-ax[1])]}];
- return{T1,T2,cum,at,JC,stopT:[240.5,84.5],frame:JF,stations,npcPaths,deckZ}})();
+ // 精武車站 itself: zones/east/jingwu.js
+ const JW=buildJingwu({JC,ax:JAX,nx:JN,JSK,girder}),stations=[{name:'臺中',stop:{T1:240.5,T2:84.5}},JW.station];
+ return{T1,T2,cum,at,JC,stopT:[240.5,84.5],frame:JW.JF,stations,npcPaths:JW.npcPaths,deckZ}})();

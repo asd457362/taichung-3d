@@ -26,7 +26,7 @@
  "zones/station/station_mall.js",
  "zones/station/old_station_inside.js",
  "zones/station/station_hall.js",
- "zones/east/kit_east.js", "zones/east/viaduct_jingwu.js",
+ "zones/east/kit_east.js", "zones/east/jingwu.js", "zones/east/viaduct_jingwu.js",
  "zones/east/houzhan.js",
  "zones/station/miyahara.js",
  "zones/east/ifg.js",

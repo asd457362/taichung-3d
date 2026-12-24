@@ -23,6 +23,17 @@ EKM.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <emi
 const ekInst=(g,list,shadow,r)=>{if(!list.length)return;if(!g.attributes.uv)g.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(g.attributes.position.count*2),2));g.deleteAttribute('glow');const m=new THREE.InstancedMesh(g,EKM,list.length),M4=new THREE.Matrix4(),q=new THREE.Quaternion(),Y=new THREE.Vector3(0,1,0),c=new THREE.Color();
  list.forEach(([x,y,z,a,s,h],i)=>{M4.compose(new THREE.Vector3(x,y,z),q.setFromAxisAngle(Y,a),new THREE.Vector3(s,1,1));m.setMatrixAt(i,M4);if(list[0][5]!=null)m.setColorAt(i,c.setHex(h))});m.castShadow=shadow;m.receiveShadow=true;S.add(m);
  if(r){const n=list.length;PROPSETS.push({o:m,n,X:list.map(l=>l[0]),YY:list.map(l=>l[1]+1),Z:list.map(l=>l[2]),r,at:[m.instanceMatrix,m.instanceColor].filter(Boolean).map(a=>({a,full:a.array.slice()}))});m.frustumCulled=false}return m};
+// ekFace(a, c, nx, nz): a wall between plan points a and c seen from the (nx, nz) side; t runs to the viewer's right, o outward. bx puts a box on it, at gives world points
+const ekFace=(a,c,nx,nz)=>{if((c[0]-a[0])*nz-(c[1]-a[1])*nx<0)[a,c]=[c,a];const L=Math.hypot(c[0]-a[0],c[1]-a[1]),rx=(c[0]-a[0])/L,rz=(c[1]-a[1])/L,ox=-rz,oz=rx,m=new THREE.Matrix4().makeBasis(new THREE.Vector3(rx,0,rz),new THREE.Vector3(0,1,0),new THREE.Vector3(ox,0,oz)).setPosition(a[0],0,a[1]);
+ return{L,m,ox,oz,ry:Math.atan2(ox,oz),at:(t,o,y)=>[a[0]+rx*t+ox*o,y,a[1]+rz*t+oz*o],bx:(K,t0,t1,y0,y1,o0,o1,col,v=0)=>{const g=new THREE.BoxGeometry(t1-t0,y1-y0,o1-o0);g.translate((t0+t1)/2,(y0+y1)/2,(o0+o1)/2);g.applyMatrix4(m);return K.put(g,col,v)}}};
+// textured quads collected per material: q(material, 4 points anticlockwise from the front, [u0,v0,u1,v1], tint)
+const ekQuads=()=>{const B=new Map(),W=new THREE.Color(1,1,1),o={q:(m,a,b,c,d,uv,col=W)=>{let e=B.get(m);if(!e)B.set(m,e={p:[],u:[],c:[]});e.p.push(...a,...b,...c,...a,...c,...d);const[u0,v0,u1,v1]=uv;e.u.push(u0,v0,u1,v0,u1,v1,u0,v0,u1,v1,u0,v1);for(let i=0;i<6;i++)e.c.push(col.r,col.g,col.b)},
+ // rectangle on a face, s = metres per texture repeat (one number, or [across, up])
+ w:(m,F,t0,t1,y0,y1,off,s,col,u0=0,v0=0)=>{const[su,sv]=Array.isArray(s)?s:[s,s];o.q(m,F.at(t0,off,y0),F.at(t1,off,y0),F.at(t1,off,y1),F.at(t0,off,y1),[u0+t0/su,v0+y0/sv,u0+t1/su,v0+y1/sv],col)},
+ done:(shadow=true)=>{for(const[m,e]of B){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(e.p,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(e.u,2));g.setAttribute('color',new THREE.Float32BufferAttribute(e.c,3));g.computeVertexNormals();const h=new THREE.Mesh(g,m);h.castShadow=shadow&&!m.transparent;h.receiveShadow=true;S.add(h)}B.clear()}};return o};
+const ekGlass=new THREE.MeshStandardMaterial({color:0xa9c4c6,vertexColors:true,transparent:true,opacity:.22,roughness:.08,metalness:.3,depthWrite:false,side:THREE.DoubleSide}),ekPlain=new THREE.MeshLambertMaterial({vertexColors:true});
+// finished kit parts as plain meshes: lit = glows with the lamps at night
+const ekMesh=(K,lit=false)=>{const g=K.done();if(!g)return;g.deleteAttribute('glow');if(lit)g.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(g.attributes.position.count*2),2));const m=new THREE.Mesh(g,lit?EKM:ekPlain);m.castShadow=m.receiveShadow=true;S.add(m);return m};
 // ---- stalls. Every kind is ~2.6 m wide, 2.2 m deep, front edge at z = +1.1
 const ST_STEEL=0xb4babd,ST_DK=0x3d4246,STALL={};
 {const steel=(o,h=.86,d0=-.5,d1=.75)=>{// stainless cart: body panels, worktop with a rim, castors
