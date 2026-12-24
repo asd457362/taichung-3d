@@ -61,6 +61,7 @@ if(QN==='high'){const v=QSTORE.get('tc3dTier');TIER.lock=/!$/.test(v||'');/* '0!
 // districts built later (core/chunks.js) can bring more items than the buffers were made for
 function winGrow(m,n){m.dispose();m.instanceMatrix=new THREE.InstancedBufferAttribute(new Float32Array(n*16),16);if(m.instanceColor)m.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(n*3),3)}
 function loop(now){const real=Math.min(1,(now-last)/1000),dt=Math.min(.1,real);last=now;
+ if(MENU.open&&LOAD.done){t0+=real*1000;requestAnimationFrame(loop);return}// nothing is drawn behind the menu
  if(tween){const k=Math.min(1,(now-tween.t0)/tween.d),e=k<.5?2*k*k:1-(-2*k+2)**2/2;cam.position.lerpVectors(tween.fp,tween.tp,e);cam.quaternion.copy(tween.fq).slerp(tween.tq,e);if(k>=1)tween=null}
  else if(mode==='fly')setOrbitCam();
  moveTrains(window.__ft??(now-t0)/1000);if(mode==='walk')walk(dt);else if(!LFM||mode!=='walk')liftDraw();
@@ -76,7 +77,7 @@ function loop(now){const real=Math.min(1,(now-last)/1000),dt=Math.min(.1,real);l
  if(REPICK.q.length)REPICK.run(2);
  if(QP.shEvery&&(now-shT>QP.shEvery*2500||sx!==shX||sz!==shZ)){shT=now;shX=sx;shZ=sz;R.shadowMap.needsUpdate=true}
  // quality was picked for the visitor and it is still too slow soon after loading: go one step down and reload (a choice made with the button is never overridden)
- if(LOAD.done&&QAUTO&&QN==='mid'&&now-t0>6000&&now-t0<90000){slowF++;slowT+=real;if(slowT>2.5){slowN=slowF/slowT<20?slowN+1:0;slowF=slowT=0;if(slowN>=4){QSTORE.set('tc3dAuto','low');slowN=-1e9;location.reload()}}}
+ if(LOAD.done&&QAUTO&&QN==='mid'&&now-t0>6000&&now-t0<90000){slowF++;slowT+=real;if(slowT>2.5){slowN=slowF/slowT<20?slowN+1:0;slowF=slowT=0;if(slowN>=4){QSTORE.set('tc3dAuto','low');slowN=-1e9;MENU.keep();location.reload()}}}
  if(LOAD.done&&!document.hidden){fpsN++;fpsT+=real}if(TIER.lock)fpsT=0;if(QN==='high'&&fpsT>2){const fps=fpsN/fpsT;fpsN=0;fpsT=0;if(fps<48&&TIER.n<3){TIER.set(TIER.n+1);TIER.ok=0}else if(fps<26&&PR>.7){PR=.7;R.setPixelRatio(PR)}else if(fps>57&&TIER.n&&!TIER.up&&(TIER.ok=(TIER.ok||0)+1)>30){TIER.up=1;TIER.set(TIER.n-1)}}
  else if(fpsT>2.5){const fps=fpsN/fpsT;fpsN=0;fpsT=0;
   // still slow at the lowest resolution: shorten the view distance, then drop shadows (no reload needed)
@@ -100,5 +101,5 @@ LOAD.finish=async()=>{const nap=ms=>new Promise(r=>setTimeout(r,ms)),frame=()=>n
  gpuAll();LOAD.show(.94,'準備畫面');try{await Promise.race([R.compileAsync(S,cam),nap(12000)])}catch(e){}
  last=performance.now();requestAnimationFrame(loop);if(R.shadowMap.enabled)R.shadowMap.needsUpdate=true;for(let i=0;i<3;i++){LOAD.show(.96+i*.01,'準備畫面');await frame()}
  {const t=performance.now();let n=0;for(let l=await frame();n<3&&performance.now()-t<4000;){const a=await frame();n=a-l<120?n+1:0;l=a}}// the first frames upload textures: lift the cover once they run evenly
- LOAD.show(1,'完成');t0=performance.now();LOAD.done=true;window.__t=TESTHOOK;LOAD.el.classList.add('done');setTimeout(()=>LOAD.el.remove(),550)};
+ LOAD.show(1,'完成');t0=performance.now();LOAD.done=true;window.__t=TESTHOOK;LOAD.el.classList.add('done');setTimeout(()=>LOAD.el.remove(),550);MENU.ready()};
 LOAD.finish();

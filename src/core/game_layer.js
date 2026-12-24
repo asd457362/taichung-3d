@@ -95,7 +95,7 @@ function setTime(t){TOD=t;if(BAKECTL)BAKECTL.set(t==='day');const P=TODS[t],K=SK
 function setNight(on){setTime(on?'night':'dusk')}
 $('bNight').onclick=()=>setTime({dusk:'night',night:'day',day:'dusk'}[TOD]);setTime('day');
 
-{const lab={high:'畫質:高',mid:'畫質:中',low:'畫質:低'};$('bQ').textContent=lab[QN];$('bQ').onclick=()=>{const nx={high:'mid',mid:'low',low:'high'}[QN];QSTORE.set('tc3dQ',nx);location.reload()}}
+{const lab={high:'畫質:高',mid:'畫質:中',low:'畫質:低'};$('bQ').textContent=lab[QN];$('bQ').onclick=()=>{const nx={high:'mid',mid:'low',low:'high'}[QN];QSTORE.set('tc3dQ',nx);MENU.keep();location.reload()}}
 $('bView').onclick=()=>{tp=!tp;$('bView').textContent=tp?'第一人稱':'第三人稱'};
 function ceilAt(x,z,y=0){for(const w of WALK){if(!w.ceil||Math.abs(w.y-y)>2)continue;const[t,o]=fLoc(w,x,z);if(t>w.t0&&t<w.t1&&o>w.o0&&o<w.o1)return w.ceil}const sh=SHOPR.find(r=>x>r[0]&&x<r[1]&&z>r[2]&&z<r[3]&&Math.abs((r[4]||0)-y)<3);if(sh)return (sh[4]||0)+3.9;const inS=x>42.5+SDX&&x<152.5+SDX;
  if(inS&&y<4&&z>71+SDZ&&z<158+SDZ&&!L2H.some(r=>inR(r,x,z)))return FASC-.4;

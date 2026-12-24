@@ -26,6 +26,7 @@ export async function openScene(browser, {quality = 'high', width = 1280, height
   await page.goto(URL)
   await page.waitForFunction(() => !document.getElementById('load') && window.__t, null, {timeout: 120000})
   const loadMs = Date.now() - t0
+  await page.evaluate(() => __t.setMode('fly')) // 關掉主選單，不然畫面不會更新
   await page.waitForTimeout(wait)
   return {page, errors, loadMs}
 }
