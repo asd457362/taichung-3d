@@ -270,12 +270,12 @@
   "owner": "B 分區"
  },
  {
-  "name": "轉運中心 F 月台手扶梯（1F→2F）",
+  "name": "轉運中心 E 月台手扶梯（1F→2F）",
   "start": [
-   229.2,
-   0,
-   -174.7,
-   -0.466
+   255.38,
+   0.2,
+   -206.31,
+   -0.4655
   ],
   "frames": 300,
   "yMin": 7.8,
@@ -829,6 +829,12 @@
   {"name": "綠空鐵道 地下通道穿過路堤", "start": [-460.4, 0, 6, 3.1416], "frames": 500, "yMin": -0.1, "yMax": 0.5, "minMove": 20, "maxMove": 45, "owner": "中區"},
   {"name": "綠空鐵道 台中路車道從橋下走過", "start": [-328, 0, 2, 3.1416], "frames": 500, "yMin": -0.1, "yMax": 0.5, "minMove": 22, "maxMove": 72, "owner": "中區"},
   {"name": "綠空鐵道 路堤牆擋人", "start": [-800, 0, 4, 3.1416], "frames": 300, "yMin": -0.1, "yMax": 0.5, "minMove": 3, "maxMove": 6.5, "owner": "中區"},
+  {"name": "轉運中心 H 月台樓梯 南京路側（1F→2F）", "start": [224.82, 0.2, -219.43, -0.4655], "frames": 300, "yMin": 7.9, "yMax": 8.5, "minMove": 13, "maxMove": 45, "owner": "東區"},
+  {"name": "轉運中心 H 月台樓梯 八德街側（1F→2F）", "start": [216.78, 0.2, -203.43, 2.6761], "frames": 300, "yMin": 7.9, "yMax": 8.5, "minMove": 13, "maxMove": 45, "owner": "東區"},
+  {"name": "轉運中心 斑馬線 E→H 走過四個月台", "start": [250.71, 0.2, -196.34, 1.1053], "frames": 360, "yMin": -0.1, "yMax": 0.5, "minMove": 28, "maxMove": 52, "owner": "東區"},
+  {"name": "轉運中心 二樓花園欄杆擋人", "start": [252.52, 8.2, -204.39, 1.1053], "frames": 300, "yMin": 8, "yMax": 8.6, "minMove": 0.5, "maxMove": 6, "owner": "東區"},
+  {"name": "轉運中心 候車室 從 E 月台走進去", "start": [241.24, 0.2, -178.61, -2.0363], "frames": 200, "yMin": 0, "yMax": 0.5, "minMove": 3, "maxMove": 9.2, "owner": "東區"},
+  {"name": "轉運中心 F 月台欄杆擋人", "start": [234.6, 0.2, -191.01, -2.0363], "frames": 200, "yMin": 0, "yMax": 0.5, "minMove": 0, "maxMove": 1.6, "owner": "東區"},
  {"name": "臺中教育大學 大門進前庭", "start": [-990.5, 0, -1080.3, -1.05], "frames": 300, "yMin": -0.1, "yMax": 0.6, "minMove": 10, "maxMove": 45, "owner": "西區"},
  {"name": "臺中教育大學 行政樓門廊階梯", "start": [-952.6, 0, -1121.3, -0.397], "frames": 300, "yMin": 0.5, "yMax": 0.7, "minMove": 3, "maxMove": 9, "owner": "西區"},
  {"name": "臺中教育大學 教育樓拱門階梯", "start": [-917.3, 0, -1156.6, -0.438], "frames": 300, "yMin": 0.8, "yMax": 1, "minMove": 5, "maxMove": 11, "owner": "西區"},
