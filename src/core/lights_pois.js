@@ -35,6 +35,7 @@ const POIS=[];{
  for(const p of POIS)Object.assign(p,DFIX[p.n]);POIS.push(...DSTOPS);
  // the tours of the menu: names → places in POIS; a stop whose building is missing from the map is skipped
  for(const d of DISTRICTS){const at=n=>POIS.findIndex(p=>p.n===n);d.list=d.stops.map(at).filter(i=>i>=0);if(d.list.length<d.stops.length)console.warn('districts: no such stop',d.stops.filter(n=>at(n)<0))}
+ POIS.forEach((p,i)=>{if(!DISTRICTS.some(d=>d.list.includes(i)))console.warn('districts: stop belongs to no tour:',p.n)})
 }
 function label(txt,x,y,z){const c=document.createElement('canvas'),k=c.getContext('2d');c.width=512;c.height=112;k.fillStyle='rgba(20,24,28,.85)';k.fillRect(4,4,504,104);k.fillStyle='#fff';k.font='bold 50px "Noto Sans TC",sans-serif';k.textAlign='center';k.textBaseline='middle';k.fillText(txt,256,58);
  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false}));s.scale.set(26,5.7,1);s.position.set(x,y,z);s.renderOrder=9;S.add(s);return s}
