@@ -1,5 +1,5 @@
 // ---------- merged geometry builder ----------
-const G={},TILE={roof:[8,8],fac:[1,1],water:[8,8],lit:[1,1],floor:[2.4,2.4],yard:[6,6],gravel:[4,4],plaza2:[36,36],pave:[4.8,4.8],fins:[4,3.6],res:[12,3.3],wall:[2,2],office:[4,3.6],brick:[1.5,1.5],plain:[1,1],asph:[8,8],side:[2,2],plaza:[4,4],grass:[6,6],glass:[3,3],roofgrid:[8,8],shop:[1,1],sign:[1,1]};
+const G={},TILE={roof:[8,8],fac:[1,1],water:[8,8],lit:[1,1],floor:[2.4,2.4],yard:[6,6],gravel:[2.4,2.4],plaza2:[36,36],pave:[4.8,4.8],fins:[4,3.6],res:[12,3.3],wall:[2,2],office:[4,3.6],brick:[1.5,1.5],plain:[1,1],asph:[8,8],side:[2,2],plaza:[4,4],grass:[6,6],glass:[3,3],roofgrid:[8,8],shop:[1,1],sign:[1,1]};
 const GT=600;// merged-geometry tile size (m): bigger tiles = fewer draw calls
 const gr=(n,p)=>{const k=n+'|'+(p?Math.floor(p[0]/GT)+','+Math.floor(p[2]/GT):'x');return G[k]||(G[k]={nm:n,p:[],n:[],u:[],c:[],i:[]})};
 function nrm(a,b,d){const ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],vx=d[0]-a[0],vy=d[1]-a[1],vz=d[2]-a[2];let x=uy*vz-uz*vy,y=uz*vx-ux*vz,z=ux*vy-uy*vx;const l=Math.hypot(x,y,z)||1;return[x/l,y/l,z/l]}

@@ -1,0 +1,78 @@
+// ---------- small modelling kit for the 東區 landmarks: market stalls and leafy shapes ----------
+// LEAFY: bushes, clipped trees and willow crowns wanted by the zones; kit/leafy.js builds them once the leaf atlas exists. [kind, x, y, z, sx, sy, sz, yaw, colour]
+const LEAFY=[];
+// EK(seed): collects boxes, cylinders and lumps with vertex colours into one geometry (metres; x along the row, +z toward the customer)
+const EK=sd=>{const parts=[],c=new THREE.Color();let s=sd|0;const r=()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+ const put=(g,hex,v=0,glow=0)=>{g=g.index?g.toNonIndexed():g;g.deleteAttribute('uv');const n=g.attributes.position.count,A=new Float32Array(n*3),P=g.attributes.position,k=1+(r()-.5)*v;c.setHex(hex);let y0=1e9,y1=-1e9;for(let i=0;i<n;i++){y0=Math.min(y0,P.getY(i));y1=Math.max(y1,P.getY(i))}
+   // a little darker toward the foot of every piece: reads as contact shade
+   for(let i=0;i<n;i++){const f=k*(.8+.2*(P.getY(i)-y0)/(y1-y0||1));A[i*3]=c.r*f;A[i*3+1]=c.g*f;A[i*3+2]=c.b*f}g.setAttribute('color',new THREE.BufferAttribute(A,3));g.setAttribute('glow',new THREE.BufferAttribute(new Float32Array(n).fill(glow),1));parts.push(g);return g};
+ const o={r,put,
+  b:(x0,x1,y0,y1,z0,z1,h,rx=0,v=0)=>{const g=new THREE.BoxGeometry(x1-x0,y1-y0,z1-z0);if(rx)g.rotateX(rx);g.translate((x0+x1)/2,(y0+y1)/2,(z0+z1)/2);return put(g,h,v)},
+  cy:(x,y,z,r0,r1,h,col,n=10,open=false)=>{const g=new THREE.CylinderGeometry(r1,r0,h,n,1,open);g.translate(x,y+h/2,z);return put(g,col)},
+  lump:(x,y,z,a,b2,d,col,det=0,v=.25)=>{const g=new THREE.IcosahedronGeometry(1,det);g.rotateX(r()*3);g.rotateY(r()*6);g.scale(a,b2,d);g.translate(x,y,z);return put(g,col,v)},
+  rod:(a,b2,rad,col)=>{const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b2),L=A.distanceTo(B),g=new THREE.CylinderGeometry(rad,rad,L,5,1,true);g.translate(0,L/2,0);g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,1,0),B.sub(A).normalize()));g.translate(...a);return put(g,col)},
+  quad:(p,col,glow=0)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute([...p[0],...p[1],...p[2],...p[0],...p[2],...p[3]],3));g.computeVertexNormals();return put(g,col,0,glow)},
+  // plastic crate with an open top, goods heaped inside
+  crate:(x,z,y,w,d,h,col)=>{const t=.02;o.b(x-w/2,x+w/2,y,y+t,z-d/2,z+d/2,col);for(const q of[-1,1]){o.b(x+q*(w/2-t/2)-t/2,x+q*(w/2-t/2)+t/2,y,y+h,z-d/2,z+d/2,col);o.b(x-w/2,x+w/2,y,y+h,z+q*(d/2-t/2)-t/2,z+q*(d/2-t/2)+t/2,col);o.b(x-w/2+.03,x+w/2-.03,y+h*.55,y+h*.62,z+q*(d/2+.002)-.004,z+q*(d/2+.002)+.004,0x20242a)}},
+  heap:(x,z,y,w,d,n,sz,cols,sy=1)=>{for(let i=0;i<n;i++){const a=(i%5+.5)/5-.5,e=(Math.floor(i/5)%Math.ceil(n/5)+.5)/Math.ceil(n/5)-.5,m=1-1.6*(a*a+e*e);const s2=sz*(.85+r()*.3);o.lump(x+a*w+(r()-.5)*.03,y+m*sz*1.1,z+e*d+(r()-.5)*.03,s2,s2*sy,s2,cols[Math.floor(r()*cols.length)])}},
+  done:()=>{const g=mergeGeometries(parts);parts.length=0;return g}};return o};
+// vertex colours lit by day, glowing by the stalls' own lamps at night
+const EKM=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.72,metalness:0,side:THREE.DoubleSide});EKM.map=ctex(4,4,k=>{k.fillStyle='#ffffff';k.fillRect(0,0,4,4)});
+EKM.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>','#include <emissivemap_fragment>\n totalEmissiveRadiance*=vColor.rgb*vec3(1.05,.9,.7);')};TXTM.push(EKM);
+// instanced set: list = [x, y, z, yaw, scale along the row, colour or null]
+const ekInst=(g,list,shadow,r)=>{if(!list.length)return;if(!g.attributes.uv)g.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(g.attributes.position.count*2),2));g.deleteAttribute('glow');const m=new THREE.InstancedMesh(g,EKM,list.length),M4=new THREE.Matrix4(),q=new THREE.Quaternion(),Y=new THREE.Vector3(0,1,0),c=new THREE.Color();
+ list.forEach(([x,y,z,a,s,h],i)=>{M4.compose(new THREE.Vector3(x,y,z),q.setFromAxisAngle(Y,a),new THREE.Vector3(s,1,1));m.setMatrixAt(i,M4);if(list[0][5]!=null)m.setColorAt(i,c.setHex(h))});m.castShadow=shadow;m.receiveShadow=true;S.add(m);
+ if(r){const n=list.length;PROPSETS.push({o:m,n,X:list.map(l=>l[0]),YY:list.map(l=>l[1]+1),Z:list.map(l=>l[2]),r,at:[m.instanceMatrix,m.instanceColor].filter(Boolean).map(a=>({a,full:a.array.slice()}))});m.frustumCulled=false}return m};
+// ---- stalls. Every kind is ~2.6 m wide, 2.2 m deep, front edge at z = +1.1
+const ST_STEEL=0xb4babd,ST_DK=0x3d4246,STALL={};
+{const steel=(o,h=.86,d0=-.5,d1=.75)=>{// stainless cart: body panels, worktop with a rim, castors
+  o.b(-1.2,1.2,.16,h-.04,d0+.05,d1-.05,0x868d91);for(const x of[-.8,0,.8])o.b(x-.36,x+.36,.24,h-.12,d1-.05,d1-.035,0x9ba3a7);for(const x of[-.4,.4])o.b(x-.012,x+.012,.2,h-.08,d1-.05,d1-.03,0x5b6266);o.b(-1.28,1.28,h-.04,h,d0,d1,0xaab2b6);
+  for(const x of[-1.05,1.05])for(const z of[d0+.15,d1-.15])o.cy(x,0,z,.07,.07,.16,0x24272a,8)},
+ glass=(o,h=.86)=>{for(const x of[-1.2,0,1.2])o.b(x-.012,x+.012,h,h+.46,.6,.625,0x9aa3a7);o.b(-1.22,1.22,h+.45,h+.475,.36,.63,0xdfe6e9)},// sneeze-guard frame and shelf (the glass itself is not drawn)
+ gas=(o,x,z)=>{o.cy(x,0,z,.16,.16,.62,0x8d969b,12);o.cy(x,.62,z,.16,.06,.1,0x8d969b,12);o.cy(x,.72,z,.07,.07,.1,0x5b6367,8)},
+ stool=(o,x,z,c)=>{o.cy(x,.42,z,.15,.15,.03,c,10);for(const[a,b]of[[-1,-1],[1,-1],[-1,1],[1,1]])o.rod([x+a*.15,0,z+b*.15],[x+a*.09,.42,z+b*.09],.015,c)},
+ kind=(name,sd,f)=>{const o=EK(sd);f(o);STALL[name]=o.done()};
+ kind('fry',11,o=>{steel(o);glass(o);// fryer, draining racks of fried food, seasoning tins
+  o.b(-1.1,-.35,.86,.98,-.42,.3,0x8f979b);o.b(-1.04,-.41,.975,.985,-.36,.24,0x7a4a18);for(const x of[-.9,-.55]){o.b(x-.13,x+.13,.99,1.06,-.3,.18,0x9aa2a6);o.heap(x,-.05,1.05,.22,.4,10,.05,[0xc07a2c,0xa96420,0xd69a4a])}
+  for(let k=0;k<3;k++){const x=-.1+k*.45;o.b(x-.2,x+.2,.87,.91,-.1,.5,0xd8dde0);o.heap(x,.2,.94,.34,.5,15,.06,[[0xc98a3c,0xb87430],[0xd9a657,0xc98a3c],[0xe0c08a,0xb06a2a]][k])}
+  for(let k=0;k<5;k++)o.cy(.2+k*.17,.86,-.33,.045,.05,.13,[0xc62828,0xe8e2d4,0x7a3b1c,0xf2c230,0x2e6b3a][k],8);gas(o,-.8,-.85);o.crate(.5,-.85,0,.6,.42,.3,0x2f6fb0);o.crate(.5,-.85,.31,.6,.42,.3,0xc2452f)});
+ kind('soup',12,o=>{steel(o);for(const[x,c]of[[-.75,0x5b2f14],[-.1,0x8a5a24]]){o.cy(x,.86,.05,.29,.29,.34,0xb9c0c3,16);o.cy(x,1.185,.05,.27,.27,.012,c,16);o.lump(x+.06,1.2,.1,.08,.03,.08,0xd8c08a);o.rod([x+.12,1.18,.05],[x+.32,1.42,-.12],.012,0xcfd4d6)}
+  for(let k=0;k<4;k++)o.cy(.42+k*.21,.86,.45,.07,.095,.1+k%2*.1,k%2?0xe9e4d8:0xb8302a,10);o.b(.35,1.15,.87,.9,-.4,.25,0xc9a26a);o.heap(.75,-.1,.93,.7,.5,15,.055,[0xd9b98a,0x9a6a34,0x6f8f3a]);gas(o,-.4,-.85);gas(o,.05,-.85);stool(o,-.9,1.35,0xc9342c);stool(o,.9,1.35,0x2c5fae)});
+ kind('drink',13,o=>{steel(o,.92);for(let k=0;k<5;k++){const x=-.95+k*.36,c=[0xc98a3c,0x7a3f1c,0xe6b422,0xb8455a,0x86a84c][k];o.cy(x,.95,.15,.13,.14,.34,c,12);o.cy(x,1.29,.15,.145,.13,.03,0xe8ecee,12);o.b(x-.02,x+.02,.99,1.03,.28,.35,0x33383c)}
+  for(let k=0;k<4;k++)o.cy(.92,.92,-.3+k*.2,.045,.05,.42,0xe8e2d4,8);o.b(-1.15,-.25,0,.62,-1.1,-.6,0xdfe4e6);o.b(-1.17,-.23,.62,.68,-1.12,-.58,0x2c5fae);o.crate(.5,-.85,0,.6,.42,.32,0xe0a020);o.heap(.5,-.85,.3,.5,.34,15,.075,[0xe07a1c,0xf0a030,0x86a84c])});
+ kind('grill',14,o=>{steel(o,.8);o.b(-1.1,.7,.8,.94,-.25,.35,ST_DK);o.b(-1.06,.66,.935,.945,-.2,.3,0x8a2a10);for(let k=0;k<11;k++){const x=-1+k*.155;o.rod([x,.97,-.2],[x,.97,.45],.006,0xc9a26a);o.b(x-.035,x+.035,.955,1.0,-.18,.2,[0x8a4a1e,0xd6a02c,0xa8582a][k%3],0,.3)}
+  o.b(.78,1.2,.8,1.12,-.2,.4,0xd8dde0);o.heap(.98,.1,1.13,.34,.5,10,.06,[0xe6b422,0xd6a02c]);o.cy(-.9,.8,-.38,.05,.05,.2,0x7a3b1c,8);o.crate(-.6,-.85,0,.6,.42,.3,0x2e7d32);o.heap(-.6,-.85,.28,.5,.34,15,.07,[0xe6c040,0x9ab84a]);gas(o,.3,-.85)});
+ kind('game',15,o=>{// tiers of prizes behind a rail, as in the ring-toss field of the real market
+  for(let t=0;t<4;t++){const y=.25+t*.36,z=.55-t*.42;o.b(-1.25,1.25,y-.03,y,z-.2,z+.2,0x8d9396);for(const x of[-1.2,0,1.2])o.b(x-.02,x+.02,0,y,z-.02,z+.02,0x777f84);
+   if(t%2)for(let k=0;k<13;k++){const x=-1.1+k*.183;o.cy(x,y,z,.045,.045,.2,[0x2f7a45,0xe8e2d4,0xc23a4a,0xd9b030][(k+t)%4],8);o.cy(x,y+.2,z,.03,.015,.08,0xd8dde0,6)}
+   else for(let k=0;k<7;k++){const x=-1.05+k*.35,c=[0xe8a0b0,0xf0d8a0,0x9ac0e0,0xc9a27a,0xe8e2d4,0xb8a0d8][Math.floor(o.r()*6)];o.lump(x,y+.12,z,.13,.13,.11,c,1);o.lump(x,y+.3,z+.02,.1,.1,.09,c,1);for(const q of[-1,1])o.lump(x+q*.075,y+.39,z,.035,.045,.02,c)}}
+  o.b(-1.28,1.28,.72,.78,.98,1.06,0xc23a2c);for(const x of[-1.2,1.2])o.b(x-.03,x+.03,0,.75,.99,1.05,0x8d9396)});
+ kind('cloth',16,o=>{for(const z of[-.55,.0]){for(const x of[-1.2,1.2])o.rod([x,0,z],[x,1.75,z],.018,0xb4babd);o.rod([-1.2,1.75,z],[1.2,1.75,z],.018,0xb4babd);for(let k=0;k<17;k++){const x=-1.1+k*.137,c=[0x2c3e66,0xd8d2c6,0x8a2a34,0x3a3d42,0x6f8f8a,0xc98a5a,0xe8c9d0][Math.floor(o.r()*7)],w=.26,h=.62+o.r()*.25;o.b(x-.022,x+.022,1.68-h,1.68,z-w,z+w,c,0,.2);o.b(x-.02,x+.02,1.42,1.66,z-w-.12,z+w+.12,c)}}
+  o.b(-1.2,1.2,.68,.72,.4,1.05,0xd8d2c6);o.b(-1.2,1.2,.1,.68,1.03,1.05,0x2c5fae);for(let k=0;k<12;k++){const x=-1.0+(k%6)*.4,z=.57+Math.floor(k/6)*.3;for(let j=0;j<3;j++)o.b(x-.15,x+.15,.72+j*.045,.76+j*.045,z-.12,z+.12,[0x2c3e66,0xe8e2d4,0x8a2a34,0x6f8f8a,0xd9a030,0x3a3d42][Math.floor(o.r()*6)])}});
+ // wet-market stalls: tiled or steel slab, goods on it, stock behind and at the foot
+ const slab=(o,c=0xc9d0d2)=>{o.b(-1.2,1.2,0,.78,-.35,.85,0xdcdfdc);for(let k=0;k<9;k++)o.b(-1.2+k*.3-.004,-1.2+k*.3+.004,0,.78,.851,.853,0xa8adab);for(const y of[.26,.52])o.b(-1.2,1.2,y-.004,y+.004,.851,.853,0xa8adab);o.b(-1.25,1.25,.78,.83,-.4,.92,c)},
+ rack=(o,cols)=>{for(const x of[-1.2,1.2])for(const z of[-1.12,-.82])o.b(x-.02,x+.02,0,1.9,z-.02,z+.02,0x8d9396);for(let t=0;t<4;t++){const y=.35+t*.45;o.b(-1.2,1.2,y-.02,y,-1.13,-.8,0x9aa2a6);for(let k=0;k<7;k++){const x=-1.02+k*.34,h=.16+o.r()*.18;o.b(x-.13,x+.13,y,y+h,-1.08,-.86,cols[Math.floor(o.r()*cols.length)],0,.2)}}},
+ scale=(o,x,z,y=.83)=>{o.b(x-.13,x+.13,y,y+.1,z-.12,z+.12,0xd8dde0);o.b(x-.16,x+.16,y+.11,y+.125,z-.14,z+.14,0xaab1b5);o.b(x-.1,x+.1,y+.02,y+.07,z+.12,z+.125,0x1c2a1e)},
+ bags=(o,x)=>{o.b(x-.06,x+.06,1.2,1.62,-.32,-.27,0xd8453a);o.b(x+.08,x+.18,1.25,1.62,-.32,-.27,0xe8e2d4);o.rod([x-.1,1.64,-.3],[x+.25,1.64,-.3],.012,0x8d9396)};
+ kind('veg',21,o=>{slab(o,0x8a9296);for(let k=0;k<4;k++){const x=-.9+k*.6,c=[[0x4f8a34,0x6fa544,0x3c6f2a],[0xcf4a30,0xb83a26],[0x7aa84c,0x9ac05c],[0xe08a2c,0xd0741c]][k];o.crate(x,.55,.84,.54,.4,.14,[0x2f6fb0,0x2e7d32,0xc2452f,0x2f6fb0][k]);o.heap(x,.55,.93,.46,.34,k%2?20:15,k%2?.045:.075,c,k%2?1:.8);const c2=[[0xe8e6da,0xd6d2bc],[0x3c6f2a,0x4f8a34],[0x6b3b6e,0x5a2f60],[0x5f9a3c,0x86b050]][k];o.crate(x,.08,.92,.54,.4,.14,0x2e7d32);o.heap(x,.08,1.02,.46,.34,k===2?15:12,.07,c2,k===2?.7:.9)}
+  for(const x of[-.8,-.1]){o.crate(x,1.15,0,.56,.4,.28,0x2f6fb0);o.heap(x,1.15,.24,.46,.32,15,.08,[0x5f9a3c,0x86b050,0x3c6f2a])}scale(o,1.0,-.2);bags(o,.6);rack(o,[0xb08a5a,0x9a7446,0x2f6fb0,0x2e7d32])});
+ kind('fruit',22,o=>{slab(o,0x7a5a3a);for(let k=0;k<4;k++){const x=-.9+k*.6,c=[[0xd8892a,0xe09a34],[0xb8302a,0xc8483a],[0x86a84c,0x9aba54],[0xe6c040,0xd8b030]][k],R0=k===3?.05:.062;// pyramids of fruit on green liners
+   o.b(x-.28,x+.28,.83,.9,-.3,.86,0x2e6b3a,.06);for(let l=0;l<3;l++)for(let i=0;i<4-l;i++)for(let j=0;j<7-l*2;j++)o.lump(x-.19+l*.063+i*.127,.95+l*.095,-.12+l*.13+j*.127,R0,R0,R0,c[(i+j)%2],0,.15)}
+  for(const[x,c]of[[-.85,0x3a6b34],[-.45,0x3a6b34],[-.65,0x4a7d3c]])o.lump(x,.17,1.12+Math.abs(x+.65)*.2,.2,.18,.2,c,1);o.b(.2,1,0,.3,.98,1.3,0xb08a5a);o.heap(.6,1.14,.3,.7,.26,15,.07,[0xd8c060,0xe0a030]);bags(o,.5);rack(o,[0xc9a26a,0xb8302a,0xb08a5a,0xe0b060])});
+ kind('meat',23,o=>{slab(o,0xc9d0d2);for(const x of[-1.1,1.1])o.rod([x,.8,-.05],[x,2.05,-.05],.02,0xb4babd);o.rod([-1.1,2.05,-.05],[1.1,2.05,-.05],.02,0xb4babd);for(let k=0;k<7;k++){const x=-.95+k*.3,h=.35+o.r()*.3;o.rod([x,2.05,-.05],[x,1.94,-.05],.008,0x9aa2a6);o.b(x-.08,x+.08,1.94-h,1.94,-.1,-.01,[0xb8554a,0xc87468,0xa84438][k%3],0,.15);o.b(x-.08,x-.045,1.94-h,1.94,-.105,-.005,0xe8cfc4)}
+  for(let k=0;k<14;k++){const x=-1.05+(k%7)*.3,z=.3+Math.floor(k/7)*.32;o.b(x-.12,x+.12,.835,.835+.04+o.r()*.05,z-.12,z+.1,[0xc2685c,0xb04a3e,0xd89084][k%3],0,.2);if(k%2)o.b(x-.12,x+.12,.85,.88,z+.09,z+.12,0xe8d2c6)}o.cy(.95,.83,-.12,.2,.2,.12,0xa87a48,14);o.b(.86,1.04,.96,1.05,-.16,-.13,0x9aa2a6);bags(o,-.9);rack(o,[0xe8e2d4,0xb8302a,0x9aa2a6])});
+ kind('fish',24,o=>{slab(o,0xb4babd);o.b(-1.18,1.18,.83,.93,-.3,.84,0xe4edf0,.05);for(let k=0;k<22;k++){const x=-1.02+(k%11)*.205,z=.02+Math.floor(k/11)*.45,c=[0x8d9aa3,0xb0453a,0x6f7d86,0xaab4b8][Math.floor(k/3)%4];o.lump(x,.97,z,.05,.035,.17,c,1,.15);o.b(x-.012,x+.012,.955,.985,z+.15,z+.24,c)}
+  for(const x of[-.85,-.2]){o.b(x-.28,x+.28,0,.34,.98,1.36,0xdfe6ea);o.b(x-.25,x+.25,.33,.345,1.01,1.33,0x9db8c4);o.heap(x,1.17,.34,.42,.24,10,.05,[0xb0453a,0x8d9aa3,0xd8a080],.6)}scale(o,.95,-.15,.95);bags(o,.4);rack(o,[0xdfe6ea,0x2f6fb0,0xc9d6dc])});
+ kind('deli',25,o=>{slab(o,0xc9d0d2);for(let k=0;k<8;k++){const x=-.9+(k%4)*.6,z=.12+Math.floor(k/4)*.42;o.b(x-.26,x+.26,.83,.89,z-.18,z+.18,0xd8dde0);o.heap(x,z,.91,.42,.28,15,.045,[[0x8a4a1e,0x6f3a16],[0xd9a657,0xc98a3c],[0x5f8a3c,0x86a84c],[0xe0c8a0,0xc9a26a],[0xb8432a,0xd06a3a],[0x3a2a20,0x5b3a24]][k%6],.7)}glass(o,.83);rack(o,[0xe8e2d4,0xc9a26a,0xb8302a])});
+ kind('dry',26,o=>{// sacks with rolled rims, jars on a stepped bench
+  for(let k=0;k<8;k++){const x=-.9+(k%4)*.6,f=k<4,z=f?.72:.2,y=f?0:.4;if(!f)o.b(x-.3,x+.3,0,.4,-.1,.48,0x8a6a44);o.cy(x,y,z,.2,.24,.42,0xc9b48c,10);o.cy(x,y+.4,z,.25,.23,.06,0xb8a074,10);o.cy(x,y+.42,z,.21,.12,.05,[0x7a3b1c,0xd8c08a,0x5b2f14,0xb8552a,0xe0cfa0,0x3a2a20,0x9a6a34,0xc98a3c][k],10);o.b(x-.1,x+.1,y+.5,y+.66,z-.01,z,0xf0ead8)}
+  rack(o,[0xc9a26a,0xb8302a,0xd9a030,0x7a3b1c,0x2e6b3a]);bags(o,.9)});
+ kind('ware',27,o=>{slab(o,0x8a9296);for(let k=0;k<16;k++){const x=-1.05+(k%8)*.3,z=.1+Math.floor(k/8)*.42;if(k%3===0){o.cy(x,.83,z,.1,.12,.16,0xb4babd,10)}else if(k%3===1)o.b(x-.11,x+.11,.83,.95,z-.15,z+.15,[0xc2452f,0x2f6fb0,0xe0a020][k%3]);else o.cy(x,.83,z,.09,.09,.2,[0x2e7d32,0xd8453a][k%2],10)}
+  for(let k=0;k<6;k++){const x=-1+k*.4;o.rod([x,.9,-.5],[x+.03,2.0,-.62],.014,[0xc2452f,0x2f6fb0,0x9a7446][k%3]);o.b(x-.1,x+.14,1.95,2.12,-.68,-.6,0xd8c08a)}rack(o,[0x2f6fb0,0xc2452f,0x9aa2a6,0xe0a020])});
+ // canopy: striped sheet pitched over the stall with a scalloped front valance, four slim legs with braces (white; tinted per stall)
+ {const o=EK(31),W=1.42,N=8;for(let k=0;k<N;k++){const x0=-W+k*2*W/N,x1=x0+2*W/N,c=k%2?0xffffff:0xe2ddd2;o.quad([[x0,2.62,1.5],[x1,2.62,1.5],[x1,2.98,0],[x0,2.98,0]],c);o.quad([[x0,2.98,0],[x1,2.98,0],[x1,2.62,-1.5],[x0,2.62,-1.5]],c);const m=(x0+x1)/2;o.quad([[x0,2.62,1.5],[x1,2.62,1.5],[x1,2.46,1.52],[x0,2.46,1.52]],c);o.quad([[x0+.03,2.46,1.52],[x1-.03,2.46,1.52],[m+.06,2.39,1.52],[m-.06,2.39,1.52]],c);o.quad([[x0,2.62,-1.5],[x1,2.62,-1.5],[x1,2.46,-1.5],[x0,2.46,-1.5]],c)}
+  STALL.canopy=o.done()}
+ {const o=EK(32),W=1.4;for(const x of[-W,W]){for(const z of[-1.42,1.42]){o.rod([x,0,z],[x,2.62,z],.022,0x9aa2a6);o.b(x-.06,x+.06,0,.012,z-.06,z+.06,0x7c8387);o.rod([x,2.2,z],[x,2.66,z*.7],.012,0x9aa2a6)}o.rod([x,2.6,-1.42],[x,2.97,0],.016,0x9aa2a6);o.rod([x,2.6,1.42],[x,2.97,0],.016,0x9aa2a6)}for(const[y,z]of[[2.61,-1.42],[2.61,1.42],[2.97,0]])o.rod([-W,y,z],[W,y,z],.016,0x9aa2a6);o.rod([-W,2.5,.9],[W,2.5,.9],.008,0x202224);for(const x of[-.7,.7]){o.rod([x,2.5,.9],[x,2.32,.9],.006,0x202224);o.cy(x,2.24,.9,.03,.03,.08,0x303336,8)}
+  STALL.frame=o.done()}
+ // market hall lamp: conical shade on a cord (reddish shades are what butchers and grocers use)
+ {const o=EK(33);o.rod([0,0,0],[0,3.6,0],.008,0x26282a);o.cy(0,-.2,0,.22,.05,.2,0xb8302a,14,true);STALL.lamp=o.done()}}

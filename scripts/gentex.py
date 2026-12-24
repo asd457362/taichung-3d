@@ -389,7 +389,7 @@ rf.R[:] = .9 - paint * .35; rf.H = noise(N, N, 8, 2) * .004
 for x in range(0, N, 256): rf.rect(x, 0, x + 3, N, A=hexc('#6d6a64'), H=-.004)
 for y in range(0, N, 256): rf.rect(0, y, N, y + 3, A=hexc('#6d6a64'), H=-.004)
 puddle = np.clip(noise(N, N, 180) - .7, 0, 1) * 3; rf.A *= (1 - puddle[..., None] * .3); rf.R -= puddle * .5
-rf.finish('roof', 1.)
+# not written any more: roof_* comes from scripts/zone_gentex_front.py (neutral, tinted per building); the draws above stay so the textures below do not change
 
 # ---------------------------------------------------------------- office curtain wall (4 m x 3.6 m, 1024 px)
 of = Tex(N, N, 4 / N)

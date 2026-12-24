@@ -1,20 +1,50 @@
 // ---------- street-house generator: materials, merged meshes, instanced 鐵窗 / 雨遮 (see gen/streethouse.js) ----------
+const ZMAT={};
+// one batch of generated geometry → mesh (not added to the scene: the caller places or disposes it). key as in ZG: 'zpaint|0,1' = base shell, 'zpaint#3,4' = near detail
+function zMesh(key,g){const geo=new THREE.BufferGeometry(),nv=g.p.length/3;geo.setAttribute('position',new THREE.Float32BufferAttribute(g.p,3));geo.setAttribute('normal',pack8(g.n,Int8Array,127));geo.setAttribute('uv',new THREE.Float32BufferAttribute(g.u,2));geo.setAttribute('color',pack8(g.c,Uint8Array,255));geo.setIndex(nv>65535?new THREE.Uint32BufferAttribute(g.i,1):new THREE.Uint16BufferAttribute(g.i,1));geo.computeBoundingSphere();gpuOnly(geo);
+ const m=new THREE.Mesh(geo,ZMAT[g.nm]);m.castShadow=g.nm!=='zwin';m.receiveShadow=true;m.userData.dynamic=key.includes('#');return m}
+// boxes of one detail cell (ZBOX) → one instanced draw. Texture runs in metres like the merged walls: faces by length/height, tops by length/depth; ends and undersides a little darker
+const ZBG0=(()=>{const g=new THREE.BoxGeometry(1,1,1);g.translate(0,.5,0);return g})(),ZBM={};
+function zBoxMat(nm){if(ZBM[nm])return ZBM[nm];const s=(ZTS[nm]||1).toFixed(2);
+ const head='attribute vec4 iP;attribute vec4 iS;attribute vec3 iC;\n',pos='vec3 bq=position*iS.xyz;transformed=vec3(iP.x+bq.x*cos(iP.w)-bq.z*sin(iP.w),iP.y+bq.y,iP.z+bq.x*sin(iP.w)+bq.z*cos(iP.w));';
+ const m=ZMAT[nm].clone();m.vertexColors=true;m.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\n'+head)
+  .replace('#include <uv_vertex>',`#include <uv_vertex>\n{vec3 q=position*iS.xyz;vec2 w=(abs(normal.y)>.5?q.xz:abs(normal.x)>.5?vec2(q.z,q.y+iP.y):vec2(q.x,q.y+iP.y))/${s};
+#ifdef USE_MAP
+vMapUv=w;
+#endif
+#ifdef USE_NORMALMAP
+vNormalMapUv=w;
+#endif
+#ifdef USE_ROUGHNESSMAP
+vRoughnessMapUv=w;
+#endif
+}`).replace('#include <color_vertex>','#include <color_vertex>\nvColor.rgb=iC*(normal.y<-.5?.8:abs(normal.x)>.5?.92:1.)*(iP.y+position.y*iS.y<.05?.72:1.);')
+  .replace('#include <beginnormal_vertex>','vec3 objectNormal=vec3(normal.x*cos(iP.w)-normal.z*sin(iP.w),normal.y,normal.x*sin(iP.w)+normal.z*cos(iP.w));')
+  .replace('#include <begin_vertex>','vec3 transformed;{'+pos+'}')};m.customProgramCacheKey=()=>'zbox'+nm;
+ const d=new THREE.MeshDepthMaterial({depthPacking:THREE.RGBADepthPacking});d.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\n'+head).replace('#include <begin_vertex>','vec3 transformed;{'+pos+'}')};d.customProgramCacheKey=()=>'zboxd';
+ return ZBM[nm]={m,d}}
+function zBoxMesh(key,L){const n=L.length/11,P=new Float32Array(n*4),Z=new Float32Array(n*4),K=new Uint8Array(n*4),g=new THREE.InstancedBufferGeometry(),b=new THREE.Box3(),v=new THREE.Vector3();g.index=ZBG0.index;g.setAttribute('position',ZBG0.attributes.position);g.setAttribute('normal',ZBG0.attributes.normal);g.setAttribute('uv',ZBG0.attributes.uv);
+ for(let i=0;i<n;i++){const o=i*11,r=(L[o+5]+L[o+7])/2;P.set([L[o],L[o+1],L[o+2],Math.atan2(L[o+4],L[o+3])],i*4);Z.set([L[o+5],L[o+6],L[o+7],0],i*4);for(let c=0;c<3;c++)K[i*4+c]=Math.max(0,Math.min(255,Math.round(L[o+8+c]*255)));b.expandByPoint(v.set(L[o]-r,L[o+1],L[o+2]-r));b.expandByPoint(v.set(L[o]+r,L[o+1]+L[o+6],L[o+2]+r))}
+ g.setAttribute('iP',new THREE.InstancedBufferAttribute(P,4));g.setAttribute('iS',new THREE.InstancedBufferAttribute(Z,4));g.setAttribute('iC',new THREE.InstancedBufferAttribute(K,4,true));g.instanceCount=n;g.boundingBox=b;g.boundingSphere=b.getBoundingSphere(new THREE.Sphere());
+ const M=zBoxMat(key.split('#')[0]),m=new THREE.Mesh(g,M.m);m.customDepthMaterial=M.d;m.castShadow=m.receiveShadow=true;m.userData.dynamic=true;return m}
 {const ld=(n,srgb,ext='jpg')=>new Promise(res=>TLD.load('tex/'+n+'.'+ext,t=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=ANISO;if(srgb)t.colorSpace=THREE.SRGBColorSpace;res(t)},undefined,()=>res(null)));
  const hi=QN!=='low',names={ztile:'zone_tile',zmos:'zone_mosaic',zpaint:'zone_paint',zmetal:'zone_metal'},ZX={};
- await Promise.all([...Object.entries(names).map(async([k,n])=>{ZX[k]=await Promise.all([ld(n+'_c',1),hi?ld(n+'_n'):null,hi?ld(n+'_r'):null])}),ld('zone_win',1,'png').then(t=>ZX.win=t),ld('zone_win_e',1).then(t=>ZX.wine=t),ld('zone_cage',1,'png').then(t=>ZX.cage=t)]);
- const ZMAT={};for(const k in names){const[c,n,r]=ZX[k];ZMAT[k]=hi&&n?new THREE.MeshStandardMaterial({map:c,normalMap:n,roughnessMap:r,roughness:1,metalness:k==='zmetal'?.35:0,vertexColors:true}):new THREE.MeshLambertMaterial({map:c,vertexColors:true});if(ZMAT[k].normalScale)ZMAT[k].normalScale.set(.8,.8);
+ await Promise.all([...Object.entries(names).map(async([k,n])=>{ZX[k]=await Promise.all([ld(n+'_c',1),hi?ld(n+'_n'):null,hi?ld(n+'_r'):null])}),ld('zone_win',1,'png').then(t=>ZX.win=t),ld('zone_win_e',1).then(t=>ZX.wine=t),ld('zone_front',1,'webp').then(t=>ZX.front=t),ld('zone_front_e',1,'webp').then(t=>ZX.fronte=t),ld('zone_cage',1,'png').then(t=>ZX.cage=t)]);
+ for(const k in names){const[c,n,r]=ZX[k];ZMAT[k]=hi&&n?new THREE.MeshStandardMaterial({map:c,normalMap:n,roughnessMap:r,roughness:1,metalness:k==='zmetal'?.08:0,vertexColors:true}):new THREE.MeshLambertMaterial({map:c,vertexColors:true});if(ZMAT[k].normalScale)ZMAT[k].normalScale.set(.8,.8);
   // benchmark grade: Taichung facades read warm (beige / salmon tile, yellowed render), not neutral grey
   if(hi&&k!=='zmetal')ZMAT[k].color.setRGB(...(k==='zpaint'?[1,.94,.85]:[1,.91,.79]))}
  // windows: alpha-cut atlas in front of the wall; at dusk/night a separate emissive atlas lights about half the rooms
  if(ZX.win){ZX.win.wrapT=THREE.ClampToEdgeWrapping;ZX.win.generateMipmaps=true}
  ZMAT.zwin=hi?new THREE.MeshStandardMaterial({map:ZX.win,alphaTest:.5,roughness:.22,metalness:.25,vertexColors:true,emissive:0}):new THREE.MeshLambertMaterial({map:ZX.win,alphaTest:.5,vertexColors:true});
  if(ZX.wine){ZX.wine.wrapT=THREE.ClampToEdgeWrapping;ZMAT.zwin.emissiveMap=ZX.wine;ZMAT.zwin.emissive=new THREE.Color(0)}
+ // street fronts: shops lit from inside after dark, homes mostly dark
+ ZMAT.zfront=hi?new THREE.MeshStandardMaterial({map:ZX.front,roughness:.6,metalness:.05,vertexColors:true,emissive:0,emissiveMap:ZX.fronte}):new THREE.MeshLambertMaterial({map:ZX.front,vertexColors:true,emissive:0,emissiveMap:ZX.fronte});
  const ZDM=[],st={};
- for(const key in ZG){const g=ZG[key],geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.Float32BufferAttribute(g.p,3));geo.setAttribute('normal',pack8(g.n,Int8Array,127));geo.setAttribute('uv',new THREE.Float32BufferAttribute(g.u,2));geo.setAttribute('color',pack8(g.c,Uint8Array,255));geo.setIndex(g.i);geo.computeBoundingSphere();gpuOnly(geo);
-  const m=new THREE.Mesh(geo,ZMAT[g.nm]);m.castShadow=g.nm!=='zwin';m.receiveShadow=true;S.add(m);const det=key.includes('#');m.userData.dynamic=det;const rec={m,c:geo.boundingSphere.center.clone(),r:geo.boundingSphere.radius};(det?ZDM:TILES).push(rec);st[key[0]+(det?'#':'')]=(st[key[0]+(det?'#':'')]||0)+g.i.length/3;delete ZG[key]}
+ for(const key in ZG){const g=ZG[key],m=zMesh(key,g),det=key.includes('#'),geo=m.geometry;S.add(m);const rec={m,c:geo.boundingSphere.center.clone(),r:geo.boundingSphere.radius};(det?ZDM:TILES).push(rec);st[key[0]+(det?'#':'')]=(st[key[0]+(det?'#':'')]||0)+g.i.length/3;delete ZG[key]}
+ for(const key in ZBOX){const m=zBoxMesh(key,ZBOX[key]),s=m.geometry.boundingSphere;S.add(m);ZDM.push({m,c:s.center.clone(),r:s.radius});st.box=(st.box||0)+ZBOX[key].length/11;delete ZBOX[key]}
  // detail cells: drawn only near the camera (TILES keep the base shell visible out to the view distance)
  {const DD=QN==='high'?420:QN==='mid'?260:150,prev=S.onBeforeRender;let tod=null;S.onBeforeRender=function(r,s,cam,...a){if(prev)prev.call(this,r,s,cam,...a);
-  try{if(tod!==TOD&&ZX.wine){tod=TOD;ZMAT.zwin.emissive.setScalar(TODS[TOD].win>0?Math.min(1,TODS[TOD].win*1.6):0)}}catch(e){}// TOD lives in core/game_layer.js, not yet initialised during load-time renders
+  try{if(tod!==TOD&&ZX.wine){tod=TOD;ZMAT.zfront.emissive.setScalar(TODS[TOD].win>0?Math.min(1.1,TODS[TOD].win*1.8):.12);ZMAT.zwin.emissive.setScalar(TODS[TOD].win>0?Math.min(1,TODS[TOD].win*1.6):0)}}catch(e){}// TOD lives in core/game_layer.js, not yet initialised during load-time renders
   for(const t of ZDM)t.m.visible=Math.hypot(t.c.x-cam.position.x,t.c.z-cam.position.z)-t.r<DD}}
  ZBG.clear();ZBX.clear();ZLG.clear();for(const k of['lots','shops','trees','bays'])WORLD[k]=null;// only needed while building
  window.__zst=st;window.__zmat=ZMAT;
