@@ -54,7 +54,7 @@ const TSND=(()=>{let A=null,hum=null;const on=()=>{if(!A){try{A=new AudioContext
 const TRD={tr:null,i:0,a:0,o:0,yw:0};// the player on board: train, car, place in the car (a forward, o to the right), last heading of the car
 const carP=(c,a,o)=>[c.x+c.dx*a-c.dz*o,c.z+c.dz*a+c.dx*o],carL=(c,x,z)=>{const X=x-c.x,Z=z-c.z;return[X*c.dx+Z*c.dz,-X*c.dz+Z*c.dx]};
 let trLast=null;
-function moveTrains(time){const fixed=window.__ft!==undefined,dt=trLast===null||fixed?0:Math.max(0,Math.min(.5,time-trLast));trLast=fixed?null:time;const night=TOD==='night';TRK.ex.userData.lit.value=TRK.nr.userData.lit.value=night?2:.8;TRK.ex.userData.win.value=night?.75:TOD==='dusk'?.4:.12;TRIN.mat.color.setScalar(night?.82:.95);
+function moveTrains(time){const fixed=window.__ft!==undefined,dt=trLast===null||fixed?0:Math.max(0,Math.min(.5,time-trLast));trLast=fixed?null:time;const night=TOD==='night';TRK.ex.userData.lit.value=TRK.nr.userData.lit.value=night?2:.8;TRK.ex.userData.win.value=night?.75:TOD==='dusk'?.4:.12;TRIN.mat.color.setScalar(night?.82:.95);TRIN.glass.opacity=TRD.tr?.1:.34;/* clear from the inside, tinted from the platform */
  const cx=cam.position.x,cz=cam.position.z,cy=cam.position.y;for(const m of TRK.all)m.count=0;let ledD=1e9,ledS='';
  for(const tr of trains){const aboard=TRD.tr===tr;
   if(fixed)tr.t=(time+(tr.id==='T2'?90:0))%tr.T;else{let hold=false;if(tr.at){const u=tr.u,last=tr.at===tr.st[tr.st.length-1];// the last stop keeps its doors open until the player is off; no departure with a door open
@@ -97,10 +97,11 @@ $('bDoor').onclick=useDoor;addEventListener('keydown',e=>{if(e.code==='KeyE'&&!e
 function trainWall(){for(const tr of trains){if(Math.abs(pos.y-15)>1.6)return false;for(let i=0;i<8;i++){const c=tr.cars[i];if(!c.on||Math.abs(c.x-pos.x)>13||Math.abs(c.z-pos.z)>13)continue;const[a,o]=carL(c,pos.x,pos.z);if(Math.abs(a)>10.36||Math.abs(o)>1.78)continue;const s=Math.sign(o)||1;
    if(tr.at&&s===tr.at.side){const k=trDoors(i).findIndex(d=>Math.abs(a-d)<.5);if(k>=0&&tr.door[i*6+k*2+(s>0?0:1)]>.7){pos.y=15.36;if(Math.abs(o)<1.36){Object.assign(TRD,{tr,i,a,o:s*1.08,yw:Math.atan2(-c.dz,c.dx)});ridingUI(true);return true}continue}}
    const[x,z]=carP(c,a,s*1.78);pos.x=x;pos.z=z}}return false}
-function ridingUI(on){$('help').textContent=on?'WASD 在車廂裡走動・E 開關身旁的車門（停靠時）｜到站車門打開後，走出車門就能下車':HELP0;$('help').hidden=false;clearTimeout(window._ht);window._ht=setTimeout(()=>{$('help').hidden=true},7000)}
+function ridingUI(on){$('help').textContent=on?'WASD 在車廂裡走動・F 坐下看窗外・E 開關身旁的車門（停靠時）｜到站車門打開後，走出車門就能下車':HELP0;$('help').hidden=false;clearTimeout(window._ht);window._ht=setTimeout(()=>{$('help').hidden=true},7000)}
 function trainOff(){if(!TRD.tr)return;TRD.tr=null;nearClip(NEAR);TSND.run(0);$('help').textContent=HELP0}
 // walking inside: everything happens in the car's own frame, so the train may move, turn and brake underneath
-function trainWalk(dt){const{tr}=TRD;let c=tr.cars[TRD.i];const yw=Math.atan2(-c.dz,c.dx);let dy=yw-TRD.yw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));TRD.yw=yw;yaw+=dy;heading+=dy;
+function trainTurn(){const c=TRD.tr.cars[TRD.i],yw=Math.atan2(-c.dz,c.dx);let dy=yw-TRD.yw;dy=Math.atan2(Math.sin(dy),Math.cos(dy));TRD.yw=yw;yaw+=dy;heading+=dy}
+function trainWalk(dt){const{tr}=TRD;let c=tr.cars[TRD.i];trainTurn();
  const f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)-joy.y,r=(keys.KeyD?1:0)-(keys.KeyA?1:0)+joy.x;if(keys.ArrowLeft)yaw+=1.6*dt;if(keys.ArrowRight)yaw-=1.6*dt;
  const mvx=-Math.sin(yaw)*f+Math.cos(yaw)*r,mvz=-Math.cos(yaw)*f-Math.sin(yaw)*r,mv=Math.min(1,Math.hypot(mvx,mvz)),moving=mv>.05,v=keys.ShiftLeft||keys.ShiftRight?4:2.4,da=(mvx*c.dx+mvz*c.dz)*v*dt,dO=(-mvx*c.dz+mvz*c.dx)*v*dt;
  const D=trDoors(TRD.i),q=tr.at?tr.at.side:0,k=D.findIndex(d=>Math.abs(TRD.a+da-d)<.5),out=k>=0&&q&&tr.door[TRD.i*6+k*2+(q>0?0:1)]>.7;
@@ -108,16 +109,16 @@ function trainWalk(dt){const{tr}=TRD;let c=tr.cars[TRD.i];const yw=Math.atan2(-c
  if(out&&o*q>0){if(o*q>1.45){const[x,z]=carP(c,a,q*1.86);pos.set(x,15.3,z);trainOff();say('下車：'+tr.at.n+'車站');updatePlayer(dt,moving,mvx,mvz,moving?v*mv:0);return}}else o=Math.abs(o)>lim?Math.sign(o)*Math.max(lim,Math.abs(o)-dt*3-Math.abs(dO)):o;
  if(a>CARL_/2&&TRD.i>0){TRD.i--;a-=CARL_}else if(a<-CARL_/2&&TRD.i<7){TRD.i++;a+=CARL_}
  TRD.a=a;TRD.o=o;c=tr.cars[TRD.i];TRD.yw=Math.atan2(-c.dz,c.dx);const[x,z]=carP(c,a,o);pos.set(x,TRY+TRIN.F,z);spd=moving?v*mv:0;updatePlayer(dt,moving,mvx,mvz,spd);nearClip(.1);
- // camera: stays inside the carriage
- if(tp){const cp=Math.max(-.1,Math.min(.9,.06-pitch)),ty=pos.y+1.32;let E=.5;for(let d=.5;d<=2.6;d+=.1){const[pa,po]=carL(c,x+Math.sin(yaw)*Math.cos(cp)*d,z+Math.cos(yaw)*Math.cos(cp)*d),ap=Math.abs(pa),tight=ap>9.75;if(Math.abs(po)>(tight?.3:1.12)||ty+Math.sin(cp)*d>TRY+2.62||TRD.i===0&&pa>6.4||TRD.i===7&&pa<-6.4)break;E=d}
+ if(tp)trainView(dt,c,x,z,1.32);else cam.position.y=pos.y+1.6;trainSway(tr)}
+// third person camera: stays inside the carriage; looks at height h over the floor
+function trainView(dt,c,x,z,h){const cp=Math.max(-.1,Math.min(.9,.06-pitch)),ty=pos.y+h;let E=.5;for(let d=.5;d<=2.6;d+=.1){const[pa,po]=carL(c,x+Math.sin(yaw)*Math.cos(cp)*d,z+Math.cos(yaw)*Math.cos(cp)*d),ap=Math.abs(pa),tight=ap>9.75;if(Math.abs(po)>(tight?.3:1.12)||ty+Math.sin(cp)*d>TRY+2.62||TRD.i===0&&pa>6.4||TRD.i===7&&pa<-6.4)break;E=d}
   camT+=(E-camT)*Math.min(1,dt*(E<camT?16:3));if(HERO.ready||PL.g)PL.g.visible=camT>.8;cam.position.set(x+Math.sin(yaw)*Math.cos(cp)*camT,ty+Math.sin(cp)*camT,z+Math.cos(yaw)*Math.cos(cp)*camT);cam.lookAt(x,ty-.02,z);if(camT<=.8){cam.position.set(x,ty+.28,z);cam.rotation.set(pitch,yaw,0,'YXZ')}}
- else cam.position.y=pos.y+1.6;
- // slight sway at speed
- {const n=performance.now()/1000,w=tr.v/25;cam.position.y+=Math.sin(n*7.3)*.004*w;cam.rotateZ(Math.sin(n*2.1)*.0025*w)}TSND.run(tr.v)}
+// slight sway at speed
+function trainSway(tr){const n=performance.now()/1000,w=tr.v/25;cam.position.y+=Math.sin(n*7.3)*.004*w;cam.rotateZ(Math.sin(n*2.1)*.0025*w);TSND.run(tr.v)}
 let camT=1.6;
 // line at the bottom of the screen: next train on the platform, next stop on board. A long wait is cut short while the train is out of sight
 function trainHUD(){trBtn=null;const b=$('bDoor');if(mode!=='walk'){if(TRD.tr)trainOff();b.hidden=true;return}if(ride){b.hidden=true;return}
- let msg='';if(TRD.tr){const{tr}=TRD,n=tr.next,j=doorNear(tr,TRD.i,TRD.a,TRD.o);if(j>=0)trBtn={tr,j};msg=tr.at?tr.auto?(n===tr.st[tr.st.length-1]?`終點站 ${n.n}，請從${n.side>0?'右':'左'}側車門下車`:`${n.n}　停靠中`):tr.u<TDW.open?`${n.n}到了`:'車門關閉，準備開車':n?`下一站 ${n.n}　${Math.round(tr.v*3.6)} km/h${tr.acc<0?`　${n.side>0?'右':'左'}側開門`:''}`:''}
+ let msg='';if(TRD.tr){const{tr}=TRD,n=tr.next,j=SIT.s?-1:doorNear(tr,TRD.i,TRD.a,TRD.o);if(j>=0)trBtn={tr,j};msg=tr.at?tr.auto?(n===tr.st[tr.st.length-1]?`終點站 ${n.n}，請從${n.side>0?'右':'左'}側車門下車${SIT.s?'（按 F 站起來）':''}`:`${n.n}　停靠中`):tr.u<TDW.open?`${n.n}到了`:'車門關閉，準備開車':n?`下一站 ${n.n}　${Math.round(tr.v*3.6)} km/h${tr.acc<0?`　${n.side>0?'右':'左'}側開門`:''}`:''}
  else if(pos.y>14&&pos.y<17)for(const p of TPF.list){const X=pos.x-p.f.x,Z=pos.z-p.f.z,a=X*p.f.dx+Z*p.f.dz,o=(-X*p.f.dz+Z*p.f.dx)*p.sd;if(Math.abs(a)>95||o<1.4||o>7.2)continue;const{tr,st}=p,here=tr.at===st;let eta=(st.t-tr.t+tr.T)%tr.T;
    if(!here&&eta>45&&tr.cars.every(c=>!c.on||Math.hypot(c.x-pos.x,c.z-pos.z)>750)&&!window.__ft){tr.t=(st.t-42+tr.T)%tr.T;eta=42}
    const l=tr.st[tr.st.length-1];if(st===l)msg=here?'本列車到此為止，不能上車往前':`${st.n} ${st.pf} 月台　終點列車 ${Math.ceil(eta)} 秒後進站`;else msg=here?tr.auto?`往${l.n}的區間車　走進車門就能上車`:'車門關閉，請等下一班':eta<TDW.warn?'列車進站，請退到黃線後面':`${st.pf} 月台　往${l.n}的區間車　${Math.ceil(eta)} 秒後進站`;

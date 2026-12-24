@@ -63,6 +63,7 @@
  "kit/trains.js",
  "kit/hero.js",
  "kit/player_vehicles.js",
+  "kit/sitting.js",
  "core/chunks.js",
  "core/lights_pois.js",
  "core/camera.js",

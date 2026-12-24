@@ -45,6 +45,7 @@ const TRIN=(()=>{const TR=VEH.TR,F=TR.F,CEIL=2.92,WX=1.33,HL=9.88,GW=.42,GH=2.75
   for(let i=1;i<P.length;i++){const[p,h]=P[i-1],[e,k]=P[i];q(at(p,h,a0),at(p,h,a1),at(e,k,a1),at(e,k,a0),col,U.fab)}
   for(const[a,f]of[[a0,1],[a1,0]]){for(let i=1;i<P.length;i++){const[p,h]=P[i-1],[e,k]=P[i],v=[at(p,h,a),at(e,k,a),at(0,k,a),at(0,h,a)];f?q(v[0],v[1],v[2],v[3],col):q(v[1],v[0],v[3],v[2],col)}}
   q(at(.44,.36,a1),at(.44,.36,a0),at(0,.36,a0),at(0,.36,a1),0x4a4f54)}
+ const SEATS={cab:[],mid:[]};// places to sit, for kit/sitting.js: [a, o, facing (0 = forward, + = left), first glance: straight at the opposite window, or toward the near one]
  const along=(s,x)=>[(d,h,a)=>[x+a,F+h,s*(WX-.02-d)],s>0],// back to the window
   across=(dir,x,z)=>[(d,h,a)=>[x+dir*d,F+h,z+a],dir>0];// looking toward dir·x
  function ring(g,x,z,y,col,ry=0){if(lowQ){g.box(x-.008,x+.008,y-.02,y+.2,z-.015,z+.015,0x9aa0a4);const t=new THREE.TorusGeometry(.05,.009,3,7);t.rotateY(ry);t.translate(x,y-.065,z);g.geo(t,col);return}
@@ -74,8 +75,8 @@ const TRIN=(()=>{const TR=VEH.TR,F=TR.F,CEIL=2.92,WX=1.33,HL=9.88,GW=.42,GH=2.75
    // brown glass screens and grab rails either side of the doors
    for(const d of D)for(const e of[-1,1]){const x=d+e*(DW+.07);if(x<X0+.4||x>X1-.4)continue;const z0=s*(WX-.02),z1=s*(WX-.56);g.rod([x,F,z1],[x,2.9,z1],.017,STEEL);g.box(x-.012,x+.012,F+.32,F+1.0,Math.min(z0,z1),Math.max(z0,z1),0x7a5a40);g.rod([x,F+1.02,z0],[x,F+1.02,z1],.014,STEEL)}
    // seats
-   const L=(x,n,pr,arm=true)=>{for(let i=0;i<n;i++){const[at,m]=along(s,x+(i-(n-1)/2)*.47);seat(g,at,.47,pr?PURP:NAVY,m)}const w=n*.235;g.box(x-w,x+w,F+.1,F+.36,Math.min(s*(WX-.02),s*(WX-.2)),Math.max(s*(WX-.02),s*(WX-.2)),0x6a7177);if(pr)for(let i=0;i<=n;i+=2){const p=x-w+i*.47,z=s*(WX-.4);g.rod([p,F+.42,z],[p,F+.66,z],.012,STEEL);g.rod([p,F+.66,z],[p,F+.66,s*(WX-.08)],.012,STEEL)}},
-    X=(x,dir,pr)=>{for(const a of[0,1]){const[at,m]=across(dir,x,s*(WX-.03-.235-a*.47));seat(g,at,.47,pr?PURP:NAVY,m)}const zi=s*(WX-.03-.94),x1=x+dir*.02;g.box(Math.min(x,x+dir*.4),Math.max(x,x+dir*.4),F+.06,F+.36,Math.min(s*(WX-.2),s*(WX-.7)),Math.max(s*(WX-.2),s*(WX-.7)),0x6a7177);
+   const SL=SEATS[cab?'cab':'mid'],L=(x,n,pr,arm=true)=>{for(let i=0;i<n;i++){const[at,m]=along(s,x+(i-(n-1)/2)*.47);SL.push([x+(i-(n-1)/2)*.47,s*(WX-.2),s*Math.PI/2,0]);seat(g,at,.47,pr?PURP:NAVY,m)}const w=n*.235;g.box(x-w,x+w,F+.1,F+.36,Math.min(s*(WX-.02),s*(WX-.2)),Math.max(s*(WX-.02),s*(WX-.2)),0x6a7177);if(pr)for(let i=0;i<=n;i+=2){const p=x-w+i*.47,z=s*(WX-.4);g.rod([p,F+.42,z],[p,F+.66,z],.012,STEEL);g.rod([p,F+.66,z],[p,F+.66,s*(WX-.08)],.012,STEEL)}},
+    X=(x,dir,pr)=>{for(const a of[0,1]){SL.push([x+dir*.18,s*(WX-.265-a*.47),dir>0?0:Math.PI,-s*dir*1.05]);const[at,m]=across(dir,x,s*(WX-.03-.235-a*.47));seat(g,at,.47,pr?PURP:NAVY,m)}const zi=s*(WX-.03-.94),x1=x+dir*.02;g.box(Math.min(x,x+dir*.4),Math.max(x,x+dir*.4),F+.06,F+.36,Math.min(s*(WX-.2),s*(WX-.7)),Math.max(s*(WX-.2),s*(WX-.7)),0x6a7177);
      g.rod([x1,F+.86,zi],[x1,F+1.02,zi+s*.03],.016,0x2f6fd0);g.rod([x1,F+1.02,zi+s*.03],[x1,F+1.02,zi+s*.2],.016,0x2f6fd0);g.rod([x1,F+1.02,zi+s*.2],[x1,F+.9,zi+s*.22],.016,0x2f6fd0)};
    if(!cab){for(const c of[-3.45,3.45]){const pr=c>0&&s>0;L(c-2.2,2,pr);L(c+2.2,2,pr);X(c-.03,-1,false);X(c+.03,1,false)}
     for(const e of[-1,1]){L(e*8.15,2,e<0&&s<0);X(e*9.82,-e,false)}}
@@ -100,5 +101,5 @@ const TRIN=(()=>{const TR=VEH.TR,F=TR.F,CEIL=2.92,WX=1.33,HL=9.88,GW=.42,GH=2.75
  // inside face of a door leaf; same origin as VEH.leaf: bottom left corner as seen from outside, so x runs 0…DW and it is seen from −z. The window stays open
  const leafIn=()=>{const g=new G(),w=TR.DW,y0=F,h=TR.DT-F+.03,uv=(x,y)=>[U.door[0]+(U.door[2]-U.door[0])*x/w,U.door[1]+(U.door[3]-U.door[1])*(y-y0)/h];for(const[a,b,c,d]of[[0,w,y0,1.53],[0,w,2.42,y0+h],[0,.13,1.53,2.42],[.53,w,1.53,2.42]]){const p=uv(a,c),q=uv(b,d);g.quad([b,c,-.02],[a,c,-.02],[a,d,-.02],[b,d,-.02],0xffffff,[q[0],p[1],p[0],q[1]],.8)}g.box(0,.02,y0,y0+h,-.02,.02,0x1d1e20);return g.build()};
  const mat=new THREE.MeshBasicMaterial({map:tex,vertexColors:true});mat.name='train interior';
- return{cab:car(true),mid:car(false),paneCab:panes(true),paneMid:panes(false),leafIn:leafIn(),mat,F,used:[sy+sh,AT],
+ return{cab:car(true),mid:car(false),paneCab:panes(true),paneMid:panes(false),leafIn:leafIn(),mat,F,seats:SEATS,used:[sy+sh,AT],
   glass:new THREE.MeshStandardMaterial({color:0x56666e,roughness:.06,metalness:.4,transparent:true,opacity:.34,depthWrite:false,side:THREE.DoubleSide})}})();
