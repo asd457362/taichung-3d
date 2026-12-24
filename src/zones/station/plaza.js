@@ -33,4 +33,4 @@ const plazaKerb=[];{const kerb=(P,y=.24)=>P.forEach((a,i)=>plazaKerb.push([a,P[(
  for(const[cx,cz,r]of PLZ.round){const p=[...Array(24)].map((_,i)=>[cx+Math.cos(i*Math.PI/12)*r,cz+Math.sin(i*Math.PI/12)*r]);fillPoly(p,.42,'grass',C(0xcfe0ac));kerb(p,.48);ocol({cx,cz,ax:1,az:0},-r*.92,r*.92,-r*.92,r*.92,0,.6)}
  TREES.push([-67.6,-35,.95,'camphor'],[-63.4,-35.4,.85,'camphor'],[-65.2,-31,1,'camphor'],[47.5,-34.8,1.05,'camphor']);
  for(const x of[36,41,46])TREES.push([x,-16.3,.62,'luan'])}
-function track(z,x0,x1,y){box(x0,x1,y,y+.25,z-1.6,z+1.6,C(0x77716a),'plain');for(const o of[-.72,.72])box(x0,x1,y+.25,y+.42,z+o-.05,z+o+.05,C(0x9aa0a6),'plain')}
+function track(z,x0,x1,y){box(x0,x1,y,y+.05,z-1.4,z+1.4,C(0x77716a),'plain');for(const o of[-.56,.56])box(x0,x1,y+.05,y+.12,z+o-.05,z+o+.05,C(0x9aa0a6),'plain')}

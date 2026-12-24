@@ -11,14 +11,16 @@ const ELINE=(()=>{
  const clip=P=>{const o=[];for(const p of P){o.push(p);if(p[0]>2300||p[1]<-1800)break}return o};
  const herm=(p0,d0,p1,d1,n=14)=>{const L=Math.hypot(p1[0]-p0[0],p1[1]-p0[1])*.55,o=[];for(let i=1;i<n;i++){const t=i/n,h1=2*t**3-3*t**2+1,h2=t**3-2*t**2+t,h3=-2*t**3+3*t**2,h4=t**3-t**2;o.push([h1*p0[0]+h2*d0[0]*L+h3*p1[0]+h4*d1[0]*L,h1*p0[1]+h2*d0[1]*L+h3*p1[1]+h4*d1[1]*L])}return o};
  const dir=(a,b)=>{const L=Math.hypot(b[0]-a[0],b[1]-a[1]);return[(b[0]-a[0])/L,(b[1]-a[1])/L]};
- const r0=clip(R0),r1=clip(R1);
+ // through 精武 each line runs straight, a hand's width from its platform edge
+ const JQ={c:[(1666.3+1779.8)/2,(-639.1+-785.7)/2],a:dir([1666.3,-639.1],[1762.9,-796.2])},jsta=(P,o)=>{const T=p=>(p[0]-JQ.c[0])*JQ.a[0]+(p[1]-JQ.c[1])*JQ.a[1],at=t=>[JQ.c[0]+JQ.a[0]*t-JQ.a[1]*o,JQ.c[1]+JQ.a[1]*t+JQ.a[0]*o],near=p=>Math.abs(T(p))<130&&Math.hypot(p[0]-JQ.c[0],p[1]-JQ.c[1])<140,i=P.findIndex((p,k)=>k&&T(P[k-1])<0&&T(p)>=0&&Math.hypot(p[0]-JQ.c[0],p[1]-JQ.c[1])<400);const A=P.slice(0,i).filter(p=>!near(p)),B=P.slice(i).filter(p=>!near(p));return[...A,at(-98),at(98),...B]};
+ const r0=jsta(clip(R0),-3.0),r1=jsta(clip(R1),2.92);
  // track centrelines (world x,z): station straight → S-curve → mainline
  // west of the platforms (world x −14.5) the four tracks converge onto the two real mainlines (OSM rails 4 north / 5 south), clear of the 20號倉庫 row
- const XW=-14.5,R4=WORLD.rails[4].p.filter(p=>p[0]>-1400&&p[0]<=-149),R5=WORLD.rails[5].p.filter(p=>p[0]>-1400&&p[0]<=-102).reverse();
- const W1=[...R4,...herm(R4[R4.length-1],dir(R4[R4.length-2],R4[R4.length-1]),[XW,36.8],[1,0],16),[XW,36.8]],W2=[...R5,...herm(R5[R5.length-1],dir(R5[R5.length-2],R5[R5.length-1]),[XW,53.1],[1,0],12),[XW,53.1]];
+ const Z1=39.94,Z2=54.44,XW=-14.5,R4=WORLD.rails[4].p.filter(p=>p[0]>-1400&&p[0]<=-149),R5=WORLD.rails[5].p.filter(p=>p[0]>-1400&&p[0]<=-102).reverse();
+ const W1=[...R4,...herm(R4[R4.length-1],dir(R4[R4.length-2],R4[R4.length-1]),[XW,Z1],[1,0],16),[XW,Z1]],W2=[...R5,...herm(R5[R5.length-1],dir(R5[R5.length-2],R5[R5.length-1]),[XW,Z2],[1,0],12),[XW,Z2]];
  const zOn=(P,x)=>{for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i];if((a[0]-x)*(b[0]-x)<=0&&a[0]!==b[0])return a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0])}return null},mrg=(P,x)=>{const z=zOn(P,x),z2=zOn(P,x+1);return[[x,z],dir([x,z],[x+1,z2])]};
  const W0=(()=>{const[m,d]=mrg(W1,-110);return[m,...herm(m,d,[XW,20],[1,0],12),[XW,20]]})(),W3=(()=>{const[m,d]=mrg(W2,-96);return[m,...herm(m,d,[XW,69.5],[1,0],12),[XW,69.5]]})();
- const T1=[...W1,[XE,36.8],...herm([XE,36.8],[1,0],r0[0],dir(r0[0],r0[1])),...r0],T2=[...W2,[XE,53.1],...herm([XE,53.1],[1,0],r1[0],dir(r1[0],r1[1])),...r1];
+ const T1=[...W1,[XE,Z1],...herm([XE,Z1],[1,0],r0[0],dir(r0[0],r0[1])),...r0],T2=[...W2,[XE,Z2],...herm([XE,Z2],[1,0],r1[0],dir(r1[0],r1[1])),...r1];
  const cum=P=>{const c=[0];for(let i=1;i<P.length;i++)c.push(c[i-1]+Math.hypot(P[i][0]-P[i-1][0],P[i][1]-P[i-1][1]));return c};
  const at=(P,c,s)=>{let i=1;while(i<P.length-1&&c[i]<s)i++;const a=P[i-1],b=P[i],seg=c[i]-c[i-1]||1,t=(s-c[i-1])/seg,dx=(b[0]-a[0])/seg,dz=(b[1]-a[1])/seg;return[a[0]+(b[0]-a[0])*t,a[1]+(b[1]-a[1])*t,dx,dz]};
  // outer station tracks merge into the mainlines
@@ -28,7 +30,7 @@ const ELINE=(()=>{
  const norms=P=>P.map((p,i)=>{const a=P[Math.max(0,i-1)],b=P[Math.min(P.length-1,i+1)],L=Math.hypot(b[0]-a[0],b[1]-a[1])||1;return[-(b[1]-a[1])/L,(b[0]-a[0])/L]});
  const strip=(P,o0,o1,y,mat,col,up=true)=>{const N=norms(P);for(let i=1;i<P.length;i++){const q=(k,o)=>[P[k][0]+N[k][0]*o,y,P[k][1]+N[k][1]*o];const pts=[q(i-1,o0),q(i,o0),q(i,o1),q(i-1,o1)];quadOut(mat,pts,[(pts[0][0]+pts[2][0])/2,y+(up?-5:5),(pts[0][2]+pts[2][2])/2],[0,0,1,1],col)}};
  const wallStrip=(P,o,y0,y1,mat,col,side)=>{const N=norms(P);for(let i=1;i<P.length;i++){const q=(k,y)=>[P[k][0]+N[k][0]*o,y,P[k][1]+N[k][1]*o];quadOut(mat,[q(i-1,y0),q(i,y0),q(i,y1),q(i-1,y1)],[P[i][0]+N[i][0]*(o-side*3),(y0+y1)/2,P[i][1]+N[i][1]*(o-side*3)],[0,0,1,1],col)}};
- const ptrack=P=>{if(P.length<2)return;strip(P,-1.6,1.6,14.75,'plain',TRK);wallStrip(P,-1.6,14.5,14.75,'plain',TRK,-1);wallStrip(P,1.6,14.5,14.75,'plain',TRK,1);for(const o of[-.72,.72]){strip(P,o-.05,o+.05,14.92,'plain',RAIL)}};
+ const ptrack=P=>{if(P.length<2)return;strip(P,-1.4,1.4,14.55,'plain',TRK);for(const o of[-.56,.56]){strip(P,o-.05,o+.05,14.62,'plain',RAIL)}};
  // deck centreline: midpoint of the two mainlines, resampled every 8 m; station-side transition blends from the 4-track deck
  const mid=[];{const cA=cum(r0);for(let s=0;s<cA[cA.length-1];s+=8){const a=at(r0,cA,s);let best=null;for(let i=1;i<r1.length;i++){const p=r1[i-1],q=r1[i],ex=q[0]-p[0],ez=q[1]-p[1],l2=ex*ex+ez*ez||1,t=Math.max(0,Math.min(1,((a[0]-p[0])*ex+(a[1]-p[1])*ez)/l2)),x=p[0]+ex*t,z=p[1]+ez*t,d=Math.hypot(x-a[0],z-a[1]);if(!best||d<best[2])best=[x,z,d]}if(best[2]<8)mid.push([(a[0]+best[0])/2,(a[1]+best[1])/2])}}
  // 精武: platforms from OSM; the deck widens around them

@@ -48,7 +48,7 @@ function rideUI(){$('bRide').textContent=ride==='scooter'?'下車':'騎機車';$
 const HELP0=$('help').textContent;
 const curb=()=>{nearClip(NEAR);PV[ride].at={x:DV.x,z:DV.z,h:DV.h};PV[ride].pose({st:0,lean:0,roll:DV.roll,pitch:0});ride=null;DV.v=0;HERO.hat.visible=false;HERO.g.rotation.set(0,heading,0)};
 // switch to k (null = on foot). Returns false when there is no road nearby
-function setRide(k,quiet){if(k===ride)return true;const from=ride;
+function setRide(k,quiet){if(k===ride)return true;if(TRD.tr){say('先下火車才能開車');return false}const from=ride;
  if(!k){const s=kerbSpot(DV.x,DV.z,DV.h);curb();if(!quiet){pos.set(s?s[0]:DV.x+Math.cos(DV.h)*1.6,.05,s?s[1]:DV.z-Math.sin(DV.h)*1.6);heading=DV.h;yaw=DV.h-(s?s[2]:1)*.8;/* seen from the road side; from behind under an arcade, where columns would be in the way */pitch=0;blink();say('下車，走路')}rideUI();return true}
  const P=PV[k],near=!from&&P.at&&pos.y<3&&Math.hypot(P.at.x-pos.x,P.at.z-pos.z)<6?P.at:null,keep=P.at;P.at=null;// its own old place must not block it
  const q=near||nearLane(k,from?DV.x:pos.x,from?DV.z:pos.z,from?DV.h:tp?heading:yaw);
