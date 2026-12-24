@@ -38,7 +38,7 @@
  "zones/east/ground.js",
  "zones/east/river.js",
   "zones/central/zhongshan_bridge.js",
-  "gen/mesh_kit.js", "zones/central/taichung_park.js", "zones/central/second_market.js", "zones/central/liuchuan.js",
+  "gen/mesh_kit.js", "zones/central/taichung_park.js", "zones/central/second_market.js", "zones/central/liuchuan.js", "kit/school_grounds.js",
  "zones/east/shop_signs.js",
  "zones/station/front_platform.js",
  "zones/east/transfer.js",

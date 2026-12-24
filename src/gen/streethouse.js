@@ -81,7 +81,7 @@ function zInset(p,E,D){const n=p.length,out=p.map(q=>q.slice()),ok=i=>E[i]&&E[i]
   const da=ok(i)?D:0,db=ok(j)?D:0,det=a.nx*b.nz-a.nz*b.nx;let x,z;if(Math.abs(det)>.3){x=(-da*b.nz+db*a.nz)/det;z=(-db*a.nx+da*b.nx)/det}else{const q=ok(i)?a:b;x=-q.nx*D;z=-q.nz*D}
   const l=Math.hypot(x,z);if(l>D*2.2){x*=D*2.2/l;z*=D*2.2/l}out[k]=[p[k][0]+x,p[k][1]+z]}return out}
 function streetHouse(b,p0,A){
- const[cx,cz]=cen(p0),east=inEast(cx,cz),tg0=BTAG.get(b.f||b.p[0][0]+','+b.p[0][1])||'',known=tg0.endsWith('*')||!!b.h||!!b.x,tag=tg0.replace('*',''),R=k=>zh(cx,cz,k);let zs=60;const pick=a=>a[Math.floor(zh(cx,cz,zs++)*a.length)];// own random choices: never touches the shared rnd() sequence
+ const[cx,cz]=cen(p0),east=inEast(cx,cz),tg0=b.tg||BTAG.get(b.f||b.p[0][0]+','+b.p[0][1])||b.tgs||'',known=tg0.endsWith('*')||!!b.h||!!b.x,tag=tg0.replace('*',''),R=k=>zh(cx,cz,k);let zs=60;const pick=a=>a[Math.floor(zh(cx,cz,zs++)*a.length)];// own random choices: never touches the shared rnd() sequence
  const lv=known||b.lvk?b.lv:zLevels(tag,A,R(1),R(2));
  const E=[];for(let i=0;i<p0.length;i++){const e=edgeOut(p0,i);if(e.L<.2){E.push(null);continue}e.f=EFr(e);e.party=e.L>=2&&zParty(e,b.p);e.front=!e.party&&e.L>=3&&(roadFacing(e)||(!!b.x&&laneFacing(e)));e.hid=e.party&&zHidden(e,b);E.push(e)}
  const nFront=E.filter(e=>e&&e.front).length;

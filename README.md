@@ -39,6 +39,7 @@ npm test                            # Playwright 截圖測試（需要 Chrome）
 - 中區地標：第四信用合作社依 2023–2025 年照片製作；中山路 76 號和中山綠橋只有文字資料，比例和細部是推定；綠川牆腳的植栽平台寬度也是推定。
 - 臺中公園：`python3 scripts/zone_park.py`（`data/overture_park.json` → `public/zones/park.json`；模型在 `src/zones/central/taichung_park.js`）。湖、步道、亭子和兩座橋的位置取自 OSM／Overture；湖心亭依 2023 年整修後的新聞照片。推定的部分：亭子和橋的高度、哪一座是白橋、小船、每棵樹的位置、砲台山高度、望月亭和更樓的細部、公園內房屋樓數。
 - 第二市場、柳川水岸、興中停車場：`python3 scripts/zone_market.py`（排在 `zone_rivers.py`、`zone_central.py` 之後 → `public/zones/market.json`；模型在 `src/zones/central/second_market.js`、`liuchuan.js`）。市場外框、六角樓、主要走道、河道、河岸綠地和橋取自 OSM，外觀依 2016–2021 年新聞照片。推定的部分：街屋深度和樓高、橫向走道、每家店在哪一攤、河道深度、石階寬度、樓梯和每棵樹的位置、停車場立面。店名是登記在市場的真實店家，沒有查 2026 年是否還在營業。
+- 學校和操場：`python3 scripts/zone_schools.py`（排在 `zone_infill.py`、`zone_central.py`、`zone_park.py` 之後；`--extract building.parquet` 重抓 Overture → `public/zones/schools.json`；模型在 `src/kit/school_grounds.js`）。跑道、球場、校地範圍和房屋輪廓是真實資料（成功、育英、力行三校的校地是推定）。推定的部分：跑道數、中間的草地、沒標運動種類的球場、司令台、圍牆、校門在地址那條路上的確切位置、沒有資料的樓高。
 - 草地貼圖由 `scripts/kit_grasstex.py` 產生；河床卵石（Ganges River Pebbles）和砌石（Stone Wall）來自 [Poly Haven](https://polyhaven.com)（CC0）。
 - 估計的部分：樓層、外牆、停車格排列、沒有店名資料的店面。
 
