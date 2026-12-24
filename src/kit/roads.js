@@ -29,7 +29,7 @@ function freeRuns(ab,offs,ok,min=.5,step=1){const[a,b]=ab,L=Math.hypot(b[0]-a[0]
 function trimmed(p){const out=[];let cur=[];for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<.1)continue;const ra=jR(a),rb=jR(b),ta=Math.min(1,ra/L),tb=Math.max(0,1-rb/L);
  if(ra>0&&cur.length){out.push(cur);cur=[]}if(ta<tb){const A=[a[0]+(b[0]-a[0])*ta,a[1]+(b[1]-a[1])*ta],B=[a[0]+(b[0]-a[0])*tb,a[1]+(b[1]-a[1])*tb];if(!cur.length)cur.push(A);cur.push(B)}if(rb>0&&cur.length){out.push(cur);cur=[]}}
  if(cur.length>1)out.push(cur);return out.filter(q=>q.length>1)}
-function wall(p,off,y0,y1,col){for(let i=1;i<p.length;i++){const[x0,z0]=p[i-1],[x1,z1]=p[i],L=Math.hypot(x1-x0,z1-z0);if(L<.05)continue;const nx=-(z1-z0)/L,nz=(x1-x0)/L;quad('plain',[x0+nx*off,y0,z0+nz*off],[x1+nx*off,y0,z1+nz*off],[x1+nx*off,y1,z1+nz*off],[x0+nx*off,y1,z0+nz*off],[0,0,1,1],col)}}
+function wall(p,off,y0,y1,col,g='plain'){const t=TILE[g];for(let i=1;i<p.length;i++){const[x0,z0]=p[i-1],[x1,z1]=p[i],L=Math.hypot(x1-x0,z1-z0);if(L<.05)continue;const nx=-(z1-z0)/L,nz=(x1-x0)/L;quad(g,[x0+nx*off,y0,z0+nz*off],[x1+nx*off,y0,z1+nz*off],[x1+nx*off,y1,z1+nz*off],[x0+nx*off,y1,z0+nz*off],g==='plain'?[0,0,1,1]:[0,0,L/t[0],(y1-y0)/t[1]],col)}}
 // dual carriageways: find the opposite one-way of the same street and the gap between them
 const ONE=RD.filter(r=>r.o&&r.n&&CARROAD.has(r.t));
 function partner(r,x,z){let best=null;ONE.forEach(q=>{if(q===r||q.n!==r.n)return;for(let i=1;i<q.p.length;i++){const a=q.p[i-1],b=q.p[i],dx=b[0]-a[0],dz=b[1]-a[1],L2=dx*dx+dz*dz||1;let t=((x-a[0])*dx+(z-a[1])*dz)/L2;t=Math.max(0,Math.min(1,t));const px=a[0]+dx*t,pz=a[1]+dz*t,d=Math.hypot(x-px,z-pz);if(!best||d<best.d)best={d,px,pz,w:q.w}}});return best}
@@ -44,18 +44,29 @@ const MEDOK=new Set(),XTREE=new Set(),CURB=C(0xcfccc4),CURBW=C(0xb3afa6),GUTC=C(
 // sloped strip between two offsets/heights along a polyline (kerb bevel); outward normal faces the road
 // coordinate hash: kit decorations must not consume the shared rnd() sequence (it would reshuffle every zone after this fragment)
 const kh=(x,z)=>{const v=Math.sin(x*12.9898+z*78.233)*43758.5453;return v-Math.floor(v)};
-function kslope(p,o0,y0,o1,y1,col){for(let i=1;i<p.length;i++){const[x0,z0]=p[i-1],[x1,z1]=p[i],L=Math.hypot(x1-x0,z1-z0);if(L<.05)continue;const nx=-(z1-z0)/L,nz=(x1-x0)/L,mx=(x0+x1)/2,mz=(z0+z1)/2,s2=Math.sign(o1-o0)||1;
- quadOut('plain',[[x0+nx*o0,y0,z0+nz*o0],[x1+nx*o0,y0,z1+nz*o0],[x1+nx*o1,y1,z1+nz*o1],[x0+nx*o1,y1,z0+nz*o1]],[mx+nx*(o1+s2*3),-3,mz+nz*(o1+s2*3)],[0,0,1,1],col)}}
+function kslope(p,o0,y0,o1,y1,col,g='plain'){for(let i=1;i<p.length;i++){const[x0,z0]=p[i-1],[x1,z1]=p[i],L=Math.hypot(x1-x0,z1-z0);if(L<.05)continue;const nx=-(z1-z0)/L,nz=(x1-x0)/L,mx=(x0+x1)/2,mz=(z0+z1)/2,s2=Math.sign(o1-o0)||1;
+ quadOut(g,[[x0+nx*o0,y0,z0+nz*o0],[x1+nx*o0,y0,z1+nz*o0],[x1+nx*o1,y1,z1+nz*o1],[x0+nx*o1,y1,z0+nz*o1]],[mx+nx*(o1+s2*3),-3,mz+nz*(o1+s2*3)],g==='plain'?[0,0,1,1]:[.01,.05,.01+L/2,.05+Math.abs(o1-o0)/2.4],col)}}
+// kerb stones along a polyline: face at offset e, stone lies toward sd, top at yT. Face and rounded edge take the paint colour, `inn` = how far the inner side shows (planted islands)
+const SWH=.19,KTOP=.205,STONE=C(0xe6e3dc);// SWH: paving height of the sidewalks, KTOP: top of their kerb
+function curbStones(p,e,sd,yT,col,{w=.2,y0=0,inn=0}={}){for(let i=1;i<p.length;i++){const[x0,z0]=p[i-1],[x1,z1]=p[i],L=Math.hypot(x1-x0,z1-z0);if(L<.05)continue;const nx=-(z1-z0)/L,nz=(x1-x0)/L,ctr=[(x0+x1)/2+nx*(e+sd*w/2),yT-.3,(z0+z1)/2+nz*(e+sd*w/2)],R=[[0,y0,0],[0,yT-.05,.36],[.012,yT-.022,.41],[.045,yT,.48],[w,yT,.8]];if(inn)R.push([w,yT-inn,.95]);
+ for(let k=1;k<R.length;k++){const[o0,h0,v0]=R[k-1],[o1,h1,v1]=R[k],P=(x,z,o,h)=>[x+nx*(e+sd*o),h,z+nz*(e+sd*o)];quadOut('curb',[P(x0,z0,o0,h0),P(x1,z1,o0,h0),P(x1,z1,o1,h1),P(x0,z0,o1,h1)],ctr,[0,v0,L/2,v1],k<4?col:STONE)}}}
 // opposite one-way of the same street running the other way (antiparallel); unlike partner() this also accepts overlapping carriageways (建國路 舊站前)
 function partnerAP(r,x,z,ux,uz){let best=null;ONE.forEach(q=>{if(q===r||q.n!==r.n)return;for(let i=1;i<q.p.length;i++){const a=q.p[i-1],b=q.p[i],dx=b[0]-a[0],dz=b[1]-a[1],L2=dx*dx+dz*dz||1;if((dx*ux+dz*uz)/Math.sqrt(L2)>-.5)continue;let t=((x-a[0])*dx+(z-a[1])*dz)/L2;t=Math.max(0,Math.min(1,t));const px=a[0]+dx*t,pz=a[1]+dz*t,d=Math.hypot(x-px,z-pz);if(!best||d<best.d)best={d,px,pz,w:q.w}}});return best}
 // ---------- 分隔島 (kit)：依間距／道路等級自動選型 ----------
 // A 窄混凝土＋護欄（間距 ≤1.2 m 或兩向車道重疊）  B 墊高綠帶＋綠籬（1.2–3 m；雙向主幹道中央 2.2 m）
 // C 寬綠帶＋喬木（≥3 m，≥10 m 兩排）  D 快慢車道分隔島（單向 primary/trunk 寬 ≥18 m，離路緣 2.4–3.6 m）
-// 島兩端退到斑馬線／停止線後（4.6 m），端面漆黃色島頭。每條車道只蓋「自己那一半」，共用物件（護欄、路燈）由 ux>0 那側蓋。
-const MEDK=C(0xc4c0b8),HEDGE=C(0x2f4f26),HEDGE2=C(0x3c6030),ISLG=C(0x7f9a5c),NOSE=C(0xf0c02a),FENCEW=C(0xe6e9eb),FENCEP=[],SHRUB=[];
-// clumps of shrub along a hedge band (o0..o1) on top height yt: gives the flat hedge a leafy silhouette
-function shrubs(cs,o0,o1,yt){const[a,b]=cs,L=Math.hypot(b[0]-a[0],b[1]-a[1]),ux=(b[0]-a[0])/L,uz=(b[1]-a[1])/L,nx=-uz,nz=ux,o=(o0+o1)/2,w=Math.abs(o1-o0);for(let s2=.45;s2<L-.3;s2+=.85){const h=kh(a[0]+s2,a[1]-s2);SHRUB.push([a[0]+ux*s2+nx*o,a[1]+uz*s2+nz*o,yt,w*(.6+h*.15),Math.atan2(ux,uz)+h*3,h])}}
-const ISLE_IN=4.6;
+// 島兩端退到斑馬線／停止線後（4.6 m），島頭是圓弧，路緣石黃黑相間。每條車道只蓋「自己那一半」，共用物件（護欄、路燈）由 ux>0 那側蓋。
+const MEDK=C(0xc4c0b8),ISLG=C(0x7f9a5c),NOSE=C(0xf0c02a),NOSEK=C(0x2a2a2a),FENCEW=C(0xe6e9eb),FENCEP=[],SHRUB=[],SOILAT=[];// SOILAT: trees standing in open lawn on an island, get a mound of soil
+// bushes along a hedge band: [x, z, ground height, width, heading, hash, planting, height]
+function shrubs(cs,o0,o1,y0,hh,kd){const[a,b]=cs,L=Math.hypot(b[0]-a[0],b[1]-a[1]),ux=(b[0]-a[0])/L,uz=(b[1]-a[1])/L,nx=-uz,nz=ux,o=(o0+o1)/2,w=Math.abs(o1-o0);for(let s2=.45;s2<L-.3;s2+=.85)SHRUB.push([a[0]+ux*s2+nx*o,a[1]+uz*s2+nz*o,y0-.04,w,Math.atan2(ux,uz),kh(a[0]+s2,a[1]-s2),kd,hh])}
+// planting changes every ~26 m, like real beds: 0 dark green, 1 yellow-green 黃金露花, 2 flowering 仙丹／杜鵑, 3 mid green 黃金榕
+const HKIND=[C(0x6f8f55),C(0xa9b84a),C(0x7c9a58),C(0x8fae52)],hkind=(x,z)=>[0,2,1,0,3,2][Math.floor(kh(Math.floor(x/26),Math.floor(z/26))*6)];
+// clipped hedge between offsets o0..o1 on height y0: a leaf-textured core; leafy bushes (SHRUB) cover it near the camera
+function hedgeRow(cs,o0,o1,y0,hh,caps){const[a,b]=cs,L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<.3)return;const ux=(b[0]-a[0])/L,uz=(b[1]-a[1])/L,nx=-uz,nz=ux,lo=QN==='low',s=Math.sign(o1-o0)||1,i=lo?0:Math.min(.07,Math.abs(o1-o0)*.2)*s,y1=y0+hh*(lo?1:.84),p0=o0+i,p1=o1-i,kd=hkind(a[0],a[1]),cl=HKIND[kd];
+ for(const o of[p0,p1])wall(cs,o,y0-.05,y1,cl,'hedge');ribbon(cs,Math.abs(p1-p0),y1,'hedge',cl,(p0+p1)/2||1e-6);
+ for(const p of cs)quad('hedge',[p[0]+nx*p0,y0-.05,p[1]+nz*p0],[p[0]+nx*p1,y0-.05,p[1]+nz*p1],[p[0]+nx*p1,y1,p[1]+nz*p1],[p[0]+nx*p0,y1,p[1]+nz*p0],[0,0,Math.abs(p1-p0)/1.2,(y1-y0+.05)/1.2],cl);
+ shrubs(cs,o0,o1,y0,hh,kd)}
+const ISLE_IN=4.6,ISH=.3;// ISH: height of an island's kerb
 // dropped kerbs: TACT = tactile strips [x,z,y,heading]; the ramp is as long as the crosswalk is wide
 const TACT=[],RAMPL=3.6,SW_W=3.2;
 // segment [a,b] clipped to [lo,hi] of a piece whose cumulative start at a is s0
@@ -66,18 +77,19 @@ function capAt(p,ux,uz,f,c,h,col){const nx=-uz,nz=ux;quad('plain',[p[0]+nx*f,0,p
 // islands stay off crossing streets: 5 m short of the crossing carriageway leaves room for the crosswalk
 function isle(kind,cs0,f,c,own,y,capS,capE,trees,r){const small=!MAJOR.has(r.t);const L0=Math.hypot(cs0[1][0]-cs0[0][0],cs0[1][1]-cs0[0][1]);if(L0<.3)return[];const ux=(cs0[1][0]-cs0[0][0])/L0,uz=(cs0[1][1]-cs0[0][1])/L0,R=freeRuns(cs0,[f,(f+c)/2,c],(x,z)=>!onCross(x,z,r,ux,uz,5,true),Math.min(4,L0*.9));
  R.forEach(([cs,s,e])=>isle1(kind,cs,f,c,own,y,capS||s,capE||e,trees,small));return R.map(q=>q[0])}
-function isle1(kind,cs,f,c,own,y,capS,capE,trees,small){const[a,b]=cs,L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<.3)return;const ux=(b[0]-a[0])/L,uz=(b[1]-a[1])/L,nx=-uz,nz=ux,sg=Math.sign(c-f)||1,w=Math.abs(c-f),fr={cx:a[0],cz:a[1],ax:ux,az:uz};
- const H=kind==='D'?.2:.25,mid=(o0,o1)=>(o0+o1)/2,band=(o0,o1,hh,g,col)=>{if(Math.abs(o1-o0)>.01)ribbon(cs,Math.abs(o1-o0),hh,g,col,mid(o0,o1)||1e-6)};
- wall(cs,f,0,H,CURBW);DRV.add(DRV.isl,a,b,f,c);
- const caps=[],hedge=(o0,o1,hh)=>{wall(cs,o0,H,H+hh,HEDGE);band(o0,o1,H+hh,'grass',HEDGE2);shrubs(cs,o0,o1,H+hh);ocol(fr,0,L,Math.min(o0,o1),Math.max(o0,o1),0,H+hh);caps.push([o0,o1,H,H+hh,HEDGE])};
- if(kind==='A'){band(f,c,H,'plain',MEDK);
+function isle1(kind,cs,f,c,own,y,capS,capE,trees,small){const[a,b]=cs,L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<.3)return;const ux=(b[0]-a[0])/L,uz=(b[1]-a[1])/L,nx=-uz,nz=ux,sg=Math.sign(c-f)||1,w=Math.abs(c-f),fr={cx:a[0],cz:a[1],ax:ux,az:uz},H=ISH,SO=H-.05;// SO: soil, a little below the kerb
+ const band=(o0,o1,hh,g,col)=>{if(Math.abs(o1-o0)>.01)ribbon(cs,Math.abs(o1-o0),hh,g,col,(o0+o1)/2||1e-6)},hedge=(o0,o1,hh)=>{hedgeRow(cs,o0,o1,SO,hh);ocol(fr,0,L,Math.min(o0,o1),Math.max(o0,o1),0,SO+hh)};
+ DRV.add(DRV.isl,a,b,f,c);const kw=Math.min(.2,w);curbStones(cs,f,sg,H,STONE,{w:kw,inn:kind==='A'?0:.06});
+ if(kind==='A'){band(f+sg*kw,c,H,'plain',MEDK);
   if(own){wall(cs,c,H+.32,H+.38,FENCEW);wall(cs,c,H+.62,H+.68,FENCEW);for(let s2=1;s2<L;s2+=2.5)FENCEP.push([a[0]+ux*s2+nx*c,a[1]+uz*s2+nz*c,H,Math.atan2(ux,uz)]);ocol(fr,0,L,c-.08,c+.08,0,H+.75)}}
- else{const k=sg*.25;band(f,f+k,H+.012,'plain',CURB);
-  if(kind==='B'){band(f+k,f+sg*.45,H,'grass',ISLG);hedge(f+sg*.45,c,.6)}
-  else if(kind==='D'){band(f+k,c,H,'grass',ISLG)}
-  else{band(f+k,c,H,'grass',ISLG);if(w>2.2)hedge(f+sg*.35,f+sg*.9,.45)}}
- for(const[cap,p,d]of[[capS,a,1],[capE,b,-1]])if(cap){capAt(p,ux,uz,f,c,H,NOSE);caps.forEach(([o0,o1,y0,y1,col])=>quad('plain',[p[0]+nx*o0,y0,p[1]+nz*o0],[p[0]+nx*o1,y0,p[1]+nz*o1],[p[0]+nx*o1,y1,p[1]+nz*o1],[p[0]+nx*o0,y1,p[1]+nz*o0],[0,0,1,1],col))}
- if(trees)for(const[o,sp,sc,ph]of trees)for(let s2=ph;s2<L-1;s2+=sp){const t=[a[0]+ux*s2+nx*o,a[1]+uz*s2+nz*o,sc];MEDOK.add(t);if(small)XTREE.add(t);MEDTREE.push(t)}}
+ else{band(f+sg*kw,c,SO,'grass',ISLG);if(kind==='B')hedge(f+sg*.4,c,.62);else if(kind==='D')hedge(f+sg*.27,c,.46);else if(w>2.2)hedge(f+sg*.4,f+sg*1.0,.5)}
+ // rounded nose with yellow and black kerb stones
+ for(const[cap,p,d]of[[capS,a,-1],[capE,b,1]])if(cap){const r=Math.min(w,1.2),N=Math.max(2,Math.round((r+w)/.45)),A=[];for(let k=0;k<=N;k++){const t=k/N*Math.PI/2,o=c-(c-f)*Math.cos(t),x=d*r*Math.sin(t);A.push([p[0]+nx*o+ux*x,p[1]+nz*o+uz*x])}
+  const q=[p[0]+nx*c,p[1]+nz*c],ctr=[q[0],0,q[1]],inw=(v,m)=>{const e=Math.hypot(q[0]-v[0],q[1]-v[1])||1;return[v[0]+(q[0]-v[0])/e*m,v[1]+(q[1]-v[1])/e*m]};
+  for(let k=1;k<=N;k++){const u=A[k-1],v=A[k],l=Math.hypot(u[0]-v[0],u[1]-v[1])/2,co=k%2?NOSE:NOSEK,u2=inw(u,.045),v2=inw(v,.045);quadOut('curb',[[u[0],0,u[1]],[v[0],0,v[1]],[v[0],H-.04,v[1]],[u[0],H-.04,u[1]]],ctr,[.02,0,.02+l,.38],co);quadOut('curb',[[u[0],H-.04,u[1]],[v[0],H-.04,v[1]],[v2[0],H,v2[1]],[u2[0],H,u2[1]]],ctr,[.02,.38,.02+l,.46],co)}
+  fillPoly([...A.map(v=>inw(v,.045)),q],H,'plain',MEDK);if(kind!=='A')capAt(p,ux,uz,f,c,H,MEDK);
+  const m=[p[0]+ux*d*r*.75,p[1]+uz*d*r*.75];d<0?DRV.add(DRV.isl,m,p,f,c):DRV.add(DRV.isl,p,m,f,c)}
+ if(trees)for(const[o,sp,sc,ph]of trees)for(let s2=ph;s2<L-1;s2+=sp){const t=[a[0]+ux*s2+nx*o,a[1]+uz*s2+nz*o,sc];MEDOK.add(t);if(small)XTREE.add(t);MEDTREE.push(t);if(kind==='C'&&w>1.4&&Math.abs(o-f)>1.7)SOILAT.push(t)}}
 RD.forEach(r=>{const y=ROADY[r.t]||.07,py=y+.012,major=MAJOR.has(r.t),wide=r.w>=14&&!r.o&&['primary','trunk'].includes(r.t),fastSlow=r.o&&r.w>=18&&['primary','trunk'].includes(r.t);
  ribbon(r.p,r.w,y,'asph');
  for(const q of trimmed(r.p)){
@@ -95,10 +107,10 @@ RD.forEach(r=>{const y=ROADY[r.t]||.07,py=y+.012,major=MAJOR.has(r.t),wide=r.w>=
   SG.forEach((g,gi)=>{const{a,b,L,ux,uz,nx,nz,mx,mz,med,oldMed,gap,Pd,kind}=g,seg=[a,b],prev=SG[gi-1],next=SG[gi+1];
    const pcol=['primary','trunk'].includes(r.t)?C(0xc8302a):C(0xe9b72a),kerb=(sd,rv)=>{const e=sd*r.w/2,c0=!gi&&zebAt(q[0],q[1])?RAMPL:0,c1=gi===SG.length-1&&zebAt(q[q.length-1],q[q.length-2])?RAMPL:0,cut=(s0,s1)=>[s0,s1].map(t=>[a[0]+ux*t,a[1]+uz*t]),free=t=>[.6,2.6].every(o=>!onOther(a[0]+ux*t+nx*sd*(r.w/2+o),a[1]+uz*t+nz*sd*(r.w/2+o),[r])),runs=(s0,s1)=>{const n=Math.max(1,Math.round((s1-s0)/1.5)),o=[];let st=-1;for(let k=0;k<=n;k++){const f=k<n&&free(s0+(k+.5)/n*(s1-s0));if(f&&st<0)st=k;if(!f&&st>=0){o.push(cut(s0+st/n*(s1-s0),s0+k/n*(s1-s0)));st=-1}}return o},rmp=c0+c1<L-1&&c0+c1>0,KS=rmp?runs(c0,L-c1):runs(0,L);
      // dropped kerb with tactile strip where the crosswalk lands
-     if(rmp)for(const[on,s0,d]of[[c0,0,1],[c1,L,-1]])if(on&&free(s0+d*RAMPL/2)){const rs=cut(Math.min(s0,s0+d*RAMPL),Math.max(s0,s0+d*RAMPL)),t=s0+d*RAMPL/2;kslope(rs,e,y+.012,e+sd*1.1,.16,CURB);ribbon(rs,SW_W-1.1,.16,'side',WHITE,sd*(r.w/2+1.1+(SW_W-1.1)/2));TACT.push([a[0]+ux*t+nx*sd*(r.w/2+1.45),a[1]+uz*t+nz*sd*(r.w/2+1.45),.166,Math.atan2(nx,nz)]);
-       for(const s1 of[s0,s0+d*RAMPL]){const P=(o,h)=>[a[0]+ux*s1+nx*o,h,a[1]+uz*s1+nz*o];quad('plain',P(e,y),P(e+sd*1.1,.16),P(e,.17),P(e,.17),[0,0,1,1],CURBW)}}
+     if(rmp)for(const[on,s0,d]of[[c0,0,1],[c1,L,-1]])if(on&&free(s0+d*RAMPL/2)){const rs=cut(Math.min(s0,s0+d*RAMPL),Math.max(s0,s0+d*RAMPL)),t=s0+d*RAMPL/2;kslope(rs,e,y+.012,e+sd*1.1,SWH,STONE,'curb');ribbon(rs,SW_W-1.1,SWH,'side',WHITE,sd*(r.w/2+1.1+(SW_W-1.1)/2));TACT.push([a[0]+ux*t+nx*sd*(r.w/2+1.45),a[1]+uz*t+nz*sd*(r.w/2+1.45),SWH+.006,Math.atan2(nx,nz)]);
+       for(const s1 of[s0,s0+d*RAMPL]){const P=(o,h)=>[a[0]+ux*s1+nx*o,h,a[1]+uz*s1+nz*o];quad('plain',P(e,y),P(e+sd*1.1,SWH),P(e,KTOP),P(e,KTOP),[0,0,1,1],CURBW)}}
      if(rmp)for(const s0 of[c0&&[0,c0],c1&&[L-c1,L]])if(s0&&free((s0[0]+s0[1])/2))KS.push(Object.assign(cut(...s0),{rmp:true}));
-     KS.forEach(ks=>{ribbon(ks,.45,y+.011,'plain',GUTC,sd*(r.w/2-.225));for(const p of ks)capAt(p,ux,uz,e+sd*(ks.rmp?1.1:0),sd*(r.w/2+SW_W),.16,CURBW);wall(ks,sd*(r.w/2+SW_W),0,.17,CURBW);ribbon(ks,.12,.17,'plain',CURB,sd*(r.w/2+SW_W-.06));if(ks.rmp)return;ribbon(ks,SW_W,.16,'side',WHITE,sd*(r.w/2+SW_W/2));wall(ks,e,0,.14,pcol);kslope(ks,e,.14,e+sd*.03,.17,pcol);ribbon(ks,.32,.17,'plain',CURB,sd*(r.w/2+.19))});
+     KS.forEach(ks=>{ribbon(ks,.45,y+.011,'plain',GUTC,sd*(r.w/2-.225));for(const p of ks)capAt(p,ux,uz,e+sd*(ks.rmp?1.1:0),sd*(r.w/2+SW_W),SWH,CURBW);wall(ks,sd*(r.w/2+SW_W),0,KTOP,CURBW);ribbon(ks,.12,KTOP,'plain',CURB,sd*(r.w/2+SW_W-.06));if(ks.rmp)return;ribbon(ks,SW_W-.18,SWH,'side',WHITE,sd*(r.w/2+.18+(SW_W-.18)/2));curbStones(ks,e,sd,KTOP,pcol)});
      for(let s2=4+kh(a[0],a[1])*10;s2<L-1.5;s2+=22+kh(s2,a[0])*8){const o=sd*(r.w/2-.26);if(free(s2))GRATE.push([a[0]+ux*s2+nx*o,a[1]+uz*s2+nz*o,y,Math.atan2(ux,uz)])}
      if(rv<.35)MANH.push([mx+nx*sd*(r.w/2-1.6),mz+nz*sd*(r.w/2-1.6),y])};
    if(major){for(const sd of[-1,1]){const rv=sd!==oldMed?rnd():kh(mx+sd,mz);if(sd!==med)kerb(sd,rv)}}
@@ -116,8 +128,7 @@ RD.forEach(r=>{const y=ROADY[r.t]||.07,py=y+.012,major=MAJOR.has(r.t),wide=r.w>=
    // D: fast/slow separator on the kerb side(s) of very wide one-ways
    let lo2=-r.w/2,hi2=r.w/2;if(med>0)hi2=face;if(med<0)lo2=face;
    if(fastSlow)for(const sd of[-1,1]){if(sd===med)continue;if(sd>0)hi2=Math.min(hi2,r.w/2-3.6);else lo2=Math.max(lo2,-r.w/2+3.6);
-    if(cs){const o1=sd*(r.w/2-3.6),o2=sd*(r.w/2-2.4),om=sd*(r.w/2-3);isle('D',cs,o1,om,false,y,capS,capE,sd>0?[[om,15,.7,7]]:null,r);isle('D',cs,o2,om,false,y,capS,capE,null,r);
-     for(const[[a2,b2]]of freeRuns(cs,[o1,om,o2],(x,z)=>!onCross(x,z,r,ux,uz,5,true),4)){wall([a2,b2],sd*(r.w/2-3.3),.2,.62,HEDGE);wall([a2,b2],sd*(r.w/2-2.7),.2,.62,HEDGE);ribbon([a2,b2],.6,.62,'grass',HEDGE2,om);shrubs([a2,b2],sd*(r.w/2-3.3),sd*(r.w/2-2.7),.62);ocol({cx:a2[0],cz:a2[1],ax:ux,az:uz},0,Math.hypot(b2[0]-a2[0],b2[1]-a2[1]),Math.min(o1,o2),Math.max(o1,o2),0,.62)}}}
+    if(cs){const o1=sd*(r.w/2-3.6),o2=sd*(r.w/2-2.4),om=sd*(r.w/2-3);isle('D',cs,o1,om,false,y,capS,capE,sd>0?[[om,15,.7,7]]:null,r);isle('D',cs,o2,om,false,y,capS,capE,null,r);}}
    if(major){for(const sd of[-1,1]){const o=sd===med?face-sd*.6:sd*(r.w/2-.75);line(o,C(0xeeeeee))}}
    // lane dashes from the lane count (one-ways: only across the fast carriageway between island faces)
    const lanes=Math.max(1,Math.round((r.w-1.2)/3.3)),per=r.o?lanes:Math.max(1,Math.floor(lanes/2));

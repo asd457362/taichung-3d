@@ -30,7 +30,7 @@ function makeHuman(shirt,pants,skin=0xe0b48f,longHair=false){const g=new THREE.G
 // the player: skinned model from kit/hero.js; the simple figure stands in only if the model cannot be loaded
 const PL={g:HERO.g};S.add(PL.g);PL.g.visible=false;HERO.load.then(ok=>{if(!ok)PL.g.add(makeHuman(0x2f6fb0,0x30343a).g)});
 // height of the surface under the feet: carriageways and sidewalks are raised above the ground plane the walker moves on
-const _sw=[...MAJOR];function surfaceY(x,z){if(roadsAt(x,z))return .085;for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)for(const s of RSEG.get((Math.floor(x/30)+a)+','+(Math.floor(z/30)+b))||[]){if(!_sw.includes(s.r.t))continue;const dx=s.b[0]-s.a[0],dz=s.b[1]-s.a[1],t=((x-s.a[0])*dx+(z-s.a[1])*dz)/(dx*dx+dz*dz||1);if(t>=0&&t<=1&&Math.hypot(x-s.a[0]-dx*t,z-s.a[1]-dz*t)<s.w/2+SW_W)return .165}return .06}
+const _sw=[...MAJOR];function surfaceY(x,z){if(roadsAt(x,z))return .085;for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)for(const s of RSEG.get((Math.floor(x/30)+a)+','+(Math.floor(z/30)+b))||[]){if(!_sw.includes(s.r.t))continue;const dx=s.b[0]-s.a[0],dz=s.b[1]-s.a[1],t=((x-s.a[0])*dx+(z-s.a[1])*dz)/(dx*dx+dz*dz||1);if(t>=0&&t<=1&&Math.hypot(x-s.a[0]-dx*t,z-s.a[1]-dz*t)<s.w/2+SW_W)return SWH+.005}return .06}
 
 // pedestrians (instanced, 4 parts each)
 const NPC=[],PATHS=[[50+SDX,75+SDZ,145+SDX,92+SDZ,L2],[52+SDX,92+SDZ,140+SDX,78+SDZ,L2],[64+SDX,93.5+SDZ,130+SDX,93.5+SDZ,L2],[0+SDX,110.3+SDZ,200+SDX,110.3+SDZ,15.3],[10+SDX,127.3+SDZ,210+SDX,127.3+SDZ,15.3],[-20+SDX,148.6+SDZ,200+SDX,148.6+SDZ,15.3],[64+SDX,106+SDZ,108+SDX,106+SDZ,L2],[114+SDX,145.5+SDZ,138+SDX,119+SDZ,L2],[-60,-25,55,-25,0],[-50,-38,40,-15,0],[-40,-12,30,-12,0]];

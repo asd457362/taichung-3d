@@ -21,4 +21,4 @@ JN.forEach(j=>{if(j.n<1||!j.ways.some(r=>MAJOR.has(r.t))||inHand(j.p[0],j.p[1]))
   {const pts=[...poly,...poly.map((p,k)=>{const q=poly[(k+1)%poly.length];return[(p[0]+q[0])/2,(p[1]+q[1])/2]})],c=pts.reduce((m,p)=>[m[0]+p[0]/pts.length,m[1]+p[1]/pts.length],[0,0]);if([c,...pts.map(p=>[p[0]*.75+c[0]*.25,p[1]*.75+c[1]*.25])].some(p=>onOther(p[0],p[1],[A.r,B.r])))return}
   // drop repeated points, then paving, kerb face and kerb top
   const uniq=L=>L.filter((p,k)=>!k||Math.hypot(p[0]-L[k-1][0],p[1]-L[k-1][1])>.05);kerb=uniq(kerb);poly=uniq(poly);if(kerb.length<2)return;
-  balls.forEach(([x,z])=>{STONEB.push([x,z]);col(x-.22,x+.22,z-.22,z+.22,0,.6)});fillPoly(poly,.16,'side');wall(kerb,0,0,.14,RC);kslope(kerb,0,.14,.03,.17,RC);ribbon(kerb,.32,.17,'plain',CURB,.19)})});
+  balls.forEach(([x,z])=>{STONEB.push([x,z]);col(x-.22,x+.22,z-.22,z+.22,0,.6)});fillPoly(poly,SWH,'side');curbStones(kerb,0,1,KTOP,RC)})});
