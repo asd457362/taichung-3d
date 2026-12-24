@@ -60,7 +60,7 @@
  "kit/lamps_signals.js",
  "kit/street_signs.js",
  "kit/train_interior.js",
- "kit/trains.js",
+ "kit/trains.js", "kit/track_works.js",
  "kit/hero.js",
  "kit/player_vehicles.js",
   "kit/sitting.js",

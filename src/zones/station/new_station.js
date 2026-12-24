@@ -9,11 +9,11 @@ const WH=C(0xf4f4f2),CON=C(0xcfc9bc);
 const WELLS=[[65,75.5,142.9,147.6],[93.5,104,142.9,147.6],[65,75.5,128.2,132.9],[93.5,104,128.2,132.9],[65,75.5,111.2,115.9],[93.5,104,111.2,115.9]];
 const wellCut=(x0,x1,z0,z1,fn)=>{const W=WELLS.filter(w=>w[0]<x1&&w[1]>x0&&w[2]<z1&&w[3]>z0),xs=[...new Set([x0,x1,...W.flatMap(w=>[w[0],w[1]])])].sort((a,b)=>a-b);
  for(let i=1;i<xs.length;i++){const a=xs[i-1],b=xs[i],H=W.filter(w=>w[0]<=a&&w[1]>=b).sort((p,q)=>p[2]-q[2]);let z=z0;for(const h of H){fn(a,b,z,h[2]);z=h[3]}fn(a,b,z,z1)}};
-wellCut(-67,280,100,158,(a,b,c,d)=>box(a,b,12.5,14.5,c,d,CON,{s:'wall',t:'plain'}));for(const z of[100,157.4])box(-67,280,14.5,15.8,z,z+.6,CON,'plain');// east of local x 280 the deck follows the real line (東段高架)
+wellCut(-67,280,100,158,(a,b,c,d)=>box(a,b,12.5,14.2,c,d,CON,{s:'wall',t:'wall'}));for(const z of[100,157.4])box(-67,280,14.2,15.3,z,z+.6,CON,'plain');// east of local x 280 the deck follows the real line (東段高架)
 for(let x=-50;x<280;x+=25){if(x>30&&x<165)continue;for(const z of[103,155]){box(x-1,x+1,0,12.5,z-1,z+1,CON,'plain');col(x-1,x+1,z-1,z+1,0,12.5)}}
-// the two running lines lie right beside platform 2 (z 126.5) and platform 1 (z 141); same numbers as ELINE's STZ
-[105,124.94,139.44,154.5].forEach(z=>track(z,-67,280,14.5));
-for(const[z0,z1]of[[109.5,117.5],[126.5,134.5],[141,149.5]]){wellCut(-67,272,z0,z1,(a,b,c,d)=>box(a,b,14.5,15.3,c,d,WHITE,{s:'plain',t:'plaza'}));for(const z of[z0+.3,z1-.6])box(-67,272,15.3,15.31,z,z+.3,C(0xdfae35),'plain');
+// the two running lines lie right beside platform 2 (z 126.5) and platform 1 (z 141), same numbers as Z1/Z2 in viaduct_jingwu.js; rails, ballast, overhead line and platform floor: kit/track_works.js
+for(const[z0,z1]of[[109.5,117.5],[126.5,134.5],[141,149.5]]){wellCut(-67,272,z0,z1,(a,b,c,d)=>{const e0=c===z0?.55:0,e1=d===z1?.55:0;box(a,b,15.02,15.3,c,d,C(0xd2cec4),{s:'plain',t:'plain',k:'py'});box(a,b,14.2,15.02,c+e0,d-e1,C(0x8d8a82),'wall');for(const[z,k]of[[c,e0],[d-e1,e1]])if(k)quadOut('plain',[[a,15.02,z],[b,15.02,z],[b,15.02,z+k],[a,15.02,z+k]],[(a+b)/2,16,z],[0,0,1,1],C(0x6f6c66))});// slab edge overhangs the recessed wall, as on the real platforms
+
  const zc=(z0+z1)/2;for(let x=-60;x<272;x+=30){if(x>40&&x<155)continue;STRUT.push([[x,15.3,zc],[x,18,zc],.35]);for(const[dx,dz]of[[-4,-5],[4,-5],[-4,5],[4,5]])STRUT.push([[x,18,zc],[x+dx,20.5,zc+dz],.16]);col(x-.5,x+.5,zc-.5,zc+.5,15,22)}
  for(let x=-60;x<260;x+=55)if(x<40||x>110)box(x,x+1.6,15.3,17.6,zc-.3,zc+.3,C(0x2f3c48),'plain')}
 // curved surfaces
@@ -226,9 +226,7 @@ YB=0;
 for(const[zc,side]of[[113.5,1],[130.5,1],[145.25,1]]){for(const x of[30,180])col(x,x+1,zc+.95,zc+1.85,15,18);// the machines themselves: station_front.js
  box(150,158,15.3,18,zc-2,zc+2,WHITE,{s:'glass'});box(150,158,18,18.15,zc-2,zc+2,C(0xdddddd),'plain');col(150,158,zc-2,zc+2,15,18);textPlane('候車室 Waiting Room',5,.6,'#1d3557','#fff',154,18.6,zc-2.05,Math.PI)}
 
-// platform furniture: name boards, benches, signs
-for(const[zc,ry]of[[111.6,Math.PI],[115.4,0],[128.6,Math.PI],[132.4,0],[143.2,Math.PI],[147.3,0]]){for(let x=-60;x<260;x+=60){if(x>40&&x<130)continue;
- const g=textPlane('臺中  Taichung',6,1.1,'#ffffff','#1d3557',x,18.2,zc,ry);box(x-3.1,x-2.95,15.3,18.8,zc-.08,zc+.08,C(0x777d83),'plain');box(x+2.95,x+3.1,15.3,18.8,zc-.08,zc+.08,C(0x777d83),'plain');}}// seats: station_front.js
+// name boards, position signs, floor: kit/track_works.js; seats: station_front.js
 // tactile guide strips along the platform edges: station_hall.js
 
 // the city shares one PRNG: leave it exactly where the previous interior left it (1942 draws), or every building after this changes

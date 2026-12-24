@@ -54,7 +54,7 @@ const TSND=(()=>{let A=null,hum=null;const on=()=>{if(!A){try{A=new AudioContext
 const TRD={tr:null,i:0,a:0,o:0,yw:0};// the player on board: train, car, place in the car (a forward, o to the right), last heading of the car
 const carP=(c,a,o)=>[c.x+c.dx*a-c.dz*o,c.z+c.dz*a+c.dx*o],carL=(c,x,z)=>{const X=x-c.x,Z=z-c.z;return[X*c.dx+Z*c.dz,-X*c.dz+Z*c.dx]};
 let trLast=null;
-function moveTrains(time){const fixed=window.__ft!==undefined,dt=trLast===null||fixed?0:Math.max(0,Math.min(.5,time-trLast));trLast=fixed?null:time;const night=TOD==='night';TRK.ex.userData.lit.value=TRK.nr.userData.lit.value=night?2:.8;TRK.ex.userData.win.value=night?.75:TOD==='dusk'?.4:.12;TRIN.mat.color.setScalar(night?.82:.95);TRIN.glass.opacity=TRD.tr?.1:.34;/* clear from the inside, tinted from the platform */
+function moveTrains(time){TRKW.tick();const fixed=window.__ft!==undefined,dt=trLast===null||fixed?0:Math.max(0,Math.min(.5,time-trLast));trLast=fixed?null:time;const night=TOD==='night';TRK.ex.userData.lit.value=TRK.nr.userData.lit.value=night?2:.8;TRK.ex.userData.win.value=night?.75:TOD==='dusk'?.4:.12;TRIN.mat.color.setScalar(night?.82:.95);TRIN.glass.opacity=TRD.tr?.1:.34;/* clear from the inside, tinted from the platform */
  const cx=cam.position.x,cz=cam.position.z,cy=cam.position.y;for(const m of TRK.all)m.count=0;let ledD=1e9,ledS='';
  for(const tr of trains){const aboard=TRD.tr===tr;
   if(fixed)tr.t=(time+(tr.id==='T2'?90:0))%tr.T;else{let hold=false;if(tr.at){const u=tr.u,last=tr.at===tr.st[tr.st.length-1];// the last stop keeps its doors open until the player is off; no departure with a door open
