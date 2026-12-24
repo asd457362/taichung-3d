@@ -66,7 +66,7 @@ function moveTrains(time){TRKW.tick();const fixed=window.__ft!==undefined,dt=trL
   const auto=!!tr.at&&tr.u>TDW.open&&tr.u<TDW.dwell-TDW.close;if(!auto&&tr.auto)tr.ov.clear();
   // doors: the right (0) or left (1) set of the car opens, whichever faces the platform
   const sd=tr.at?tr.at.side:0;let near=1e9;
-  tr.cars.forEach((c,i)=>{const r=ELINE.at(tr.P,tr.c,tr.s-i*CARL_),s=tr.s-i*CARL_;c.on=s>0&&s<tr.c[tr.c.length-1];c.x=r[0];c.z=r[1];c.dx=r[2];c.dz=r[3];const D=trDoors(i);
+  tr.cars.forEach((c,i)=>{const s=tr.s-i*CARL_,A=ELINE.at(tr.P,tr.c,s+6.9),B=ELINE.at(tr.P,tr.c,s-6.9),dx=A[0]-B[0],dz=A[1]-B[1],l=Math.hypot(dx,dz)||1;c.on=s>0&&s<tr.c[tr.c.length-1];c.x=(A[0]+B[0])/2;c.z=(A[1]+B[1])/2;c.dx=dx/l;c.dz=dz/l;/* carried by its two bogies: with the direction of the track piece under the middle, the view snapped 2-3° at every joint of a curve */const D=trDoors(i);
    for(let k=0;k<3;k++)for(const q of[1,-1]){const j=i*6+k*2+(q>0?0:1);let tg=q===sd&&auto?1:0;if(q===sd&&auto&&tr.ov.has(j))tg=tr.ov.get(j);if(q===sd&&aboard&&TRD.i===i&&Math.abs(TRD.a-D[k])<.7&&TRD.o*q>1.02&&tr.door[j]>.3)tg=1;// somebody in the doorway
     tr.door[j]=fixed?tg:tr.door[j]+Math.max(-dt/1.6,Math.min(dt/1.4,tg-tr.door[j]))}
    if(!c.on)return;const d=Math.hypot(c.x-cx,c.z-cz,(TRY-cy)*.8);near=Math.min(near,d);if(d>Math.max(900,QP.view*1.4))return;
