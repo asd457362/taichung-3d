@@ -828,5 +828,13 @@
   {"name": "綠空鐵道 南側欄杆擋人", "start": [-800, 5.4, 20, 3.1416], "frames": 300, "yMin": 5.2, "yMax": 5.7, "minMove": 1, "maxMove": 6.5, "owner": "中區"},
   {"name": "綠空鐵道 地下通道穿過路堤", "start": [-460.4, 0, 6, 3.1416], "frames": 500, "yMin": -0.1, "yMax": 0.5, "minMove": 20, "maxMove": 45, "owner": "中區"},
   {"name": "綠空鐵道 台中路車道從橋下走過", "start": [-328, 0, 2, 3.1416], "frames": 500, "yMin": -0.1, "yMax": 0.5, "minMove": 22, "maxMove": 72, "owner": "中區"},
-  {"name": "綠空鐵道 路堤牆擋人", "start": [-800, 0, 4, 3.1416], "frames": 300, "yMin": -0.1, "yMax": 0.5, "minMove": 3, "maxMove": 6.5, "owner": "中區"}
+  {"name": "綠空鐵道 路堤牆擋人", "start": [-800, 0, 4, 3.1416], "frames": 300, "yMin": -0.1, "yMax": 0.5, "minMove": 3, "maxMove": 6.5, "owner": "中區"},
+ {"name": "臺中教育大學 大門進前庭", "start": [-990.5, 0, -1080.3, -1.05], "frames": 300, "yMin": -0.1, "yMax": 0.6, "minMove": 10, "maxMove": 45, "owner": "西區"},
+ {"name": "臺中教育大學 行政樓門廊階梯", "start": [-952.6, 0, -1121.3, -0.397], "frames": 300, "yMin": 0.5, "yMax": 0.7, "minMove": 3, "maxMove": 9, "owner": "西區"},
+ {"name": "臺中教育大學 教育樓拱門階梯", "start": [-917.3, 0, -1156.6, -0.438], "frames": 300, "yMin": 0.8, "yMax": 1, "minMove": 5, "maxMove": 11, "owner": "西區"},
+ {"name": "臺中教育大學 圖書館階梯", "start": [-899.5, 0, -1278.1, -0.438], "frames": 300, "yMin": 0.95, "yMax": 1.15, "minMove": 4, "maxMove": 9, "owner": "西區"},
+ {"name": "臺中教育大學 中正樓西側入口", "start": [-983.6, 0, -1244.5, -2.009], "frames": 300, "yMin": 0.35, "yMax": 0.55, "minMove": 8, "maxMove": 14, "owner": "西區"},
+ {"name": "臺中教育大學 民生路圍牆擋人", "start": [-1029.7, 0, -1198.7, -1.214], "frames": 300, "yMin": -0.1, "yMax": 0.5, "minMove": 1, "maxMove": 5, "owner": "西區"},
+ {"name": "臺中教育大學 中軸步道往忠毅樓", "start": [-939.5, 0, -1164.5, -0.438], "frames": 1100, "yMin": -0.1, "yMax": 0.6, "minMove": 60, "maxMove": 105, "owner": "西區"},
+ {"name": "臺中教育大學 民權路側門進校園", "start": [-833, 0, -1265.3, 1.962], "frames": 400, "yMin": -0.1, "yMax": 0.6, "minMove": 15, "maxMove": 60, "owner": "西區"}
 ]

@@ -20,7 +20,7 @@ def h01(x, z, k=0):
     s = math.sin(x * 12.9898 + z * 78.233 + k * 37.719) * 43758.5453
     return s - math.floor(s)
 poly = lambda p: Polygon(p).buffer(0)
-rd = lambda ps, n=2: [[round(x, n), round(z, n)] for x, z in ps]
+from school_shapes import court, fence, oval, rd
 J = lambda f: json.load(open(os.path.join(ROOT, f)))
 W = J('public/world.json'); CEN = J('public/zones/central.json'); PARK = J('public/zones/park.json'); OSM = json.load(gzip.open(os.path.join(ROOT, 'data/osm.json.gz')))['elements']
 if '--extract' in sys.argv:
@@ -63,41 +63,16 @@ for n, k, st in CAMP:
     print(n, round(g.area), 'gate', gate, sorted({r[1]['n'] for r in own}))
     camp.append({'n': n, 'p': rd(g.exterior.coords, 1)[:-1], 'gate': gate and rd([gate], 1)[0]}); shapes.append(g)
 # ---------- running tracks: a stadium fitted to the mapped outline; what sticks out are the sprint straights
-def oval(g):
-    core = max(parts(g.buffer(-7).buffer(7)), key=lambda q: q.area); m = core.minimum_rotated_rectangle; q = list(m.exterior.coords); a, b = math.dist(q[0], q[1]), math.dist(q[1], q[2]); i = 0 if a > b else 1
-    L, R = max(a, b), min(a, b) / 2; u = ((q[i + 1][0] - q[i][0]) / L, (q[i + 1][1] - q[i][1]) / L); c = m.centroid
-    lanes = 8 if R > 34 else 6 if R > 21 else 5 if R > 17 else 4; s = L / 2 - R
-    st = LineString([(c.x - u[0] * s, c.y - u[1] * s), (c.x + u[0] * s, c.y + u[1] * s)]).buffer(R); ch = []
-    for q in parts(g.difference(st.buffer(.6))):
-        if q.area < 25: continue
-        m = [((x - c.x) * u[0] + (z - c.y) * u[1], -(x - c.x) * u[1] + (z - c.y) * u[0]) for x, z in q.exterior.coords]; a0, a1 = min(p[0] for p in m), max(p[0] for p in m); b0, b1 = min(p[1] for p in m), max(p[1] for p in m)
-        if a1 - a0 > 7 and b1 - b0 < 14: ch.append([round(v, 1) for v in (a0, a1, b0, b1)])
-    return {'c': [round(c.x, 1), round(c.y, 1)], 'u': [round(u[0], 4), round(u[1], 4)], 's': round(s, 1), 'r': round(R, 1), 'n': lanes, 'ch': ch}, st
 tracks = []; TS = []
 for g in [poly(l['p']) for l in tk] + [osm(way[1240686937])] + [poly(PARK['track'][0])] + [poly(p) for p in W['parks'] if poly(p).area < 4500 and poly(p).distance(Point(-704, -90)) < 25]:
     o, st = oval(g); tracks.append(o); TS.append(st); print('track', o, round(g.symmetric_difference(st).area / g.area, 2))
 # ---------- courts
-SP = {'basketball': 0, 'volleyball': 1, 'tennis': 2}; DIM = [(28, 15, 2), (18, 9, 2.5), (23.8, 11, 3)]; courts = []; pit = []
+courts = []; pit = []
 src = [(osm(e), e['tags'].get('sport')) for e in OSM if e.get('geometry') and len(e['geometry']) > 3 and e.get('tags', {}).get('leisure') == 'pitch' and e['tags'].get('sport') in (None, 'basketball', 'volleyball', 'tennis')]
 src = [q for q in src if any(s.buffer(6).contains(q[0].centroid) for s in shapes)] + [(poly(l['p']), None) for l in W['lots'] if l['t'] == 'pitch' and any(s.buffer(6).contains(poly(l['p']).centroid) for s in shapes)]
 for g, sp in src:
     if g.area < 90 or any(g.intersection(o).area > .3 * min(g.area, o.area) for o in pit): continue
-    pit.append(g); m = g.minimum_rotated_rectangle; q = list(m.exterior.coords); a, b = math.dist(q[0], q[1]), math.dist(q[1], q[2]); i = 0 if a > b else 1; L, D = max(a, b), min(a, b); u = ((q[i + 1][0] - q[i][0]) / L, (q[i + 1][1] - q[i][1]) / L); c = m.centroid
-    if sp is None: sp = 'basketball' if L > 21 and D > 11 else 'volleyball'
-    k = SP[sp]; l, d, mg = DIM[k]; best = None
-    for turn in (0, 1):
-        A, B = (L, D) if not turn else (D, L); n, r = max(1, int((A + mg) // (l + mg))), max(1, int((B + mg) // (d + mg)))
-        f = min(1, A / (n * (l + 1)), B / (r * (d + 1)))
-        if f > .55 and (best is None or n * r * f > best[0]): best = (n * r * f, turn, n, r, f)
-    cs = []
-    if best:
-        _, turn, n, r, f = best; v = (-u[1], u[0]); U, V = (u, v) if not turn else (v, (-u[0], -u[1])); A, B = (L, D) if not turn else (D, L)
-        for x in range(n):
-            for y in range(r):
-                s, t = (x + .5) / n * A - A / 2, (y + .5) / r * B - B / 2; cc = (c.x + U[0] * s + V[0] * t, c.y + U[1] * s + V[1] * t)
-                if g.buffer(1).contains(Point(cc)): cs.append([round(cc[0], 1), round(cc[1], 1), round(l * f, 1), round(d * f, 1)])
-        cs = [q + [round(U[0], 4), round(U[1], 4)] for q in cs]
-    courts.append({'p': rd(g.simplify(.3).exterior.coords, 1)[:-1], 'k': k, 'c': cs})
+    pit.append(g); courts.append(court(g, sp))
 print('courts', len(courts), sum(len(c['c']) for c in courts))
 # ---------- stage (司令台): 11 × 5 m beside a long side of the track, where nothing else stands
 busy = unary_union([p for p in BP if any(p.distance(t) < 60 for t in TS)] + pit + [street]); allT = unary_union(TS)
@@ -117,13 +92,7 @@ print('stages', sum('stage' in o for o in tracks), 'of', len(tracks))
 # ---------- fences: campus outline without the parts at houses, streets and gates
 gates = [Point(c['gate']).buffer(5) for c in camp if c['gate']]; keep = []
 for c, g in zip(camp, shapes):
-    ring = LineString(list(g.buffer(-.3).exterior.coords)); near = [BP[i].buffer(.6) for i in BT.query(g.buffer(5))]
-    side = []; p = c['p']
-    for a, b in zip(p, p[1:] + p[:1]):
-        L = math.dist(a, b); m = ((a[0] + b[0]) / 2, (a[1] + b[1]) / 2)
-        if L > 60 and (not c['gate'] or math.dist(m, c['gate']) > 30): side.append(Point(m).buffer(2.4))
-    r = ring.difference(unary_union(near + gates + side + [street.intersection(g.buffer(5)), allT.buffer(.5)] + pit + [LineString(q['p']).buffer(q['w'] / 2 + .8) for l, q in roads if q['t'] in CAR and l.distance(g) < 3]))
-    c['fence'] = [rd(l.simplify(.2).coords, 1) for l in (r.geoms if hasattr(r, 'geoms') else [r]) if l.length > 2.5]
+    c['fence'] = fence(c, g, [BP[i].buffer(.6) for i in BT.query(g.buffer(5))] + gates, [street.intersection(g.buffer(5)), allT.buffer(.5)] + pit + [LineString(q['p']).buffer(q['w'] / 2 + .8) for l, q in roads if q['t'] in CAR and l.distance(g) < 3])
 # ---------- houses round the grounds that lie outside 東區 and 中區
 D = unary_union([poly(CEN['district'])] + [poly(p) for p in W['east']]).buffer(0); park = poly(PARK['park'])
 area = unary_union([s.buffer(260) for s in shapes if not D.contains(s.centroid)] + [park.buffer(260)]).difference(D.buffer(1)); area = area.buffer(25).buffer(-25)
