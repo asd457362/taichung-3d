@@ -9,7 +9,7 @@ Only OpenStreetMap features are taken, and only those not in world.json yet. Foo
 import json, math, os, sys
 import pyarrow.parquet as pq
 from shapely import wkb
-from shapely.geometry import LineString, Polygon
+from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import unary_union
 from shapely.strtree import STRtree
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
@@ -19,6 +19,7 @@ def fr(p):
     return (round(E * C + N * S, 1), round(E * S - N * C, 1))
 sys.path.insert(0, os.path.join(ROOT, 'scripts'))
 from zone_west_part import PART
+from school_shapes import court, fence, oval
 WIDTH = {'primary': 20, 'secondary': 14, 'tertiary': 10, 'unclassified': 7, 'residential': 7, 'living_street': 6, 'service': 4.5, 'pedestrian': 5}  # as in osm2world.py
 LANES = {'五權路': '2', '林森路': '4'}  # per way, as world.json has them elsewhere on these roads
 LEVELS = {'長億實業大樓': 12, '西區區公所': 4, '師院美術大廈': 12}
@@ -30,7 +31,7 @@ near = PART.buffer(45); roads = []
 for r in pq.read_table(sys.argv[1]).to_pylist():
     if r['subtype'] != 'road' or r['class'] not in WIDTH: continue
     p = [fr(q) for q in wkb.loads(r['geometry']).coords]; l = LineString(p)
-    if not l.intersects(PART) or l.centroid.y > -380: continue  # the south end is complete
+    if not l.intersects(PART) or l.centroid.y > -380 and l.centroid.x > -1300: continue  # the south end is complete
     # drop the parts already in world.json, edge by edge, and what lies far outside
     run = []; runs = []
     for a, b in zip(p, p[1:]):
@@ -41,6 +42,8 @@ for r in pq.read_table(sys.argv[1]).to_pylist():
     if len(runs) > 1 or runs and len(runs[0]) < len(p): print('partly known', name(r), [len(q) for q in runs], 'of', len(p))
     one = any('is_oneway' in (f.get('values') or []) for f in r['road_flags'] or []) or r['class'] in ('primary',)
     for q in runs: roads.append({'p': q, 't': r['class'], 'w': WIDTH[r['class']], 'n': name(r), 'o': int(one), 'l': LANES.get(name(r), '')})
+LU = [(r, Polygon([fr(q) for q in g.exterior.coords]).buffer(0)) for r in pq.read_table(sys.argv[3]).to_pylist() for g in [wkb.loads(r['geometry'])] if g.geom_type == 'Polygon']
+UNI = next(g for r, g in LU if name(r) == '國立臺中教育大學'); uni = []
 B0 = [Polygon(b['p']).buffer(0) for b in W['buildings'] if len(b['p']) > 2]; BT = STRtree(B0); out = []
 for r in pq.read_table(sys.argv[2]).to_pylist():
     g = wkb.loads(r['geometry'])
@@ -48,14 +51,51 @@ for r in pq.read_table(sys.argv[2]).to_pylist():
     g = Polygon([fr(q) for q in g.exterior.coords]).buffer(0)
     if g.geom_type != 'Polygon' or not g.centroid.within(PART) or g.area < 12: continue
     if sum(B0[i].intersection(g).area for i in BT.query(g)) > .3 * g.area: continue
+    if UNI.contains(g.centroid): uni.append({'n': name(r), 'p': [(round(x, 1), round(z, 1)) for x, z in g.simplify(.15).exterior.coords][:-1]}); continue  # campus buildings are modelled by hand
     p = [(round(x, 1), round(z, 1)) for x, z in g.exterior.coords][:-1]
     if sum(p[i][0] * p[i - 1][1] - p[i - 1][0] * p[i][1] for i in range(len(p))) < 0: p = p[::-1]
     n = name(r); lv = LEVELS.get(n) or r['num_floors'] or (1 if g.area < 40 else 2 if g.area < 120 else 4); out.append({'p': p, 'lv': int(lv), 'k': 'house', 'n': n}); print('building', n, p[0], round(g.area), lv)
+# ---- school grounds (as in zone_schools.py, whose extract ends at the old town): outline, track, courts, fence; the gate faces the street of the address
+SCH = [('臺中市西區忠信國民小學', '忠信國小', '五廊街'), ('國立臺中教育大學附設實驗國民小學', '中教大實小', '民權路')]; KIND = {'basketball', 'volleyball', 'tennis'}
+allr = [(LineString(q['p']), q) for q in W['roads'] + roads if len(q['p']) > 1 and q['t'] in WIDTH]; blds = B0 + [Polygon(b['p']).buffer(0) for b in out]; camp = []; tracks = []; courts = []; grounds = []
+near45 = [q for q in allr if q[0].distance(PART) < 60]; street = unary_union([l.buffer(q['w'] / 2 + .4, cap_style=2) for l, q in near45])
+for n, k, st in SCH:
+    g = next(g for r, g in LU if name(r) == k); g = Polygon(max(getattr(g.difference(street), 'geoms', [g.difference(street)]), key=lambda q: q.area).exterior).simplify(.6); R = unary_union([l for l, q in near45 if q['n'].startswith(st) and l.distance(g) < 45]); best = (1e9, None)
+    p = list(g.exterior.coords)[:-1]
+    for a, b in zip(p, p[1:] + p[:1]):
+        L = math.dist(a, b)
+        for t in range(8, int(L) - 7, 2):
+            q = (a[0] + (b[0] - a[0]) * t / L, a[1] + (b[1] - a[1]) * t / L); d = R.distance(Point(q)) + abs(t - L / 2) / L * 6 + (30 if any(o.distance(Point(q)) < 3.5 for o in blds if o.distance(g) < 5) else 0)
+            if d < best[0]: best = (d, q)
+    camp.append({'n': n, 'p': [[round(x, 1), round(z, 1)] for x, z in p], 'gate': [round(v, 1) for v in best[1]]}); grounds.append(g); print('school', n, round(g.area), 'gate', best)
+TS = []; pit = []
+for r, g in LU:
+    if r['class'] == 'track' and any(q.contains(g.centroid) for q in grounds + [UNI]): o, st = oval(g); tracks.append(o); TS.append(st); print('track', o)
+for r, g in LU:
+    if r['class'] == 'pitch' and any(q.buffer(6).contains(g.centroid) for q in grounds) and g.area > 90 and not any(t.contains(g.centroid) for t in TS): pit.append(g); courts.append(court(g))
+for c, g in zip(camp, grounds): c['fence'] = fence(c, g, [q.buffer(.6) for q in blds if q.distance(g) < 5] + [Point(c['gate']).buffer(5)], [street.intersection(g.buffer(5))] + [t.buffer(.5) for t in TS] + pit)
 P0 = unary_union([Polygon(p).buffer(0) for p in W['parks']]); parks = []
 for r in pq.read_table(sys.argv[3]).to_pylist():
     g = wkb.loads(r['geometry'])
     if r['class'] != 'park' or g.geom_type != 'Polygon': continue
     p = [fr(q) for q in g.exterior.coords][:-1]; g = Polygon(p).buffer(0)
-    if g.intersects(PART) and g.intersection(P0).area < .3 * g.area: parks.append({'n': name(r), 'p': p}); print('park', name(r), round(g.area), p[0])
-f = os.path.join(ROOT, 'public/zones/west_map.json'); json.dump({'roads': roads, 'buildings': out, 'parks': parks}, open(f, 'w'), ensure_ascii=False, separators=(',', ':'))
+    if g.intersection(PART).area > .4 * g.area and not UNI.contains(g.centroid) and g.intersection(P0).area < .3 * g.area: parks.append({'n': name(r), 'p': p}); print('park', name(r), round(g.area), p[0])
+# ---- 柳川 upstream of the stretch in world.json, to 五權路 (line from OSM; bed and walls as zone_rivers.py makes them)
+LINE = [(-1201.7, -896.6), (-1930, -606.5)]
+ring = lambda p: [[round(x, 1), round(z, 1)] for x, z in p.exterior.coords][:-1]; polys = lambda g: [q for q in getattr(g, 'geoms', [g]) if q.geom_type == 'Polygon' and q.area > 1]
+bridges = unary_union([l.buffer(q['w'] / 2 + 2.6, cap_style=2) for l, q in near45 if l.distance(LineString(LINE)) < 30]); chan = [p.simplify(.2) for p in polys(LineString(LINE).buffer(5.5, cap_style=2).difference(bridges)) if p.area > 60]; holes = unary_union(chan); gnd = {}
+def simple(g):  # no holes: cut through them
+    o = []
+    for q in polys(g):
+        if not q.interiors: o.append(q); continue
+        x = Polygon(q.interiors[0]).centroid.x; a, b, c, d = q.bounds; o += simple(q.intersection(box(a - 1, b - 1, x, d + 1))) + simple(q.intersection(box(x, b - 1, c + 1, d + 1)))
+    return o
+for i in range(28):
+    for j in range(28):
+        c = box(-3500 + i * 250, -3500 + j * 250, -3250 + i * 250, -3250 + j * 250); k = f'{i},{j}'
+        if c.intersects(holes): gnd[k] = [ring(q) for q in simple((unary_union([Polygon(q).buffer(0) for q in W['riv']['gnd'][k]]) if k in W['riv']['gnd'] else c).difference(holes))]
+cut = {i: [ring(q) for q in simple(Polygon(p['p']).buffer(0).difference(holes))] for i, p in enumerate(parks) if Polygon(p['p']).buffer(0).intersection(holes).area > 5}
+print('channel', [round(q.area) for q in chan], 'cells', list(gnd), 'parks', list(cut))
+liu = {'p': LINE, 'chan': [ring(q) for q in chan], 'gnd': gnd, 'parks': cut}
+f = os.path.join(ROOT, 'public/zones/west_map.json'); json.dump({'roads': roads, 'buildings': out, 'parks': parks, 'camp': camp, 'tracks': tracks, 'courts': courts, 'liu': liu, 'uni': {'p': [[round(x, 1), round(z, 1)] for x, z in UNI.simplify(.2).exterior.coords][:-1], 'b': uni}}, open(f, 'w'), ensure_ascii=False, separators=(',', ':'))
 print(len(roads), 'roads', len(out), 'buildings', len(parks), 'parks', os.path.getsize(f))
