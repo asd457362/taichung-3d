@@ -1,0 +1,130 @@
+#!/usr/bin/env python3
+"""中區 (Central District) plots → public/zones/central.json, loaded beside world.json and built only near the player (src/core/chunks.js).
+
+usage: python3 scripts/zone_central.py [--extract building.parquet division_area.parquet]    (run order: osm2world.py, zone_infill.py, zone_rivers.py, this)
+
+OSM maps about a third of the old town's houses. The rest of each street front is filled with rows of shophouse plots:
+ - streets, channels, mapped buildings, car parks, building sites and parks are real (OSM) and stay clear
+ - the plots between them are ESTIMATED: 4.4–5.2 m units, 1–4 to a building, 12–17 m deep, 2–5 storeys
+ - footprints from Overture Maps (traced from satellite images) fill the inside of the blocks
+Real shop names: scripts/zone_shops.py place.parquet central → data/shops_central.json.gz, copied in here.
+"""
+import collections, gzip, json, math, os, sys
+from shapely import wkb
+from shapely.geometry import LineString, Point, Polygon, box
+from shapely.ops import unary_union
+from shapely.strtree import STRtree
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'); EXT = os.path.join(ROOT, 'data/overture_central.json.gz')
+L0, G0 = 24.136915, 120.68527; KE = 111320 * math.cos(math.radians(L0)); KN = 110900; TH = math.radians(24.6); C, S = math.cos(TH), math.sin(TH)
+def fr(p):
+    E, N = (p[0] - G0) * KE, (p[1] - L0) * KN
+    return (round(E * C + N * S, 1), round(E * S - N * C, 1))
+def parts(g): return [q for q in (g.geoms if hasattr(g, 'geoms') else [g]) if q.geom_type == 'Polygon' and not q.is_empty]
+def h01(x, z, k=0):
+    s = math.sin(x * 12.9898 + z * 78.233 + k * 37.719) * 43758.5453
+    return s - math.floor(s)
+poly = lambda p: Polygon(p).buffer(0)
+
+if '--extract' in sys.argv:
+    import pyarrow.parquet as pq
+    i = sys.argv.index('--extract')
+    A = max((wkb.loads(r['geometry']) for r in pq.read_table(sys.argv[i + 2]).to_pylist() if r['names']['primary'] == '中區' and r['class'] == 'land'), key=lambda g: g.area)
+    out = [[fr(p) for p in q.exterior.coords][:-1] for r in pq.read_table(sys.argv[i + 1]).to_pylist() for g in [wkb.loads(r['geometry'])]
+           if g.centroid.within(A) and r['sources'][0]['dataset'] != 'OpenStreetMap' for q in parts(g)]
+    json.dump({'release': '2026-12-16.0', 'district': [fr(p) for p in A.exterior.coords][:-1], 'buildings': out}, gzip.open(EXT, 'wt'), separators=(',', ':'))
+    print('extract', len(out))
+
+X = json.load(gzip.open(EXT, 'rt')); W = json.load(open(os.path.join(ROOT, 'public/world.json'))); OSM = json.load(gzip.open(os.path.join(ROOT, 'data/osm.json.gz')))['elements']
+D = poly(X['district']); st = collections.Counter()
+
+# ---- ground that stays clear
+CAR = ('footway', 'path', 'cycleway', 'steps')
+roads = [(LineString(r['p']), r) for r in W['roads'] if len(r['p']) > 1]
+near = lambda g: g.intersects(D.buffer(40))
+street = [l.buffer(r['w'] / 2 + (1.6 if r['w'] >= 6 else .5), cap_style=2) for l, r in roads if near(l) and r['t'] not in CAR]
+street += [l.buffer(r['w'] / 2 + .3, cap_style=2) for l, r in roads if near(l) and r['t'] in CAR]
+wet = [LineString(w['p']).buffer(w['w'] / 2 + 3.2) for w in W['waterways'] if len(w['p']) > 1 and not w['c'] and w['n'] != '旱溪'] + [poly(p) for p in W['water']]
+lots = []; openg = [poly(p) for p in W['parks'] + W['plazas'] + W['railarea']] + [LineString(r['p']).buffer(9) for r in W['rails'] if len(r['p']) > 1]
+B0 = [poly(b['p']) for b in W['buildings'] if not b.get('s') and len(b['p']) > 2]; BT = STRtree(B0)
+for e in OSM:
+    t = e.get('tags', {})
+    if 'geometry' not in e or len(e['geometry']) < 4: continue
+    k = 'parking' if t.get('amenity') == 'parking' and t.get('parking', 'surface') == 'surface' else 'site' if t.get('landuse') == 'construction' else None
+    if not k: continue
+    g = poly([fr((q['lon'], q['lat'])) for q in e['geometry'] if q])
+    if not g.centroid.within(D): continue
+    openg.append(g); q = g.difference(unary_union(street + wet + [B0[i] for i in BT.query(g)]))
+    lots += [{'t': k, 'p': [(round(x, 1), round(z, 1)) for x, z in p.simplify(.4).exterior.coords][:-1]} for p in parts(q) if p.area > 60 and not p.interiors]
+# station front, its bus bays and the plaza are built by hand (src/zones/station)
+hand = box(-330, -62, 400, 200)
+block = parts(D.difference(unary_union(street)).difference(unary_union(wet + openg + [hand])))
+print('blocks', len(block), 'lots', len(lots))
+
+# ---- rows of plots along the street fronts, widest street first
+drive = [(l, r) for l, r in roads if r['t'] not in CAR and near(l)]; DT = STRtree([l for l, _ in drive])
+def front(m):
+    best = (99, None)
+    for i in DT.query(Point(m).buffer(16)):
+        d = drive[i][0].distance(Point(m)) - drive[i][1]['w'] / 2
+        if d < best[0]: best = (d, drive[i][1])
+    return best
+E = []
+for bi, b in enumerate(block):
+    if b.area < 60: continue
+    p = list(Polygon(b.exterior).simplify(.8).exterior.coords)
+    if Polygon(p).exterior.is_ccw: p = p[::-1]
+    for a, c in zip(p, p[1:]):
+        L = math.dist(a, c)
+        if L < 5: continue
+        d, r = front(((a[0] + c[0]) / 2, (a[1] + c[1]) / 2))
+        if r is None or d > 3.5: continue
+        E.append((r['w'], L, bi, a, c, r))
+E.sort(key=lambda e: (-e[0], -e[1]))
+put = []; cells = collections.defaultdict(list); new = []
+def hits(g):
+    x0, z0, x1, z1 = g.bounds
+    return {j for i in range(int(x0 // 25), int(x1 // 25) + 1) for k in range(int(z0 // 25), int(z1 // 25) + 1) for j in cells[i, k]}
+def add(g, lv, x):
+    g = g.simplify(.25)
+    if g.geom_type != 'Polygon' or g.interiors: g = Polygon(max(parts(g), key=lambda q: q.area).exterior)
+    p = [(round(a, 1), round(b, 1)) for a, b in g.exterior.coords][:-1]
+    if len(p) < 3: return
+    if sum(p[i][0] * p[i - 1][1] - p[i - 1][0] * p[i][1] for i in range(len(p))) < 0: p = p[::-1]
+    j = len(put); put.append(g); x0, z0, x1, z1 = g.bounds
+    for i in range(int(x0 // 25), int(x1 // 25) + 1):
+        for k in range(int(z0 // 25), int(z1 // 25) + 1): cells[i, k].append(j)
+    new.append({'p': p, 'lv': lv, 'k': 'house', 'n': '', 'x': x})
+for w, L, bi, a, c, r in E:
+    ux, uz = (c[0] - a[0]) / L, (c[1] - a[1]) / L; nx, nz = -uz, ux
+    m = ((a[0] + c[0]) / 2 + nx, (a[1] + c[1]) / 2 + nz)
+    if not block[bi].contains(Point(m)): nx, nz = -nx, -nz
+    s, k = 0, 0; row = h01(a[0], a[1], 1)
+    while s < L - 3.6:
+        u = 4.4 + .8 * h01(a[0] + k, a[1], 2); n = 1 + int(h01(a[0], a[1] + k, 3) ** 1.6 * 4) if w >= 6 else 1 + int(h01(a[0], a[1] + k, 3) * 2)
+        e = min(L, s + u * n); e = L if L - e < 3.6 else e; dep = (15 if w >= 10 else 13 if w >= 6 else 10) + 2.5 * h01(a[0] + k, a[1], 4)
+        q = Polygon([(a[0] + ux * t + nx * o, a[1] + uz * t + nz * o) for t, o in ((s, 0), (e, 0), (e, dep), (s, dep))]).intersection(block[bi])
+        cut = [B0[i].buffer(.05) for i in BT.query(q)] + [put[j].buffer(.03) for j in hits(q)]
+        if cut: q = q.difference(unary_union(cut))
+        q = max(parts(q) or [Polygon()], key=lambda g: g.area)
+        # keep it only if it still has a street front and is not a sliver
+        f = LineString([(a[0] + ux * s, a[1] + uz * s), (a[0] + ux * e, a[1] + uz * e)]).buffer(.4)
+        if q.area > 26 and q.intersection(f).area > .4 * 3 and not q.buffer(-1.5).is_empty and q.area > .5 * (R := q.minimum_rotated_rectangle).area and min(math.dist(*list(R.exterior.coords)[i:i + 2]) for i in (0, 1)) > 4 \
+                and block[bi].intersection(q.centroid.buffer(9)).area > 130:  # not on the strip between a street and a channel
+            h = h01(a[0] + k * 7, a[1], 5); lv = 3 + int(h * 2.6) if w >= 10 else 3 + int(h * 2.2) if w >= 6 else 2 + int(h * 2.5)  # the generator draws 1-2 storeys as plain cottages, so street rows start at 3
+            if w >= 10 and q.area > 170 and h01(a[0], a[1] + k, 6) < .16: lv = 6 + int(h * 6)
+            add(q, lv, 1); st['front'] += 1
+        else: st['no room'] += 1
+        s, k = e, k + 1
+free = unary_union(block)
+for p in sorted(X['buildings'], key=lambda p: -poly(p).area):
+    g = poly(p); A0 = g.area
+    if A0 < 30 or not g.intersects(free): continue
+    g = g.intersection(free); cut = [B0[i].buffer(.3) for i in BT.query(g)] + [put[j].buffer(.3) for j in hits(g)]
+    if cut: g = g.difference(unary_union(cut))
+    g = max(parts(g) or [Polygon()], key=lambda q: q.area)
+    if g.area < max(40, .55 * A0) or g.buffer(-2).is_empty: continue
+    c = g.centroid; add(g, 2 + int(h01(c.x, c.y, 7) * 2.7), 2); st['inside'] += 1
+sh = os.path.join(ROOT, 'data/shops_central.json.gz'); shops = json.load(gzip.open(sh, 'rt'))['places'] if os.path.exists(sh) else []
+out = {'district': [(round(x), round(z)) for x, z in D.simplify(3).exterior.coords][:-1], 'b': new, 'lots': lots, 'shops': shops}
+os.makedirs(os.path.join(ROOT, 'public/zones'), exist_ok=True); f = os.path.join(ROOT, 'public/zones/central.json')
+json.dump(out, open(f, 'w'), ensure_ascii=False, separators=(',', ':')); print(dict(st), len(new), 'plots', len(shops), 'shops', os.path.getsize(f))
