@@ -54,11 +54,10 @@ const buildJingwu=({JC,ax,nx,JSK,girder})=>{
  // glass balustrade: panes, posts, rail; hand = extra lower rail
  const rail=(a,b,o,y,axis='t',step=1.5)=>{const p=(s,yy)=>axis==='t'?[s,yy,o]:[o,yy,s],n=Math.max(1,Math.round((b-a)/step)),pb=(s0,s1,y0,y1,w,c)=>axis==='t'?e.b(s0,s1,y0,y1,o-w,o+w,c):e.b(o-w,o+w,y0,y1,s0,s1,c);glass(p(a,y+.08),p(b,y+.08),p(b,y+1.02),p(a,y+1.02));for(let q=0;q<=n;q++){const s=a+(b-a)*q/n;pb(s-.025,s+.025,y,y+1.12,.025,SS)}pb(a,b,y+1.1,y+1.16,.035,SS);
   axis==='t'?ocol(JF,a,b,o-.06,o+.06,y,y+1.2):ocol(JF,o-.06,o+.06,a,b,y,y+1.2)};
- // ---- viaduct through the station: same width as the line outside, ballast and sleepers on it
- const[J0,J1]=JSK;tb('con',J0,J1,12.5,14.5,-6,6,0xe6e2d8,'Tt');{const f=(t,o)=>{const p=P2(t,o,0);return[p[0],p[2]]};for(const[a,b]of[[J0,-CT],[CT,J1]])girder(f(a,-6),f(b,-6),f(b,6),f(a,6))}
- for(const s of[-1,1])for(const[a,b]of[[J0,-LP-.6],[LP+.6,J1]])if(b-a>.1)tb('con',a,b,14.5,15.8,...both(5.4,6,s),0xe6e2d8,'d');
- quadOut('gravel',[P2(J0,-4.46,14.56),P2(J1,-4.46,14.56),P2(J1,4.46,14.56),P2(J0,4.46,14.56)],P2(0,0,5),[0,0,(J1-J0)/2.4,8.8/2.4],C(0xb9b2a8));
- {const n=Math.floor((J1-J0)/.62),im=new THREE.InstancedMesh(new THREE.BoxGeometry(.24,.06,2),new THREE.MeshLambertMaterial({color:0xa19c92}),n*2),m4=new THREE.Matrix4();let q=0;for(let a=0;a<n;a++)for(const o of TRO){m4.makeTranslation(J0+.3+a*.62,14.565,o);im.setMatrixAt(q++,m4)}im.receiveShadow=true;im.userData.trk=1;g.add(im);}
+ // ---- viaduct through the station: same width as the line outside, ballast on it (sleepers and rails: kit/track_works.js)
+ const[J0,J1]=JSK;tb('con',J0,J1,13.38,14.2,-6,6,0xe6e2d8,'Tt');{const f=(t,o)=>{const p=P2(t,o,0);return[p[0],p[2]]};for(const[a,b]of[[J0,-CT],[CT,J1]])girder(f(a,-6),f(b,-6),f(b,6),f(a,6))}
+ for(const s of[-1,1])for(const[a,b]of[[J0,-LP-.6],[LP+.6,J1]])if(b-a>.1)tb('con',a,b,14.2,15.8,...both(5.4,6,s),0xe6e2d8,'d');
+ quadOut('gravel',[P2(J0,-4.46,14.4),P2(J1,-4.46,14.4),P2(J1,4.46,14.4),P2(J0,4.46,14.4)],P2(0,0,5),[0,0,(J1-J0)/2.4,8.8/2.4],C(0xb9b2a8));
  // ---- twin piers with arms reaching out under both platforms; moved along the line off any carriageway
  const prof=[[3.6,0],[5.5,0],[5.5,9.1],[5.66,9.9],[6.1,10.7],[6.9,11.4],[8,11.85],[10.55,12.3],[10.55,13.38],[3.6,13.38]],PT=[];
  {const sh=new THREE.Shape(prof.map(p=>new THREE.Vector2(...p))),q=new THREE.ExtrudeGeometry(sh,{depth:1.5,bevelEnabled:true,bevelSize:.18,bevelThickness:.18,bevelSegments:2,curveSegments:1}),uv=q.attributes.uv;for(let a=0;a<uv.count;a++)uv.setXY(a,uv.getX(a)/4,uv.getY(a)/4);q.translate(0,0,-.75);
@@ -68,7 +67,7 @@ const buildJingwu=({JC,ax,nx,JSK,girder})=>{
   const im=new THREE.InstancedMesh(q,new THREE.MeshLambertMaterial({map:conT,color:0xf0ece2}),mats.length);mats.forEach((m,a)=>im.setMatrixAt(a,m));im.castShadow=im.receiveShadow=true;g.add(im)}
  // ---- platforms on red steel: edge girder with stiffeners, cross beams, deck
  for(const s of[-1,1]){const[o0,o1]=both(4.48,10.6,s);slab('gra',-LP,LP,o0,o1,15.05,PY,PH);tb('con',-LP,LP,14.93,15.05,...both(6.02,10.6,s),0x8d4a33,'uTt');
-  const gx=(a,b,y0,y1,c=RUST)=>e.b(-LP,LP,y0,y1,...both(a,b,s),c);gx(10.6,10.68,13.4,15.12);gx(10.42,10.95,15.0,15.08);gx(10.42,10.95,13.38,13.46);gx(4.46,4.5,14.5,15.24);// girder web and flanges, red skirt along the track
+  const gx=(a,b,y0,y1,c=RUST)=>e.b(-LP,LP,y0,y1,...both(a,b,s),c);gx(10.6,10.68,13.4,15.12);gx(10.42,10.95,15.0,15.08);gx(10.42,10.95,13.38,13.46);gx(4.46,4.5,14.2,15.24);// girder web and flanges, red skirt along the track
   for(let t=-LP+.5;t<LP;t+=3.05){e.b(t-.02,t+.02,13.46,15,...both(10.68,10.92,s),RUST);if(Math.abs(t)<CT||PT.some(p=>Math.abs(p-t)<.4))continue;const[a,b]=both(6,10.6,s);e.b(t-.12,t+.12,14.0,14.93,a,b,0x7e3b24);e.b(t-.2,t+.2,13.94,14.0,a,b,0x7e3b24)}
   tb('tac',-91,91,PY,PY+.012,...both(5.35,5.65,s),null,'Ttod');e.b(-LP,LP,PY,PY+.006,...both(4.5,4.72,s),0xe9e8e2);
   for(let t=-81;t<84;t+=18){const w=s*6.35,p=[[t-.8,PY+.014,w+.4],[t+.8,PY+.014,w+.4],[t+.8,PY+.014,w-.4],[t-.8,PY+.014,w-.4]];tq('sg',...(s>0?p:[p[2],p[3],p[0],p[1]]),AT.q)}

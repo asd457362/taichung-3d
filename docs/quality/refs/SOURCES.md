@@ -29,3 +29,8 @@
 ## 不能當參考的舊檔
 
 repo 根目錄 `refs/` 裡的 `*_gpt_*`（AI 生成）和 `new_station_front/side.jpg`、`old_station_*.jpg`（生成的立面圖）、`tielu_street.jpg`、`transfer_*built*.jpg`（本專案自己的截圖）都**不是實拍**，依 ARCHITECTURE §4 不能當比對依據。
+
+## 臺中車站月台、軌道、高架（2026-12-24，只看不存）
+YouTube 影片畫面，用在 `src/kit/track_works.js`：水泥枕木、道碴、鐵鏽色鋼軌、桁架電桿、米色隔音牆、石板月台、站名牌、車廂位置牌、月台盡頭欄杆。
+- https://www.youtube.com/watch?v=3Dtn0zzrw6k 、 https://www.youtube.com/watch?v=Tj1nQGT5HCo 、 https://www.youtube.com/watch?v=V_a0sZ1o3U4 、 https://www.youtube.com/watch?v=fb9YIuMIiNc
+- https://www.youtube.com/watch?v=3nb1mueJuFk （臺中線高架通過集，車站不確定）
