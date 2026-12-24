@@ -818,5 +818,15 @@
   {"name": "文學公園 北側木平台→榕樹（樹幹擋人）", "start": [-1096.66, 0, -830.3, -2.758], "frames": 600, "yMin": -0.1, "yMax": 1.6, "minMove": 5, "maxMove": 19, "owner": "西區"},
   {"name": "第五市場 樂群街入口→直走道→大明街", "start": [-1127.48, 0, -739.14, -2.758], "frames": 700, "yMin": -0.1, "yMax": 0.6, "minMove": 45, "maxMove": 200, "owner": "西區"},
   {"name": "第五市場 自立街紅招牌入口→橫走道", "start": [-1081.91, 0, -715.48, 1.954], "frames": 600, "yMin": -0.1, "yMax": 0.6, "minMove": 35, "maxMove": 57, "owner": "西區"},
-  {"name": "第五市場 樂群街騎樓往西", "start": [-1107.75, 0, -740.74, 1.954], "frames": 400, "yMin": -0.1, "yMax": 0.6, "minMove": 20, "maxMove": 200, "owner": "西區"}
+  {"name": "第五市場 樂群街騎樓往西", "start": [-1107.75, 0, -740.74, 1.954], "frames": 400, "yMin": -0.1, "yMax": 0.6, "minMove": 20, "maxMove": 200, "owner": "西區"},
+  {"name": "綠空鐵道 國光路端大樓梯往上", "start": [-1016, 0, 14, -1.571], "frames": 400, "yMin": 5.2, "yMax": 5.7, "minMove": 18, "maxMove": 57, "owner": "中區"},
+  {"name": "綠空鐵道 互助街端大樓梯往上", "start": [-179, 0, 19, 1.571], "frames": 400, "yMin": 5.2, "yMax": 5.7, "minMove": 18, "maxMove": 57, "owner": "中區"},
+  {"name": "綠空鐵道 民生路口側梯往上", "start": [-558, 0, 11.3, -1.571], "frames": 400, "yMin": 5.2, "yMax": 5.7, "minMove": 14, "maxMove": 57, "owner": "中區"},
+  {"name": "綠空鐵道 台中路口側梯往上", "start": [-338.5, 0, 11.3, 1.571], "frames": 400, "yMin": 5.2, "yMax": 5.7, "minMove": 14, "maxMove": 57, "owner": "中區"},
+  {"name": "綠空鐵道 步道往東跨過台中路橋", "start": [-352, 5.4, 15.6, -1.571], "frames": 700, "yMin": 5.2, "yMax": 5.7, "minMove": 35, "maxMove": 100, "owner": "中區"},
+  {"name": "綠空鐵道 北側欄杆擋人", "start": [-600, 5.4, 15.6, 0], "frames": 300, "yMin": 5.2, "yMax": 5.7, "minMove": 1, "maxMove": 6.5, "owner": "中區"},
+  {"name": "綠空鐵道 南側欄杆擋人", "start": [-800, 5.4, 20, 3.1416], "frames": 300, "yMin": 5.2, "yMax": 5.7, "minMove": 1, "maxMove": 6.5, "owner": "中區"},
+  {"name": "綠空鐵道 地下通道穿過路堤", "start": [-460.4, 0, 6, 3.1416], "frames": 500, "yMin": -0.1, "yMax": 0.5, "minMove": 20, "maxMove": 45, "owner": "中區"},
+  {"name": "綠空鐵道 台中路車道從橋下走過", "start": [-328, 0, 2, 3.1416], "frames": 500, "yMin": -0.1, "yMax": 0.5, "minMove": 22, "maxMove": 72, "owner": "中區"},
+  {"name": "綠空鐵道 路堤牆擋人", "start": [-800, 0, 4, 3.1416], "frames": 300, "yMin": -0.1, "yMax": 0.5, "minMove": 3, "maxMove": 6.5, "owner": "中區"}
 ]

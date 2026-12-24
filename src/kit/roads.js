@@ -4,6 +4,7 @@ const RD=[],MAJOR=new Set(['primary','trunk','secondary','tertiary']);
 const kitArea=(x,z)=>AREAS.some(p=>inPoly(x,z,p)||[[15,0],[-15,0],[0,15],[0,-15]].some(([a,b])=>inPoly(x+a,z+b,p)));
 const MKTP=(WORLD.buildings.find(b=>b.n==='臺中市公有建國零售市場')||{p:null}).p;
 WORLD.roads.forEach(r=>{if(MKTP&&r.t==='service'&&r.p.filter(p=>inPoly(p[0],p[1],MKTP)).length*2>=r.p.length)return;// 建國市場 interior aisles are built with the market
+ if(GREENR&&GREENR.ways.includes(r))return;
  if(r.t==='footway'||r.t==='path'||r.t==='cycleway'){ribbon(r.p,r.w,ROADY[r.t],'side');return}
  if(r.t==='pedestrian'){ribbon(r.p,r.w,ROADY[r.t],'plaza');return}
  const ln=parseInt(r.l);if(ln&&CARROAD.has(r.t))r.w=Math.max(r.w*.6,ln*3.3+1.2);RD.push(r)});

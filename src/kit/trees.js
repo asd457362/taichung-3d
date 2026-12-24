@@ -87,6 +87,8 @@ function TS_species(t){const s=t[3];if(typeof s==='number')return((s|0)%4+4)%4;i
  const trM=new (QN==='low'?THREE.MeshLambertMaterial:THREE.MeshStandardMaterial)({map:TS_tex,vertexColors:true,alphaTest:.42,side:THREE.DoubleSide,alphaToCoverage:!!QP.aa});if(QN!=='low'){trM.roughness=.85;trM.metalness=0}
  // leaves are lit by the direction of the crown surface on both sides of a spray, so the back of a card is not a dark patch
  trM.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <normal_fragment_begin>','vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;').replace('#include <lights_physical_fragment>',LEAFSPEC)};trM.customProgramCacheKey=()=>'street tree';
+ // t[4] = height of the ground the tree stands on (綠空鐵道); nothing from street level grows or stands inside that bank
+ if(GREENR)for(const[L,m]of[[TREES,2.6],[LAMPS,.6],[PARK,.8],[PCAR,1]]){const k=L.filter(t=>L===TREES&&t[4]||!GREENR.inside(t[0],t[1],m)&&!GREENR.onPath(t[0],t[1],L===TREES?2.3:1.5)||GREENR.keep.has(t));L.length=0;L.push(...k)}
  if(PLATF){const k=TREES.filter(t=>!inPoly(t[0],t[1],PLATF)||t[2]===.8);TREES.length=0;TREES.push(...k)}
  if(TRANSFER){const k=TREES.filter(t=>![[0,0],[4,0],[-4,0],[0,4],[0,-4]].some(([a,b])=>inPoly(t[0]+a,t[1]+b,TRANSFER)));TREES.length=0;TREES.push(...k)}// nothing grows through the transfer centre deck
  // nothing but islands may stand on a carriageway: clear street trees, lamps, parked scooters and cars that ended up on another road or in a junction
@@ -116,10 +118,10 @@ function TS_species(t){const s=t[3];if(typeof s==='number')return((s|0)%4+4)%4;i
   if(x!==t[0])TFIT[3]++;for(let k=1;k*s>.3;k*=.9)for(const q of[1,.8,.62])if(crownFits(x,z,f[1],f[2],R*k*q,R*k)){TFIT[1]++;return{x,z,k,q,h:Math.atan2(-f[2],f[1])}}
   TFIT[2]++;return false};
  // same rnd() draws per tree as before (scale, heading, 3× tint), also for trees left out, so later parts see the same sequence
- const per=[[],[],[],[]],out=new Set();TREES.forEach(t=>{const rnd=XTREE.has(t)?TS_rng((t[0]*19349663^t[1]*73856093)|0):rnd0,sp=TS_species(t),h=TS_rng((t[0]*73856093^t[1]*19349663)|0),e=[t[0],t[1],t[2]*(.8+rnd()*.4),rnd()*6.28,C(0xffffff).offsetHSL((rnd()-.5)*.04,(rnd()-.5)*.1,(rnd()-.5)*.1),.88+h()*.24,.88+h()*.24];
+ const per=[[],[],[],[]],out=new Set();TREES.forEach(t=>{const rnd=XTREE.has(t)?TS_rng((t[0]*19349663^t[1]*73856093)|0):rnd0,sp=TS_species(t),h=TS_rng((t[0]*73856093^t[1]*19349663)|0),e=[t[0],t[1],t[2]*(.8+rnd()*.4),rnd()*6.28,C(0xffffff).offsetHSL((rnd()-.5)*.04,(rnd()-.5)*.1,(rnd()-.5)*.1),.88+h()*.24,.88+h()*.24,t[4]||0];
   const r=fit(t,sp,e[2],e[5],e[6]);if(r===false){out.add(t);return}if(r){t[0]=e[0]=r.x;t[1]=e[1]=r.z;e[2]*=r.k;e[3]=r.h+(e[3]>3.14?Math.PI:0);const m=Math.max(e[5],e[6]);e[5]=m*r.q;e[6]=m}per[sp].push(e)});
  {const k=TREES.filter(t=>!out.has(t));TREES.length=0;TREES.push(...k)}window.__trees={fit:TFIT,per,bld:BLD,rad:RAD};
- const NEAR={high:105,mid:60,low:0}[QN],set=(t,i,m)=>{Q.setFromAxisAngle(UP,t[3]);M4.compose(V.set(t[0],0,t[1]),Q,SC.set(t[2]*t[5],t[2],t[2]*t[6]));m.setMatrixAt(i,M4);m.setColorAt(i,t[4])};
+ const NEAR={high:105,mid:60,low:0}[QN],set=(t,i,m)=>{Q.setFromAxisAngle(UP,t[3]);M4.compose(V.set(t[0],t[7],t[1]),Q,SC.set(t[2]*t[5],t[2],t[2]*t[6]));m.setMatrixAt(i,M4);m.setColorAt(i,t[4])};
  per.forEach((L,sp)=>{if(!L.length)return;if(NEAR)inst(TS_build(sp,0),trM,L,set,true,{r1:NEAR});inst(geo[sp],trM,L,set,false,{r0:NEAR})})}
 // lamps
 // road markings
