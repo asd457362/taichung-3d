@@ -11,6 +11,7 @@ function groundAt(x,z,cy){const lg=liftGround(x,z,cy);if(lg!==null)return lg;let
  if(TRF2&&cy>4&&cy<12&&TRF2.on(x,z))return TRF2.y;
  if(cy>4&&L2R.some(r=>inR(r,x,z))&&!L2H.some(r=>inR(r,x,z)))return L2;
  if(RIVER&&cy<3){const g=RIVER.ground(x,z,cy);if(g!==null)return g}
+ if(CMKT&&CMKT.ground&&cy<6){const g=CMKT.ground(x,z,cy);if(g!==null)return g}
  if(TCPARK&&TCPARK.ground&&cy<6){const g=TCPARK.ground(x,z);if(g!==null)return g}
  if(LAKEP&&cy<3){const g=LAKEP.ground(x,z);if(g!==null)return g}
  return 0}
