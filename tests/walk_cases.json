@@ -802,5 +802,6 @@
  {"name": "柳川 橋上欄杆擋人", "start": [-545, 0, -890, -1.19], "frames": 150, "yMin": -0.1, "yMax": 0.4, "maxMove": 9, "owner": "B 分區"},
  {"name": "臺中國小 從臺中路走進校門", "start": [-317, 0, 517.7, -1.571], "frames": 120, "yMin": -0.1, "yMax": 0.3, "minMove": 12, "owner": "B 分區"},
  {"name": "臺中國小 圍牆擋人", "start": [-317, 0, 548, -1.571], "frames": 120, "yMin": -0.1, "yMax": 0.3, "maxMove": 10, "owner": "B 分區"},
- {"name": "臺中國小 走上司令台", "start": [-211.6, 0, 508.6, 3.118], "frames": 75, "yMin": 0.9, "yMax": 1.2, "minMove": 7, "owner": "B 分區"}
+ {"name": "臺中國小 走上司令台", "start": [-211.6, 0, 508.6, 3.118], "frames": 75, "yMin": 0.9, "yMax": 1.2, "minMove": 7, "owner": "B 分區"},
+ {"name": "iFG 路口圓筒下方入口→中庭（走得進去，不會穿牆）", "start": [211, 0, 161.8, 2.356], "frames": 700, "minMove": 25, "maxMove": 58, "owner": "東區建物"}
 ]

@@ -112,7 +112,7 @@ try {
       const T = __t.TRAINS, bad = [], say = (n, ok, x = '') => { if (!ok) bad.push(n + ' ' + x) }
       let time = 1e6; const step = (n, on = () => false) => { for (let i = 0; i < n; i++) { time += 1 / 30; T.moveTrains(time); T.walk(1 / 30); T.trainHUD(); if (on()) return true } return false }
       const face = (dx, dz) => Math.atan2(-dx, -dz), K = T.keys, log = []
-      for (const [id, dest] of [['臺中2', '精武1'], ['精武2', '臺中1']]) {
+      for (const [id, dest] of [['臺中2', '精武2'], ['精武1', '臺中1']]) {
         const p = T.TPF.list.find(q => q.id === id), tr = p.tr, c = tr.cars[2], f = p.f
         const at = (a, o) => [f.x + f.dx * a - f.dz * o * p.sd, f.z + f.dz * a + f.dx * o * p.sd]
         // 站在第 3 車中門的位置等車，先試著在車門還沒開時走進去

@@ -1,7 +1,7 @@
 // ---------- trains: two 8-car local trains (EMU800) that can be boarded ----------
 // Shell and door leaves: kit/vehicle_models.js (VEH.train); interior: kit/train_interior.js (TRIN). Every part is one instanced mesh for all 16 cars.
 // Cars near the camera get cut-out windows, sliding doors and the interior; the rest use the closed shell with everything painted on.
-// Trains follow the track centrelines (ELINE): eastbound along platform 2 of 臺中 to 精武, westbound from 精武 to platform 1 of 臺中.
+// Trains follow the track centrelines (ELINE): eastbound along platform 2 of 臺中 to platform 2 of 精武, westbound from platform 1 of 精武 to platform 1 of 臺中.
 // Cruise 25 m/s, brake/accelerate 0.9 m/s². Each train has its own clock: it waits for its doors, and for a passenger who has to get off at the last stop.
 const CARL_=20.7,TRY=14.6,TDW={open:2,close:5,dwell:30,warn:22};// TRY: rail top; TDW: seconds after stopping / before leaving, stop length, warning lights ahead of arrival
 const trains=(()=>{const VM=25,AC=.9,DB=VM*VM/(2*AC);
@@ -11,7 +11,7 @@ const trains=(()=>{const VM=25,AC=.9,DB=VM*VM/(2*AC);
  const mk=(id,P,stops,off)=>{const c=ELINE.cum(P),L=c[c.length-1],st=stops.map(q=>({...q,s:q.f(P,c)})).sort((a,b)=>a.s-b.s),ph=[];let t=0,s=0;const add=(v,a,d)=>{ph.push({t,s,v,a,d});t+=d;s+=v*d+.5*a*d*d};
   for(const q of st){add(VM,0,Math.max(0,q.s-DB-s)/VM);q.brake=t;add(VM,-AC,VM/AC);s=q.s;q.t=t;add(0,0,TDW.dwell);q.go=t;add(0,AC,VM/AC)}
   add(VM,0,(L+CARL_*8+20-s)/VM);return{id,P,c,st,ph,T:t+10,t:off,s:-1e9,v:0,at:null,u:0,cars:Array.from({length:8},()=>({on:false,x:0,z:0,dx:1,dz:0,lod:0})),door:new Float32Array(48),ov:new Map(),g:new THREE.Group()}};
- return[mk('T1',ELINE.T1,[{n:'臺中',f:atX(240.5),side:1,pf:'2'},{n:'精武',f:atJ,side:-1,pf:'1'}],0),mk('T2',[...ELINE.T2].reverse(),[{n:'精武',f:atJ,side:-1,pf:'2'},{n:'臺中',f:atX(84.5),side:-1,pf:'1'}],90)]})();
+ return[mk('T1',ELINE.T1,[{n:'臺中',f:atX(240.5),side:1,pf:'2'},{n:'精武',f:atJ,side:-1,pf:'2'}],0),mk('T2',[...ELINE.T2].reverse(),[{n:'精武',f:atJ,side:-1,pf:'1'},{n:'臺中',f:atX(84.5),side:-1,pf:'1'}],90)]})();
 // doors of car i, as distances along the travel direction from the car's centre (the last car faces backwards)
 const trDoors=i=>i===0?VEH.TR.doors(true):i===7?VEH.TR.doors(true).map(d=>-d).reverse():VEH.TR.doors(false);
 const TRK=(()=>{const N=16,root=trains[0].g;root.userData.dynamic=true;S.add(root,trains[1].g);
