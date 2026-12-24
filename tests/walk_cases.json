@@ -799,5 +799,8 @@
  {"name": "第二市場 轉角紅磚拱門走進市場", "start": [-374.6, 0, -764, 0.054], "frames": 200, "yMin": -0.1, "yMax": 0.3, "minMove": 12, "owner": "B 分區"},
  {"name": "柳川 從街上走下水岸", "start": [-590, 0, -892, 3.1416], "frames": 140, "yMin": -3.5, "yMax": -2.6, "minMove": 12, "owner": "B 分區"},
  {"name": "柳川 民族柳橋 走過橋面", "start": [-558, 0, -912, -2.753], "frames": 380, "yMin": -0.1, "yMax": 0.4, "minMove": 40, "owner": "B 分區"},
- {"name": "柳川 橋上欄杆擋人", "start": [-545, 0, -890, -1.19], "frames": 150, "yMin": -0.1, "yMax": 0.4, "maxMove": 9, "owner": "B 分區"}
+ {"name": "柳川 橋上欄杆擋人", "start": [-545, 0, -890, -1.19], "frames": 150, "yMin": -0.1, "yMax": 0.4, "maxMove": 9, "owner": "B 分區"},
+ {"name": "臺中國小 從臺中路走進校門", "start": [-317, 0, 517.7, -1.571], "frames": 120, "yMin": -0.1, "yMax": 0.3, "minMove": 12, "owner": "B 分區"},
+ {"name": "臺中國小 圍牆擋人", "start": [-317, 0, 548, -1.571], "frames": 120, "yMin": -0.1, "yMax": 0.3, "maxMove": 10, "owner": "B 分區"},
+ {"name": "臺中國小 走上司令台", "start": [-211.6, 0, 508.6, 3.118], "frames": 75, "yMin": 0.9, "yMax": 1.2, "minMove": 7, "owner": "B 分區"}
 ]
