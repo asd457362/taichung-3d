@@ -8,7 +8,7 @@ function setMode(m){mode=m;$('bTour').classList.toggle('on',m==='tour');$('bWalk
  stopAuto();$('card').hidden=m!=='tour';$('help').hidden=m!=='walk';clearTimeout(window._ht);if(m==='walk')window._ht=setTimeout(()=>{$('help').hidden=true},6000);$('stick').hidden=!(m==='walk'&&mobile);$('gbar').hidden=$('mini').hidden=m!=='walk';$('ride').hidden=true;labs.forEach(l=>l.visible=m==='fly');
  if(document.pointerLockElement&&m!=='walk')document.exitPointerLock();
  if(m==='tour')go(idx);if(m==='walk')walkAt(POIS[2].walk);if(m==='fly'){tween=null;syncOrbit()}}
-function walkAt(w){tween=null;if(ride)setRide(null,true);pos.set(w[0],w[1],w[2]);yaw=w[3];heading=w[3];pitch=0;mode='walk'}
+function walkAt(w){tween=null;if(ride)setRide(null,true);trainOff();pos.set(w[0],w[1],w[2]);yaw=w[3];heading=w[3];pitch=0;mode='walk'}
 function go(i){idx=(i+POIS.length)%POIS.length;const p=POIS[idx];$('ct').textContent=p.n;$('cx').textContent=p.t;$('step').textContent=(idx+1)+' / '+POIS.length;flyTo(p.cam,p.look)}
 function stopAuto(){clearInterval(auto);auto=null;$('auto').textContent='自動播放'}
 $('bTour').onclick=()=>setMode('tour');$('bWalk').onclick=()=>setMode('walk');$('bFly').onclick=()=>setMode('fly');

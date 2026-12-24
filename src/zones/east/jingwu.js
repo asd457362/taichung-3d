@@ -3,7 +3,7 @@
 // local frame: t along the line, o across it; group x = t, z = o. frm = {JC, ax, nx, JSK, girder}
 const buildJingwu=({JC,ax,nx,JSK,girder})=>{
  const JF={cx:JC[0],cz:JC[1],ax:ax[0],az:ax[1]},P2=(t,o,y)=>[JC[0]+ax[0]*t+nx[0]*o,y,JC[1]+ax[1]*t+nx[1]*o],g=new THREE.Group();g.position.set(JC[0],0,JC[1]);g.rotation.y=Math.atan2(-ax[1],ax[0]);S.add(g);
- const LP=92.2,HL=101.2,SW=11.1,PA=[-9.95,-4.56],PB=[4.48,9.95],PY=15.3,CY=8.9,CC=12.3,CT=28,ST=[6,19],SD=[6.2,9.1],DIV=8.04,EH=[-14,2,-3,3],LF=[22.9,25.3,6.45,8.75],LG=[-13.5,-11.1,4.95,7.35];
+ const LP=92.2,HL=101.2,SW=11.1,PA=[-9.95,-4.56],PB=[4.48,9.95],PY=15.3,CY=8.9,CC=12.3,CT=28,ST=[6,19],SD=[6.2,9.1],DIV=8.04,EH=[-14,2,-3,3],LF=[22.9,25.3,6.45,8.75],LG=[-13.5,-11.1,4.95,7.35],TRO=[-3,2.92];// TRO: the two track centres (jsta in viaduct_jingwu.js); rail top 14.62
  const both=(a,b,s)=>s>0?[a,b]:[-b,-a],PH=[-1,1].flatMap(s=>[[...ST,...both(...SD,s)],[LF[0],LF[1],...both(LF[2],LF[3],s)]]);
  const STEEL=0x59636b,STL2=0x7d868c,RUST=0x9c4a2b,SS=0xa9b0b4,hash=(a,b)=>{const v=Math.sin(a*127.1+b*311.7)*43758.5453;return v-Math.floor(v)};
  // ---- textures
@@ -57,9 +57,8 @@ const buildJingwu=({JC,ax,nx,JSK,girder})=>{
  // ---- viaduct through the station: same width as the line outside, ballast and sleepers on it
  const[J0,J1]=JSK;tb('con',J0,J1,12.5,14.5,-6,6,0xe6e2d8,'Tt');{const f=(t,o)=>{const p=P2(t,o,0);return[p[0],p[2]]};for(const[a,b]of[[J0,-CT],[CT,J1]])girder(f(a,-6),f(b,-6),f(b,6),f(a,6))}
  for(const s of[-1,1])for(const[a,b]of[[J0,-LP-.6],[LP+.6,J1]])if(b-a>.1)tb('con',a,b,14.5,15.8,...both(5.4,6,s),0xe6e2d8,'d');
- quadOut('gravel',[P2(J0,-4.4,14.79),P2(J1,-4.4,14.79),P2(J1,4.4,14.79),P2(J0,4.4,14.79)],P2(0,0,5),[0,0,(J1-J0)/2.4,8.8/2.4],C(0xb9b2a8));
- {const n=Math.floor((J1-J0)/.62),im=new THREE.InstancedMesh(new THREE.BoxGeometry(.24,.07,2.3),new THREE.MeshLambertMaterial({color:0xa19c92}),n*2),m4=new THREE.Matrix4();let q=0;for(let a=0;a<n;a++)for(const o of[-2.75,2.75]){m4.makeTranslation(J0+.3+a*.62,14.83,o);im.setMatrixAt(q++,m4)}im.receiveShadow=true;im.userData.trk=1;g.add(im);
-  for(const o of[-4.45,4.45])tb('con',-LP,LP,14.5,14.78,o-.03,o+.03)}
+ quadOut('gravel',[P2(J0,-4.46,14.56),P2(J1,-4.46,14.56),P2(J1,4.46,14.56),P2(J0,4.46,14.56)],P2(0,0,5),[0,0,(J1-J0)/2.4,8.8/2.4],C(0xb9b2a8));
+ {const n=Math.floor((J1-J0)/.62),im=new THREE.InstancedMesh(new THREE.BoxGeometry(.24,.06,2),new THREE.MeshLambertMaterial({color:0xa19c92}),n*2),m4=new THREE.Matrix4();let q=0;for(let a=0;a<n;a++)for(const o of TRO){m4.makeTranslation(J0+.3+a*.62,14.565,o);im.setMatrixAt(q++,m4)}im.receiveShadow=true;im.userData.trk=1;g.add(im);}
  // ---- twin piers with arms reaching out under both platforms; moved along the line off any carriageway
  const prof=[[3.6,0],[5.5,0],[5.5,9.1],[5.66,9.9],[6.1,10.7],[6.9,11.4],[8,11.85],[10.55,12.3],[10.55,13.38],[3.6,13.38]],PT=[];
  {const sh=new THREE.Shape(prof.map(p=>new THREE.Vector2(...p))),q=new THREE.ExtrudeGeometry(sh,{depth:1.5,bevelEnabled:true,bevelSize:.18,bevelThickness:.18,bevelSegments:2,curveSegments:1}),uv=q.attributes.uv;for(let a=0;a<uv.count;a++)uv.setXY(a,uv.getX(a)/4,uv.getY(a)/4);q.translate(0,0,-.75);
@@ -69,11 +68,11 @@ const buildJingwu=({JC,ax,nx,JSK,girder})=>{
   const im=new THREE.InstancedMesh(q,new THREE.MeshLambertMaterial({map:conT,color:0xf0ece2}),mats.length);mats.forEach((m,a)=>im.setMatrixAt(a,m));im.castShadow=im.receiveShadow=true;g.add(im)}
  // ---- platforms on red steel: edge girder with stiffeners, cross beams, deck
  for(const s of[-1,1]){const[o0,o1]=both(4.48,10.6,s);slab('gra',-LP,LP,o0,o1,15.05,PY,PH);tb('con',-LP,LP,14.93,15.05,...both(6.02,10.6,s),0x8d4a33,'uTt');
-  const gx=(a,b,y0,y1,c=RUST)=>e.b(-LP,LP,y0,y1,...both(a,b,s),c);gx(10.6,10.68,13.4,15.12);gx(10.42,10.95,15.0,15.08);gx(10.42,10.95,13.38,13.46);gx(4.4,4.48,14.78,15.24);// girder web and flanges, red skirt along the track
+  const gx=(a,b,y0,y1,c=RUST)=>e.b(-LP,LP,y0,y1,...both(a,b,s),c);gx(10.6,10.68,13.4,15.12);gx(10.42,10.95,15.0,15.08);gx(10.42,10.95,13.38,13.46);gx(4.46,4.5,14.5,15.24);// girder web and flanges, red skirt along the track
   for(let t=-LP+.5;t<LP;t+=3.05){e.b(t-.02,t+.02,13.46,15,...both(10.68,10.92,s),RUST);if(Math.abs(t)<CT||PT.some(p=>Math.abs(p-t)<.4))continue;const[a,b]=both(6,10.6,s);e.b(t-.12,t+.12,14.0,14.93,a,b,0x7e3b24);e.b(t-.2,t+.2,13.94,14.0,a,b,0x7e3b24)}
   tb('tac',-91,91,PY,PY+.012,...both(5.35,5.65,s),null,'Ttod');e.b(-LP,LP,PY,PY+.006,...both(4.5,4.72,s),0xe9e8e2);
   for(let t=-81;t<84;t+=18){const w=s*6.35,p=[[t-.8,PY+.014,w+.4],[t+.8,PY+.014,w+.4],[t+.8,PY+.014,w-.4],[t-.8,PY+.014,w-.4]];tq('sg',...(s>0?p:[p[2],p[3],p[0],p[1]]),AT.q)}
-  for(let t=-78;t<84;t+=26)sign('noX',t,15.0,s*4.4,.95,.42,s>0?'o':'O',false)}
+  for(let t=-78;t<84;t+=26)sign('noX',t,14.95,s*4.47,.95,.42,s>0?'o':'O',false)}
  for(const s of[-1,1]){rail(-LP,LP,s*10.45,PY,'t',2);for(const t of[-LP,LP])rail(...both(4.6,10.45,s),t,PY,'o');ocol(JF,s>0?LP:-LP-.6,s>0?LP+.6:-LP,-11.6,11.6,14.5,20)}
  // ---- roof: ribbed deck on curved box ribs, a big oval opening in every bay, longitudinal tubes, V struts
  const endU=t=>Math.min(1,Math.max(0,(Math.abs(t)-(HL-12))/12)),shW=t=>SW*(1-.3*endU(t)**2),shY=(w,t)=>18.3+5.7*(1-Math.abs(w)**2.5)+endU(t)**2*2.4,at=(w,t,d=0)=>[t,shY(w,t)+d,w*shW(t)];
@@ -144,7 +143,7 @@ const buildJingwu=({JC,ax,nx,JSK,girder})=>{
  for(const[o0,o1,s]of[[...PA,-1],[...PB,1]]){walkFloor(JF,-LP,LP,o0,o1,PY,PH);for(const t of[-66,-30,42,78]){const o=s*9.3;sign('name',t,PY+1.75,o,2,1.06,s>0?'o':'O');for(const x of[-.9,.9])i.cy(t+x,PY,o+s*.05,.05,.05,2.3,0xf0f1f0,8);ocol(JF,t-1.05,t+1.05,o-.12,o+.16,PY,PY+2.2)}
   for(const t of[-78,-54,-42,-18,-6,33,54,66])seat(i,t,s*9.6,PY,4,s);for(const t of[-48,-12,60]){for(const[k,c]of[[0,0x4d7f3c],[1,0x3f6fae]]){i.b(t+k*.5-.22,t+k*.5+.22,PY,PY+.85,...both(9.35,9.75,s),0x9aa2a6);i.b(t+k*.5-.2,t+k*.5+.2,PY+.55,PY+.8,...both(9.33,9.35,s),c)}ocol(JF,t-.25,t+.75,...both(9.3,9.8,s),PY,PY+.9)}
   sign('exit2',ST[0]-.4,PY+2.75,s*7.4,2,.44,'t');sign('exit2',ST[1]+.3,PY+2.35,s*7.4,2,.44,'T');for(const t of[ST[0]-.4,ST[1]+.3])for(const o of[6.7,8.1])i.rod([t,PY+2.5,s*o],[t,shY(o/SW,t),s*o],.022,STEEL)}
- walkFloor(JF,-LP,LP,PA[1],PB[0],14.79);
+ walkFloor(JF,-LP,LP,PA[1],PB[0],14.56);
  // ---- at street level: sign panels on the first pair of piers, plant rooms behind the stair, grass between the piers
  {const t=(PT.find(v=>Math.abs(v+17)<5)??-17)-1.0;for(const[n,s,y]of[['dots',-1,4.2],['vname',1,4.2]]){sign(n,t,y,s*4.55,1.35,4.45,'t');e.b(t-.05,t,0,1.9,s*4.55-.68,s*4.55+.68,0xe6e7e5)}sign('dots',t+1.0,4.2,3.35,1.2,3.95,'o');sign('dots',t+1.0,4.2,-3.35,1.2,3.95,'O')}
  {const t0=9.2,t1=27.6,H=4.4,W=8.6;tb('con',t0,t1,0,H,-W,W,0xece8de,'d');ocol(JF,t0,t1,-W,W,0,H+.2);e.b(t0-.3,t1+.3,H,H+.22,-W-.4,W+.4,0xa7a299);for(const s of[-1,1])for(let k=0;k<5;k++){const t=t0+2+k*3.6,o=(a,b)=>both(W+a,W+b,s);e.b(t-1.4,t+1.4,.9,3.5,...o(-.02,.02),0x2f3d45);for(const q of[-1.4,0,1.4])e.b(t+q-.04,t+q+.04,.9,3.5,...o(0,.07),STL2);for(const y of[.9,2.6,3.5])e.b(t-1.44,t+1.44,y-.04,y+.04,...o(0,.07),STL2);e.b(t-1.55,t+1.55,.78,.88,...o(0,.16),0xc9c5bb)}

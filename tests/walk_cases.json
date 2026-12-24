@@ -795,6 +795,11 @@
  {"name": "台中公園 湖心亭 走進亭子、欄杆擋人", "start": [220.6, 0, -712.5, 0.472], "frames": 500, "yMin": 0.1, "yMax": 0.4, "minMove": 10, "maxMove": 19, "owner": "B 分區"},
  {"name": "台中公園 日月湖 欄杆擋人", "start": [159.1, 0, -690.8, -1.053], "frames": 200, "yMin": -0.1, "yMax": 0.4, "maxMove": 5, "owner": "B 分區"},
  {"name": "台中公園 砲台山 走上山頂", "start": [204, 0, -866, 0], "frames": 140, "yMin": 3.4, "yMax": 4.6, "minMove": 14, "owner": "B 分區"},
+ {"name": "第二市場 從三民路走到六角樓、牆擋人", "start": [-327.8, 0, -778, 0.382], "frames": 420, "yMin": -0.1, "yMax": 0.3, "minMove": 32, "maxMove": 46, "owner": "B 分區"},
+ {"name": "第二市場 轉角紅磚拱門走進市場", "start": [-374.6, 0, -764, 0.054], "frames": 200, "yMin": -0.1, "yMax": 0.3, "minMove": 12, "owner": "B 分區"},
+ {"name": "柳川 從街上走下水岸", "start": [-590, 0, -892, 3.1416], "frames": 140, "yMin": -3.5, "yMax": -2.6, "minMove": 12, "owner": "B 分區"},
+ {"name": "柳川 民族柳橋 走過橋面", "start": [-558, 0, -912, -2.753], "frames": 380, "yMin": -0.1, "yMax": 0.4, "minMove": 40, "owner": "B 分區"},
+ {"name": "柳川 橋上欄杆擋人", "start": [-545, 0, -890, -1.19], "frames": 150, "yMin": -0.1, "yMax": 0.4, "maxMove": 9, "owner": "B 分區"},
  {
   "name": "iFG 路口圓筒下方入口→中庭（走得進去，不會穿牆）",
   "start": [
