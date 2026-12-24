@@ -17,7 +17,7 @@ if(GREENR){const LO=QN==='low',hx=MKHX,W=[1,1,1],DK=hx(0x23272a),WHT=hx(0xeef0ef
   // 精武車站: columns, stairs and rooms fill the ground under the tracks, so the lane swings out to the clear side of the building and back over 24 m
   const J=P.map((p,i)=>i).filter(i=>P[i][0]>1655&&P[i][1]<-612&&P[i][1]>-836);let jb=[-1,0];for(const s of[1,-1])for(let o=11;o<=18;o+=.5){const c=J.filter(i=>clr(i,s*o)&&!roadsAt(...at(i,s*o),3.2)).length;if(c>jb[0])jb=[c,s*o]}
   let D=O.map((_,i)=>{let m=0;for(let k=Math.max(0,i-3);k<=Math.min(n-1,i+3);k++)if(Math.abs(O[k])>Math.abs(m))m=O[k];return m});for(let k=0;k<8;k++)D=D.map((v,i)=>((D[i-1]??v)+2*v+(D[i+1]??v))/4);{const a=J[0],b=J[J.length-1];D=D.map((v,i)=>{const d=i<a?a-i:i>b?i-b:0,t=Math.max(0,1-d/12),k=t*t*(3-2*t);return v*(1-k)+jb[1]*k})}JW=[J[0]-6,J[J.length-1]+6];P=P.map((p,i)=>at(i,D[i]));N=nrm()}
- GREENR.pts.push(...P);
+ GREENR.pts.push(...P);await LOAD.breathe();
  const road=P.map((p,i)=>[-1.3,0,1.3].some(o=>roadsAt(...at(i,o),.3))),free=(i,o,m)=>{const q=at(i,o);return!roadsAt(q[0],q[1],1)&&!busy(q[0],q[1],m)};
  const KS=new Map(),K=i=>{const k=i/70|0;return KS.get(k)||KS.set(k,landmarkKit()).get(k)};
  const strip=(m,i,o0,o1,y,col=W,s=2)=>{const a=at(i,o0),b=at(i+1,o0),c=at(i+1,o1),d=at(i,o1);K(i).put(m,[a[0],y,a[1]],[b[0],y,b[1]],[c[0],y,c[1]],[d[0],y,d[1]],[i*2/s,o0/s,(i+1)*2/s,o1/s],col,[P[i][0],y-9,P[i][1]])};
@@ -25,7 +25,7 @@ if(GREENR){const LO=QN==='low',hx=MKHX,W=[1,1,1],DK=hx(0x23272a),WHT=hx(0xeef0ef
  // runs between streets; each takes the footpath on the side with more room
  const runs=[];for(let i=0,s=0;i<n;i++)if(road[i]||i===n-1){if(i-s>4)runs.push([s,i-1]);s=i+1}
  const LN=hx(0x5b6064),WL=hx(0xe8e8e0),bush=(i,o,k)=>{const q=at(i,o),t=zh(i,o*10|0,62);LEAFY.push(['bush',q[0],.08,q[1],.5+t*.18,.4+t*.4,.5+t*.18,t*6,[0x5d7c39,0x6c8b42,0x4f6e35][k%3]])};
- for(const[s,e]of runs){let R=0;for(let i=s;i<e;i++)R+=(free(i,2.2)&&free(i,3)?1:0)-(free(i,-2.2)&&free(i,-3)?1:0);const d=R>=0?1:-1;
+ for(const[s,e]of runs){await LOAD.breathe();let R=0;for(let i=s;i<e;i++)R+=(free(i,2.2)&&free(i,3)?1:0)-(free(i,-2.2)&&free(i,-3)?1:0);const d=R>=0?1:-1;
   const pathOk=[],grOk=[];for(let i=s;i<=e;i++){pathOk[i]=free(i,d*1.7,.1)&&free(i,d*2.5,.1)&&free(i,d*3.3,.1);grOk[i]=!(i>JW[0]&&i<JW[1])&&free(i,-d*1.8,.2)&&free(i,-d*2.9,.2)}
   for(let i=s;i<e;i++){strip('plain',i,-1.3,1.3,YP,LN,5);for(const o of[-1.18,1.18])strip('plain',i,o-.05,o+.05,YP+.006,WL);if(i%3===0)strip('plain',i,-.05,.05,YP+.006,WL);
    for(const o of[-1.36,1.36])K(i).put('plain',[...at(i,o).slice(0,1),YP+.03,at(i,o)[1]],[at(i+1,o)[0],YP+.03,at(i+1,o)[1]],[at(i+1,o-Math.sign(o)*.08)[0],YP+.03,at(i+1,o-Math.sign(o)*.08)[1]],[at(i,o-Math.sign(o)*.08)[0],YP+.03,at(i,o-Math.sign(o)*.08)[1]],MKUV,hx(0x9b988f),[P[i][0],-9,P[i][1]]);

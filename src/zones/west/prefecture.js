@@ -1,3 +1,4 @@
+await LOAD.step(.56,'蓋西區');
 // ---------- 臺中州廳 (1913–1934, national monument, open to visitors since October 2026) and 臺中市役所 (1911) ----------
 // After photos of June 2026 (州廳, restored) and 2015. Outlines from OSM, heights measured in the photos. Estimated: gable ends, court side, depth of the loggia, interior not built.
 if(WSITE.hall){const P=WSITE.hall,K=landmarkKit(),{AT,bx,wall,open,mold,lathe,ball,face,hx,ext,sub,poly,rim,rod,put,shape}=K,

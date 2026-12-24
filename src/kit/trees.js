@@ -102,7 +102,7 @@ function TS_species(t){const s=t[3];if(typeof s==='number')return((s|0)%4+4)%4;i
   keep(LAMPS,t=>MEDOK.has(t)||inHand(t[0],t[1])||!roadsAt(t[0],t[1],.2));keep(PARK,t=>!roadsAt(t[0],t[1],.2));keep(PCAR,t=>t[3]||roadsAt(t[0],t[1])<2)}
  // crowns stay clear of buildings: a tree beside a wall first moves toward the kerb, then its crown is trimmed on the wall side (as pruned street trees are),
  // then the whole tree gets smaller; where not even a small tree fits, none is planted. Wall clearance covers balconies (1.05 m) and blade signs (1.2 m).
- const geo=[0,1,2,3].map(sp=>TS_build(sp,1)),RAD=geo.map(g=>{const P=g.attributes.position;let m=0;for(let i=0;i<P.count;i++)m=Math.max(m,Math.hypot(P.getX(i),P.getZ(i)));return m});
+ const geo=[];for(const sp of[0,1,2,3]){geo.push(TS_build(sp,1));await LOAD.breathe()}const RAD=geo.map(g=>{const P=g.attributes.position;let m=0;for(let i=0;i<P.count;i++)m=Math.max(m,Math.hypot(P.getX(i),P.getZ(i)));return m});
  const OG=new Map(),og=(x,z)=>Math.floor(x/12)+','+Math.floor(z/12),addO=(poly,gap)=>{const xs=poly.map(p=>p[0]),zs=poly.map(p=>p[1]),o={poly,gap};for(let i=Math.floor((Math.min(...xs)-gap)/12);i<=Math.floor((Math.max(...xs)+gap)/12);i++)for(let j=Math.floor((Math.min(...zs)-gap)/12);j<=Math.floor((Math.max(...zs)+gap)/12);j++){const k=i+','+j;(OG.get(k)||OG.set(k,[]).get(k)).push(o)}};
  BLD.forEach(b=>addO(b.poly,1.25));
  // hand-built zones have no footprint in BLD: their collision boxes stand in (walls and blocks, not poles or low planters)
@@ -118,11 +118,11 @@ function TS_species(t){const s=t[3];if(typeof s==='number')return((s|0)%4+4)%4;i
   if(x!==t[0])TFIT[3]++;for(let k=1;k*s>.3;k*=.9)for(const q of[1,.8,.62])if(crownFits(x,z,f[1],f[2],R*k*q,R*k)){TFIT[1]++;return{x,z,k,q,h:Math.atan2(-f[2],f[1])}}
   TFIT[2]++;return false};
  // same rnd() draws per tree as before (scale, heading, 3× tint), also for trees left out, so later parts see the same sequence
- const per=[[],[],[],[]],out=new Set();TREES.forEach(t=>{const rnd=XTREE.has(t)?TS_rng((t[0]*19349663^t[1]*73856093)|0):rnd0,sp=TS_species(t),h=TS_rng((t[0]*73856093^t[1]*19349663)|0),e=[t[0],t[1],t[2]*(.8+rnd()*.4),rnd()*6.28,C(0xffffff).offsetHSL((rnd()-.5)*.04,(rnd()-.5)*.1,(rnd()-.5)*.1),.88+h()*.24,.88+h()*.24,t[4]||0];
+ const per=[[],[],[],[]],out=new Set();await LOAD.each(TREES,t=>{const rnd=XTREE.has(t)?TS_rng((t[0]*19349663^t[1]*73856093)|0):rnd0,sp=TS_species(t),h=TS_rng((t[0]*73856093^t[1]*19349663)|0),e=[t[0],t[1],t[2]*(.8+rnd()*.4),rnd()*6.28,C(0xffffff).offsetHSL((rnd()-.5)*.04,(rnd()-.5)*.1,(rnd()-.5)*.1),.88+h()*.24,.88+h()*.24,t[4]||0];
   const r=fit(t,sp,e[2],e[5],e[6]);if(r===false){out.add(t);return}if(r){t[0]=e[0]=r.x;t[1]=e[1]=r.z;e[2]*=r.k;e[3]=r.h+(e[3]>3.14?Math.PI:0);const m=Math.max(e[5],e[6]);e[5]=m*r.q;e[6]=m}per[sp].push(e)});
  {const k=TREES.filter(t=>!out.has(t));TREES.length=0;TREES.push(...k)}window.__trees={fit:TFIT,per,bld:BLD,rad:RAD};
  const NEAR={high:105,mid:60,low:0}[QN],set=(t,i,m)=>{Q.setFromAxisAngle(UP,t[3]);M4.compose(V.set(t[0],t[7],t[1]),Q,SC.set(t[2]*t[5],t[2],t[2]*t[6]));m.setMatrixAt(i,M4);m.setColorAt(i,t[4])};
- per.forEach((L,sp)=>{if(!L.length)return;if(NEAR)inst(TS_build(sp,0),trM,L,set,true,{r1:NEAR});inst(geo[sp],trM,L,set,false,{r0:NEAR})})}
+ await LOAD.each(per,(L,sp)=>{if(!L.length)return;if(NEAR)inst(TS_build(sp,0),trM,L,set,true,{r1:NEAR});inst(geo[sp],trM,L,set,false,{r0:NEAR})})}
 // lamps
 // road markings
 const dashG=new THREE.BoxGeometry(1,.04,1),paintG=new THREE.BoxGeometry(1,.008,1);// paintG: road paint, d[6]/d[5] = paint height (bottom 0.4 cm above it)
