@@ -3,7 +3,7 @@
 {const lowQ=QN==='low',hi=QN==='high',UPN=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <normal_fragment_begin>','vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;').replace('#include <lights_physical_fragment>',LEAFSPEC)};
  // leaf wall of the hedge cores: overlapping leaves over dark gaps
  {const t=ctex(256,256,k=>{const r=TS_rng(77);k.fillStyle='#2b3320';k.fillRect(0,0,256,256);for(let i=0;i<1500;i++){const x=r()*256,y=r()*256,a=r()*6.28,L=7+r()*5,v=i/1500;k.fillStyle=`hsl(${74+r()*18},${24+r()*12}%,${26+v*36+r()*9}%)`;for(const ox of[-256,0,256])for(const oy of[-256,0,256]){if(x+ox<-14||x+ox>270||y+oy<-14||y+oy>270)continue;k.save();k.translate(x+ox,y+oy);k.rotate(a);k.beginPath();k.ellipse(0,0,L,L*.42,0,0,6.283);k.fill();k.restore()}}});
-  t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=ANISO;MAT.hedge.map=t;MAT.hedge.needsUpdate=true}
+  t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=ANISO;MAT.hedge.map=t;MAT.hedge.color.setScalar(.62);MAT.hedge.needsUpdate=true}
  // one metre of clipped hedge in a unit box (x −.5….5, y 0…1, z −.5….5): leaf sprays over a rounded box
  const bush=(seed,n,s0,s1,dome)=>{const r=TS_rng(seed),o={p:[],n:[],u:[],c:[]},sp=0,tu=(sp%2)*.5,tv=1-((sp>>1)+1)*512/TS_AH,th=512/TS_AH;
   for(let i=0;i<n;i++){const a=i*2.39996,e=1-.98*(i+.5)/n,c=Math.sqrt(1-e*e),d=new THREE.Vector3(Math.cos(a)*c,e,Math.sin(a)*c),f=dome?1:1/Math.pow(Math.pow(Math.abs(d.x),4)+Math.pow(Math.abs(d.y),4)+Math.pow(Math.abs(d.z),4),.25),q=d.clone().multiplyScalar(f*.9),sz=s0+r()*(s1-s0),g=new THREE.PlaneGeometry(sz,sz),w=d.clone().add(new THREE.Vector3(r()-.5,r()-.1,r()-.5).multiplyScalar(.9)).normalize();

@@ -1,6 +1,6 @@
 // ---------- street trees: four Taichung species ----------
 // foliage lit by crown direction can face away from the viewer; without this the grazing reflection turns it white
-const LEAFSPEC='#include <lights_physical_fragment>\nmaterial.specularColor=vec3(0.);material.specularF90=0.;';
+const LEAFSPEC='diffuseColor.rgb=mix(vec3(dot(diffuseColor.rgb,vec3(.3,.6,.1))),diffuseColor.rgb,.74);\n#include <lights_physical_fragment>\nmaterial.specularColor=material.specularColorBlended=vec3(0.);material.specularF90=0.;';
 // 0 樟樹 camphor · 1 台灣欒樹 golden-rain tree · 2 小葉欖仁 Terminalia mantaly · 3 榕樹 banyan
 // TREES entries are [x,z,scale] or [x,z,scale,species]; species = 0..3 or 'camphor'|'luan'|'terminalia'|'banyan'.
 // Without a species, one is picked per ~70 m cell so a street stretch keeps one kind, like real plantings.
@@ -93,7 +93,11 @@ function TS_species(t){const s=t[3];if(typeof s==='number')return((s|0)%4+4)%4;i
  {const keep=(L,f)=>{const k=L.filter(f);L.length=0;L.push(...k)};const JG=new Map(),jg=(x,z)=>Math.floor(x/40)+','+Math.floor(z/40);JN.forEach(j=>{if(j.n<3||!j.ways.some(w=>MAJOR.has(w.t)))return;const k=jg(...j.p);(JG.get(k)||JG.set(k,[]).get(k)).push([...j.p,j.w/2+7.5])});
   // sight clearance: no trunk within the corner and crosswalk zone of a main junction
   const corner=(x,z)=>{for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)for(const q of JG.get(jg(x+a*40,z+b*40))||[])if(Math.hypot(x-q[0],z-q[1])<q[2])return true;return false};
-  keep(TREES,t=>inHand(t[0],t[1])||!corner(t[0],t[1]));keep(TREES,t=>MEDOK.has(t)||inHand(t[0],t[1])||!roadsAt(t[0],t[1],.6));keep(LAMPS,t=>MEDOK.has(t)||inHand(t[0],t[1])||!roadsAt(t[0],t[1],.2));keep(PARK,t=>!roadsAt(t[0],t[1],.2));keep(PCAR,t=>t[3]||roadsAt(t[0],t[1])<2)}
+  keep(TREES,t=>inHand(t[0],t[1])||!corner(t[0],t[1]));keep(TREES,t=>MEDOK.has(t)||inHand(t[0],t[1])||!roadsAt(t[0],t[1],.6));
+  // a lamp planted beside a street tree slides along the kerb until its post is clear of the trunk and of the dropped kerb
+  {const TG=new Map(),k=(x,z)=>Math.floor(x/4)+','+Math.floor(z/4),add=(x,z,d)=>{const q=k(x,z);(TG.get(q)||TG.set(q,[]).get(q)).push([x,z,d])},hit=(x,z)=>{for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)for(const q of TG.get(k(x+a*4,z+b*4))||[])if(Math.hypot(x-q[0],z-q[1])<q[2])return true;return false};
+   TREES.forEach(t=>add(t[0],t[1],1.7));TACT.forEach(t=>add(t[0],t[1],2.2));for(const l of LAMPS){if(MEDOK.has(l)||inHand(l[0],l[1])||!hit(l[0],l[1]))continue;const c=Math.cos(l[2]),n=-Math.sin(l[2]);for(const d of[2.6,-2.6,3.8,-3.8,5,-5]){const x=l[0]+c*d,z=l[1]+n*d;if(!hit(x,z)&&!roadsAt(x,z,.2)){l[0]=x;l[1]=z;break}}}}
+  keep(LAMPS,t=>MEDOK.has(t)||inHand(t[0],t[1])||!roadsAt(t[0],t[1],.2));keep(PARK,t=>!roadsAt(t[0],t[1],.2));keep(PCAR,t=>t[3]||roadsAt(t[0],t[1])<2)}
  // crowns stay clear of buildings: a tree beside a wall first moves toward the kerb, then its crown is trimmed on the wall side (as pruned street trees are),
  // then the whole tree gets smaller; where not even a small tree fits, none is planted. Wall clearance covers balconies (1.05 m) and blade signs (1.2 m).
  const geo=[0,1,2,3].map(sp=>TS_build(sp,1)),RAD=geo.map(g=>{const P=g.attributes.position;let m=0;for(let i=0;i<P.count;i++)m=Math.max(m,Math.hypot(P.getX(i),P.getZ(i)));return m});
@@ -106,7 +110,8 @@ function TS_species(t){const s=t[3];if(typeof s==='number')return((s|0)%4+4)%4;i
  const free=(x,z,c=0)=>{let m=[99,1,0];for(let i=-c;i<=c;i++)for(let j=-c;j<=c;j++)for(const o of OG.get(og(x+i*12,z+j*12))||[]){const n=near([x,z],o.poly),inn=inPoly(x,z,o.poly),d=(inn?-n[0]:n[0])-o.gap;if(d<m[0]){const s=(inn?-1:1)/(n[0]||1);m=[d,(x-n[1])*s,(z-n[2])*s]}}return m};
  const crownFits=(x,z,ux,uz,w,l)=>{for(const f of[1,.8,.55,.25])for(let i=0;i<24;i++){const a=i*.2618,c=Math.cos(a)*w*f,s=Math.sin(a)*l*f;if(free(x+ux*c-uz*s,z+uz*c+ux*s)[0]<0)return false}return true};
  const TFIT=[0,0,0,0];// kept, trimmed or smaller, left out, moved
- const fit=(t,sp,s,kx,kz)=>{const R=RAD[sp]*s*Math.max(kx,kz);let x=t[0],z=t[1];if(crownFits(x,z,1,0,R,R)){TFIT[0]++;return null}
+ const fit=(t,sp,s,kx,kz)=>{if(!MEDOK.has(t)&&TACT.some(q=>Math.abs(q[0]-t[0])<2.6&&Math.abs(q[1]-t[1])<2.6&&Math.hypot(q[0]-t[0],q[1]-t[1])<2.6)){TFIT[2]++;return false}// the way onto a crosswalk stays open
+  const R=RAD[sp]*s*Math.max(kx,kz);let x=t[0],z=t[1];if(crownFits(x,z,1,0,R,R)){TFIT[0]++;return null}
   let f=free(x,z,1);for(let i=0;i<6&&f[0]<R;i++){const nx=x+f[1]*.35,nz=z+f[2]*.35;if(MEDOK.has(t)||roadsAt(nx,nz,.65))break;const g=free(nx,nz,1);if(g[0]<=f[0])break;x=nx;z=nz;f=g}
   if(x!==t[0])TFIT[3]++;for(let k=1;k*s>.3;k*=.9)for(const q of[1,.8,.62])if(crownFits(x,z,f[1],f[2],R*k*q,R*k)){TFIT[1]++;return{x,z,k,q,h:Math.atan2(-f[2],f[1])}}
   TFIT[2]++;return false};
