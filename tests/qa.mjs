@@ -137,6 +137,28 @@ try {
       }
       return bad
     })
+    // 坐下：火車每一種座位、車站每一張椅子都要能坐下、看得到、站起來回到原位
+    r.push(...await page.evaluate(() => {
+      const T = __t.TRAINS, Z = __t.SIT, K = T.keys, bad = [], say = (n, ok, x = '') => { if (!ok) bad.push(n + ' ' + x) }
+      let time = 2e6; const step = n => { for (let i = 0; i < n; i++) { time += 1 / 30; T.moveTrains(time); T.walk(1 / 30); T.trainHUD(); Z.hud() } }
+      const tr = T.list[0]; let n = 0
+      for (const i of [0, 3, 7]) for (const q of Z.seats[i === 3 ? 'mid' : 'cab']) {
+        const e = i === 7 ? -1 : 1; tr.t = tr.st[0].go + 35; step(1); const c = tr.cars[i]
+        Object.assign(T.TRD, {tr, i, a: q[0] * e, o: Math.sign(q[1] * e) * .24}); step(2)
+        const [x, z] = T.carP(c, q[0] * e, q[1] * e); __t.yaw(Math.atan2(__t.POS[0] - x, __t.POS[2] - z)); step(1); Z.down()
+        const s = Z.SIT.s; if (!s) { say('火車座位坐不到', false, [i, ...q]); continue }
+        step(45); const [a, o] = T.carL(tr.cars[i], Z.cam.position.x, Z.cam.position.z)
+        say('坐著時鏡頭跑出車外', Math.abs(o) < 1.3 && Math.abs(a - s.a) < .4, [i, a, o]); n++; Z.up(); step(3); say('站起來沒留在車上', T.TRD.tr === tr)
+      }
+      // 坐到終點站，車門等人；坐著不能卡住車門
+      T.TRD.i = 3; T.TRD.a = 1; T.TRD.o = 1.05; T.TRD.tr = tr; tr.t = tr.st[0].t + 5; step(2); Z.down(); say('門邊座位', !!Z.SIT.s); step(30 * 45); say('坐著時火車照常開走', !tr.at && T.TRD.tr === tr)
+      step(30 * 300); say('終點站等坐著的人', tr.at === tr.st[1] && !!Z.SIT.s && T.TRD.tr === tr); step(2); K.KeyW = true; step(2); K.KeyW = false; say('走動就站起來', !Z.SIT.s)
+      let far = 0; for (const q of Z.SITP) {
+        const f = [Math.sin(q.yaw), Math.cos(q.yaw)]; __t.walkTo(q.x + f[0] * .7, q.y, q.z + f[1] * .7, q.yaw); Z.hud(); Z.down(); if (!Z.SIT.s) { say('車站椅子坐不到', false, [q.x, q.y, q.z]); continue }
+        T.walk(.03); T.walk(.6); const p = Z.cam.position; if (Math.abs(p.y - q.y - q.sh - .79) > .05) far++; Z.up(); say('站起來回到原位', Math.hypot(__t.POS[0] - q.x - f[0] * .7, __t.POS[2] - q.z - f[1] * .7) < .01)
+      }
+      say('坐著的視線高度不對', !far, far); say('座位數不對', n === 96 && Z.SITP.length > 200, [n, Z.SITP.length]); return [...new Set(bad)].slice(0, 20)
+    }))
     out.train = r; console.log(`搭火車：問題 ${r.length}`); r.forEach(v => fail('搭火車：' + v)); await page.close()
   }
 
