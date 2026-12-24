@@ -37,6 +37,7 @@ npm test                            # Playwright 截圖測試（需要 Chrome）
 - 溪流與水溝的河道、橋、堤頂步道：再跑 `python3 scripts/zone_rivers.py`（一定要排在 `zone_infill.py` 之後），輪廓、步道和橋的位置來自 OSM；河床深度、護岸坡度、水面寬度和植栽是估計。
 - 中區舊城：`python3 scripts/zone_shops.py place.parquet central`（店名，`data/shops_central.json.gz`）→ `python3 scripts/zone_central.py`（`public/zones/central.json`，排在 `zone_rivers.py` 之後；不改 `world.json`）。街道、溝渠、OSM 已有的房子、停車場、公園和店名是真的；兩千七百多棟補上的街屋，它們的分戶、樓層和外觀是推定。房子由 `src/core/chunks.js` 走近才蓋、走遠就丟。
 - 中區地標：第四信用合作社依 2023–2025 年照片製作；中山路 76 號和中山綠橋只有文字資料，比例和細部是推定；綠川牆腳的植栽平台寬度也是推定。
+- 臺中公園：`python3 scripts/zone_park.py`（`data/overture_park.json` → `public/zones/park.json`；模型在 `src/zones/central/taichung_park.js`）。湖、步道、亭子和兩座橋的位置取自 OSM／Overture；湖心亭依 2023 年整修後的新聞照片。推定的部分：亭子和橋的高度、哪一座是白橋、小船、每棵樹的位置、砲台山高度、望月亭和更樓的細部、公園內房屋樓數。
 - 草地貼圖由 `scripts/kit_grasstex.py` 產生；河床卵石（Ganges River Pebbles）和砌石（Stone Wall）來自 [Poly Haven](https://polyhaven.com)（CC0）。
 - 估計的部分：樓層、外牆、停車格排列、沒有店名資料的店面。
 
