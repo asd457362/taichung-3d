@@ -8,6 +8,9 @@ const WLIT=WMAP&&WMAP.parks.some(p=>p.n==='台中文學公園')?{park:WMAP.parks
 const WCAM=WMAP&&WMAP.uni||null;
 // round 公館公園 (zones/west/gongguan.js): shrine, store and coffee shop are modelled there
 const WGONG=WMAP&&WMAP.open?{park:(WMAP.parks.find(p=>p.n==='公館公園')||{}).p}:null;if(WGONG)WMAP.buildings=WMAP.buildings.filter(b=>!['光明福德祠','CHI Coffee','7-Eleven'].includes(b.n));
+// 國立臺灣美術館, its sculpture park and 美術園道 (zones/west/museum.js, museum_park.js, art_greenway.js): park outline, footpaths, sculptures; the museum and 大墩文化中心 are modelled there
+const WMUS=WMAP&&WMAP.paths&&WMAP.parks.some(p=>p.n==='臺灣美術館園區')?{park:WMAP.parks.find(p=>p.n==='臺灣美術館園區').p,paths:WMAP.paths,art:WMAP.art,lots:WMAP.lots,green:WMAP.parks.filter(p=>p.n!=='臺灣美術館園區'&&p.p[0][0]<-1800&&p.p[0][1]<-640&&!['上公館公園','樂群公園'].includes(p.n)).map(p=>p.p)}:null;
+if(WMUS){WMAP.buildings=WMAP.buildings.filter(b=>!['國立臺灣美術館','大墩文化中心'].includes(b.n)&&!(Math.hypot(b.p[0][0]+1680.8,b.p[0][1]+1302)<9));WEST.lots.push(...WMUS.lots.map(p=>({t:'parking',p})))}
 if(WMAP){WORLD.roads.push(...WMAP.roads.filter(r=>!(WCAM&&r.p.every(q=>q[0]<-940&&q[0]>-994&&q[1]<-1080&&q[1]>-1126))/* the round drive of the campus */).map(r=>({...r,...r.n==='公舘路82巷'?{w:4.5}:{}/* squeezed between the garden wall and a block */,late:1})));
  if(SCHOOLG)for(const k of['camp','tracks','courts'])SCHOOLG[k].push(...WMAP[k]);// drawn by kit/school_grounds.js
  // 柳川 from 林森路 up to 五權路: open channel, lawns and ground cut around it (river.js, core/materials.js)
