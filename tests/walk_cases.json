@@ -886,5 +886,21 @@
  {"name": "樂群街 沿路往北", "start": [-2044, 0, -120, 0], "frames": 600, "yMin": -0.1, "yMax": 0.4, "minMove": 40, "maxMove": 95, "owner": "西區"},
  {"name": "柳川東路 沿路往西", "start": [-2100, 0, -510, 1.95], "frames": 500, "yMin": -0.1, "yMax": 0.4, "minMove": 30, "maxMove": 80, "owner": "西區"},
  {"name": "美村路 沿路往南", "start": [-2480, 0, -250, 2.8], "frames": 600, "yMin": -0.1, "yMax": 0.4, "minMove": 40, "maxMove": 95, "owner": "西區"},
- {"name": "建國南路 沿路往東", "start": [-2300, 0, 45, -1.571], "frames": 800, "yMin": -0.1, "yMax": 0.4, "minMove": 60, "maxMove": 125, "owner": "西區"}
+ {"name": "建國南路 沿路往東", "start": [-2300, 0, 45, -1.571], "frames": 800, "yMin": -0.1, "yMax": 0.4, "minMove": 60, "maxMove": 125, "owner": "西區"},
+ {"name": "審計新村 2弄從中興街往西", "start": [-1691.9, 0.0, -1711.3, 1.141], "frames": 600, "yMin": -0.1, "yMax": 0.4, "minMove": 60, "maxMove": 95, "owner": "西區"},
+ {"name": "審計新村 368巷從民生路往北", "start": [-1753.2, 0.0, -1711.9, -0.429], "frames": 350, "yMin": -0.1, "yMax": 0.4, "minMove": 30, "maxMove": 55, "owner": "西區"},
+ {"name": "審計新村 走樓梯上木棧橋", "start": [-1700.7, 0.0, -1731.8, 2.712], "frames": 260, "yMin": 3.05, "yMax": 3.3, "minMove": 14, "maxMove": 22, "owner": "西區"},
+ {"name": "審計新村 南院走樓梯上二樓", "start": [-1708.1, 0.0, -1715.2, 2.712], "frames": 200, "yMin": 3.05, "yMax": 3.3, "minMove": 7, "maxMove": 10, "owner": "西區"},
+ {"name": "審計新村 二樓棧道往西走到底", "start": [-1701.0, 3.15, -1703.3, 1.141], "frames": 400, "yMin": 3.05, "yMax": 3.3, "minMove": 22, "maxMove": 29, "owner": "西區"},
+ {"name": "審計新村 走進菱形地磚的中庭", "start": [-1723.9, 0.0, -1724.9, -0.429], "frames": 200, "yMin": -0.1, "yMax": 0.4, "minMove": 12, "maxMove": 18, "owner": "西區"},
+ {"name": "審計新村 從木棧橋下穿過", "start": [-1700.1, 0.0, -1715.0, 1.141], "frames": 160, "yMin": -0.1, "yMax": 0.4, "minMove": 12, "maxMove": 24, "owner": "西區"},
+ {"name": "成真咖啡 前院", "start": [-1774.9, 0.0, -1725.1, -0.429], "frames": 200, "yMin": -0.1, "yMax": 0.5, "minMove": 12, "maxMove": 26, "owner": "西區"},
+ {"name": "梅川 從國美館草地涉水走到對岸", "start": [-1664, 0.0, -1200, -2.881], "frames": 260, "yMin": -0.1, "yMax": 0.4, "minMove": 12, "maxMove": 40, "owner": "西區"},
+ {"name": "梅川 彩磚階梯走上去再下來", "start": [-1709.5, 0.0, -1201.5, 2.72], "frames": 200, "yMin": -1.1, "yMax": 0.5, "minMove": 8, "maxMove": 30, "owner": "西區"},
+ {"name": "梅川西路 沿路往東北", "start": [-1500, 0.0, -1262, -1.199], "frames": 900, "yMin": -0.1, "yMax": 0.4, "minMove": 70, "maxMove": 135, "owner": "西區"},
+ {"name": "自治梅橋 從五權路過橋", "start": [-1413, 0.0, -1255, 0.405], "frames": 260, "yMin": -0.1, "yMax": 0.4, "minMove": 18, "maxMove": 42, "owner": "西區"},
+ {"name": "草悟道 從民生路往北走", "start": [-1540, 0.0, -1650, -0.44], "frames": 600, "yMin": -0.1, "yMax": 0.4, "minMove": 50, "maxMove": 95, "owner": "西區"},
+ {"name": "英才路 往北走到向上路", "start": [-1505, 0.0, -1590, -0.418], "frames": 1200, "yMin": -0.1, "yMax": 0.4, "minMove": 90, "maxMove": 180, "owner": "西區"},
+ {"name": "向上路 往東南走", "start": [-1700, 0.0, -1982, -1.999], "frames": 1200, "yMin": -0.1, "yMax": 0.4, "minMove": 90, "maxMove": 180, "owner": "西區"},
+ {"name": "國稅局 從民生路走到大門", "start": [-1316, 0.0, -1520, -0.381], "frames": 260, "yMin": -0.1, "yMax": 0.5, "minMove": 8, "maxMove": 42, "owner": "西區"}
 ]
