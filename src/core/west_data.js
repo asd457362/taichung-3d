@@ -6,7 +6,9 @@ const WMAP=WEST&&await fetch('zones/west_map.json').then(r=>r.ok?r.json():null).
 const WLIT=WMAP&&WMAP.parks.some(p=>p.n==='台中文學公園')?{park:WMAP.parks.find(p=>p.n==='台中文學公園').p,b:[]}:null,WMK5=[[-1147.8,-727.6],[-1120,-659],[-1078.5,-676],[-1074.5,-685],[-1097.1,-741.2],[-1105.8,-744.4]];
 // 國立臺中教育大學 (zones/west/ntcu.js): campus outline and mapped footprints, all drawn by hand there
 const WCAM=WMAP&&WMAP.uni||null;
-if(WMAP){WORLD.roads.push(...WMAP.roads.filter(r=>!(WCAM&&r.p.every(q=>q[0]<-940&&q[0]>-994&&q[1]<-1080&&q[1]>-1126))/* the round drive of the campus */).map(r=>({...r,late:1})));
+// round 公館公園 (zones/west/gongguan.js): shrine, store and coffee shop are modelled there
+const WGONG=WMAP&&WMAP.open?{park:(WMAP.parks.find(p=>p.n==='公館公園')||{}).p}:null;if(WGONG)WMAP.buildings=WMAP.buildings.filter(b=>!['光明福德祠','CHI Coffee','7-Eleven'].includes(b.n));
+if(WMAP){WORLD.roads.push(...WMAP.roads.filter(r=>!(WCAM&&r.p.every(q=>q[0]<-940&&q[0]>-994&&q[1]<-1080&&q[1]>-1126))/* the round drive of the campus */).map(r=>({...r,...r.n==='公舘路82巷'?{w:4.5}:{}/* squeezed between the garden wall and a block */,late:1})));
  if(SCHOOLG)for(const k of['camp','tracks','courts'])SCHOOLG[k].push(...WMAP[k]);// drawn by kit/school_grounds.js
  // 柳川 from 林森路 up to 五權路: open channel, lawns and ground cut around it (river.js, core/materials.js)
  const L=WMAP.liu,V=WORLD.riv,n=WORLD.parks.length;if(V){V.chan.push(...L.chan);Object.assign(V.gnd,L.gnd);for(const i in L.parks)V.parks[n+ +i]=L.parks[i];WORLD.waterways.push({p:L.p,w:11,n:'柳川'})}
