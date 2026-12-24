@@ -32,6 +32,10 @@ const POIS=[];{
   {n:'鐵鹿大街（車站 1F）',t:'高架月台正下方的商店街，前後站之間的通道從這裡穿過，搭電扶梯就到二樓售票大廳。',cam:[176,2.4,58],look:[160,2,38],walk:[172,.2,60,.6]});
  HZP.forEach(a=>POIS.push(poi(...a)));POIS.push(poi('精武車站','2018 年啟用的高架車站，在東區南京東路與富貴路口。兩座側式月台夾著雙線軌道，列車從臺中車站往東出發，沿高架橋向東北轉彎後在這裡停靠。',[ELINE.JC[0],16,ELINE.JC[1]],[-95,42,55],40));
  POIS.push(poi('樂成宮（旱溪媽祖）','清乾隆 18 年（1753）創建的旱溪媽祖廟：三川殿是名匠陳應彬的「升庵假四垂」，正殿重簷歇山、八角石雕龍柱、剪黏雙龍搶珠；以遶境十八庄和月老聞名。',[1360,7,154.5],[-40,12,-12],34));
+ for(const p of POIS)Object.assign(p,DFIX[p.n]);POIS.push(...DSTOPS);
+ // the tours of the menu: names → places in POIS; a stop whose building is missing from the map is skipped
+ for(const d of DISTRICTS){const at=n=>POIS.findIndex(p=>p.n===n);d.list=d.stops.map(at).filter(i=>i>=0);if(d.list.length<d.stops.length)console.warn('districts: no such stop',d.stops.filter(n=>at(n)<0))}
+ POIS.forEach((p,i)=>{if(!DISTRICTS.some(d=>d.list.includes(i)))console.warn('districts: stop belongs to no tour:',p.n)})
 }
 function label(txt,x,y,z){const c=document.createElement('canvas'),k=c.getContext('2d');c.width=512;c.height=112;k.fillStyle='rgba(20,24,28,.85)';k.fillRect(4,4,504,104);k.fillStyle='#fff';k.font='bold 50px "Noto Sans TC",sans-serif';k.textAlign='center';k.textBaseline='middle';k.fillText(txt,256,58);
  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false}));s.scale.set(26,5.7,1);s.position.set(x,y,z);s.renderOrder=9;S.add(s);return s}

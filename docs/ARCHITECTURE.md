@@ -11,6 +11,9 @@
   - 新增頂層變數前，先 `grep -rn "名稱" src/`，確認沒有重名，不然會撞名。
   - 新增片段時，把路徑加進 `src/parts.json` 的正確位置。用到誰，就要排在誰後面。
 - 資料檔（非片段）放在 `zones/*.js`，例如站牌、YouBike、店名，由 `setup.js` import。
+- 主選單「偉爸爸city」：畫面在 `index.html`（`#menu`），行為在 `src/core/menu.js`。各區的導覽站和順序在 `src/core/districts.js` 的 `DISTRICTS`，用站名對應 `POIS`。
+  - 新增一區：在 `DISTRICTS` 加一筆、`index.html` 加一張卡片、`public/menu/` 放一張 640×640 的圖。改了選單文字要重做字型子集（見 `public/menu/SOURCES.md`）。
+  - 選單開著時不會畫 3D。測試腳本要先呼叫 `__t.setMode('fly')`（或 `view`、`walkTo`）把選單關掉。
 - 靜態資源：
   - `public/tex/`：貼圖。程序產生器放在 `scripts/gentex*.py`。
   - `public/models/`：Blender 匯出的 glb。產生腳本放在 `scripts/*.py`，用 `pip install bpy` 執行。
