@@ -113,7 +113,7 @@ npm test                            # Playwright 截圖測試（需要 Chrome）
 - 細節（v5）：公車改成國道客運車型（圓角車身、大面擋風玻璃、窗帶＋窗柱、兔耳後照鏡、行李艙門、LED 路牌、冷氣頂罩、輪框）；高畫質加 GTAO 環境遮蔽；月台邊黃色導盲磚、天花板次樑／紅色灑水管／風管／線槽／筒燈燈罩、柱腳鋼套、垃圾桶；1F 地坪補光。
 
 ### 轉運中心 1F（2026-12 依啟用後照片重做）
-`src/zones/east/transfer_hall.js`：四個月台、售票口、候車室、手扶梯、樓梯、電梯、停車場坡道、天花板，對照兩篇 2026 年 11 月的實地照片（見 `docs/quality/refs/SOURCES.md`）；二樓中間的挖空在 `transfer.js` 的 `VOID`。大廳裡的反射光由材質自己加（`HGI`，日夜各一個值）。舊的 Blender 烘焙貼圖和腳本已移除，需要時在 git 歷史裡找。
+二樓的花園、店面、市集和周邊地面在 `src/zones/east/transfer_deck.js`。`src/zones/east/transfer_hall.js`：四個月台、售票口、候車室、手扶梯、樓梯、電梯、停車場坡道、天花板，對照兩篇 2026 年 11 月的實地照片（見 `docs/quality/refs/SOURCES.md`）；二樓中間的挖空在 `transfer.js` 的 `VOID`。大廳裡的反射光由材質自己加（`HGI`，日夜各一個值）。舊的 Blender 烘焙貼圖和腳本已移除，需要時在 git 歷史裡找。
 
 ### 新站立面（Blender 建模，不烘焙）
 `scripts/ns_facade.py`（`pip install bpy`）以參數化方式建出正面、背面、兩端立面：清水混凝土壁柱（倒角）、白色鋁板帶（凹槽紋貼圖 `ns_alu`）、內凹玻璃帷幕＋直橫框、灰色金屬百葉、鐵捲門（`ns_shutter`）、入口玻璃門與雨遮，匯出 `public/models/ns_facades.glb`，網頁直接載入取代原本的照片貼圖。
