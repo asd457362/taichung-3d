@@ -21,6 +21,7 @@ def fr(p):  # same world frame as osm2world.py (which rewrites world.json when i
 
 ROOT = os.path.join(os.path.dirname(__file__), '..')
 W = json.load(open(os.path.join(ROOT, 'public/world.json')))
+if 'west' in sys.argv[2:3]: W['roads'] += json.load(open(os.path.join(ROOT, 'public/zones/west_map.json')))['roads']
 OSM = json.load(gzip.open(os.path.join(ROOT, 'data/osm.json.gz')))
 OSM = OSM.get('elements', OSM) if isinstance(OSM, dict) else OSM
 PART = next((a for a in sys.argv[2:3] if a in ('central', 'west')), None); CENTRAL = bool(PART)

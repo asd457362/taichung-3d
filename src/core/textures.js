@@ -2,6 +2,8 @@
 function ctex(w,h,draw,srgb=true){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=ANISO;if(srgb)t.colorSpace=THREE.SRGBColorSpace;return t}
 let seed=7;const rnd=()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const pick=a=>a[Math.floor(rnd()*a.length)];
+// loops over map data that was added later (`late`, always at the end of the list): the shared sequence goes on afterwards as if they were not there
+const lateSeed=()=>{let s=null;return{at:q=>{if(q.late&&s===null)s=seed},end:()=>{if(s!==null)seed=s}}};
 // golden-hour sky dome (gradient zenith -> horizon, sun glow) + exponential fog
 const SKY={dusk:{top:0x1f3d73,mid:0x8d86a8,hor:0xf6a964,gnd:0xd59a76,sun:0xffc27a,glow:1,fog:0xe2a983},
  day:{top:0x4f86c6,mid:0x9fc3e2,hor:0xe1ecf2,gnd:0xc9dcea,sun:0xfff6dc,glow:.25,fog:0xc9dcea},
