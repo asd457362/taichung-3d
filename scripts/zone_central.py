@@ -25,13 +25,13 @@ def h01(x, z, k=0):
     s = math.sin(x * 12.9898 + z * 78.233 + k * 37.719) * 43758.5453
     return s - math.floor(s)
 poly = lambda p: Polygon(p).buffer(0)
-from zone_west_part import PART  # built part of 西區 so far
+from zone_west_part import PART, SOUTH  # built part of 西區 so far
 
 if '--extract' in sys.argv:
     import pyarrow.parquet as pq
     i = sys.argv.index('--extract')
     A = max((wkb.loads(r['geometry']) for r in pq.read_table(sys.argv[i + 2]).to_pylist() if r['names']['primary'] == ('西區' if WEST else '中區') and r['class'] == 'land'), key=lambda g: g.area)
-    if WEST: A = poly([fr(p) for p in A.exterior.coords]).intersection(PART); back = lambda g: poly([fr(p) for p in g.exterior.coords]) if g.geom_type == 'Polygon' else Polygon()
+    if WEST: A = poly([fr(p) for p in A.exterior.coords]).union(SOUTH).intersection(PART); back = lambda g: poly([fr(p) for p in g.exterior.coords]) if g.geom_type == 'Polygon' else Polygon()
     out = [[fr(p) for p in q.exterior.coords][:-1] for r in pq.read_table(sys.argv[i + 1]).to_pylist() for g in [wkb.loads(r['geometry'])]
            if (back(g).centroid if WEST else g.centroid).within(A) and r['sources'][0]['dataset'] != 'OpenStreetMap' for q in parts(g)]
     json.dump({'release': '2026-12-16.0', 'district': [p if WEST else fr(p) for p in A.exterior.coords][:-1], 'buildings': out}, gzip.open(EXT, 'wt'), separators=(',', ':'))

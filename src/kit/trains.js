@@ -11,7 +11,7 @@ const trains=(()=>{const VM=25,AC=.9,DB=VM*VM/(2*AC);
  const mk=(id,P,stops,off)=>{const c=ELINE.cum(P),L=c[c.length-1],st=stops.map(q=>({...q,s:q.f(P,c)})).sort((a,b)=>a.s-b.s),ph=[];let t=0,s=0;const add=(v,a,d)=>{ph.push({t,s,v,a,d});t+=d;s+=v*d+.5*a*d*d};
   for(const q of st){add(VM,0,Math.max(0,q.s-DB-s)/VM);q.brake=t;add(VM,-AC,VM/AC);s=q.s;q.t=t;add(0,0,TDW.dwell);q.go=t;add(0,AC,VM/AC)}
   add(VM,0,(L+CARL_*8+20-s)/VM);return{id,P,c,st,ph,T:t+10,t:off,s:-1e9,v:0,at:null,u:0,cars:Array.from({length:8},()=>({on:false,x:0,z:0,dx:1,dz:0,lod:0})),door:new Float32Array(48),ov:new Map(),g:new THREE.Group()}};
- return[mk('T1',ELINE.T1,[{n:'臺中',f:atX(240.5),side:1,pf:'2'},{n:'精武',f:atJ,side:-1,pf:'2'}],0),mk('T2',[...ELINE.T2].reverse(),[{n:'精武',f:atJ,side:-1,pf:'1'},{n:'臺中',f:atX(84.5),side:-1,pf:'1'}],90)]})();
+ return[mk('T1',ELINE.T1,[...WQS?[{n:'五權',f:atX(WQS.cx+CARL_*3.5),side:-1,pf:'2'}]:[],{n:'臺中',f:atX(240.5),side:1,pf:'2'},{n:'精武',f:atJ,side:-1,pf:'2'}],0),mk('T2',[...ELINE.T2].reverse(),[{n:'精武',f:atJ,side:-1,pf:'1'},{n:'臺中',f:atX(84.5),side:-1,pf:'1'},...WQS?[{n:'五權',f:atX(WQS.cx-CARL_*3.5),side:-1,pf:'1'}]:[]],90)]})();
 // doors of car i, as distances along the travel direction from the car's centre (the last car faces backwards)
 const trDoors=i=>i===0?VEH.TR.doors(true):i===7?VEH.TR.doors(true).map(d=>-d).reverse():VEH.TR.doors(false);
 const TRK=(()=>{const N=16,root=trains[0].g;root.userData.dynamic=true;S.add(root,trains[1].g);
@@ -27,7 +27,7 @@ const TRK=(()=>{const N=16,root=trains[0].g;root.userData.dynamic=true;S.add(roo
  return{ex,nr,far,near,ins,pane,leaf,leafIn,panto,lamp,led,ledText,all:[far.cab,far.mid,near.cab,near.mid,ins.cab,ins.mid,pane.cab,pane.mid,leaf,leafIn,panto,lamp,led],R:{high:85,mid:62,low:38}[QN]}})();
 // ---- platform equipment: red warning lights sunk into the platform edge, train indicator, starting signals ----
 // platform stretches taken by stairs, escalators and lifts (local frames of 臺中 and 精武)
-const atStair=(x,z)=>{if(x>108&&x<166&&z>20&&z<70)return true;const J=ELINE.JF,t=(x-J.cx)*J.ax+(z-J.cz)*J.az;return Math.hypot(x-J.cx,z-J.cz)<100&&t>1&&t<29};
+const atStair=(x,z)=>{if(x>108&&x<166&&z>20&&z<70)return true;if(WQS&&x>WQS.cx-31&&x<WQS.cx-2&&Math.abs(z-WQS.cz)<14)return true;const J=ELINE.JF,t=(x-J.cx)*J.ax+(z-J.cz)*J.az;return Math.hypot(x-J.cx,z-J.cz)<100&&t>1&&t<29};
 const TPF=(()=>{const root=new THREE.Group();root.userData.dynamic=true;S.add(root);const out=[],LG=mergeG([new THREE.BoxGeometry(.13,.014,.075).toNonIndexed()],['position','normal']);
  const frame=new THREE.MeshLambertMaterial({color:0x2a2d30}),housG=[],P3=(f,a,o)=>[f.x+f.dx*a-f.dz*o,f.z+f.dz*a+f.dx*o];
  for(const tr of trains)for(const st of tr.st){const r=ELINE.at(tr.P,tr.c,st.s-CARL_*3.5),f={x:r[0],z:r[1],dx:r[2],dz:r[3]},ry=Math.atan2(-f.dz,f.dx),sd=st.side,e=sd*1.56;// frame at the middle of the standing train; +o = right of travel

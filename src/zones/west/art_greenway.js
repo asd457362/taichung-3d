@@ -1,0 +1,18 @@
+// ---------- 美術園道 (sections A–F) and the narrow greenway east of it, 美村公園, 紫斑蝶園區: tree rows, beds, playgrounds ----------
+// Outlines, footpaths, the bicycle path and the spots of the playgrounds come from OpenStreetMap (paths and sculptures: museum_park.js). Trees, beds, play equipment and pergolas are estimated.
+if(WMUS){const K=landmarkKit(),{AT,bx,put,lathe,rod,ball,hx}=K,LO=QN==='low',ST=[.12,.14,.15],PT=WMUS.paths.map(q=>q.p),G0=WMUS.green;
+ const PLAY=[[-1885,-1061],[-1867,-1098.5],[-1794,-1152],[-2070.5,-1174],[-2022.5,-1025],[-2069,-662]];
+ for(let i=TREES.length;i--;)if(G0.some(p=>inPoly(TREES[i][0],TREES[i][1],p)))TREES.splice(i,1);
+ const free=(x,z,r)=>!PT.some(p=>lineDist(x,z,p)<r)&&!WMUS.art.some(a=>Math.hypot(a[0]-x,a[1]-z)<r+1.2)&&!PLAY.some(p=>Math.hypot(p[0]-x,p[1]-z)<r+5.2)&&!roadsAt(x,z,1)&&!BLD.some(b=>inPoly(x,z,b.poly));
+ G0.forEach((P,gi)=>{const u=[.419,-.908],v=[.908,.419],S=P.map(p=>p[0]*u[0]+p[1]*u[1]),T=P.map(p=>p[0]*v[0]+p[1]*v[1]),s0=Math.min(...S),s1=Math.max(...S),t0=Math.min(...T),t1=Math.max(...T),ring=[...P,P[0]],wide=t1-t0>24;// u runs along the greenway
+  const rows=wide?[t0+3.4,t0+(t1-t0)*.36,t0+(t1-t0)*.68,t1-3.4]:[t0+3,t1-3];rows.forEach((t,ri)=>{for(let s=s0+4+(ri%2)*4,i=0;s<s1-3;s+=8.6,i++){const j=(zh(i,ri+gi*9,141)-.5)*1.6,x=u[0]*(s+j)+v[0]*t,z=u[1]*(s+j)+v[1]*t;if(!inPoly(x,z,P)||lineDist(x,z,ring)<2||!free(x,z,2)||wide&&(ri===1||ri===2)&&zh(i,ri+gi*9,142)<.45)continue;TREES.push([x,z,.75+.4*zh(i,ri+gi*9,143),['banyan','camphor','luan','camphor'][(ri+gi)%4]])}});
+  // clipped beds along both kerbs, broken at the paths
+  for(const t of[t0+1.5,t1-1.5])for(let s=s0+3,i=0;s<s1-3;s+=LO?2.2:1.15,i++){const x=u[0]*s+v[0]*t,z=u[1]*s+v[1]*t;if(!inPoly(x,z,P)||(Math.floor(s/13)%4===0)||!free(x,z,1.7))continue;LEAFY.push(['bush',x,.04,z,.68,.72,.68,i,[0x5f8a38,0x4c7430,0x848238,0x7a9a48][(Math.floor(s/13)+gi)%4]])}});
+ // playgrounds: rubber ground, combined climbing tower with slide, swing, spring riders
+ const R=[hx(0x2f7fa8),hx(0xd8a52c),hx(0xc8472f),hx(0x4f9a50)];
+ PLAY.forEach(([x,z],pi)=>{if(!G0.some(p=>inPoly(x,z,p)))return;const F={o:[x,z],u:[.419,-.908],n:[.908,.419],L:4},y=1.4,q=Array.from({length:24},(_,i)=>[x+Math.cos(i*.2618)*5,z+Math.sin(i*.2618)*5]);K.flat('plain',q,.14,2,hx([0xb5583f,0x3f7fa0,0x6f9a48][pi%3]));fillPoly(q,.115,'plain',C(0x8a8a86));K.flat('plain',Array.from({length:18},(_,i)=>[x+1+Math.cos(i*.349)*2.2,z+.6+Math.sin(i*.349)*2.2]),.145,2,hx(0xd9a53c));
+  for(const a of[-1,1])for(const b of[-1,1])rod('metal',AT(F,a*.9,b*.9,.1),AT(F,a*.9,b*.9,3),.06,R[pi%4],7);bx('plain',F,-.95,.95,-.95,.95,y-.1,y,[.3,.32,.33]);for(const b of[-.96,.9])bx('plain',F,-.95,.95,b,b+.06,y+.1,y+.8,R[(pi+1)%4]);for(let i=0;i<4;i++){const p=[[-1.2,-1.2],[1.2,-1.2],[1.2,1.2],[-1.2,1.2]],e=p[(i+1)%4];put('plain',AT(F,...p[i],2.95),AT(F,...e,2.95),AT(F,0,0,3.8),AT(F,0,0,3.8),MKUV,R[(pi+2)%4],AT(F,0,0,2))}
+  const sl=[[.95,y],[1.4,y-.05],[3,.45],[3.7,.3]];for(let i=1;i<4;i++){const[p,e]=[sl[i-1],sl[i]];put('metal',AT(F,p[0],-.38,p[1]),AT(F,e[0],-.38,e[1]),AT(F,e[0],.38,e[1]),AT(F,p[0],.38,p[1]),MKUV,R[(pi+3)%4],AT(F,2.5,0,-9));for(const b of[-.4,.4])rod('metal',AT(F,p[0],b,p[1]+.16),AT(F,e[0],b,e[1]+.16),.06,R[(pi+3)%4],5)}for(let i=0;i<5;i++)bx('plain',F,-1.2-i*.26,-.95-i*.26,-.42,.42,.1,y-.26*(i+1)+.03,[.45,.46,.46]);ocol(K.wf(F),-2.2,3.2,-1,1,0,3);
+  for(const[a,b,c]of[[.6,3.2,1],[-1.8,3,3]]){lathe('metal',F,a,b,[[.12,.1],[.09,.25],[.12,.35],[.09,.45]],8,[.2,.2,.2]);bx('plain',F,a-.42,a+.42,b-.1,b+.1,.45,.92,R[c]);ball('plain',F,a+.42,b,1.05,.16,R[c],1,8);ocol(K.wf(F),a-.4,a+.4,b-.2,b+.2,0,1)}
+  for(const s of[-1,1]){const b=AT(F,s*2.6,-3.6,0);parkBench(K,b[0],b[2],Math.atan2(F.u[1],F.u[0]))}});
+ K.done()}

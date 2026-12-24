@@ -24,7 +24,7 @@ const TRKW=(()=>{const CELL=330,DY=14.2,BY=14.42,RT=14.61,LOW=QN==='low',cells=n
   const a=[],L=T.c[T.c.length-1];for(let s=SP/2;s<L;s+=SP){const r=at(T.P,T.c,s);if(main&&dist(main,r[0],r[1])<=2.1)continue;a.push(...r)}near.push(Float32Array.from(a))}
  // ballast between the two main tracks away from the station, and the plain strips beside it
  sweep(split(ELINE.DK.slice(8),40),[[-1.75,BY-.006],[1.75,BY-.006]],'bal',ONE,[0,13],2.4,2.4);
- {const A=TR[1],B=TR[2],xs=[];for(let x=-1395;x<=-112;x+=6)xs.push(x);const zAt=(P,x)=>{for(let i=1;i<P.length;i++)if((P[i-1][0]-x)*(P[i][0]-x)<=0&&P[i][0]!==P[i-1][0])return P[i-1][1]+(P[i][1]-P[i-1][1])*(x-P[i-1][0])/(P[i][0]-P[i-1][0]);return null};
+ {const A=TR[1],B=TR[2],xs=[];for(let x=WXR+5;x<=-112;x+=6)xs.push(x);const zAt=(P,x)=>{for(let i=1;i<P.length;i++)if((P[i-1][0]-x)*(P[i][0]-x)<=0&&P[i][0]!==P[i-1][0])return P[i-1][1]+(P[i][1]-P[i-1][1])*(x-P[i-1][0])/(P[i][0]-P[i-1][0]);return null};
   for(let i=1;i<xs.length;i++){const[a,b,c,d]=[zAt(A.P,xs[i-1]),zAt(A.P,xs[i]),zAt(B.P,xs[i]),zAt(B.P,xs[i-1])];if([a,b,c,d].some(v=>v===null))continue;const x0=xs[i-1],x1=xs[i],y=BY-.006;kit(x0,a).K.put('bal',[x0,y,a+1.2],[x1,y,b+1.2],[x1,y,c-1.2],[x0,y,d-1.2],[x0/2.4%64,0,x0/2.4%64+2.5,(d-a-2.4)/2.4],ONE,[x0,9,a])}}
  // ballast over the wide deck at the station and its two throats, up to the walkways
  {const y=BY-.03,row=(a,b)=>{kit(a[0],a[1]).K.put('bal',[a[0],y,a[1]],[b[0],y,b[1]],[b[0],y,b[2]],[a[0],y,a[2]],[a[0]/2.4%64,a[1]/2.4,a[0]/2.4%64+(b[0]-a[0])/2.4,(a[2])/2.4],ONE,[a[0],9,a[1]])};for(let x=EX[0];x<EX[1]-1;x+=31.55)for(const[a,b]of[[17.4,25.05],[31.95,42.05],[48.95,56.55],[63.95,71]])row([x,a,b],[x+31.55,a,b]);/* only between the platforms: a sheet under them would close the stair wells */
@@ -38,7 +38,7 @@ const TRKW=(()=>{const CELL=330,DY=14.2,BY=14.42,RT=14.61,LOW=QN==='low',cells=n
    if(Math.round((q-1)/4)%6===0){const e=[o(-.012),o(0)].sort((x,y)=>x-y);K.bx('plain',F,.9,.94,e[0],e[1],13.74,15.3,hx(0x4b4a46))}}};
  const EW=ELINE.EDGES.filter(e=>Array.isArray(e[0])),runs=[];for(const e of EW){const r=runs[runs.length-1];if(r&&r.i===e[2]-1){r.i=e[2];r.P.forEach((p,k)=>p.push(e[1][k][1]))}else runs.push({i:e[2],P:e[1].map(p=>[...p])})}
  for(const r of runs)r.P.forEach((p,k)=>wall(p,k?1:-1));
- for(const e of ELINE.EDGES)if(!Array.isArray(e[0]))wall(e[1],e[0]);
+ for(const e of ELINE.EDGES)if(!Array.isArray(e[0]))wall(e[1],e[0],x=>WQS&&Math.abs(x-WQS.cx)<WQS.L);
  for(const[z,s]of[[15,-1],[73,1]])wall([[-14.5,z],[332.5,z]],s,x=>x>90&&x<210);
  // ---- overhead line: lattice portals across the deck, single masts between the platforms; contact wire 5.05 m above the rail
  const WY=19.67,GAL=hx(0x9fa6a8),INS=hx(0x6b3a2a),TOP=21.7;
@@ -52,9 +52,11 @@ const TRKW=(()=>{const CELL=330,DY=14.2,BY=14.42,RT=14.61,LOW=QN==='low',cells=n
   const P=T.P,nx=-r[3],nz=r[2];let best=null;for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i],da=(a[0]-r[0])*r[2]+(a[1]-r[1])*r[3],db=(b[0]-r[0])*r[2]+(b[1]-r[1])*r[3];if(da*db>0||da===db)continue;const t=da/(da-db),o=(a[0]+(b[0]-a[0])*t-r[0])*nx+(a[1]+(b[1]-a[1])*t-r[1])*nz;if(best===null||Math.abs(o)<Math.abs(best))best=o}return best!==null&&Math.abs(best)<32?best:null};
  const doPortal=(r,h0,h1)=>{const o=[];for(const T of TR){const b=cross(r,T);if(b!==null&&!o.some(v=>Math.abs(v-b)<1.2))o.push(b)}if(o.length)portal(r[0],r[1],r[2],r[3],h0,h1,o)};
  {const D=split(ELINE.DK,40),c=cum(ELINE.DK),jw=r=>Math.hypot(r[0]-ELINE.JC[0],r[1]-ELINE.JC[1])<112;for(let s=18;s<c[c.length-1];s+=48){const r=at(ELINE.DK,c,s);if(jw(r))continue;let i=1;while(i<c.length-1&&c[i]<s)i++;const h=ELINE.HW[i-1]+(ELINE.HW[i]-ELINE.HW[i-1])*Math.min(1,(s-c[i-1])/(c[i]-c[i-1]||1))-.75;doPortal(r,-h,h)}
-  for(let x=-50;x>-1390;x-=48){const d=ELINE.deckZ(x),e=ELINE.deckZ(x-1);if(!d||!e)continue;const m=(d[0]+d[1])/2,L=Math.hypot(1,m-(e[0]+e[1])/2),r=[x,m,1/L,(m-(e[0]+e[1])/2)/L],h=(d[1]-d[0])/2-.75;doPortal(r,-h,h)}
+  for(let x=-50;x>WXR+10;x-=48){const d=ELINE.deckZ(x),e=ELINE.deckZ(x-1);if(!d||!e||WQS&&Math.abs(x-WQS.cx)<WQS.L+3)continue;const m=(d[0]+d[1])/2,L=Math.hypot(1,m-(e[0]+e[1])/2),r=[x,m,1/L,(m-(e[0]+e[1])/2)/L],h=(d[1]-d[0])/2-.75;doPortal(r,-h,h)}
   // station: masts in the gaps between tracks and platforms, kept under the roofs
   for(let x=-6;x<332;x+=48){const X=x>84&&x<100?x-8:x;for(const[mz,cz]of[[17.2,20],[36.3,39.94],[51.1,54.44],[71.4,69.5]]){const roof=x>94&&x<211?roofY(X-SDX,mz-SDZ)-1.2:18.8+3.6*Math.sqrt(Math.max(0,1-((mz-13)/31-1)**2))-.35,h=Math.min(TOP,roof),K=kit(X,mz).K,F={o:[X,mz],u:[1,0]};if(h<20.6)continue;K.bx('steel',F,-.11,.11,-.11,.11,14.2,h,GAL);K.bx('plain',F,-.28,.28,-.28,.28,14.2,14.5,hx(0xaaa59a));arm(X,mz,1,0,Math.min(h-.15,21.2),X,cz)}}
+  // 五權: the same from its roof (zones/west/wuquan.js)
+  if(WQS)for(const t of[-81,-36,9,54])for(const s of[-1,1]){const F={o:[WQS.cx,WQS.cz],u:[1,0]},K=kit(WQS.cx+t,WQS.cz).K,o=s*WQS.T,q=(b,y)=>K.AT(F,t,b,y),p=q(o-s*1.7,0);bar('steel',q(o-s*1.7,t<-72?22.1:23.4),q(o-s*1.7,20),.1,GAL);arm(p[0],p[2],1,0,21.3,WQS.cx+t,WQS.cz+o)}
   // 精武: drop posts from the roof ribs
   for(const t of[-72,-24,24,72])for(const o of[-3,2.92]){const J=ELINE.JF,F={o:[J.cx,J.cz],u:[J.ax,J.az]},K=kit(J.cx,J.cz).K,s=Math.sign(o),q=(b,y)=>K.AT(F,t,b,y);bar('steel',q(o-s*1.7,23.2),q(o-s*1.7,20),.1,GAL);const p=q(o-s*1.7,0),c=q(o,0);arm(p[0],p[2],J.ax,J.az,21.4,c[0],c[2])}}
  // wires as lines: contact wire, carrier wire sagging between supports, droppers
