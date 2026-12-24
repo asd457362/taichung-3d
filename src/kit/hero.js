@@ -25,20 +25,25 @@ const HERO=(()=>{const g=new THREE.Group(),B={},REST={},CH={},hat=new THREE.Grou
  const bump=(p,c,w)=>{let d=Math.abs(p-c);d=Math.min(d,1-d);return Math.exp(-d*d/(2*w*w))};
  const mix=(a,b,t)=>a+(b-a)*t;
  const legs=[['_l',-1,0],['_r',1,.5]];
+ // run cycle, 20 keys per stride from heel strike (0): foot on the ground until .2, both feet in the air .2–.5. The stance keys were solved so that the foot
+ // stays put on the ground at 7.5 m/s; hip and knee in degrees relative to the pelvis, RH = height of the pelvis (lowest in mid-stance, highest in the air)
+ const RHIP=[30.4,26.4,12.4,-4.2,-29.3,-20.8,-6.3,4.6,15.7,28.4,40.7,51,58.7,62.8,63.7,61.4,56.7,50,42.7,36.3],RKNEE=[24.4,43.6,43.9,34.9,1.8,28,62,83.9,100,109.5,113,110.1,103,93.6,82,68.9,55,40,28,23],
+  RANK=[3.7,24,32.1,20.8,-15.2,-23.4,-24,-20,-14,-9.8,-6,-2.7,0,1.8,3,3.8,4,3.5,3,1.6],RH=[0.87,0.853,0.844,0.847,0.858,0.882,0.898,0.904,0.902,0.89];
+ const key=(K,p)=>{const n=K.length,x=((p%1+1)%1)*n,i=Math.floor(x),t=x-i,g=j=>K[(j+n)%n],a=g(i-1),b=g(i),c=g(i+1),d=g(i+2);return b+.5*t*(c-a+t*(2*a-5*b+4*c-d+t*(3*(b-c)+d-a)))};
  // walk ↔ run cycle. ph = cycle phase 0..1 (left heel strike at 0), run 0..1, amt 0 (standing) .. 1
- function gait(ph,run,amt,t){const br=Math.sin(t*1.7)*.012*(1-amt),sw=Math.sin(ph*6.2832);
-  B.pelvis.position.copy(pel);rot('pelvis',-mix(.02,.1,run)*amt,-Math.cos(ph*6.2832)*mix(.09,.14,run)*amt,sw*.03*amt+Math.sin(t*.55)*.012*(1-amt));
-  const tw=Math.cos(ph*6.2832)*mix(.07,.13,run)*amt;rot('spine_01',-.03*amt-run*.05*amt,tw,-sw*.02*amt);rot('spine_02',br,tw,0);rot('spine_03',br-.02,tw*.6,0);rot('neck_01',.02+run*.06*amt,-tw*.7,0);rot('head',.03+br+run*.05*amt,-tw*.7+Math.sin(t*.37)*.12*(1-amt),0);
-  for(const[s,sd,off]of legs){const p=(ph+off)%1,c=Math.cos(p*6.2832);
-   const hip=mix(8+23*Math.cos((p-.02)*6.2832),20+36*Math.cos((p+.06)*6.2832),run),kn=mix(4+13*bump(p,.14,.06)+58*bump(p,.72,.09),16+24*bump(p,.16,.09)+82*bump(p,.68,.13),run),an=mix(4*bump(p,.42,.12)-20*bump(p,.62,.06)+3*bump(p,.95,.06),14*bump(p,.2,.1)-26*bump(p,.45,.09),run);
-   rot('thigh'+s,(hip*amt+1*(1-amt))*DEG,sd*-.05,-sd*mix(.055,.1,amt));rot('calf'+s,-(kn*amt+3*(1-amt))*DEG,0,-sd*.02);rot('foot'+s,(an*amt+2*(1-amt))*DEG,0,sd*mix(.075,.1,amt));rot('ball'+s,mix(22*bump(p,.58,.06),30*bump(p,.42,.08),run)*amt*DEG,0,0);
+ function gait(ph,run,amt,t){const br=Math.sin(t*1.7)*.012*(1-amt),sw=Math.sin(ph*6.2832),tr=Math.cos((ph-.1*run)*6.2832);// a runner's arms and trunk reach furthest at toe-off, a walker's at heel strike
+  B.pelvis.position.copy(pel);rot('pelvis',-mix(.02,.1,run)*amt,-tr*mix(.09,.14,run)*amt,sw*.03*amt+Math.sin(t*.55)*.012*(1-amt));
+  const tw=tr*mix(.07,.13,run)*amt;rot('spine_01',-.03*amt-run*.05*amt,tw,-sw*.02*amt);rot('spine_02',br,tw,0);rot('spine_03',br-.02,tw*.6,0);rot('neck_01',.02+run*.06*amt,-tw*.7,0);rot('head',.03+br+run*.05*amt,-tw*.7+Math.sin(t*.37)*.12*(1-amt),0);
+  for(const[s,sd,off]of legs){const p=(ph+off)%1,c=Math.cos((p-.1*run)*6.2832);
+   const hip=mix(8+23*Math.cos((p-.02)*6.2832),key(RHIP,p),run),kn=mix(4+13*bump(p,.14,.06)+58*bump(p,.72,.09),key(RKNEE,p),run),an=mix(4*bump(p,.42,.12)-20*bump(p,.62,.06)+3*bump(p,.95,.06),key(RANK,p),run);
+   rot('thigh'+s,(hip*amt+1*(1-amt))*DEG,sd*-.05,-sd*mix(.055,.1,amt));rot('calf'+s,-(kn*amt+3*(1-amt))*DEG,0,-sd*.02);rot('foot'+s,(an*amt+2*(1-amt))*DEG,0,sd*mix(.075,.1,amt));rot('ball'+s,mix(22*bump(p,.58,.06),42*bump(p,.19,.05),run)*amt*DEG,0,0);
    // arms swing opposite to the leg on the same side
-   const a=-c*mix(.38,.75,run)*amt+mix(.04,-.05,run*amt),el=mix(mix(.28,.42,amt)+a*.35,1.62+a*.35,run*amt);rot('clavicle'+s,0,0,0);
+   const a=-c*mix(.38,.62,run)*amt+mix(.04,-.24,run*amt),el=mix(mix(.28,.42,amt)+a*.35,1.72+a*.3,run*amt);rot('clavicle'+s,0,0,0);
    aim('upperarm'+s,'lowerarm'+s,_d.set(sd*mix(.17,.2,run),-Math.cos(a),-Math.sin(a)).clone());aim('lowerarm'+s,'hand'+s,_d.set(sd*mix(.06,-.16,run*amt),-Math.cos(a+el),-Math.sin(a+el)).clone());
-   {const F=v3(sd*.02,-Math.cos(a+el),-Math.sin(a+el)),K=v3(-sd*.35,Math.sin(a+el),-Math.cos(a+el));hand(s,F,K)}curl(s,mix(.35,1.1,run*amt),mix(.45,1.2,run*amt),.25)}
-  // the lower foot stands on the ground; a runner floats a little between steps
+   {const F=v3(sd*.02,-Math.cos(a+el),-Math.sin(a+el)),K=v3(-sd*.35,Math.sin(a+el),-Math.cos(a+el));hand(s,F,K)}curl(s,mix(.35,1.1,run*amt),mix(.45,1.35,run*amt),mix(.25,.5,run*amt))}
+  // the lower foot stands on the ground; a runner leaves it between steps
   let lo=1e9;for(const[s]of legs){lo=Math.min(lo,MP['foot'+s].y-SOLE.foot,MP['ball'+s].y-SOLE.ball)}
-  B.pelvis.position.y-=lo-run*amt*.05*Math.max(0,-Math.cos(ph*4*Math.PI+.9))}
+  B.pelvis.position.y=pel.y+Math.max(-lo,(key(RH,ph*2)-pel.y+lo)*run*amt-lo)}
  const SOLE={foot:0,ball:0};
  // seated: hips, lean, feet and hands are given in hero space (metres, facing -z)
  function sit(p){B.pelvis.position.set(p.hip[0],p.hip[1],p.hip[2]);rot('pelvis',-(p.lean||0)*.7+(p.tilt||0),0,p.roll||0);const l=-(p.lean||0)*.3/3+(p.curve||0);rot('spine_01',l,0,0);rot('spine_02',l,(p.turn||0)*.2,0);rot('spine_03',l,(p.turn||0)*.2,0);
