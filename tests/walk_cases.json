@@ -803,5 +803,8 @@
  {"name": "臺中國小 從臺中路走進校門", "start": [-317, 0, 517.7, -1.571], "frames": 120, "yMin": -0.1, "yMax": 0.3, "minMove": 12, "owner": "B 分區"},
  {"name": "臺中國小 圍牆擋人", "start": [-317, 0, 548, -1.571], "frames": 120, "yMin": -0.1, "yMax": 0.3, "maxMove": 10, "owner": "B 分區"},
  {"name": "臺中國小 走上司令台", "start": [-211.6, 0, 508.6, 3.118], "frames": 75, "yMin": 0.9, "yMax": 1.2, "minMove": 7, "owner": "B 分區"},
- {"name": "iFG 路口圓筒下方入口→中庭（走得進去，不會穿牆）", "start": [211, 0, 161.8, 2.356], "frames": 700, "minMove": 25, "maxMove": 58, "owner": "東區建物"}
+ {"name": "iFG 路口圓筒下方入口→中庭（走得進去，不會穿牆）", "start": [211, 0, 161.8, 2.356], "frames": 700, "minMove": 25, "maxMove": 58, "owner": "東區建物"},
+  {"name": "萬春宮 山門→埕（走得進去，後牆擋人）", "start": [-108.76, 0, -681.66, -1.185], "frames": 500, "minMove": 9, "maxMove": 21, "owner": "中區地標"},
+  {"name": "柳原教會 新堂正面樓梯→平台（門擋人）", "start": [25.54, 0, -1074.6, 0.383], "frames": 300, "yMin": 3.4, "yMax": 3.8, "minMove": 9, "maxMove": 12.5, "owner": "中區地標"},
+  {"name": "東協廣場 中庭金字塔擋人", "start": [-5.2, 0, -275.6, 0.416], "frames": 150, "yMin": -0.1, "yMax": 0.3, "maxMove": 14, "owner": "中區地標"}
 ]
