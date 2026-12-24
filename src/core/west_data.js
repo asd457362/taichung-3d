@@ -17,6 +17,12 @@ if(WMAP){WORLD.roads.push(...WMAP.roads.filter(r=>!(WCAM&&r.p.every(q=>q[0]<-940
  const L=WMAP.liu,V=WORLD.riv,n=WORLD.parks.length;if(V){V.chan.push(...L.chan);Object.assign(V.gnd,L.gnd);for(const i in L.parks)V.parks[n+ +i]=L.parks[i];WORLD.waterways.push({p:L.p,w:11,n:'柳川'})}
  for(const{p}of WMAP.parks){p.late=1;WORLD.parks.push(p)}
  if(WCAM)WORLD.parks.forEach((p,i)=>{const x=p.reduce((s,q)=>s+q[0],0)/p.length,z=p.reduce((s,q)=>s+q[1],0)/p.length;if(x>-1010&&x<-840&&z>-1190&&z<-1110)(WORLD.pskip||(WORLD.pskip=[])).push(i)})}// the lawn behind 行政樓 is laid in ntcu.js// late: comes after the first data set and must not shift the shared random numbers (lateSeed in core/textures.js)
+// west end of the hand-made viaduct (zones/east/viaduct_jingwu.js, kit/track_works.js): just past 美村路. Rails 4 and 5 get a vertex there
+const WXR=WMAP&&WMAP.buildings.some(b=>b.n==='五權')?-2580:-1400;
+if(WXR<-1400)for(const k of[4,5]){const P=WORLD.rails[k].p,i=P.findIndex((p,j)=>j&&(P[j-1][0]-WXR)*(p[0]-WXR)<0);if(i>0){const a=P[i-1],b=P[i];P.splice(i,0,[WXR,a[1]+(b[1]-a[1])*(WXR-a[0])/(b[0]-a[0])])}}
+// 五權車站 (zones/west/wuquan.js) is modelled there: middle, half length of the platforms, half the distance between the two tracks, which run straight through the station (OSM draws them within 15 cm of that)
+const WQS=WXR<-1400?{cx:-2117.5,cz:30.85,L:91.5,T:3.15}:null;
+if(WQS){WMAP.buildings=WMAP.buildings.filter(b=>b.n!=='五權');for(const[k,s]of[[4,1],[5,-1]]){const P=WORLD.rails[k].p,z=WQS.cz-s*WQS.T,e=[[WQS.cx-s*100,z],[WQS.cx+s*100,z]],n=P.filter(p=>Math.abs(p[0]-WQS.cx)<140).length;P.splice(P.findIndex(p=>Math.abs(p[0]-WQS.cx)<140),n,...e)}}
 // hand-made sites (zones/west/*.js): name → first corner of the mapped footprint; becomes the footprint, or null when the map no longer has it
 const WSITE={hall:[-566.4,-468.9],hallS:[-602.7,-440.7],hallW:[-639.4,-422.1],hallN:[-633.6,-511.7],pol:[-639.4,-493.4],datN:[-724.3,-493.2],tax:[-676.1,-533.6],ann:[-691.3,-530.2],arch:[-711.2,-520.8],dat:[-729.9,-508],datA:[-696.7,-469.5],link:[-724.4,-515.9],city:[-506.6,-410.7],exam:[-753.2,-399.1]};
 // open grounds round them: no estimated houses here

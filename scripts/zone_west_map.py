@@ -89,7 +89,7 @@ for r, g in LU:
     if any(q['k'] == r['class'] and Polygon(q['p']).intersection(g).area > .8 * g.area for q in grounds): continue
     grounds.append({'n': name(r), 'k': r['class'], 'p': [[round(x, 1), round(z, 1)] for x, z in g.simplify(.3).exterior.coords][:-1]}); print('ground', r['class'], name(r), round(g.area), grounds[-1]['p'][0])
 # ---- 柳川 upstream of the stretch in world.json, to 五權路 (line from OSM; bed and walls as zone_rivers.py makes them)
-LINE = [(-1201.7, -896.6), (-2125.3, -528.8), (-2385, -422.4)]
+LINE = [(-1201.7, -896.6), (-2125.3, -528.8), (-2393.7, -418.8), (-2425, -428), (-2475, -443)]  # the last two are the middle between the two streets
 ring = lambda p: [[round(x, 1), round(z, 1)] for x, z in p.exterior.coords][:-1]; polys = lambda g: [q for q in getattr(g, 'geoms', [g]) if q.geom_type == 'Polygon' and q.area > 1]
 bridges = unary_union([l.buffer(q['w'] / 2 + 2.6, cap_style=2) for l, q in near45 if l.distance(LineString(LINE)) < 30]); chan = [p.simplify(.2) for p in polys(LineString(LINE).buffer(5.5, cap_style=2).difference(bridges)) if p.area > 60]; 
 # sunken garden of the 國立臺灣美術館 (zones/west/museum.js): u = east, v = south from the south-west corner of the building, which stands square to true north

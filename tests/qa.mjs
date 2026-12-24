@@ -112,7 +112,7 @@ try {
       const T = __t.TRAINS, bad = [], say = (n, ok, x = '') => { if (!ok) bad.push(n + ' ' + x) }
       let time = 1e6; const step = (n, on = () => false) => { for (let i = 0; i < n; i++) { time += 1 / 30; T.moveTrains(time); T.walk(1 / 30); T.trainHUD(); if (on()) return true } return false }
       const face = (dx, dz) => Math.atan2(-dx, -dz), K = T.keys, log = []
-      for (const [id, dest] of [['臺中2', '精武2'], ['精武1', '臺中1']]) {
+      for (const [id, dest] of [['臺中2', '精武2'], ['精武1', '五權1'], ['五權2', '精武2']]) {
         const p = T.TPF.list.find(q => q.id === id), tr = p.tr, c = tr.cars[2], f = p.f
         const at = (a, o) => [f.x + f.dx * a - f.dz * o * p.sd, f.z + f.dz * a + f.dx * o * p.sd]
         // 站在第 3 車中門的位置等車，先試著在車門還沒開時走進去
@@ -152,7 +152,7 @@ try {
       }
       // 坐到終點站，車門等人；坐著不能卡住車門
       T.TRD.i = 3; T.TRD.a = 1; T.TRD.o = 1.05; T.TRD.tr = tr; tr.t = tr.st[0].t + 5; step(2); Z.down(); say('門邊座位', !!Z.SIT.s); step(30 * 45); say('坐著時火車照常開走', !tr.at && T.TRD.tr === tr)
-      step(30 * 300); say('終點站等坐著的人', tr.at === tr.st[1] && !!Z.SIT.s && T.TRD.tr === tr); step(2); K.KeyW = true; step(2); K.KeyW = false; say('走動就站起來', !Z.SIT.s)
+      step(30 * 300); say('終點站等坐著的人', tr.at === tr.st.at(-1) && !!Z.SIT.s && T.TRD.tr === tr); step(2); K.KeyW = true; step(2); K.KeyW = false; say('走動就站起來', !Z.SIT.s)
       let far = 0; for (const q of Z.SITP) {
         const f = [Math.sin(q.yaw), Math.cos(q.yaw)]; __t.walkTo(q.x + f[0] * .7, q.y, q.z + f[1] * .7, q.yaw); Z.hud(); Z.down(); if (!Z.SIT.s) { say('車站椅子坐不到', false, [q.x, q.y, q.z]); continue }
         T.walk(.03); T.walk(.6); const p = Z.cam.position; if (Math.abs(p.y - q.y - q.sh - .79) > .05) far++; Z.up(); say('站起來回到原位', Math.hypot(__t.POS[0] - q.x - f[0] * .7, __t.POS[2] - q.z - f[1] * .7) < .01)

@@ -18,7 +18,7 @@ const ELINE=(()=>{
  const r0=jsta(clip(R0),-3.0),r1=jsta(clip(R1),2.92);
  // track centrelines (world x,z): station straight → S-curve → mainline
  // west of the platforms (world x −14.5) the four tracks converge onto the two real mainlines (OSM rails 4 north / 5 south), clear of the 20號倉庫 row
- const Z1=39.94,Z2=54.44,XW=-14.5,R4=WORLD.rails[4].p.filter(p=>p[0]>-1400&&p[0]<=-149),R5=WORLD.rails[5].p.filter(p=>p[0]>-1400&&p[0]<=-102).reverse();
+ const Z1=39.94,Z2=54.44,XW=-14.5,R4=WORLD.rails[4].p.filter(p=>p[0]>WXR-1&&p[0]<=-149),R5=WORLD.rails[5].p.filter(p=>p[0]>WXR-1&&p[0]<=-102).reverse();
  const W1=[...R4,...herm(R4[R4.length-1],dir(R4[R4.length-2],R4[R4.length-1]),[XW,Z1],[1,0],16),[XW,Z1]],W2=[...R5,...herm(R5[R5.length-1],dir(R5[R5.length-2],R5[R5.length-1]),[XW,Z2],[1,0],12),[XW,Z2]];
  const zOn=(P,x)=>{for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i];if((a[0]-x)*(b[0]-x)<=0&&a[0]!==b[0])return a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0])}return null},mrg=(P,x)=>{const z=zOn(P,x),z2=zOn(P,x+1);return[[x,z],dir([x,z],[x+1,z2])]};
  const W0=(()=>{const[m,d]=mrg(W1,-110);return[m,...herm(m,d,[XW,20],[1,0],12),[XW,20]]})(),W3=(()=>{const[m,d]=mrg(W2,-96);return[m,...herm(m,d,[XW,69.5],[1,0],12),[XW,69.5]]})();
@@ -47,14 +47,15 @@ const ELINE=(()=>{
   const onRoad=(p,n,o)=>[[0,0],[1.4,1.4],[1.4,-1.4],[-1.4,1.4],[-1.4,-1.4]].some(([a,b])=>roadsAt(p[0]+n[0]*o+a,p[1]+n[1]*o+b,.3));window.__piers=[0,0];
   for(let i=1;i<DK.length;i+=3){const h=HW[i],offs=h>9?[-(h-3.5),h-3.5]:[0];if(Math.hypot(DK[i][0]-JC[0],DK[i][1]-JC[1])<102)continue;// 精武 has its own hammerhead piers
   for(const o of offs){const q=[0,4,-4,8,-8,12,-12].map(d=>{const j=Math.max(1,Math.min(DK.length-2,i+Math.trunc(d/8))),k=d%8/8,a=DK[j],b=DK[j+Math.sign(k||1)];return[a[0]+(b[0]-a[0])*Math.abs(k),a[1]+(b[1]-a[1])*Math.abs(k)]}).find(q=>!onRoad(q,N[i],o));__piers[q?0:1]++;if(!q)continue;const p=q,x=p[0]+N[i][0]*o,z=p[1]+N[i][1]*o;vPier(x,z,N[i][1],-N[i][0],-5)}}}
- // west deck: spans the outermost tracks at each x, piers under it; beyond x −1400 the generic OSM viaduct continues
+ // west deck: spans the outermost tracks at each x, piers under it; beyond x = WXR (west of 美村路) the generic OSM viaduct continues
  const deckZ=x=>{const zs=[W0,W1,W2,W3].map(P=>zOn(P,x)).filter(z=>z!==null),pad=x>-40?3.2+1.8*(x+40)/25.5:3.2;return zs.length?[Math.min(...zs)-pad,Math.max(...zs)+pad]:null};
- {let prev=null;const WE=[[],[]];for(let x=XW;x>=-1398;x-=3){const d=deckZ(x);if(!d)continue;if(prev){const[x0,a]=prev,b=d,q=(xx,z,y)=>[xx,y,z];
+ const inWq=x=>WQS&&Math.abs(x-WQS.cx)<WQS.L;// 五權車站: platforms beside the deck instead of parapets, its own piers
+ {let prev=null;const WE=[[],[]];for(let x=XW;x>=WXR+2;x-=3){const d=deckZ(x);if(!d)continue;if(prev){const[x0,a]=prev,b=d,q=(xx,z,y)=>[xx,y,z];
    quadOut('wall',[q(x0,a[0],DKY),q(x,b[0],DKY),q(x,b[1],DKY),q(x0,a[1],DKY)],[x,10,(b[0]+b[1])/2],[0,0,1,1],CONC);girder([x0,a[0]],[x,b[0]],[x,b[1]],[x0,a[1]]);
-   for(const k of[0,1]){const sg=k?1:-1;quadOut('wall',[q(x0,a[k],13.72),q(x,b[k],13.72),q(x,b[k],15.3),q(x0,a[k],15.3)],[x,14.5,(b[0]+b[1])/2],[0,0,1.5,.8],CONC);quadOut('plain',[q(x0,a[k]-sg*.28,DKY),q(x,b[k]-sg*.28,DKY),q(x,b[k]-sg*.28,15.3),q(x0,a[k]-sg*.28,15.3)],[x,15,b[k]],[0,0,1,1],CONC);quadOut('plain',[q(x0,a[k],15.3),q(x,b[k],15.3),q(x,b[k]-sg*.28,15.3),q(x0,a[k]-sg*.28,15.3)],[x,10,(b[0]+b[1])/2],[0,0,1,1],CONC)}}prev=[x,d];for(const k of[0,1])WE[k].push([x,d[k]])}WE.forEach((P,k)=>EDGES.push([k?1:-1,P.reverse()]))
+   if(!inWq((x+x0)/2))for(const k of[0,1]){const sg=k?1:-1;quadOut('wall',[q(x0,a[k],13.72),q(x,b[k],13.72),q(x,b[k],15.3),q(x0,a[k],15.3)],[x,14.5,(b[0]+b[1])/2],[0,0,1.5,.8],CONC);quadOut('plain',[q(x0,a[k]-sg*.28,DKY),q(x,b[k]-sg*.28,DKY),q(x,b[k]-sg*.28,15.3),q(x0,a[k]-sg*.28,15.3)],[x,15,b[k]],[0,0,1,1],CONC);quadOut('plain',[q(x0,a[k],15.3),q(x,b[k],15.3),q(x,b[k]-sg*.28,15.3),q(x0,a[k]-sg*.28,15.3)],[x,10,(b[0]+b[1])/2],[0,0,1,1],CONC)}}prev=[x,d];for(const k of[0,1])WE[k].push([x,d[k]])}WE.forEach((P,k)=>EDGES.push([k?1:-1,P.reverse()]))
   // same rule as the east side: shift along the line off any carriageway, or leave the pier out
   const wRoad=(x,z)=>[[0,0],[1.4,1.4],[1.4,-1.4],[-1.4,1.4],[-1.4,-1.4]].some(([a,b])=>roadsAt(x+a,z+b,.3));
-  for(let x0=-40;x0>-1395;x0-=24)for(const k of[0,1])for(const s of[0,4,-4,8,-8,12,-12]){const x=x0+s,d=deckZ(x);if(!d)continue;const w=d[1]-d[0]>15;if(k&&!w)break;const z=w?(k?d[1]-3.5:d[0]+3.5):(d[0]+d[1])/2;if(wRoad(x,z))continue;
+  for(let x0=-40;x0>WXR+5;x0-=24)for(const k of[0,1])for(const s of[0,4,-4,8,-8,12,-12]){const x=x0+s,d=deckZ(x);if(!d||inWq(x))continue;const w=d[1]-d[0]>15;if(k&&!w)break;const z=w?(k?d[1]-3.5:d[0]+3.5):(d[0]+d[1])/2;if(wRoad(x,z))continue;
    vPier(x,z,1,0,0);break}}
  // 精武車站 itself: zones/east/jingwu.js
  const JW=buildJingwu({JC,ax:JAX,nx:JN,JSK,girder}),stations=[{name:'臺中',stop:{T1:240.5,T2:84.5}},JW.station];

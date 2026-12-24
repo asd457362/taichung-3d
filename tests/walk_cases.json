@@ -870,5 +870,21 @@
  {"name": "美村路 沿路往南", "start": [-2030, 0, -1330, 2.726], "frames": 850, "yMin": -0.1, "yMax": 0.4, "minMove": 70, "maxMove": 130, "owner": "西區"},
  {"name": "民生路 沿路往東", "start": [-1810, 0, -1734, -2.0], "frames": 850, "yMin": -0.1, "yMax": 0.4, "minMove": 70, "maxMove": 130, "owner": "西區"},
  {"name": "向上國中 圍牆擋人", "start": [-1880, 0, -1645, -1.983], "frames": 500, "yMin": -0.1, "yMax": 0.4, "minMove": 0, "maxMove": 40, "owner": "西區"},
- {"name": "柳川西路 沿路走到五權路", "start": [-2060, 0, -580.5, -1.201], "frames": 850, "yMin": -0.1, "yMax": 0.4, "minMove": 70, "maxMove": 130, "owner": "西區"}
+ {"name": "柳川西路 沿路走到五權路", "start": [-2060, 0, -580.5, -1.201], "frames": 850, "yMin": -0.1, "yMax": 0.4, "minMove": 70, "maxMove": 130, "owner": "西區"},
+ {"name": "五權車站 大門樓梯上二樓", "start": [-2075.5, 0, 32.85, 1.571], "frames": 420, "yMin": 6.9, "yMax": 7.1, "minMove": 35, "maxMove": 62, "owner": "西區"},
+ {"name": "五權車站 剪票口到化妝室門口", "start": [-2103.5, 7, 30.85, 1.571], "frames": 420, "yMin": 6.9, "yMax": 7.1, "minMove": 35, "maxMove": 47, "owner": "西區"},
+ {"name": "五權車站 上 1 月台", "start": [-2140.5, 7, 40.15, -1.571], "frames": 190, "yMin": 15.2, "yMax": 15.4, "minMove": 18, "maxMove": 30, "owner": "西區"},
+ {"name": "五權車站 上 2 月台", "start": [-2140.5, 7, 21.55, -1.571], "frames": 190, "yMin": 15.2, "yMax": 15.4, "minMove": 18, "maxMove": 30, "owner": "西區"},
+ {"name": "五權車站 從 2 月台走下樓梯", "start": [-2120.5, 15.3, 21.55, 1.571], "frames": 150, "yMin": 6.9, "yMax": 7.1, "minMove": 15, "maxMove": 24, "owner": "西區"},
+ {"name": "五權車站 月台欄杆擋人", "start": [-2087.5, 15.3, 39.85, 3.1416], "frames": 200, "yMin": 15.2, "yMax": 15.4, "minMove": 0, "maxMove": 3, "owner": "西區"},
+ {"name": "五權車站 月台盡頭擋人", "start": [-2037.5, 15.3, 23.45, -1.571], "frames": 300, "yMin": 15.2, "yMax": 15.4, "minMove": 5, "maxMove": 12.5, "owner": "西區"},
+ {"name": "五權車站 大廳玻璃擋人", "start": [-2107.5, 7, 35.85, 3.1416], "frames": 200, "yMin": 6.9, "yMax": 7.1, "minMove": 2, "maxMove": 7, "owner": "西區"},
+ {"name": "五權車站 電梯從路面到大廳", "start": [-2091.5, 0, 23.35, 1.571], "frames": 600, "yMin": 6.9, "yMax": 7.1, "minMove": 3, "maxMove": 60, "owner": "西區"},
+ {"name": "五權車站 高架下步道往西", "start": [-2073.5, 0, 17.9, 1.571], "frames": 700, "yMin": 0, "yMax": 0.4, "minMove": 60, "maxMove": 105, "owner": "西區"},
+ {"name": "建國北路 沿路走到美村路", "start": [-2230, 0, -12, 1.571], "frames": 900, "yMin": -0.1, "yMax": 0.4, "minMove": 70, "maxMove": 135, "owner": "西區"},
+ {"name": "三民西路 沿路往西", "start": [-2060, 0, -213, 1.571], "frames": 700, "yMin": -0.1, "yMax": 0.4, "minMove": 60, "maxMove": 105, "owner": "西區"},
+ {"name": "樂群街 沿路往北", "start": [-2044, 0, -120, 0], "frames": 600, "yMin": -0.1, "yMax": 0.4, "minMove": 40, "maxMove": 95, "owner": "西區"},
+ {"name": "柳川東路 沿路往西", "start": [-2100, 0, -510, 1.95], "frames": 500, "yMin": -0.1, "yMax": 0.4, "minMove": 30, "maxMove": 80, "owner": "西區"},
+ {"name": "美村路 沿路往南", "start": [-2480, 0, -250, 2.8], "frames": 600, "yMin": -0.1, "yMax": 0.4, "minMove": 40, "maxMove": 95, "owner": "西區"},
+ {"name": "建國南路 沿路往東", "start": [-2300, 0, 45, -1.571], "frames": 800, "yMin": -0.1, "yMax": 0.4, "minMove": 60, "maxMove": 125, "owner": "西區"}
 ]
