@@ -1,7 +1,7 @@
 // ---------- kit：路名牌、交通標誌、指示牌 ----------
 // 路名來自 OSM。號誌路口的路名牌掛在號誌懸臂上，沒有號誌的路口用獨立路名牌桿；標誌依道路等級、單行、速限沿路緣設置。
 // 所有牌面畫在一張圖集上，依 120 m 分格合併成幾個網格（loop.js 會依距離顯示）。
-{const W0=2048,H0=4096,SS={high:1,mid:.75,low:.5}[QN],cv=document.createElement('canvas');cv.width=W0*SS;cv.height=H0*SS;const K=cv.getContext('2d');K.scale(SS,SS);
+{const W0=2048,H0=4608,SS={high:1,mid:.75,low:.5}[QN],cv=document.createElement('canvas');cv.width=W0*SS;cv.height=H0*SS;const K=cv.getContext('2d');K.scale(SS,SS);
  let ax=0,ay=0,ah=0;const F='"Noto Sans TC","Microsoft JhengHei",Arial,sans-serif';
  const cell=(w,h,draw)=>{if(ax+w+4>W0){ax=0;ay+=ah;ah=0}if(ay+h+4>H0)return null;const x=ax+2,y=ay+2;ax+=w+4;ah=Math.max(ah,h+4);K.save();K.beginPath();K.rect(x-1,y-1,w+2,h+2);K.clip();K.translate(x,y);draw(K,w,h);K.restore();return[x/W0,1-(y+h)/H0,(x+w)/W0,1-y/H0]};
  const fit=(k,s,x,y,px,max,c,b='bold ')=>{k.fillStyle=c;k.textAlign='center';k.textBaseline='middle';let f=px;k.font=b+f+'px '+F;const w=k.measureText(s).width;if(w>max){f*=max/w;k.font=b+f+'px '+F}k.fillText(s,x,y)};

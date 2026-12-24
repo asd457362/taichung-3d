@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """中區 (Central District) plots → public/zones/central.json, loaded beside world.json and built only near the player (src/core/chunks.js).
 
-usage: python3 scripts/zone_central.py [--extract building.parquet division_area.parquet]    (run order: osm2world.py, zone_infill.py, zone_rivers.py, this)
+usage: python3 scripts/zone_central.py [west] [--extract building.parquet division_area.parquet]    (run order: osm2world.py, zone_infill.py, zone_rivers.py, this)
+'west' does the same for the part of 西區 between 民權路, 柳川, 林森路 and the railway → public/zones/west.json (after zone_schools.py: its houses round the schools stay).
 
 OSM maps about a third of the old town's houses. The rest of each street front is filled with rows of shophouse plots:
  - streets, channels, mapped buildings, car parks, building sites and parks are real (OSM) and stay clear
@@ -14,7 +15,7 @@ from shapely import wkb
 from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import unary_union
 from shapely.strtree import STRtree
-ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'); EXT = os.path.join(ROOT, 'data/overture_central.json.gz')
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'); WEST = 'west' in sys.argv; KEY = 'west' if WEST else 'central'; EXT = os.path.join(ROOT, 'data/overture_%s.json.gz' % KEY)
 L0, G0 = 24.136915, 120.68527; KE = 111320 * math.cos(math.radians(L0)); KN = 110900; TH = math.radians(24.6); C, S = math.cos(TH), math.sin(TH)
 def fr(p):
     E, N = (p[0] - G0) * KE, (p[1] - L0) * KN
@@ -24,14 +25,17 @@ def h01(x, z, k=0):
     s = math.sin(x * 12.9898 + z * 78.233 + k * 37.719) * 43758.5453
     return s - math.floor(s)
 poly = lambda p: Polygon(p).buffer(0)
+# 西區, first part: 民權路 side, 柳川, 林森路 and 公館路, railway (scene coordinates)
+PART = Polygon([(-300, 60), (-300, -200), (-660, -1010), (-1300, -1010), (-1275, -860), (-1190, -520), (-1262, -230), (-1185, 60)])
 
 if '--extract' in sys.argv:
     import pyarrow.parquet as pq
     i = sys.argv.index('--extract')
-    A = max((wkb.loads(r['geometry']) for r in pq.read_table(sys.argv[i + 2]).to_pylist() if r['names']['primary'] == '中區' and r['class'] == 'land'), key=lambda g: g.area)
+    A = max((wkb.loads(r['geometry']) for r in pq.read_table(sys.argv[i + 2]).to_pylist() if r['names']['primary'] == ('西區' if WEST else '中區') and r['class'] == 'land'), key=lambda g: g.area)
+    if WEST: A = poly([fr(p) for p in A.exterior.coords]).intersection(PART); back = lambda g: poly([fr(p) for p in g.exterior.coords]) if g.geom_type == 'Polygon' else Polygon()
     out = [[fr(p) for p in q.exterior.coords][:-1] for r in pq.read_table(sys.argv[i + 1]).to_pylist() for g in [wkb.loads(r['geometry'])]
-           if g.centroid.within(A) and r['sources'][0]['dataset'] != 'OpenStreetMap' for q in parts(g)]
-    json.dump({'release': '2026-12-16.0', 'district': [fr(p) for p in A.exterior.coords][:-1], 'buildings': out}, gzip.open(EXT, 'wt'), separators=(',', ':'))
+           if (back(g).centroid if WEST else g.centroid).within(A) and r['sources'][0]['dataset'] != 'OpenStreetMap' for q in parts(g)]
+    json.dump({'release': '2026-12-16.0', 'district': [p if WEST else fr(p) for p in A.exterior.coords][:-1], 'buildings': out}, gzip.open(EXT, 'wt'), separators=(',', ':'))
     print('extract', len(out))
 
 X = json.load(gzip.open(EXT, 'rt')); W = json.load(open(os.path.join(ROOT, 'public/world.json'))); OSM = json.load(gzip.open(os.path.join(ROOT, 'data/osm.json.gz')))['elements']
@@ -45,10 +49,22 @@ street = [l.buffer(r['w'] / 2 + (1.6 if r['w'] >= 6 else .5), cap_style=2) for l
 street += [l.buffer(r['w'] / 2 + .3, cap_style=2) for l, r in roads if near(l) and r['t'] in CAR]
 wet = [LineString(w['p']).buffer(w['w'] / 2 + 3.2) for w in W['waterways'] if len(w['p']) > 1 and not w['c'] and w['n'] != '旱溪'] + [poly(p) for p in W['water']]
 lots = []; openg = [poly(p) for p in W['parks'] + W['plazas'] + W['railarea']] + [LineString(r['p']).buffer(9) for r in W['rails'] if len(r['p']) > 1]
-B0 = [poly(b['p']) for b in W['buildings'] if not b.get('s') and len(b['p']) > 2]; BT = STRtree(B0)
+B0 = [poly(b['p']) for b in W['buildings'] if not b.get('s') and len(b['p']) > 2]
+if WEST:
+    SG = json.load(open(os.path.join(ROOT, 'public/zones/schools.json'))); B0 += [poly(b['p']) for b in SG['b']]; openg += [poly(c['p']) for c in SG['camp']]
+    openg += [Polygon(p) for p in ([(-488, -420), (-563, -597), (-643, -557), (-693, -537), (-748, -512), (-730, -455), (-663, -473), (-628, -381)],  # 臺中州廳 and 大屯郡役所
+              [(-497, -425), (-535, -409), (-525, -388), (-488, -393), (-488, -415)], [(-775, -396), (-750, -404), (-733, -362), (-757, -352)], [(-1235, -55), (-1262, -245), (-1160, -290), (-1062, -60)],  # 臺中市役所, 儒考棚, 國家漫畫博物館
+              [(-693, -347), (-573, -393), (-540, -283), (-657, -240)], [(-1063, -90), (-1083, -177), (-883, -250), (-857, -170)],  # 居仁國中, law courts
+              [(-853, -563), (-797, -587), (-763, -510), (-817, -483)], [(-853, -157), (-660, -237), (-613, -137), (-570, -30), (-790, -23)], [(-1300, -28), (-1300, 60), (-300, 60), (-300, -10)])]  # police station, 大同國小, strip along the railway
+    GROUNDS = ('hospital', 'school', 'university', 'courthouse', 'police', 'place_of_worship', 'townhall')
+BT = STRtree(B0)
 for e in OSM:
     t = e.get('tags', {})
     if 'geometry' not in e or len(e['geometry']) < 4: continue
+    if WEST and t.get('amenity') in GROUNDS and not t.get('building'):
+        g = poly([fr((q['lon'], q['lat'])) for q in e['geometry'] if q])
+        if g.intersects(D): openg.append(g); print('ground', t.get('name'), round(g.area))
+        continue
     k = 'parking' if t.get('amenity') == 'parking' and t.get('parking', 'surface') == 'surface' else 'site' if t.get('landuse') == 'construction' else None
     if not k: continue
     g = poly([fr((q['lon'], q['lat'])) for q in e['geometry'] if q])
@@ -58,6 +74,7 @@ for e in OSM:
 # station front, its bus bays and the plaza are built by hand (src/zones/station)
 hand = box(-330, -62, 400, 200)
 block = parts(D.difference(unary_union(street)).difference(unary_union(wet + openg + [hand])))
+if WEST: block = [q for b in block for q in parts(b.buffer(-6.3).buffer(6.5, join_style=2).intersection(b))]  # wide pavements before a school or hospital are not plots
 print('blocks', len(block), 'lots', len(lots))
 
 # ---- rows of plots along the street fronts, widest street first
@@ -124,7 +141,7 @@ for p in sorted(X['buildings'], key=lambda p: -poly(p).area):
     g = max(parts(g) or [Polygon()], key=lambda q: q.area)
     if g.area < max(40, .55 * A0) or g.buffer(-2).is_empty: continue
     c = g.centroid; add(g, 2 + int(h01(c.x, c.y, 7) * 2.7), 2); st['inside'] += 1
-sh = os.path.join(ROOT, 'data/shops_central.json.gz'); shops = json.load(gzip.open(sh, 'rt'))['places'] if os.path.exists(sh) else []
+sh = os.path.join(ROOT, 'data/shops_%s.json.gz' % KEY); shops = json.load(gzip.open(sh, 'rt'))['places'] if os.path.exists(sh) else []
 out = {'district': [(round(x), round(z)) for x, z in D.simplify(3).exterior.coords][:-1], 'b': new, 'lots': lots, 'shops': shops}
-os.makedirs(os.path.join(ROOT, 'public/zones'), exist_ok=True); f = os.path.join(ROOT, 'public/zones/central.json')
+os.makedirs(os.path.join(ROOT, 'public/zones'), exist_ok=True); f = os.path.join(ROOT, 'public/zones/%s.json' % KEY)
 json.dump(out, open(f, 'w'), ensure_ascii=False, separators=(',', ':')); print(dict(st), len(new), 'plots', len(shops), 'shops', os.path.getsize(f))
