@@ -41,11 +41,16 @@ const SIM=[];function buildSIM(){const ex=new Set([...WIN.map(w=>w.m),...SIGL]),
   for(let i=0;i<n;i++){const x=M[i*16+12],y=M[i*16+13],z=M[i*16+14];P[i*2]=e[0]*x+e[4]*y+e[8]*z+e[12];P[i*2+1]=e[2]*x+e[6]*y+e[10]*z+e[14]}
   o.computeBoundingSphere();o.computeBoundingBox();// from all instances: three computes these lazily, and a sphere taken while few instances are kept would cull the set for good
   SIM.push({o,n,M,Cc,P,ver:-1})})}
-function cullSIM(fx,fz,D){for(const s of SIM){const o=s.o;if(s.dead)continue;
- if(s.ver>=0&&o.instanceMatrix.version!==s.ver){s.dead=true;o.instanceMatrix.array.set(s.M);if(s.Cc){o.instanceColor.array.set(s.Cc);o.instanceColor.needsUpdate=true}o.count=s.n;o.instanceMatrix.needsUpdate=true;continue}
- const A=o.instanceMatrix.array,C=s.Cc&&o.instanceColor.array;let k=0;
- for(let i=0;i<s.n;i++)if(Math.abs(s.P[i*2]-fx)<D&&Math.abs(s.P[i*2+1]-fz)<D){A.set(s.M.subarray(i*16,i*16+16),k*16);if(C)C.set(s.Cc.subarray(i*3,i*3+3),k*3);k++}
- o.count=k;o.instanceMatrix.needsUpdate=true;if(C)o.instanceColor.needsUpdate=true;s.ver=o.instanceMatrix.version}}
+function cullOne(s,fx,fz,D){const o=s.o;if(s.dead)return;
+ if(s.ver>=0&&o.instanceMatrix.version!==s.ver){s.dead=true;o.instanceMatrix.array.set(s.M);if(s.Cc)o.instanceColor.array.set(s.Cc);o.count=s.n;sendRows(o,s.n);return}
+ const A=o.instanceMatrix.array,C=s.Cc&&o.instanceColor.array,{M,P,Cc}=s;let k=0;
+ for(let i=0;i<s.n;i++)if(Math.abs(P[i*2]-fx)<D&&Math.abs(P[i*2+1]-fz)<D){for(let a=k*16,b=i*16,e=b+16;b<e;)A[a++]=M[b++];if(C)for(let a=0;a<3;a++)C[k*3+a]=Cc[i*3+a];k++}
+ o.count=k;sendRows(o,k);s.ver=o.instanceMatrix.version}
+// Which instances are near enough to draw is picked again every 25 m. On a train that is once a second and all sets together take 30-50 ms, which showed as a
+// jerk: so the sets are worked through a few per frame. After a jump (tour, teleport, first frame) everything is done at once.
+const sendRows=(m,n)=>{for(const[a,k]of[[m.instanceMatrix,16],[m.instanceColor,3]])if(a){a.clearUpdateRanges();if(n)a.addUpdateRange(0,n*k);a.needsUpdate=true}};// only the rows in use go to the card
+const pickWin=(w,fx,fz,view)=>{let n=0;const r1=Math.min(w.r1===1e9?view*(QN==='low'?.6:.7):view,w.r1);const hit=[];for(const L of w.more?[w.list,...w.more.values()]:[w.list])if(L.a){const{n:N,k,a}=L;for(let i=0;i<N*k;i+=k){const d=Math.max(Math.abs(a[i]-fx),Math.abs(a[i+1]-fz));if(d<r1&&d>=w.r0)hit.push(a.subarray(i,i+k))}}else for(const it of L){const d=Math.max(Math.abs(it[0]-fx),Math.abs(it[1]-fz));if(d<r1&&d>=w.r0)hit.push(it)}n=hit.length;if(n>w.m.instanceMatrix.count)winGrow(w.m,Math.ceil(n*1.25));for(let i=0;i<n;i++)w.set(hit[i],i,w.m);w.m.count=n;w.m.boundingSphere=null;/* three keeps the first sphere; the set has moved, so let it recompute */sendRows(w.m,n)};
+const REPICK={x:1e9,z:1e9,q:[],start(x,z,view){Object.assign(this,{x,z,view});this.q=[...WIN,...SIM]},run(ms){const T=performance.now(),{x,z,view,q}=this;while(q.length){const s=q.pop();s.o?cullOne(s,x,z,view*(QN==='low'?.6:.7)):pickWin(s,x,z,view);if(performance.now()-T>ms)return}}};
 // ---- high quality adjusts itself to the machine, without a reload (measured on a GT 1030: shadows every frame 7-13 ms, AO and bloom 5-10 ms).
 // tier 0: everything · 1: shadows redrawn now and then, as on mid · 2: no AO/bloom, edge smoothing instead · 3: mid view distances and a little less resolution
 // The tier that holds is remembered, so the next visit starts there. It only goes up again after a long smooth stretch, one try per visit.
@@ -62,12 +67,13 @@ function loop(now){const real=Math.min(1,(now-last)/1000),dt=Math.min(.1,real);l
  moveTraffic(dt);updateSignals(performance.now()/1000);trainHUD();sitHUD();moveNPC(dt);if(mode==='walk')drawMini();else{PL.g.visible=PV.car.g.visible=PV.scooter.g.visible=false}
  const fx=mode==='fly'?orbit.tx:cam.position.x,fz=mode==='fly'?orbit.tz:cam.position.z;
  // mid quality redraws shadows only now and then: the shadow box moves in 8 m steps, so between redraws shadows stay put instead of sliding
- const sx=QP.shEvery?Math.round(fx/8)*8:fx,sz=QP.shEvery?Math.round(fz/8)*8:fz;sun.target.position.set(sx,0,sz);{const sr=mode==='fly'?180:QN==='high'?55:80,sc=sun.shadow.camera;if(sc.right!==sr){sc.left=sc.bottom=-sr;sc.right=sc.top=sr;sc.updateProjectionMatrix()}}skyDome.position.copy(cam.position);S.fog.density=FOGD*(mode==='fly'?.55:1);sun.position.set(sx+SUN.x,SUN.y,sz+SUN.z);
+ const st=TRD.tr&&QN==='mid'?40:8,sx=QP.shEvery?Math.round(fx/st)*st:fx,sz=QP.shEvery?Math.round(fz/st)*st:fz;/* on a train 8 m would mean three redraws a second */sun.target.position.set(sx,0,sz);{const sr=mode==='fly'?180:QN==='high'?55:80,sc=sun.shadow.camera;if(sc.right!==sr){sc.left=sc.bottom=-sr;sc.right=sc.top=sr;sc.updateProjectionMatrix()}}skyDome.position.copy(cam.position);S.fog.density=FOGD*(mode==='fly'?.55:1);sun.position.set(sx+SUN.x,SUN.y,sz+SUN.z);
  if(CHUNKS.step&&SMALL.length)CHUNKS.step(cam.position.x,cam.position.z,cam.position.y);
  if(now-winT>700){winT=now;const view=mode==='fly'?Math.max(QP.view,orbit.r*(QN==='high'?1.4:1.05)):QP.view;
-  if(Math.hypot(fx-winX,fz-winZ)>25||Math.abs(view-winV)>60){winX=fx;winZ=fz;winV=view;WIN.forEach(w=>{let n=0;const r1=Math.min(w.r1===1e9?view*(QN==='low'?.6:.7):view,w.r1);const hit=[];for(const L of w.more?[w.list,...w.more.values()]:[w.list])if(L.a){const{n:N,k,a}=L;for(let i=0;i<N*k;i+=k){const d=Math.max(Math.abs(a[i]-fx),Math.abs(a[i+1]-fz));if(d<r1&&d>=w.r0)hit.push(a.subarray(i,i+k))}}else for(const it of L){const d=Math.max(Math.abs(it[0]-fx),Math.abs(it[1]-fz));if(d<r1&&d>=w.r0)hit.push(it)}n=hit.length;if(n>w.m.instanceMatrix.count)winGrow(w.m,Math.ceil(n*1.25));for(let i=0;i<n;i++)w.set(hit[i],i,w.m);w.m.count=n;w.m.boundingSphere=null;/* three keeps the first sphere; the set has moved, so let it recompute */w.m.instanceMatrix.needsUpdate=true;if(w.m.instanceColor)w.m.instanceColor.needsUpdate=true});if(!SIM.built){SIM.built=1;buildSIM()}cullSIM(fx,fz,view*(QN==='low'?.6:.7))}
+  if(Math.hypot(fx-winX,fz-winZ)>25||Math.abs(view-winV)>60){winX=fx;winZ=fz;winV=view;if(!SIM.built){SIM.built=1;buildSIM()}const far=Math.hypot(fx-REPICK.x,fz-REPICK.z)>120||!LOAD.done||mode!=='walk';REPICK.start(fx,fz,view);if(far)REPICK.run(1e9)}
   if(!SMALL.length)buildSmall();{const base=QN==='high'?320:QN==='mid'?170:110,sb=QN==='high'?140:QN==='mid'?100:70;SMALL.forEach(s=>{const d=cam.position.distanceTo(s.c);s.o.visible=s.sign?d<sb+s.r*6:d<base+s.r*35});TSM.forEach(t=>{t.m.visible=Math.hypot(t.c.x-cam.position.x,t.c.z-cam.position.z)-t.r<base*1.6})}// signs are unreadable beyond ~100 m
   TILES.forEach(t=>{t.m.visible=Math.hypot(t.c.x-cam.position.x,t.c.z-cam.position.z)-t.r<view+150});trafficWindow(fx,fz,Math.min(view,QP.traffic))}
+ if(REPICK.q.length)REPICK.run(2);
  if(QP.shEvery&&(now-shT>QP.shEvery*2500||sx!==shX||sz!==shZ)){shT=now;shX=sx;shZ=sz;R.shadowMap.needsUpdate=true}
  // quality was picked for the visitor and it is still too slow soon after loading: go one step down and reload (a choice made with the button is never overridden)
  if(LOAD.done&&QAUTO&&QN==='mid'&&now-t0>6000&&now-t0<90000){slowF++;slowT+=real;if(slowT>2.5){slowN=slowF/slowT<20?slowN+1:0;slowF=slowT=0;if(slowN>=4){QSTORE.set('tc3dAuto','low');slowN=-1e9;location.reload()}}}

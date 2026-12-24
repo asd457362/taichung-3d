@@ -26,13 +26,15 @@ const TRK=(()=>{const N=16,root=trains[0].g;root.userData.dynamic=true;S.add(roo
  const ledText=t=>{if(t===ltx)return;ltx=t;lk.fillStyle='#0b0c0c';lk.fillRect(0,0,512,64);lk.font='bold 46px "Noto Sans TC","Microsoft JhengHei",sans-serif';lk.textAlign='center';lk.textBaseline='middle';lk.fillStyle=t.includes('開門')||t.includes('關門')?'#ff5a34':'#ffae2b';lk.fillText(t,256,34,500);lt.needsUpdate=true};
  return{ex,nr,far,near,ins,pane,leaf,leafIn,panto,lamp,led,ledText,all:[far.cab,far.mid,near.cab,near.mid,ins.cab,ins.mid,pane.cab,pane.mid,leaf,leafIn,panto,lamp,led],R:{high:85,mid:62,low:38}[QN]}})();
 // ---- platform equipment: red warning lights sunk into the platform edge, train indicator, starting signals ----
+// platform stretches taken by stairs, escalators and lifts (local frames of 臺中 and 精武)
+const atStair=(x,z)=>{if(x>108&&x<166&&z>20&&z<70)return true;const J=ELINE.JF,t=(x-J.cx)*J.ax+(z-J.cz)*J.az;return Math.hypot(x-J.cx,z-J.cz)<100&&t>1&&t<29};
 const TPF=(()=>{const root=new THREE.Group();root.userData.dynamic=true;S.add(root);const out=[],LG=mergeG([new THREE.BoxGeometry(.13,.014,.075).toNonIndexed()],['position','normal']);
  const frame=new THREE.MeshLambertMaterial({color:0x2a2d30}),housG=[],P3=(f,a,o)=>[f.x+f.dx*a-f.dz*o,f.z+f.dz*a+f.dx*o];
  for(const tr of trains)for(const st of tr.st){const r=ELINE.at(tr.P,tr.c,st.s-CARL_*3.5),f={x:r[0],z:r[1],dx:r[2],dz:r[3]},ry=Math.atan2(-f.dz,f.dx),sd=st.side,e=sd*1.56;// frame at the middle of the standing train; +o = right of travel
   const lm=new THREE.MeshBasicMaterial({color:0x4a1512}),n=Math.floor(176/.55),lights=new THREE.InstancedMesh(LG,lm,n);for(let i=0;i<n;i++){const[x,z]=P3(f,-88+i*.55,e+sd*.17);lights.setMatrixAt(i,M4.compose(V.set(x,15.309,z),Q.setFromAxisAngle(UP,ry),SC.set(1,1,1)))}lights.computeBoundingSphere();root.add(lights);
   // indicator boards on a post, both faces
   const c=document.createElement('canvas');c.width=768;c.height=160;const k=c.getContext('2d'),t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=ANISO;const bm=new THREE.MeshBasicMaterial({map:t}),bg=[];
-  for(const a of[-52,2,50]){const o=e+sd*2.3,[x,z]=P3(f,a,o),bx=(w,h,d,y,da)=>{const g=new THREE.BoxGeometry(w,h,d);g.translate(da,y,0);g.rotateY(ry+Math.PI/2);g.translate(x,0,z);housG.push(g)};
+  for(const a0 of[-52,2,50]){const o=e+sd*2.3;let a=a0;for(let q=0;q<40&&atStair(...P3(f,a,o));q++)a+=a0>0&&a0<9?-2:Math.sign(a0)*2;const[x,z]=P3(f,a,o),bx=(w,h,d,y,da)=>{const g=new THREE.BoxGeometry(w,h,d);g.translate(da,y,0);g.rotateY(ry+Math.PI/2);g.translate(x,0,z);housG.push(g)};
    bx(2.5,.6,.16,18.05,0);for(const q of[-1.15,1.15])bx(.07,2.5,.07,16.55,q);for(const q of[0,Math.PI]){const g=new THREE.PlaneGeometry(2.38,.496);g.translate(0,18.05,.085);g.rotateY(ry+Math.PI/2+q);g.translate(x,0,z);bg.push(g)}
    for(const q of[-1.15,1.15]){const[cx,cz]=P3(f,a,o+q);col(cx-.07,cx+.07,cz-.07,cz+.07,15.3,18)}}
   const boards=new THREE.Mesh(mergeG(bg,['position','normal','uv']),bm);boards.geometry.computeBoundingSphere();root.add(boards);
@@ -64,7 +66,7 @@ function moveTrains(time){TRKW.tick();const fixed=window.__ft!==undefined,dt=trL
   const auto=!!tr.at&&tr.u>TDW.open&&tr.u<TDW.dwell-TDW.close;if(!auto&&tr.auto)tr.ov.clear();
   // doors: the right (0) or left (1) set of the car opens, whichever faces the platform
   const sd=tr.at?tr.at.side:0;let near=1e9;
-  tr.cars.forEach((c,i)=>{const r=ELINE.at(tr.P,tr.c,tr.s-i*CARL_),s=tr.s-i*CARL_;c.on=s>0&&s<tr.c[tr.c.length-1];c.x=r[0];c.z=r[1];c.dx=r[2];c.dz=r[3];const D=trDoors(i);
+  tr.cars.forEach((c,i)=>{const s=tr.s-i*CARL_,A=ELINE.at(tr.P,tr.c,s+6.9),B=ELINE.at(tr.P,tr.c,s-6.9),dx=A[0]-B[0],dz=A[1]-B[1],l=Math.hypot(dx,dz)||1;c.on=s>0&&s<tr.c[tr.c.length-1];c.x=(A[0]+B[0])/2;c.z=(A[1]+B[1])/2;c.dx=dx/l;c.dz=dz/l;/* carried by its two bogies: with the direction of the track piece under the middle, the view snapped 2-3° at every joint of a curve */const D=trDoors(i);
    for(let k=0;k<3;k++)for(const q of[1,-1]){const j=i*6+k*2+(q>0?0:1);let tg=q===sd&&auto?1:0;if(q===sd&&auto&&tr.ov.has(j))tg=tr.ov.get(j);if(q===sd&&aboard&&TRD.i===i&&Math.abs(TRD.a-D[k])<.7&&TRD.o*q>1.02&&tr.door[j]>.3)tg=1;// somebody in the doorway
     tr.door[j]=fixed?tg:tr.door[j]+Math.max(-dt/1.6,Math.min(dt/1.4,tg-tr.door[j]))}
    if(!c.on)return;const d=Math.hypot(c.x-cx,c.z-cz,(TRY-cy)*.8);near=Math.min(near,d);if(d>Math.max(900,QP.view*1.4))return;
