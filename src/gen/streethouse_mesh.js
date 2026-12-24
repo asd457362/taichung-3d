@@ -39,14 +39,16 @@ function zBoxMesh(key,L){const n=L.length/11,P=new Float32Array(n*4),Z=new Float
  if(ZX.wine){ZX.wine.wrapT=THREE.ClampToEdgeWrapping;ZMAT.zwin.emissiveMap=ZX.wine;ZMAT.zwin.emissive=new THREE.Color(0)}
  // street fronts: shops lit from inside after dark, homes mostly dark
  ZMAT.zfront=hi?new THREE.MeshStandardMaterial({map:ZX.front,roughness:.6,metalness:.05,vertexColors:true,emissive:0,emissiveMap:ZX.fronte}):new THREE.MeshLambertMaterial({map:ZX.front,vertexColors:true,emissive:0,emissiveMap:ZX.fronte});
+ ZMAT.zfrontx=ZMAT.zfront;// fronts that stay a picture at every distance
+ if(hi)ZMAT.zfront=sfPicture(ZMAT.zfront.clone());
  const ZDM=[],st={};
  for(const key in ZG){const g=ZG[key],m=zMesh(key,g),det=key.includes('#'),geo=m.geometry;S.add(m);const rec={m,c:geo.boundingSphere.center.clone(),r:geo.boundingSphere.radius};(det?ZDM:TILES).push(rec);st[key[0]+(det?'#':'')]=(st[key[0]+(det?'#':'')]||0)+g.i.length/3;delete ZG[key]}
  for(const key in ZBOX){const m=zBoxMesh(key,ZBOX[key]),s=m.geometry.boundingSphere;S.add(m);ZDM.push({m,c:s.center.clone(),r:s.radius});st.box=(st.box||0)+ZBOX[key].length/11;delete ZBOX[key]}
  // detail cells: drawn only near the camera (TILES keep the base shell visible out to the view distance)
  {const DD=QN==='high'?420:QN==='mid'?260:150,prev=S.onBeforeRender;let tod=null;S.onBeforeRender=function(r,s,cam,...a){if(prev)prev.call(this,r,s,cam,...a);
-  try{if(tod!==TOD&&ZX.wine){tod=TOD;ZMAT.zfront.emissive.setScalar(TODS[TOD].win>0?Math.min(1.1,TODS[TOD].win*1.8):.12);ZMAT.zwin.emissive.setScalar(TODS[TOD].win>0?Math.min(1,TODS[TOD].win*1.6):0)}}catch(e){}// TOD lives in core/game_layer.js, not yet initialised during load-time renders
+  try{if(tod!==TOD&&ZX.wine){tod=TOD;for(const m of[ZMAT.zfront,ZMAT.zfrontx])m.emissive.setScalar(TODS[TOD].win>0?Math.min(1.1,TODS[TOD].win*1.8):.12);ZMAT.zwin.emissive.setScalar(TODS[TOD].win>0?Math.min(1,TODS[TOD].win*1.6):0)}}catch(e){}// TOD lives in core/game_layer.js, not yet initialised during load-time renders
   for(const t of ZDM)t.m.visible=Math.hypot(t.c.x-cam.position.x,t.c.z-cam.position.z)-t.r<DD}}
- ZBG.clear();ZBX.clear();ZLG.clear();for(const k of['lots','shops','trees','bays'])WORLD[k]=null;// only needed while building
+ WORLD.buildings.forEach(b=>{b.fu=null});ZBG.clear();ZBX.clear();ZLG.clear();for(const k of['lots','shops','trees','bays'])WORLD[k]=null;// only needed while building
  window.__zst=st;window.__zmat=ZMAT;
  if(hi){// 鐵窗: open-backed cage, unit size, local +z = out of the wall
   const cg=new THREE.BufferGeometry(),P=[],N=[],U=[],I=[];const face=(a,b,c,d,n)=>{const o=P.length/3;[a,b,c,d].forEach(v=>P.push(...v));for(let k=0;k<4;k++)N.push(...n);U.push(0,0,1,0,1,1,0,1);I.push(o,o+1,o+2,o,o+2,o+3)};
@@ -58,8 +60,20 @@ function zBoxMesh(key,L){const n=L.length/11,P=new Float32Array(n*4),Z=new Float
   // 雨遮 / window hood: thin concrete slab over the window
   const hg=new THREE.BoxGeometry(1,1,1);hg.translate(0,0,.5);const hm=new THREE.MeshLambertMaterial({color:0xffffff});
   inst(hg,hm,ZHOOD,(it,i,m)=>{Q.setFromAxisAngle(UP,it[3]);M4.compose(V.set(it[0],it[2],it[1]),Q,SC.set(it[4],.09,.38));m.setMatrixAt(i,M4);m.setColorAt(i,cc.set(it[5]).multiplyScalar(.92))},false,{r1:QN==='high'?300:200});
-  // window surrounds (jambs, head, sill): unit box, base at y=0, back face on the wall
-  // unit frame for a 1 x 1 opening: jambs, head, deep sill; scaled per window (sizes stay ~0.1-0.2 m for real openings)
-  const fb=(x0,x1,y0,y1,z1)=>{const g=new THREE.BoxGeometry(x1-x0,y1-y0,z1);g.translate((x0+x1)/2,(y0+y1)/2,z1/2);return g},fg=mergeGeometries([fb(-.57,-.5,0,1,.13),fb(.5,.57,0,1,.13),fb(-.57,.57,1,1.08,.13),fb(-.62,.62,-.07,0,.2)]);const fm=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.85});
+  // window frames: a plastered surround with a sill in the wall colour, and inside it an aluminium frame with a meeting rail (tall windows get a transom as well).
+  // Bars keep their thickness whatever the size of the opening: xy = corner in units of the opening, aO = metres added to it. aO.z = 1 aluminium, 2 = transom of tall windows only
+  const fg=(()=>{const P=[],N=[],O=[],I=[];// bar from (ax,ay)+(ox,oy) to (bx,by)+(px,py), front at z
+   const bar=(ax,ay,ox,oy,bx,by,px,py,z,k,f='flrtb')=>{const v=(i,j,q)=>[i?bx:ax,j?by:ay,q?z:0,i?px:ox,j?py:oy],F=(a,b,c,d,n)=>{const o=P.length/3;for(const w of[a,b,c,d]){P.push(w[0],w[1],w[2]);O.push(w[3],w[4],k);N.push(...n)}I.push(o,o+1,o+2,o,o+2,o+3)};
+    F(v(0,0,1),v(1,0,1),v(1,1,1),v(0,1,1),[0,0,1]);if(f.includes('l'))F(v(0,0,0),v(0,0,1),v(0,1,1),v(0,1,0),[-1,0,0]);if(f.includes('r'))F(v(1,0,1),v(1,0,0),v(1,1,0),v(1,1,1),[1,0,0]);if(f.includes('t'))F(v(0,1,1),v(1,1,1),v(1,1,0),v(0,1,0),[0,1,0]);if(f.includes('b'))F(v(0,0,0),v(1,0,0),v(1,0,1),v(0,0,1),[0,-1,0])};
+   bar(-.5,0,-.09,0,-.5,1,0,0,.075,0,'lr');bar(.5,0,0,0,.5,1,.09,0,.075,0,'lr');bar(-.5,1,-.09,0,.5,1,.09,.09,.075,0,'tb');bar(-.5,0,-.13,-.08,.5,0,.13,0,.17,0);
+   bar(-.5,0,0,0,-.5,1,.045,0,.05,1,'r');bar(.5,0,-.045,0,.5,1,0,0,.05,1,'l');bar(-.5,0,0,0,.5,0,0,.05,.05,1,'t');bar(-.5,1,0,-.045,.5,1,0,0,.05,1,'b');bar(0,0,-.028,0,0,1,.028,0,.045,1,'lr');bar(-.5,.74,0,-.025,.5,.74,0,.025,.045,2,'tb');
+   const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(N,3));g.setAttribute('aO',new THREE.Float32BufferAttribute(O,3));g.setIndex(I);return g})();
+  const fm=new THREE.MeshStandardMaterial({color:0xffffff,roughness:.7});fm.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nattribute vec3 aO;').replace('#include <begin_vertex>',`#include <begin_vertex>
+#ifdef USE_INSTANCING
+{vec2 s=vec2(length(instanceMatrix[0].xyz),length(instanceMatrix[1].xyz));transformed.xy+=aO.xy/s;if(aO.z>1.5&&s.y<s.x*1.5)transformed*=0.;}
+#endif`).replace('#include <color_vertex>',`#include <color_vertex>
+#if defined(USE_INSTANCING)&&defined(USE_INSTANCING_COLOR)
+if(aO.z>.5){float h=fract(sin(dot(floor(instanceMatrix[3].xz*2.),vec2(12.99,78.23)))*43758.5);vColor.rgb=h<.62?vec3(.6,.63,.65):h<.82?vec3(.82,.83,.8):h<.94?vec3(.16,.12,.09):vec3(.2,.32,.26);}
+#endif`)};
   inst(fg,fm,ZFR,(it,i,m)=>{Q.setFromAxisAngle(UP,it[3]);M4.compose(V.set(it[0],it[2],it[1]),Q,SC.set(it[4],it[5],1));m.setMatrixAt(i,M4);m.setColorAt(i,cc.set(it[6]))},false,{r1:QN==='high'?220:150})}
  window.__zgen={cage:ZCAGE.length,hood:ZHOOD.length,fr:ZFR.length,park:ZPARK.length}}
