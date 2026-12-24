@@ -82,7 +82,7 @@ function zInset(p,E,D){const n=p.length,out=p.map(q=>q.slice()),ok=i=>E[i]&&E[i]
   const l=Math.hypot(x,z);if(l>D*2.2){x*=D*2.2/l;z*=D*2.2/l}out[k]=[p[k][0]+x,p[k][1]+z]}return out}
 function streetHouse(b,p0,A){
  const[cx,cz]=cen(p0),east=inEast(cx,cz),tg0=BTAG.get(b.f||b.p[0][0]+','+b.p[0][1])||'',known=tg0.endsWith('*')||!!b.h||!!b.x,tag=tg0.replace('*',''),R=k=>zh(cx,cz,k);let zs=60;const pick=a=>a[Math.floor(zh(cx,cz,zs++)*a.length)];// own random choices: never touches the shared rnd() sequence
- const lv=known?b.lv:zLevels(tag,A,R(1),R(2));
+ const lv=known||b.lvk?b.lv:zLevels(tag,A,R(1),R(2));
  const E=[];for(let i=0;i<p0.length;i++){const e=edgeOut(p0,i);if(e.L<.2){E.push(null);continue}e.f=EFr(e);e.party=e.L>=2&&zParty(e,b.p);e.front=!e.party&&e.L>=3&&(roadFacing(e)||(!!b.x&&laneFacing(e)));e.hid=e.party&&zHidden(e,b);E.push(e)}
  const nFront=E.filter(e=>e&&e.front).length;
  let ty;if(lv<=2||A<45)ty='low';else if(ZINST.has(tag))ty='inst';else if((tag==='office'&&lv>=5)||(ZOFF.has(tag)&&lv>=10&&R(3)<.4)||(lv>=16&&A>1500&&R(3)<.3))ty='office';
