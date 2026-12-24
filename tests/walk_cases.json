@@ -787,49 +787,14 @@
   "maxMove": 14,
   "owner": "B 分區"
  },
- {
-  "name": "中區 中山綠橋 走過橋面",
-  "start": [
-   -163,
-   0,
-   -208,
-   -2.68
-  ],
-  "frames": 600,
-  "yMin": -0.1,
-  "yMax": 0.4,
-  "minMove": 30,
-  "owner": "B 分區"
- },
- {
-  "name": "中區 中山綠橋 欄杆擋人",
-  "start": [
-   -153,
-   0,
-   -187,
-   -1.125
-  ],
-  "frames": 300,
-  "yMin": -0.1,
-  "yMax": 0.4,
-  "maxMove": 9,
-  "owner": "B 分區"
- },
- {
-  "name": "中區 第四信用合作社 走進騎樓、玻璃擋人",
-  "start": [
-   -214.7,
-   0,
-   -347.1,
-   -1.185
-  ],
-  "frames": 300,
-  "yMin": -0.1,
-  "yMax": 0.4,
-  "minMove": 4.3,
-  "maxMove": 6.6,
-  "owner": "B 分區"
- },
+ {"name": "中區 中山綠橋 走過橋面", "start": [-163, 0, -208, -2.68], "frames": 600, "yMin": -0.1, "yMax": 0.4, "minMove": 30, "owner": "B 分區"},
+ {"name": "中區 中山綠橋 欄杆擋人", "start": [-153, 0, -187, -1.125], "frames": 300, "yMin": -0.1, "yMax": 0.4, "maxMove": 9, "owner": "B 分區"},
+ {"name": "中區 第四信用合作社 走進騎樓、玻璃擋人", "start": [-214.7, 0, -347.1, -1.185], "frames": 300, "yMin": -0.1, "yMax": 0.4, "minMove": 4.3, "maxMove": 6.6, "owner": "B 分區"},
+ {"name": "台中公園 中山橋 走過橋面", "start": [246.7, 0, -714.8, -2.144], "frames": 600, "yMin": -0.1, "yMax": 0.4, "minMove": 36, "owner": "B 分區"},
+ {"name": "台中公園 中正橋 走過橋面", "start": [283, 0, -740.8, 0.125], "frames": 600, "yMin": -0.1, "yMax": 0.4, "minMove": 30, "owner": "B 分區"},
+ {"name": "台中公園 湖心亭 走進亭子、欄杆擋人", "start": [220.6, 0, -712.5, 0.472], "frames": 500, "yMin": 0.1, "yMax": 0.4, "minMove": 10, "maxMove": 19, "owner": "B 分區"},
+ {"name": "台中公園 日月湖 欄杆擋人", "start": [159.1, 0, -690.8, -1.053], "frames": 200, "yMin": -0.1, "yMax": 0.4, "maxMove": 5, "owner": "B 分區"},
+ {"name": "台中公園 砲台山 走上山頂", "start": [204, 0, -866, 0], "frames": 140, "yMin": 3.4, "yMax": 4.6, "minMove": 14, "owner": "B 分區"},
  {
   "name": "iFG 路口圓筒下方入口→中庭（走得進去，不會穿牆）",
   "start": [

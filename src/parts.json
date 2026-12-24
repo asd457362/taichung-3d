@@ -38,6 +38,7 @@
  "zones/east/ground.js",
  "zones/east/river.js",
   "zones/central/zhongshan_bridge.js",
+  "zones/central/taichung_park.js",
  "zones/east/shop_signs.js",
  "zones/station/front_platform.js",
  "zones/east/transfer.js",
