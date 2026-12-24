@@ -25,7 +25,7 @@ let pkX=1e9,pkZ=1e9;function parkedLOD(){const x=cam.position.x,z=cam.position.z
  for(const P of PKP){P.near.count=P.far.count=0;for(const c of P.cells){if(Math.hypot(c.x-x,c.z-z)>P.r1+29)continue;for(const p of c.L){const d=Math.hypot(p.x-x,p.z-z);if(d>P.r1)continue;const m=d<P.r0&&P.near.count<P.cn?P.near:P.far;if(m===P.far&&m.count>=P.cf)continue;Q.setFromAxisAngle(UP,p.ry);M4.compose(V.set(p.x,p.y,p.z),Q,SC.set(1,1,1));vpush(m,p.c)}}vflush(P.near);vflush(P.far)}}
 {const rs=QN==='high'?[45,260]:QN==='mid'?[18,150]:[0,90],rc=QN==='high'?[70,420]:QN==='mid'?[32,260]:[0,170];
  // scooters: kerb rows and lots (PARK), street-house arcades (gen/streethouse.js ZPARK)
- parkPool('scooter',[...PARK.map(p=>({x:p[0],y:.16,z:p[1],ry:p[2]+(rnd()-.5)*.16,c:vc(SCC2,kh(p[0],p[1]))})),...ZPARK.map(p=>({x:p[0],y:.19,z:p[1],ry:p[2],c:vc(SCC2,kh(p[1],p[0]))}))],...rs);
+ parkPool('scooter',[...PARK.map(p=>({x:p[0],y:SWH,z:p[1],ry:p[2]+(rnd()-.5)*.16,c:vc(SCC2,kh(p[0],p[1]))})),...ZPARK.map(p=>({x:p[0],y:.19,z:p[1],ry:p[2],c:vc(SCC2,kh(p[1],p[0]))}))],...rs);
  const kinds=['sedan','suv','hatch','sedan','suv'],by={};PCAR.forEach(p=>{const h=kh(p[0],p[1]),k=p[3]||kinds[Math.floor(h*5)];(by[k]=by[k]||[]).push({x:p[0],y:.075,z:p[1],ry:p[2],c:vcolor(k,(h*17.3)%1)})});for(const k in by)parkPool(k,by[k],...rc);
  // buses standing at the bays
  const bb={bus:[],coach:[],bus2:[],bus3:[],ubus:[]};[...ZB.bus,...BUS].forEach(p=>{const h=kh(p[0],p[1]),k=busOp(h<.5?'bus':'coach',h);bb[k].push({x:p[0],y:.07,z:p[1],ry:p[2],c:vcolor(k,(h*9.7)%1)})});for(const k in bb)parkPool(k,bb[k],rc[0]+20,rc[1]+100)}

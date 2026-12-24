@@ -21,8 +21,4 @@
  kinst(gg,pm('grate'),GRATE,(p,i,m)=>{Q.setFromAxisAngle(UP,p[3]);M4.compose(V.set(p[0],p[2]+.021,p[1]),Q,SC.set(1,1,1));m.setMatrixAt(i,M4)},false,{r1:far})
  // 分隔島護欄立柱：白色鋼管 75 cm，頂端黃色反光片（橫桿在 roads.js 合併幾何裡）
  {const pg=mergeG([new THREE.BoxGeometry(.06,.75,.06).translate(0,.375,0),new THREE.BoxGeometry(.08,.08,.02).translate(0,.66,.035),new THREE.BoxGeometry(.08,.08,.02).translate(0,.66,-.035)].map((g,i)=>vcol(g,i?0xf2b705:0xeef0f1)),['position','normal','color']);
-  kinst(pg,new THREE.MeshStandardMaterial({vertexColors:true,metalness:.4,roughness:.45}),FENCEP,(p,i,m)=>{Q.setFromAxisAngle(UP,p[3]+Math.PI/2);M4.compose(V.set(p[0],p[2],p[1]),Q,SC.set(1,1,1));m.setMatrixAt(i,M4)},true,{r1:far})}
- // 綠籬樹叢：壓扁的低多邊形球，貼在綠籬頂上（low 畫質不畫；只畫鏡頭附近）
- if(QN!=='low'&&SHRUB.length){const sg=new THREE.IcosahedronGeometry(1,1),P=sg.attributes.position;for(let i=0;i<P.count;i++){const j=1+.16*Math.sin(P.getX(i)*9.1+P.getY(i)*5.3+P.getZ(i)*7.7);P.setXYZ(i,P.getX(i)*j,P.getY(i)*j,P.getZ(i)*j)}sg.computeVertexNormals();
-  const SC2=[C(0x355e2b),C(0x4d7c3a),C(0x62923f),C(0x3e6a33),C(0x7a9a3c),C(0x4a7a36),C(0xb5788a),C(0x8aa83e)];// 最後兩個：杜鵑花叢、金露花黃綠葉
-  kinst(sg,new THREE.MeshLambertMaterial({color:0xffffff,flatShading:true}),SHRUB,(p,i,m)=>{const h=p[5],h2=(h*7.31)%1;Q.setFromAxisAngle(UP,p[4]);M4.compose(V.set(p[0],p[2]-.06,p[1]),Q,SC.set(p[3]*(.75+h2*.3),.17+h*.13,.42+h2*.25));m.setMatrixAt(i,M4);m.setColorAt(i,SC2[h2<.035?6:h2<.08?7:Math.floor(h*6)%6])},false,{r1:QN==='high'?220:140})}}
+  kinst(pg,new THREE.MeshStandardMaterial({vertexColors:true,metalness:.4,roughness:.45}),FENCEP,(p,i,m)=>{Q.setFromAxisAngle(UP,p[3]+Math.PI/2);M4.compose(V.set(p[0],p[2],p[1]),Q,SC.set(1,1,1));m.setMatrixAt(i,M4)},true,{r1:far})}}

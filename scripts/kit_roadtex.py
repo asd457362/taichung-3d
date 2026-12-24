@@ -178,24 +178,7 @@ g.A = g.A * (1 - rust[..., None] * .4) + hexc('#6e4529') * rust[..., None] * .4
 g.finish('grate', 1.5, ao=.8)
 
 
-# ---------- 人行道紅磚（人字形，10×20 cm）與建物前的水泥地坪 ----------
-def paver(N=1024, m=4.):
-    """紅磚人字鋪；圖案週期 0.4 m，所以 4 m 一張可無縫拼接"""
-    u = N / (m * 10)                                    # 10 cm 的像素數
-    yy, xx = np.mgrid[0:N, 0:N]; gx = np.floor(xx / u).astype(int); gy = np.floor(yy / u).astype(int)
-    fx, fy = xx / u - gx, yy / u - gy; k = (gx - gy) % 4  # 0,1 = 橫磚左右半；2,3 = 直磚
-    horiz = k < 2; ox = np.where(k == 0, gx, np.where(k == 1, gx - 1, gx)) % 40; oy = np.where(k == 3, gy, np.where(k == 2, gy - 1, gy)) % 40
-    lx = np.where(horiz, np.where(k == 0, fx, fx + 1), fx); ly = np.where(horiz, fy, np.where(k == 3, fy, fy + 1))
-    W = np.where(horiz, 2., 1.); Hh = np.where(horiz, 1., 2.); e = np.minimum(np.minimum(lx, W - lx), np.minimum(ly, Hh - ly)) * u
-    r2 = np.random.default_rng(77); a = r2.random((40, 40))[oy, ox]; b = r2.random((40, 40))[oy, ox]
-    base = np.array([.50, .315, .255])[None, None] * (.84 + a[..., None] * .3); base = base + (b[..., None] - .5) * np.array([.05, .02, .0])
-    dk = b > .93; base[dk] *= .74
-    n1, n2 = noise(N, N, 300), noise(N, N, 6, 3); g = np.clip(e / 1.6 - .35, 0, 1)[..., None]
-    col = base * (.86 + n2[..., None] * .22) * g + np.array([.33, .30, .27]) * (1 - g)
-    dirt = np.clip(n1 - .45, 0, 1)[..., None] * .5; col = col * (1 - dirt) + np.array([.36, .32, .28]) * dirt
-    t = Tex(N, N / m); t.A = np.clip(col, 0, 1); t.H = np.clip(e / 4, 0, 1) * .004 + (a - .5) * .0015; t.R = .8 + n2 * .15; return t
-
-
+# ---------- 建物前的水泥地坪（人行道紅磚在 kit_paver3d.py） ----------
 def lot(N=1024, m=12.):
     """水泥地坪：3 m 伸縮縫、修補塊、油漬與水痕"""
     yy, xx = np.mgrid[0:N, 0:N]; s = N / 4; n1, n2, n3 = noise(N, N, 340), noise(N, N, 60), noise(N, N, 4, 2)
@@ -206,5 +189,5 @@ def lot(N=1024, m=12.):
 
 
 if __name__ == '__main__':
-    paver().finish('paver', 1.0, ao=.5); lot().finish('lot', 1.0, ao=0)
+    lot().finish('lot', 1.0, ao=0)
     os.remove(os.path.join(OUT, 'kit_lot_n.jpg')); os.remove(os.path.join(OUT, 'kit_lot_r.jpg'))

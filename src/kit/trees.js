@@ -1,4 +1,6 @@
 // ---------- street trees: four Taichung species ----------
+// foliage lit by crown direction can face away from the viewer; without this the grazing reflection turns it white
+const LEAFSPEC='diffuseColor.rgb=mix(vec3(dot(diffuseColor.rgb,vec3(.3,.6,.1))),diffuseColor.rgb,.74);\n#include <lights_physical_fragment>\nmaterial.specularColor=material.specularColorBlended=vec3(0.);material.specularF90=0.;';
 // 0 樟樹 camphor · 1 台灣欒樹 golden-rain tree · 2 小葉欖仁 Terminalia mantaly · 3 榕樹 banyan
 // TREES entries are [x,z,scale] or [x,z,scale,species]; species = 0..3 or 'camphor'|'luan'|'terminalia'|'banyan'.
 // Without a species, one is picked per ~70 m cell so a street stretch keeps one kind, like real plantings.
@@ -36,21 +38,29 @@ function TS_build(sp,lod){const r=TS_rng(101+sp*977),V3=(x,y,z)=>new THREE.Vecto
  const u0=sp*256/TS_AW,vM=1-1152/TS_AH,vB=0,hv=128/TS_AH,tu=(sp%2)*.5,tv=1-((sp>>1)+1)*512/TS_AH,th=512/TS_AH;
  const push=(g,uvf,cf)=>{g=g.index?g.toNonIndexed():g;const P=g.attributes.position,N=g.attributes.normal,U=g.attributes.uv;for(let i=0;i<P.count;i++){const p=[P.getX(i),P.getY(i),P.getZ(i)];out3.p.push(...p);out3.n.push(N.getX(i),N.getY(i),N.getZ(i));out3.u.push(...uvf(U.getX(i),U.getY(i)));out3.c.push(...cf(...p))}};
  const barkUV=(u,v)=>[u0+(.02+u*.96)*.25,vB+(.03+v*.94)*hv];
- const seg=(a,b,ra,rb,sides=7)=>{if(far&&ra<.1)return;const L=a.distanceTo(b),g=new THREE.CylinderGeometry(rb,ra,L,far?5:sides,1,true);g.translate(0,L/2,0);g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(UPv,b.clone().sub(a).normalize()));g.translate(a.x,a.y,a.z);push(g,barkUV,(x,y)=>{const s=Math.min(1,.72+.28*Math.min(1,y/.6))*(y>3?.72:1);return[s,s,s]})};
- const branch=(a,d,L,ra,rb,sides)=>{const b=a.clone().addScaledVector(d,L);seg(a,b,ra,rb,sides);return b};
+ const seg=(a,b,ra,rb,sides=7)=>{if(far&&ra<.1)return;const L=a.distanceTo(b),g=new THREE.CylinderGeometry(rb,ra,L,far?5:sides,1,true);g.translate(0,L/2,0);g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(UPv,b.clone().sub(a).normalize()));g.translate(a.x,a.y,a.z);push(g,barkUV,barkC)};
+ const barkC=(x,y)=>{const s=Math.min(1,.6+.4*Math.min(1,y/.7))*(y>3?.72:1);return[s,s,s]};
+ // near trees: trunks and limbs are swept tubes along a gentle curve. fl = root flare at the foot, lb = depth of the ridges, col = thicker collar where a limb leaves the trunk
+ const hs=(a,b)=>{const v=Math.sin(a*12.9898+b*78.233+sp*37.7)*43758.5453;return v-Math.floor(v)};
+ const tube=(a,b,ra,rb,sides,{fl=0,lb=.05,col=0,bend=.05}={})=>{const L=a.distanceTo(b),d=b.clone().sub(a).normalize(),X=(Math.abs(d.y)>.9?V3(1,0,0):V3(0,1,0)).cross(d).normalize(),Z=d.clone().cross(X),n=Math.max(2,Math.min(10,Math.round(L/(fl?.24:.5)))),p=[],u=[],ix=[],q=hs(a.x+b.x,b.z+b.y)*6.28,bd=L*bend*(.4+hs(b.x,a.z));
+  for(let j=0;j<=n;j++){const t=j/n,h=t*L,m=Math.sin(t*Math.PI)*bd,f=fl*Math.exp(-h/.28),r0=(ra+(rb-ra)*t)*(col?.5+.62*Math.min(1,h/(ra*1.6))-.12*Math.min(1,h/(ra*5)):1),c=a.clone().addScaledVector(d,h).addScaledVector(X,Math.cos(q)*m).addScaledVector(Z,Math.sin(q)*m);
+   for(let i=0;i<=sides;i++){const g=i/sides*6.2832,w=1+lb*(Math.sin(g*3+q+t*1.2)+.6*Math.sin(g*5-q*2+t*2.3))+f*(.55+.75*Math.pow(.5+.5*Math.sin(g*5+q),2)),e=r0*w,v=c.clone().addScaledVector(X,Math.cos(g)*e).addScaledVector(Z,Math.sin(g)*e);if(fl&&!j)v.y=-.12;p.push(v.x,v.y,v.z);u.push(i/sides,(h/2.2)%1)}}
+  for(let j=0;j<n;j++)for(let i=0;i<sides;i++){const k=j*(sides+1)+i,o=k+sides+1;ix.push(k,k+1,o,k+1,o+1,o)}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(u,2));g.setIndex(ix);g.computeVertexNormals();{const N=g.attributes.normal,W=sides+1;for(let j=0;j<=n;j++){const i=j*W,k=i+sides,m=V3(N.getX(i)+N.getX(k),N.getY(i)+N.getY(k),N.getZ(i)+N.getZ(k)).normalize();N.setXYZ(i,m.x,m.y,m.z);N.setXYZ(k,m.x,m.y,m.z)}}push(g,barkUV,barkC)};
+ const branch=(a,d,L,ra,rb,sides)=>{const b=a.clone().addScaledVector(d,L);if(far)seg(a,b,ra,rb,sides);else if(a.y<.01)tube(a,b,ra,rb,sides+5,{fl:sp===2?.5:.75,lb:sp===3?.09:.045,bend:sp===2?0:.025});else tube(a.clone().addScaledVector(d,-ra*1.1),b,ra,rb,ra<.08?sides:sides+1,{col:.3,lb:.03,bend:.07});return b};
  const out=(az,el)=>V3(Math.cos(az)*Math.cos(el),Math.sin(el),Math.sin(az)*Math.cos(el));
  let ctr=V3(0,4,0),ext=3,lowY=0,highY=8;
  // shade: darker toward the crown's middle and underside, lighter at the outer top
  const shade=(x,y,z)=>{const d=Math.min(1,Math.hypot(x-ctr.x,(y-ctr.y)*1.25,z-ctr.z)/ext),h=Math.max(0,Math.min(1,(y-lowY)/(highY-lowY)));const s=.34+.42*d*d+.36*h;return[s*1.02,s,s*.94]};
- const blob=(c,R,sy)=>{const g=new THREE.IcosahedronGeometry(R,far?0:1),P=g.attributes.position,N=g.attributes.normal;for(let j=0;j<P.count;j++){const d=V3(P.getX(j),P.getY(j),P.getZ(j)).normalize(),f=1+.16*Math.sin(d.x*5+c.x*3)*Math.sin(d.y*6+c.z*2);P.setXYZ(j,c.x+d.x*R*f,c.y+d.y*R*f*sy,c.z+d.z*R*f);const o=V3(c.x+d.x*R-ctr.x,c.y+d.y*R-ctr.y+.5,c.z+d.z*R-ctr.z).normalize();N.setXYZ(j,o.x,o.y,o.z)}
-  const du=r()*.4,dv=r()*.3;push(g,(u,v)=>[u0+(.02+((u*2+du)%1)*.96)*.25,vM+(.03+((v+dv)%1)*.94)*hv],(x,y,z)=>shade(x,y,z).map(s=>s*.9))};
+ const blob=(c,R,sy)=>{const g=new THREE.IcosahedronGeometry(R,far?0:1),P=g.attributes.position,N=g.attributes.normal;for(let j=0;j<P.count;j++){const d=V3(P.getX(j),P.getY(j),P.getZ(j)).normalize(),f=(far?1:.74)*(1+(far?.16:.3)*Math.sin(d.x*5+c.x*3)*Math.sin(d.y*6+c.z*2));P.setXYZ(j,c.x+d.x*R*f,c.y+d.y*R*f*sy,c.z+d.z*R*f);const o=V3(c.x+d.x*R-ctr.x,c.y+d.y*R-ctr.y+.5,c.z+d.z*R-ctr.z).normalize();N.setXYZ(j,o.x,o.y,o.z)}
+  const du=r()*.4,dv=r()*.3;push(g,(u,v)=>[u0+(.02+((u*2+du)%1)*.96)*.25,vM+(.03+((v+dv)%1)*.94)*hv],(x,y,z)=>shade(x,y,z).map(s=>s*(far?.9:.74)))};
  const card=(c,R,sy,n,s0,s1,flat)=>{for(let q=0;q<n;q++){const d=V3(r()*2-1,r()*1.7-.7,r()*2-1).normalize(),sz=s0+r()*(s1-s0),pl=new THREE.PlaneGeometry(sz,sz),fx=r()<.5,rq=R*(.5+.5*Math.sqrt(r()));
   // a spray faces roughly outward from its cluster, with scatter, so the silhouette is broken leaves and few cards are seen edge-on
   if(flat)pl.applyMatrix4(new THREE.Matrix4().makeRotationFromEuler(new THREE.Euler(-1.571+(r()-.5)*flat,r()*6.28,(r()-.5)*flat,'YXZ')));else{pl.rotateZ(r()*6.28);const t=d.clone().add(V3(r()-.5,r()-.2,r()-.5).multiplyScalar(1.1)).normalize();pl.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(V3(0,0,1),t))}
   pl.translate(c.x+d.x*rq,c.y+d.y*rq*sy,c.z+d.z*rq);const P=pl.attributes.position,N=pl.attributes.normal;for(let j=0;j<4;j++){const o=V3(P.getX(j)-ctr.x,(P.getY(j)-ctr.y)*1.3+.9,P.getZ(j)-ctr.z).normalize();N.setXYZ(j,o.x,o.y,o.z)}
   push(pl,(u,v)=>[tu+(.004+(fx?1-u:u)*.992)*.5,tv+(.004+v*.992)*th],shade)}};
  const crown=(rr,sy,nc,s0,s1,core=.62)=>{ctr=tips.reduce((a,t)=>a.add(t),V3(0,0,0)).multiplyScalar(1/tips.length);ext=Math.max(...tips.map(t=>t.distanceTo(ctr)))+rr[1];lowY=Math.min(...tips.map(t=>t.y))-rr[1];highY=Math.max(...tips.map(t=>t.y))+rr[1];
-  tips.forEach((c,i)=>{const R=rr[0]+r()*(rr[1]-rr[0]);if(!far||i%2===0)blob(c,R*core*(far?1.1:1),sy);card(c,R,sy,far?Math.max(2,Math.round(nc*.2)):nc,s0*(far?1.75:1),s1*(far?1.75:1))})};
+  tips.forEach((c,i)=>{const R=rr[0]+r()*(rr[1]-rr[0]);if(!far||i%2===0)blob(c,R*core*(far?1.1:1),sy);card(c,R,sy,far?Math.max(2,Math.round(nc*.2)):Math.round(nc*1.75),s0*(far?1.75:.86),s1*(far?1.75:.92))})};
  if(sp===0){// 樟樹: short trunk splitting into 3–4 limbs, broad rounded crown
   const top=branch(V3(0,0,0),V3((r()-.5)*.15,1,(r()-.5)*.15).normalize(),2.5,.3,.24,9);const NL=3+Math.floor(r()*2);
   for(let i=0;i<NL;i++){const az=i/NL*6.28+r()*.7,d=out(az,.85+r()*.3),e=branch(top.clone().addScaledVector(d,-.1),d,2.2+r()*.6,.19,.11,7);for(let f=0;f<3;f++)tips.push(branch(e,out(az+(f-1)*(.7+r()*.3),.45+r()*.6),1.1+r()*.8,.09,.04,5))}
@@ -75,13 +85,19 @@ function TS_species(t){const s=t[3];if(typeof s==='number')return((s|0)%4+4)%4;i
  const h=TS_rng(Math.floor(t[0]/70)*7919+Math.floor(t[1]/70)*104729)(),W=[.34,.26,.26,.14];let a=0;for(let i=0;i<4;i++){a+=W[i];if(h<a)return i}return 0}
 {seed=99;const rnd0=rnd;
  const trM=new (QN==='low'?THREE.MeshLambertMaterial:THREE.MeshStandardMaterial)({map:TS_tex,vertexColors:true,alphaTest:.42,side:THREE.DoubleSide,alphaToCoverage:!!QP.aa});if(QN!=='low'){trM.roughness=.85;trM.metalness=0}
+ // leaves are lit by the direction of the crown surface on both sides of a spray, so the back of a card is not a dark patch
+ trM.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <normal_fragment_begin>','vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;').replace('#include <lights_physical_fragment>',LEAFSPEC)};trM.customProgramCacheKey=()=>'street tree';
  if(PLATF){const k=TREES.filter(t=>!inPoly(t[0],t[1],PLATF)||t[2]===.8);TREES.length=0;TREES.push(...k)}
  if(TRANSFER){const k=TREES.filter(t=>![[0,0],[4,0],[-4,0],[0,4],[0,-4]].some(([a,b])=>inPoly(t[0]+a,t[1]+b,TRANSFER)));TREES.length=0;TREES.push(...k)}// nothing grows through the transfer centre deck
  // nothing but islands may stand on a carriageway: clear street trees, lamps, parked scooters and cars that ended up on another road or in a junction
  {const keep=(L,f)=>{const k=L.filter(f);L.length=0;L.push(...k)};const JG=new Map(),jg=(x,z)=>Math.floor(x/40)+','+Math.floor(z/40);JN.forEach(j=>{if(j.n<3||!j.ways.some(w=>MAJOR.has(w.t)))return;const k=jg(...j.p);(JG.get(k)||JG.set(k,[]).get(k)).push([...j.p,j.w/2+7.5])});
   // sight clearance: no trunk within the corner and crosswalk zone of a main junction
   const corner=(x,z)=>{for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)for(const q of JG.get(jg(x+a*40,z+b*40))||[])if(Math.hypot(x-q[0],z-q[1])<q[2])return true;return false};
-  keep(TREES,t=>inHand(t[0],t[1])||!corner(t[0],t[1]));keep(TREES,t=>MEDOK.has(t)||inHand(t[0],t[1])||!roadsAt(t[0],t[1],.6));keep(LAMPS,t=>MEDOK.has(t)||inHand(t[0],t[1])||!roadsAt(t[0],t[1],.2));keep(PARK,t=>!roadsAt(t[0],t[1],.2));keep(PCAR,t=>t[3]||roadsAt(t[0],t[1])<2)}
+  keep(TREES,t=>inHand(t[0],t[1])||!corner(t[0],t[1]));keep(TREES,t=>MEDOK.has(t)||inHand(t[0],t[1])||!roadsAt(t[0],t[1],.6));
+  // a lamp planted beside a street tree slides along the kerb until its post is clear of the trunk and of the dropped kerb
+  {const TG=new Map(),k=(x,z)=>Math.floor(x/4)+','+Math.floor(z/4),add=(x,z,d)=>{const q=k(x,z);(TG.get(q)||TG.set(q,[]).get(q)).push([x,z,d])},hit=(x,z)=>{for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)for(const q of TG.get(k(x+a*4,z+b*4))||[])if(Math.hypot(x-q[0],z-q[1])<q[2])return true;return false};
+   TREES.forEach(t=>add(t[0],t[1],1.7));TACT.forEach(t=>add(t[0],t[1],2.2));for(const l of LAMPS){if(MEDOK.has(l)||inHand(l[0],l[1])||!hit(l[0],l[1]))continue;const c=Math.cos(l[2]),n=-Math.sin(l[2]);for(const d of[2.6,-2.6,3.8,-3.8,5,-5]){const x=l[0]+c*d,z=l[1]+n*d;if(!hit(x,z)&&!roadsAt(x,z,.2)){l[0]=x;l[1]=z;break}}}}
+  keep(LAMPS,t=>MEDOK.has(t)||inHand(t[0],t[1])||!roadsAt(t[0],t[1],.2));keep(PARK,t=>!roadsAt(t[0],t[1],.2));keep(PCAR,t=>t[3]||roadsAt(t[0],t[1])<2)}
  // crowns stay clear of buildings: a tree beside a wall first moves toward the kerb, then its crown is trimmed on the wall side (as pruned street trees are),
  // then the whole tree gets smaller; where not even a small tree fits, none is planted. Wall clearance covers balconies (1.05 m) and blade signs (1.2 m).
  const geo=[0,1,2,3].map(sp=>TS_build(sp,1)),RAD=geo.map(g=>{const P=g.attributes.position;let m=0;for(let i=0;i<P.count;i++)m=Math.max(m,Math.hypot(P.getX(i),P.getZ(i)));return m});
@@ -94,7 +110,8 @@ function TS_species(t){const s=t[3];if(typeof s==='number')return((s|0)%4+4)%4;i
  const free=(x,z,c=0)=>{let m=[99,1,0];for(let i=-c;i<=c;i++)for(let j=-c;j<=c;j++)for(const o of OG.get(og(x+i*12,z+j*12))||[]){const n=near([x,z],o.poly),inn=inPoly(x,z,o.poly),d=(inn?-n[0]:n[0])-o.gap;if(d<m[0]){const s=(inn?-1:1)/(n[0]||1);m=[d,(x-n[1])*s,(z-n[2])*s]}}return m};
  const crownFits=(x,z,ux,uz,w,l)=>{for(const f of[1,.8,.55,.25])for(let i=0;i<24;i++){const a=i*.2618,c=Math.cos(a)*w*f,s=Math.sin(a)*l*f;if(free(x+ux*c-uz*s,z+uz*c+ux*s)[0]<0)return false}return true};
  const TFIT=[0,0,0,0];// kept, trimmed or smaller, left out, moved
- const fit=(t,sp,s,kx,kz)=>{const R=RAD[sp]*s*Math.max(kx,kz);let x=t[0],z=t[1];if(crownFits(x,z,1,0,R,R)){TFIT[0]++;return null}
+ const fit=(t,sp,s,kx,kz)=>{if(!MEDOK.has(t)&&TACT.some(q=>Math.abs(q[0]-t[0])<2.6&&Math.abs(q[1]-t[1])<2.6&&Math.hypot(q[0]-t[0],q[1]-t[1])<2.6)){TFIT[2]++;return false}// the way onto a crosswalk stays open
+  const R=RAD[sp]*s*Math.max(kx,kz);let x=t[0],z=t[1];if(crownFits(x,z,1,0,R,R)){TFIT[0]++;return null}
   let f=free(x,z,1);for(let i=0;i<6&&f[0]<R;i++){const nx=x+f[1]*.35,nz=z+f[2]*.35;if(MEDOK.has(t)||roadsAt(nx,nz,.65))break;const g=free(nx,nz,1);if(g[0]<=f[0])break;x=nx;z=nz;f=g}
   if(x!==t[0])TFIT[3]++;for(let k=1;k*s>.3;k*=.9)for(const q of[1,.8,.62])if(crownFits(x,z,f[1],f[2],R*k*q,R*k)){TFIT[1]++;return{x,z,k,q,h:Math.atan2(-f[2],f[1])}}
   TFIT[2]++;return false};
