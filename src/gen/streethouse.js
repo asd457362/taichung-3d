@@ -1,6 +1,6 @@
 // ---------- street-house generator (track B) ----------
 // Ordinary OSM buildings are built as Taichung typologies with real geometry instead of photo facades:
-//  shop   騎樓透天店屋 2–5F: arcade with columns per unit, per-unit tile colour, pilasters, 鐵窗 / enclosed balconies, signs, 頂樓鐵皮加蓋
+//  shop   騎樓透天店屋 2–5F: arcade with columns per unit, per-unit tile colour, one of five upper fronts per unit (zUpper), 鐵窗, signs, 頂樓鐵皮加蓋
 //  apt    老公寓 4–5F: mosaic / 二丁掛 tiles, aluminium windows with 鐵窗 or 雨遮, floor ledges, roof sheds + tanks
 //  tower  華廈／大樓 6F+: ribbon windows, stacked balconies with tiled parapets, arcade + shops, roof machine room
 //  office 辦公／商場: curtain wall, vertical fins, spandrel ledges
@@ -10,7 +10,8 @@
 // Storeys that OSM doesn't map are re-estimated per tag/area (the old random 3–12 made the old town look like a CBD).
 // Merged geometry for the new materials goes to ZG (meshes built in streethouse_mesh.js, after core/materials.js);
 // 鐵窗 cages and 雨遮 hoods are instanced and only drawn near the camera; existing materials (shop/sign/plain/roof) use core quad().
-let ZDET=false;const ZG={},ZTS={ztile:2.4,zmos:1.2,zpaint:4,zmetal:2,zfront:4},ZCAGE=[],ZHOOD=[],ZFR=[],ZPARK=[];
+let ZDET=false;const ZFU=[];// ZFU: street-front units [left corner x, z, foot y, normal x, z, width, height, kind 0–23, wall colour r, g, b, room depth 0–1], drawn as real geometry near the camera by gen/shopfronts.js
+const ZG={},ZTS={ztile:2.4,zmos:1.2,zpaint:4,zmetal:2,zfront:4},ZCAGE=[],ZHOOD=[],ZFR=[],ZPARK=[];
 const zh=(x,z,k=0)=>{const s=Math.sin(x*12.9898+z*78.233+k*37.719)*43758.5453;return s-Math.floor(s)};
 // detail parts (ledges, balconies, coping, pilasters, fins) go to 300 m cells that streethouse_mesh.js hides beyond a few hundred metres
 function zgr(n,x,z){const cs=ZDET?300:GT,k=n+(ZDET?'#':'|')+Math.floor(x/cs)+','+Math.floor(z/cs);return ZG[k]||(ZG[k]={nm:n,p:[],n:[],u:[],c:[],i:[]})}
@@ -73,14 +74,46 @@ function zShed(f,p,t0,t1,s0,s1,y,h,col){const r=zBlock('zmetal',f,p,t0,t1,s0,s1,
 
 // 東區 carries real shop names only (zones/east/shop_signs.js): no invented name boards there
 const inEast=(x,z)=>(WORLD.real||WORLD.east||[]).some(p=>inPoly(x,z,p));
-// street-front atlas (scripts/zone_gentex_front.py): 8 x 2 cells of 4 x 3.6 m; row 0 = shops, row 1 = homes and workshops
-const frontUV=(row,c)=>[c/8+.002,row?.001:.501,c/8+.123,row?.499:.999];
-const ZSHOPC=[0,0,1,2,3,4,5,6,7],ZHOMEC=[0,1,2,3,4,5,1,2];// how often each cell is used
+// street-front atlas (scripts/zone_front_render.mjs): 8 x 3 cells of 4 x 3.6 m; kinds 0–15 = shops, 16–23 = homes and workshops (gen/shopfront_models.js)
+const frontUV=q=>[q%8/8+.0008,1-(Math.floor(q/8)+1)/3+.001,q%8/8+.1242,1-Math.floor(q/8)/3-.001];
+const ZSHOPC=[0,0,0,1,2,3,4,5,6,7,8,9,10,11,12,12,13,14,15],ZHOMEC=[16,17,18,19,20,21,17,18];
+const zShop=r=>ZSHOPC[Math.floor(r*ZSHOPC.length)],zHome=r=>ZHOMEC[Math.floor(r*8)];
+// one street-front unit: the picture for the distance (material zfront) and a row in ZFU for the real one. dk = how deep the room behind may be
+function zFront(b,f,t0,t1,h,q,col,p,corner){const la=b.fu&&b.fu[b.fu.length-1];if(la&&la.row[7]===q&&q>1&&q<16&&q!==12)q=[0,3,12,9,0,13,8,1][Math.floor(q/2)];/* no two of the same shop side by side */const u=frontUV(q),right=f.ux*f.nz-f.uz*f.nx>0,uv=right?u:[u[2],u[1],u[0],u[3]],g0=zgr('zfront',f.ax+f.ux*t0,f.az+f.uz*t0),o=g0.u.length;zface('zfront',f,t0,t1,0,0,h,col,0,uv);
+ let dk=corner?.3:1;for(;dk>.12;dk-=.18){const a=EP(f,t0+.2,-3.1*dk,0),c=EP(f,t1-.2,-3.1*dk,0);if(inPoly(a[0],a[2],p)&&inPoly(c[0],c[2],p))break}
+ const L=EP(f,right?t0:t1,0,0),row=[L[0],L[2],0,f.nx,f.nz,t1-t0,h,q,col.r,col.g,col.b,Math.max(.1,dk)];ZFU.push(row);(b.fu||(b.fu=[])).push({row,u:g0.u,o,f,tc:(t0+t1)/2})}
+// a mapped shop moves into a unit that was drawn as something else
+function zRefit(b,f,tc,q){let m=null;for(const w of b.fu||[])if(w.f.nx*f.nx+w.f.nz*f.nz>.99&&Math.hypot(w.f.ax-f.ax,w.f.az-f.az)<7){const d=Math.abs(w.tc/w.f.L-tc/f.L);if(!m||d<m.d)m={d,w}}if(!m)return false;const{row,u,o}=m.w,A=frontUV(row[7]),B=frontUV(q);row[7]=q;for(let i=0;i<8;i+=2){u[o+i]+=B[0]-A[0];u[o+i+1]+=B[1]-A[1]}return m.w}
+// how often each cell is used
 // inner outline of an arcade building: every arcade front moves in by D, neighbouring walls stay where they are, corners are mitred
 function zInset(p,E,D){const n=p.length,out=p.map(q=>q.slice()),ok=i=>E[i]&&E[i].front;for(let k=0;k<n;k++){let i=(k-1+n)%n,j=k;for(let s=0;s<n&&!E[i];s++)i=(i-1+n)%n;for(let s=0;s<n&&!E[j];s++)j=(j+1)%n;const a=E[i],b=E[j];if(!a||!b||!(ok(i)||ok(j)))continue;
   const da=ok(i)?D:0,db=ok(j)?D:0,det=a.nx*b.nz-a.nz*b.nx;let x,z;if(Math.abs(det)>.3){x=(-da*b.nz+db*a.nz)/det;z=(-db*a.nx+da*b.nx)/det}else{const q=ok(i)?a:b;x=-q.nx*D;z=-q.nz*D}
   const l=Math.hypot(x,z);if(l>D*2.2){x*=D*2.2/l;z*=D*2.2/l}out[k]=[p[k][0]+x,p[k][1]+z]}return out}
-function streetHouse(b,p0,A){
+// one window cut out of the atlas (row 0): half a sash window for narrow openings, a whole one for wide. col 0-3 = which curtain
+function zwinQ(f,t0,t1,y0,y1,k,half){const u=(k%4+.25+(half&&k&4?.25:0))/4;zface('zwin',f,t0,t1,.02,y0,y1,WHITE,0,[u+.002,.75+.25*.299,u+(half?.0625:.125)-.002,.75+.25*.717])}
+// how the upper floors of shop houses look, after photos of 成功路 / 繼光街 (中區) and the streets round 柳川. All sizes in metres, one unit t0..t1 wide.
+//  pier : brick piers with three tall windows, iron railing, stepped cornice, panelled parapet (1930s-50s, two or three storeys)
+//  rib  : slender vertical ribs with a narrow window between each pair, small railings (1960s)
+//  fin  : white front with horizontal sun-shades and a mullion (1970s)
+//  balc : balconies from the third storey up, parapet or railing, many closed in with 鐵窗 or a sheet awning
+//  wide : one broad window per floor (the commonest)
+const ZSTY=(r,lv,cen)=>lv<=3&&r<(cen?.3:.1)?'pier':lv>=3&&r<(cen?.44:.22)?'rib':lv>=3&&r<(cen?.54:.32)?'fin':lv>=3&&r<.8?'balc':'wide';
+const ZSTYC={pier:[0xb9b1a3,0xc9c2b4,0xa9a294],rib:[0xa3937a,0xc4b49a,0xb9b4a8,0xd3c8b4],fin:[0xeeece6,0xe2e2de,0xd9dcdc]},ZBRICK=[0xb99f78,0xa67f6c,0xb08d74],ZAWN=[0x4f86b4,0x5d9a78,0xb9c4c8,0x7fa3bb];
+function zUpper(st,f,t0,t1,y,FF,H,fl,lv,c,m,cx,cz){const W=t1-t0,ry=Math.atan2(f.nx,f.nz),h=(t,k)=>zh(t+cx,y+cz,k),Fr=(t,w,y0,y1,col)=>{const q=EP(f,t,0,0);ZFR.push([q[0],q[2],y0,ry,w,y1-y0,col])},cage=(t,w,y0,y1,d,o,col)=>{const q=EP(f,t,o,0);ZCAGE.push([q[0],q[2],(y0+y1)/2,ry,w,y1-y0,d,col])},D=c.clone().multiplyScalar(.9);
+ if(st==='pier'){const br=C(ZBRICK[Math.floor(zh(cx+t0,cz,43)*3)]),n=W>5?4:3,a=t0+.5,w=(t1-.5-a)/n,ww=w*.66,y0=y+.5,y1=y+FF-.45;for(const t of[t0+.24,t1-.24])ebox('ztile',f,t-.24,t+.24,0,.13,y+.1,y+FF-.2,br,'b');
+  for(let i=0;i<n;i++){const t=a+(i+.5)*w;zwinQ(f,t-ww/2,t+ww/2,y0,y1,Math.floor(h(t,44)*8),true);Fr(t,ww,y0,y1,c.getHex())}
+  ebox(m,f,t0,t1,0,.24,y-.12,y+.02,c,'');ebox(m,f,t0,t1,0,.14,y+.02,y+.12,D,'');cage(t0+W/2,W-1.02,y+.12,y+.98,.2,.02,0x6a4a3a);
+  if(fl===lv-1){ebox(m,f,t0,t1,0,.3,H-.12,H+.02,c,'');ebox(m,f,t0,t1,0,.42,H+.02,H+.12,D,'');for(let i=0;i<3;i++){const p=t0+.35+(W-.7)*i/3,q=t0+.35+(W-.7)*(i+1)/3;ebox('zpaint',f,p+.1,q-.1,.0,.05,H+.36,H+.86,br.clone().lerp(c,.35),'')}for(const t of[t0+.17,t1-.17])ebox(m,f,t-.17,t+.17,-.02,.14,H+.1,H+1.36,c,'')}return}
+ if(st==='rib'){const n=Math.max(3,Math.round(W/.86)),w=W/n;for(let i=0;i<n;i++){const t=t0+(i+.5)*w,ww=w-.3;zwinQ(f,t-ww/2,t+ww/2,y+.75,y+FF-.5,Math.floor(h(t,44)*8),true);Fr(t,ww,y+.75,y+FF-.5,D.getHex());if(fl>0)cage(t,ww+.1,y+.72,y+1.4,.2,.0,0x34322f)}
+  if(fl===1)for(let i=0;i<=n;i++){const t=Math.min(t1-.08,Math.max(t0+.08,t0+i*w));ebox(m,f,t-.08,t+.08,0,.24,y+.1,H+.75,c,'')}ebox(m,f,t0,t1,0,.1,y-.12,y+.1,D,'');return}
+ if(st==='fin'){zface('zwin',f,t0+.2,t1-.2,.02,y,y+FF,WHITE,0,[Math.floor(h(t0,14)*4),.25,Math.floor(h(t0,14)*4)+.25*Math.max(1,Math.round(W/3.4)),.5]);const n=Math.round(FF/.46);for(let i=fl===1?3:0;i<n;i++){/* the lowest ones leave room for the shop sign */const v=y+i*FF/n;ebox('zpaint',f,t0+.2,t1-.2,.0,.46,v,v+.07,c,'')}
+  if(fl===1){for(const t of[t0+.11,t1-.11])ebox('zpaint',f,t-.11,t+.11,0,.52,y,H+.12,c,'');ebox('zpaint',f,t0+W/2-.06,t0+W/2+.06,0,.4,y,H,D,'')}return}
+ // balc
+ const sol=zh(cx+t0,cz,45)<.6,dp=.95,a=t0+.12,e=t1-.12,cl=h(t0,46),ww=W*.72,t=t0+W/2;zface('zwin',f,t0,t1,.02,y,y+FF,WHITE,0,[Math.floor(cl*37)%4,.5,Math.floor(cl*37)%4+.25,.75]);Fr(t,ww,y+.9*FF/3.2,y+2.55*FF/3.2,D.getHex());
+ ebox(m,f,a,e,0,dp,y-.14,y+.02,c,'');if(sol){ebox(m,f,a,e,dp-.1,dp,y+.02,y+.95,c,'');for(const s of[a,e-.1])ebox(m,f,s,s+.1,0,dp-.1,y+.02,y+.95,D,'');ebox('zpaint',f,a-.03,e+.03,dp-.14,dp+.04,y+.95,y+1.02,C(0xd9d5ca),'')}else cage(t,e-a,y,y+1.0,.92,.02,[0xd9dcd8,0x5a5e60,0x5f7f6a][Math.floor(cl*61)%3]);
+ if(cl<.38){cage(t,e-a,y+(sol?1.0:.02),y+FF-.16,dp-.03,.02,ZCAGEC[Math.floor(cl*97)%6]);if(cl<.2)ebox('zmetal',f,a-.1,e+.1,0,dp+.35,y+FF-.24,y+FF-.17,C(ZAWN[Math.floor(cl*211)%4]),'')}
+ else if(cl<.6){ebox('zmetal',f,a-.05,e+.05,0,dp+.3,y+FF-.32,y+FF-.26,C(ZAWN[Math.floor(cl*211)%4]),'');const q=EP(f,t1-.55,.2,0);ACU.push([q[0],q[2],y+.2,ry])}}
+function streetHouse(b,p0,A){b.fu=null;
  const[cx,cz]=cen(p0),east=inEast(cx,cz),tg0=b.tg||BTAG.get(b.f||b.p[0][0]+','+b.p[0][1])||b.tgs||'',known=tg0.endsWith('*')||!!b.h||!!b.x,tag=tg0.replace('*',''),R=k=>zh(cx,cz,k);let zs=60;const pick=a=>a[Math.floor(zh(cx,cz,zs++)*a.length)];// own random choices: never touches the shared rnd() sequence
  const lv=known||b.lvk?b.lv:zLevels(tag,A,R(1),R(2));
  const E=[];for(let i=0;i<p0.length;i++){const e=edgeOut(p0,i);if(e.L<.2){E.push(null);continue}e.f=EFr(e);e.party=e.L>=2&&zParty(e,b.p);e.front=!e.party&&e.L>=3&&(roadFacing(e)||(!!b.x&&laneFacing(e)));e.hid=e.party&&zHidden(e,b);E.push(e)}
@@ -95,9 +128,10 @@ function streetHouse(b,p0,A){
  let IV=p0;if(arc)for(const d of[D,1.9,0]){if(!d){arc=false;IV=p0;break}IV=zInset(p0,E,d);const a=pArea(IV);if(a*pArea(p0)>0&&Math.abs(a)>A*.35&&E.every((e,i)=>{if(!e||!e.front)return true;const q=IV[i],r=IV[(i+1)%p0.length];return(r[0]-q[0])*e.f.ux+(r[1]-q[1])*e.f.uz>.8})){D=d;break}}
  b.arc=arc;const work=ty==='low'&&A>220,wmC=C(pick([0xc9ccc9,0xb7bab7,0xd2cfc4,0xa3aaa8,0xafb3a2,0xd8d5cb,0x9fb0b4]));let cum=0;
  const winStyle=e=>ty==='office'?3:ty==='inst'?2:ty==='tower'?(e.front?2:0):ty==='shop'?(e.front?1:0):0;
+ const cnr=(i,s)=>{const q=E[(i+s+E.length)%E.length];return!!q&&q.front};
  // street-level units without an arcade: doors, shutters and shop windows, a step, piers between units, a sheet-metal canopy over most of them
  const zUnits=(f,L,h,i,home)=>{const n=Math.max(1,Math.round(L/4.3)),w=L/n;for(let k=0;k<n;k++){const t0=k*w,t1=t0+w,hr=zh(cx+k,cz+i,9),hm=zh(cx+k,cz+i,8)<home,g=zh(cx+k,cz+i,26);
-  zface('zfront',f,t0,t1,0,0,h,hm?wc.clone().lerp(WHITE,.55):WHITE,0,frontUV(hm?1:0,hm?ZHOMEC[Math.floor(hr*8)]:ZSHOPC[Math.floor(hr*9)]));
+  zFront(b,f,t0,t1,h,hm?zHome(hr):zShop(hr),hm?wc.clone().lerp(WHITE,.55):WHITE,p0,(k===0&&cnr(i,-1))||(k===n-1&&cnr(i,1)));
   if(k>0)ebox(wm,f,t0-.13,t0+.13,0,.1,0,h,wc.clone().multiplyScalar(.93),'tb');
   if(g<.7)ebox('zmetal',f,t0+.15,t1-.15,0,.75+g*.6,h-.2,h-.13,C([0xb9bdbf,0x6f97ab,0x7d9a86,0xc9c6bb][Math.floor(g/.7*4)]),'');
   ebox('zpaint',f,t0,t1,0,.25,0,.12,C(0x9d9b95),'e')}};
@@ -106,7 +140,7 @@ function streetHouse(b,p0,A){
   if(arc&&e.front){const nu=Math.max(1,Math.round(L/4)),uw=L/nu,i0=IV[i],i1=IV[(i+1)%p0.length],iL=Math.hypot(i1[0]-i0[0],i1[1]-i0[1]),inF={...f,ax:i0[0],az:i0[1],ux:(i1[0]-i0[0])/iL,uz:(i1[1]-i0[1])/iL,L:iL},iu=iL/nu;
    quad('plain',EP(f,0,0,FH0-.01),EP(f,L,0,FH0-.01),EP(inF,iL,0,FH0-.01),EP(inF,0,0,FH0-.01),[0,0,1,1],C(0xe2ded6));
    for(let k=0;k<nu;k++){const t0=k*iu,t1=t0+iu,hr=zh(cx+k,cz,9),hm=zh(cx+k,cz,8)<.42;
-    zface('zfront',inF,t0,t1,0,0,FH0,WHITE,0,frontUV(hm?1:0,hm?ZHOMEC[Math.floor(hr*8)]:ZSHOPC[Math.floor(hr*9)]));
+    zFront(b,inF,t0,t1,FH0,hm?zHome(hr):zShop(hr),hm?wc.clone().lerp(WHITE,.55):WHITE,IV,(k===0&&cnr(i,-1))||(k===nu-1&&cnr(i,1)));
     // shopfront depth: roller-shutter box over the opening, step at the threshold, divider piers between units
     {const g=zh(cx+k,cz,21);ebox('zpaint',inF,t0+.08,t1-.08,0,.3,FH0-.52,FH0-.02,C(g<.5?0xc9cbc8:0x8f9497),'et');
      ebox('zpaint',inF,t0,t1,0,.4,0,.24,C(0x9d9b95),'e');if(k>0)ebox(wm,inF,t0-.18,t0+.18,0,.24,0,FH0-.02,wc.clone().multiplyScalar(.9),'tb');
@@ -124,42 +158,46 @@ function streetHouse(b,p0,A){
    if(ty==='office')zface('zwin',f,0,L,.02,0,FH0,WHITE,0,[0,0,L/3.6*.25,.25]);else zUnits(f,L,FH0,i,.35)}
   else if(e.front&&ty==='low'&&!work)zUnits(f,L,FH0,i,.88);
   else{zface(ty==='low'?wl:'zpaint',f,0,L,0,0,FH0,ty==='low'?wlc:sideC,u0);
-   if(work&&e.front){const n=Math.max(1,Math.round(L/11));for(let k=0;k<n;k++){const tc=(k+.5)*L/n,w=Math.min(4,L/n-.6);zface('zfront',f,tc-w/2,tc+w/2,.03,0,FH0,WHITE,0,frontUV(1,6+(zh(cx+k,cz,27)<.3?1:0)));ebox('zmetal',f,tc-w/2-.3,tc+w/2+.3,0,1.1,FH0,FH0+.07,wmC.clone().multiplyScalar(.9))}}
+   if(work&&e.front){const n=Math.max(1,Math.round(L/11));for(let k=0;k<n;k++){const tc=(k+.5)*L/n,w=Math.min(4,L/n-.6);zFront(b,{...f,ax:f.ax+f.nx*.03,az:f.az+f.nz*.03},tc-w/2,tc+w/2,FH0,22,WHITE,p0,true);ebox('zmetal',f,tc-w/2-.3,tc+w/2+.3,0,1.1,FH0,FH0+.07,wmC.clone().multiplyScalar(.9))}}
    if(!e.party&&L>3&&lv>=2&&(ty==='apt'||ty==='inst'||ty==='tower'||(ty==='low'&&!work))){const nb=Math.max(1,Math.round(L/3.4)),u=Math.floor(R(i+50)*4),s2=ty==='inst'?2:0;zface('zwin',f,0,L,.02,0,FH0,WHITE,0,[u,.75-s2*.25,u+nb*.25,1-s2*.25])}}
   // ---------- upper storeys ----------
   if(lv<2){if(!e.party&&!e.front&&L>2.5&&!work){const nb=Math.max(1,Math.round(L/3.6));zface('zwin',f,0,L,.02,0,FH0,WHITE,0,[R(i)*4|0,.75,(R(i)*4|0)+nb*.25,1])}return}
   const shopUnits=ty==='shop'&&e.front,nu=shopUnits?Math.max(1,Math.round(L/4.2)):1,uw=L/nu;
-  for(let k=0;k<nu;k++){const t0=k*uw,t1=t0+uw,ur=zh(cx+k*3.1,cz+i,11),m=shopUnits?(ur<.45?'ztile':ur<.8?'zmos':'zpaint'):e.party?'zpaint':wm,
-    c=work?wmC:shopUnits?zcol(m,zh(cx+k,cz+i,12)):e.party?sideC:wc;
+  for(let k=0;k<nu;k++){const t0=k*uw,t1=t0+uw,ur=zh(cx+k*3.1,cz+i,11),fs=shopUnits?ZSTY(zh(cx+k*5.3,cz-i,41),lv,!east):'',clad=!work&&!shopUnits&&!e.front&&(ty==='shop'||ty==='low')&&zh(cx+i*2.7,cz,47)<.24,m=shopUnits?(ZSTYC[fs]?'zpaint':ur<.45?'ztile':ur<.8?'zmos':'zpaint'):clad?'zmetal':e.party?'zpaint':wm,
+    c=work?wmC:shopUnits?(ZSTYC[fs]?C(ZSTYC[fs][Math.floor(zh(cx+k,cz+i,12)*ZSTYC[fs].length)]):zcol(m,zh(cx+k,cz+i,12))):clad?C([0x9fb3bb,0x8fa394,0xb9bfc0,0xa9a08c][Math.floor(zh(cx,cz+i,48)*4)]):e.party?sideC:wc;
    zface(work?'zmetal':m,f,t0,t1,0,FH0,H,c,u0);
+   // bare side walls show the concrete frame: a beam at every floor, posts at the ends
+   if(e.party&&!clad&&!work&&L>4&&lv>2&&zh(cx,cz+i,49)<.6){const bc=sideC.clone().multiplyScalar(.88);for(let fl=1;fl<lv;fl++)ebox('zpaint',f,0,L,0,.025,FH0+(fl-1)*FF-.32,FH0+(fl-1)*FF,bc,'');for(const t of[.2,L-.2])ebox('zpaint',f,t-.2,t+.2,0,.03,FH0,H,bc,'')}
    if(e.party||(!e.front&&ty==='shop'&&L<3))continue;
    const sty=winStyle(e),bayW=sty===3?3.6:sty===1?uw:3.4,nb=Math.max(1,Math.round((t1-t0)/bayW)),bw=(t1-t0)/nb,back=!e.front&&ty==='shop';
    for(let fl=1;fl<lv;fl++){const y=FH0+(fl-1)*FF;
     if(back&&zh(cx+fl,cz+k,13)<.5)continue;
+    if(fs&&fs!=='wide'&&(fs!=='balc'||fl>1)){zUpper(fs,f,t0,t1,y,FF,H,fl,lv,c,m,cx,cz);continue}
     zface('zwin',f,t0,t1,.02,y,y+FF,WHITE,0,[Math.floor(zh(cx+fl,cz+k+i,14)*4),.75-sty*.25,Math.floor(zh(cx+fl,cz+k+i,14)*4)+nb*.25,1-sty*.25]);
     // ledge at the floor line (cast shadow + edge for the eye)
     if(sty!==3&&(e.front||ty==='apt'||ty==='inst'))ebox(m,f,t0,t1,0,sty===2?.12:.08,y-.1,y+.05,c.clone().multiplyScalar(.97),'eb');
     if(sty===3){ebox('zpaint',f,t0,t1,0,.06,y-.08,y+.04,C(0xa7adb2),'eb');continue}
     for(let w=0;w<nb;w++){const tc=t0+(w+.5)*bw,r=zh(tc+cx,y+cz,15),sc=FF/3.2,[ww,wy0,wy1]=sty===1?[bw*.72,.9*sc,2.55*sc]:sty===2?[bw*.92,.95,2.45]:[bw*.5,.95*sc,2.3*sc],q=EP(f,tc,0,0),ry=Math.atan2(e.nx,e.nz);
-     if(sty===2)continue;
+     if(sty===2){if(e.front&&ty==='tower')ZFR.push([q[0],q[2],y+wy0*sc,ry,ww,(wy1-wy0)*sc,c.clone().multiplyScalar(.96).getHex()]);continue}
      // window surround: jambs, head and a deep sill standing proud of the wall, so the glass reads as set into the facade
-     if(e.front||ty==='apt'){const fc=c.clone().lerp(WHITE,.3),y0=y+wy0,y1=y+wy1;
+     if(e.front||ty==='apt'||ty==='tower'){const fc=c.clone().lerp(WHITE,.3),y0=y+wy0,y1=y+wy1;
       // instanced boxes (centre x,z, base y, rot, size along, size up, depth, colour): merged geometry here cost ~700 MB of heap city-wide
       // one instance per window (centre x,z, sill-line y, rot, width, height, colour); the frame mesh scales with the opening
-      const q=EP(f,tc,0,0);ZFR.push([q[0],q[2],y0,ry,ww,y1-y0,fc.getHex()])}
+      const q=EP(f,tc,0,0);if(ww>2.2&&r>.55&&r<.72)ebox('zmetal',f,tc-ww/2-.2,tc+ww/2+.2,0,.75,y1+.12,y1+.17,C(ZAWN[Math.floor(r*997)%4]),'');ZFR.push([q[0],q[2],y0,ry,ww,y1-y0,fc.getHex()])}
      if((ty==='shop'&&e.front&&r<.55)||(ty==='apt'&&r<.6)||(sty===0&&r<.35))ZCAGE.push([q[0],q[2],y+(wy0+wy1)/2,ry,ww+.12,wy1-wy0+.12,.32+(r*7%1)*.12,ZCAGEC[Math.floor(zh(cx,cz,16+k)*ZCAGEC.length)]]);
      else ZHOOD.push([q[0],q[2],y+wy1+.1,ry,ww+.35,c.getHex()]);
      if(r>.62&&(fl<8||ty!=='tower')){const tA=tc+(r>.8?1:-1)*(ww/2+.45);if(tA>t0+.3&&tA<t1-.3){const qa=EP(f,tA,.2,0);ACU.push([qa[0],qa[2],y+.35,ry])}}}}
    // pilasters between shop units + top cornice per unit
-   if(shopUnits){if(k>0)ebox(m,f,t0-.14,t0+.14,0,.14,FH0,H+.6,c.clone().multiplyScalar(.95),'b');ebox(m,f,t0,t1,0,.2,H-.25,H,c.clone().multiplyScalar(.9),'eb')}
+   if(shopUnits){if(k>0){ebox(m,f,t0-.14,t0+.14,0,.14,FH0,H+.6,c.clone().multiplyScalar(.95),'b');if(zh(cx+k,cz-i,42)<.55)ebox('zpaint',f,t0-.05,t0+.05,.14,.24,.4,H+.3,C(ur<.5?0x9aa0a2:0xc4bfb2),'')}if(!ZSTYC[fs])ebox(m,f,t0,t1,0,.2,H-.25,H,c.clone().multiplyScalar(.9),'eb')}
    // rain pipe down side and back walls
    else if(!e.front&&!work&&L>5){const t=L*(.2+.6*zh(cx,cz+i,28));ebox('zpaint',f,t-.05,t+.05,0,.11,.3,H,C(zh(cx,cz,29)<.5?0x8d9296:0xbfb9ab),'tb')}}
   // tower: stacked balconies on the street sides; inst: open corridor on the long sides
-  if((ty==='tower'&&e.front&&L>6)||(ty==='inst'&&L>12&&(e.front||L>25))){const nb=Math.max(1,Math.round(L/3.4)),bw=L/nb,dep=ty==='inst'?1.9:1.05;let s=-1;
+  if((ty==='tower'&&!e.party&&(e.front?L>6:L>14))||(ty==='inst'&&L>12&&(e.front||L>25))){const nb=Math.max(1,Math.round(L/3.4)),bw=L/nb,dep=ty==='inst'?1.9:1.05;let s=-1;
    const on=w=>ty==='inst'||zh(cx+w,cz+i,17)<.6;
-   for(let w=0;w<=nb;w++){if(w<nb&&on(w)){if(s<0)s=w;continue}if(s<0)continue;const t0=s*bw+.05,t1=w*bw-.05;s=-1;
-    for(let fl=1;fl<lv;fl++){const y=FH0+(fl-1)*FF;ebox(wm,f,t0,t1,0,dep,y-.16,y,wc.clone().multiplyScalar(.95),'e');ebox(wm,f,t0,t1,dep-.12,dep,y,y+1.05,wc,'eb');ZDET=true;for(const[t,sg]of[[t0,-1],[t1,1]])zq(wm,EP(f,t,0,y),EP(f,t,dep,y),EP(f,t,dep,y+1.05),EP(f,t,0,y+1.05),[0,y/2.4,dep/2.4,(y+1.05)/2.4],wc.clone().multiplyScalar(.9),EP(f,t-sg,dep/2,y+.5));ZDET=false}
+   for(let w=0;w<=nb;w++){if(w<nb&&on(w)){if(s<0)s=w;continue}if(s<0)continue;const s0=s,t0=s*bw+.05,t1=w*bw-.05;s=-1;
+    for(let fl=1;fl<lv;fl++){const y=FH0+(fl-1)*FF;ebox(wm,f,t0,t1,0,dep,y-.16,y,wc.clone().multiplyScalar(.95),'e');ebox(wm,f,t0,t1,dep-.12,dep,y,y+1.05,wc,'eb');if(ty==='tower'){ebox('zpaint',f,t0-.04,t1+.04,dep-.17,dep+.04,y+1.05,y+1.12,C(0xe0dcd0),'');const hc=zh(t0+cx,fl+cz,50),q=EP(f,(t0+t1)/2,.02,0);if(hc<.16)ZCAGE.push([q[0],q[2],y+1.1+(FF-1.28)/2,Math.atan2(f.nx,f.nz),t1-t0,FF-1.28,dep-.05,ZCAGEC[Math.floor(hc*300)%6]]);else if(hc<.5){const w=EP(f,t0+.6+(t1-t0-1.2)*hc*2,.2,0);ACU.push([w[0],w[2],y+.1,Math.atan2(f.nx,f.nz)])}for(let v=s0+1;v<w;v++)ebox(wm,f,v*bw-.06,v*bw+.06,0,dep-.12,y,y+FF-.16,wc.clone().multiplyScalar(.93),'')}ZDET=true;for(const[t,sg]of[[t0,-1],[t1,1]])zq(wm,EP(f,t,0,y),EP(f,t,dep,y),EP(f,t,dep,y+1.05),EP(f,t,0,y+1.05),[0,y/2.4,dep/2.4,(y+1.05)/2.4],wc.clone().multiplyScalar(.9),EP(f,t-sg,dep/2,y+.5));ZDET=false}
     if(ty==='inst')for(let t=t0;t<=t1+.01;t+=Math.max(3,(t1-t0)/Math.max(1,Math.round((t1-t0)/4)))){const q=EP(f,Math.min(t,t1-.2),dep-.2,0);box(q[0]-.2,q[0]+.2,0,FH0,q[2]-.2,q[2]+.2,wc,'plain')}}}
+  if(ty==='tower'&&e.front&&L>6){const n=Math.max(1,Math.round(L/3.4));for(let w=0;w<=n;w++){const t=Math.min(L-.16,Math.max(.16,w*L/n));if(w%2===0||w===n)ebox(wm,f,t-.16,t+.16,0,.16,FH0,H+.5,wc.clone().multiplyScalar(zh(cx,cz,51)<.5?.82:1.06),'')}}
   // office: vertical aluminium fins
   if(ty==='office'&&e.front){const n=Math.max(1,Math.round(L/7.2));for(let w=0;w<=n;w++){const t=Math.min(L-.1,Math.max(.1,w*L/n));ebox('zpaint',f,t-.1,t+.1,0,.4,FH0,H,C(0xc9ced2),'b')}}
   // horizontal signs on the arcade beam, vertical blade signs on shop units
