@@ -2,7 +2,7 @@
 """中區 (Central District) plots → public/zones/central.json, loaded beside world.json and built only near the player (src/core/chunks.js).
 
 usage: python3 scripts/zone_central.py [west] [--extract building.parquet division_area.parquet]    (run order: osm2world.py, zone_infill.py, zone_rivers.py, this)
-'west' does the same for the part of 西區 between 民權路, 柳川, 林森路 and the railway → public/zones/west.json (after zone_schools.py: its houses round the schools stay).
+'west' does the same for the built part of 西區 (zone_west_part.py) → public/zones/west.json (after zone_schools.py, zone_west_map.py and zone_shops.py west; inside the district these plots replace the houses of schools.json).
 
 OSM maps about a third of the old town's houses. The rest of each street front is filled with rows of shophouse plots:
  - streets, channels, mapped buildings, car parks, building sites and parks are real (OSM) and stay clear
@@ -25,8 +25,7 @@ def h01(x, z, k=0):
     s = math.sin(x * 12.9898 + z * 78.233 + k * 37.719) * 43758.5453
     return s - math.floor(s)
 poly = lambda p: Polygon(p).buffer(0)
-# 西區, first part: 民權路 side, 柳川, 林森路 and 公館路, railway (scene coordinates)
-PART = Polygon([(-300, 60), (-300, -200), (-660, -1010), (-1300, -1010), (-1275, -860), (-1190, -520), (-1262, -230), (-1185, 60)])
+from zone_west_part import PART  # built part of 西區 so far
 
 if '--extract' in sys.argv:
     import pyarrow.parquet as pq
@@ -39,6 +38,8 @@ if '--extract' in sys.argv:
     print('extract', len(out))
 
 X = json.load(gzip.open(EXT, 'rt')); W = json.load(open(os.path.join(ROOT, 'public/world.json'))); OSM = json.load(gzip.open(os.path.join(ROOT, 'data/osm.json.gz')))['elements']
+if WEST:  # side streets, parks and mapped buildings that world.json lacks (scripts/zone_west_map.py)
+    M = json.load(open(os.path.join(ROOT, 'public/zones/west_map.json'))); W['roads'] += M['roads']; W['buildings'] += M['buildings']; W['parks'] += [p['p'] for p in M['parks']]
 D = poly(X['district']); st = collections.Counter()
 
 # ---- ground that stays clear
@@ -51,11 +52,12 @@ wet = [LineString(w['p']).buffer(w['w'] / 2 + 3.2) for w in W['waterways'] if le
 lots = []; openg = [poly(p) for p in W['parks'] + W['plazas'] + W['railarea']] + [LineString(r['p']).buffer(9) for r in W['rails'] if len(r['p']) > 1]
 B0 = [poly(b['p']) for b in W['buildings'] if not b.get('s') and len(b['p']) > 2]
 if WEST:
-    SG = json.load(open(os.path.join(ROOT, 'public/zones/schools.json'))); B0 += [poly(b['p']) for b in SG['b']]; openg += [poly(c['p']) for c in SG['camp']]
+    SG = json.load(open(os.path.join(ROOT, 'public/zones/schools.json'))); openg += [poly(c['p']) for c in SG['camp']]
     openg += [Polygon(p) for p in ([(-488, -420), (-563, -597), (-643, -557), (-693, -537), (-748, -512), (-730, -455), (-663, -473), (-628, -381)],  # 臺中州廳 and 大屯郡役所
               [(-497, -425), (-535, -409), (-525, -388), (-488, -393), (-488, -415)], [(-775, -396), (-750, -404), (-733, -362), (-757, -352)], [(-1235, -55), (-1262, -245), (-1160, -290), (-1062, -60)],  # 臺中市役所, 儒考棚, 國家漫畫博物館
               [(-693, -347), (-573, -393), (-540, -283), (-657, -240)], [(-1063, -90), (-1083, -177), (-883, -250), (-857, -170)],  # 居仁國中, law courts
               [(-853, -563), (-797, -587), (-763, -510), (-817, -483)], [(-853, -157), (-660, -237), (-613, -137), (-570, -30), (-790, -23)], [(-1300, -28), (-1300, 60), (-300, 60), (-300, -10)])]  # police station, 大同國小, strip along the railway
+    openg += [Polygon([(-1147.8, -727.6), (-1120, -659), (-1078.5, -676), (-1074.5, -685), (-1097.1, -741.2), (-1105.8, -744.4)])]  # 第五市場
     GROUNDS = ('hospital', 'school', 'university', 'courthouse', 'police', 'place_of_worship', 'townhall')
 BT = STRtree(B0)
 for e in OSM:

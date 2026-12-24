@@ -1,10 +1,18 @@
 // ---------- 西區, the part beside 中區 (scripts/zone_central.py west → public/zones/west.json): same plots as 中區, built near the player by core/chunks.js ----------
 const WEST=await fetch('zones/west.json').then(r=>r.ok?r.json():null).catch(()=>null);
+// side streets, parks and mapped buildings that world.json lacks (scripts/zone_west_map.py). The buildings join the plots: WORLD.buildings feeds the shared random numbers and must not grow
+const WMAP=WEST&&await fetch('zones/west_map.json').then(r=>r.ok?r.json():null).catch(()=>null);
+// 臺中文學館 and 第五市場 (zones/west/literature.js, fifth_market.js): park outline, footprints of the six houses, market outline
+const WLIT=WMAP&&WMAP.parks.some(p=>p.n==='台中文學公園')?{park:WMAP.parks.find(p=>p.n==='台中文學公園').p,b:[]}:null,WMK5=[[-1147.8,-727.6],[-1120,-659],[-1078.5,-676],[-1074.5,-685],[-1097.1,-741.2],[-1105.8,-744.4]];
+if(WMAP){WORLD.roads.push(...WMAP.roads.map(r=>({...r,late:1})));for(const{p}of WMAP.parks){p.late=1;WORLD.parks.push(p)}}// late: comes after the first data set and must not shift the shared random numbers (lateSeed in core/textures.js)
 // hand-made sites (zones/west/*.js): name → first corner of the mapped footprint; becomes the footprint, or null when the map no longer has it
 const WSITE={hall:[-566.4,-468.9],hallS:[-602.7,-440.7],hallW:[-639.4,-422.1],hallN:[-633.6,-511.7],pol:[-639.4,-493.4],datN:[-724.3,-493.2],tax:[-676.1,-533.6],ann:[-691.3,-530.2],arch:[-711.2,-520.8],dat:[-729.9,-508],datA:[-696.7,-469.5],link:[-724.4,-515.9],city:[-506.6,-410.7],exam:[-753.2,-399.1]};
 // open grounds round them: no estimated houses here
 const WCLEAR=[[[-497,-425],[-535,-409],[-525,-388],[-488,-393],[-488,-415]],[[-488,-420],[-563,-597],[-643,-557],[-693,-537],[-748,-512],[-730,-455],[-663,-473],[-628,-381]],[[-775,-396],[-750,-404],[-733,-362],[-757,-352]],[[-1235,-55],[-1262,-245],[-1160,-290],[-1062,-60]]];
-if(WEST&&CENTRAL){CENTRAL.b.push(...WEST.b);CENTRAL.shops.push(...WEST.shops.filter(s=>!/州廳|市役所|文化資產處|大屯郡|考棚/.test(s[2])));WORLD.lots.push(...WEST.lots);WORLD.real.push(WEST.district);
+if(WEST&&CENTRAL){const inD=(x,z,p)=>{let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++)if(p[i][1]>z!==p[j][1]>z&&x<(p[j][0]-p[i][0])*(z-p[i][1])/(p[j][1]-p[i][1])+p[i][0])c=!c;return c},mid=b=>[b.p.reduce((s,q)=>s+q[0],0)/b.p.length,b.p.reduce((s,q)=>s+q[1],0)/b.p.length];
+ if(SCHOOLG)CENTRAL.b=CENTRAL.b.filter(b=>!SCHOOLG.b.includes(b)||!inD(...mid(b),WEST.district));// the houses round the schools are replaced by the plots of this district
+ if(WMAP)for(const b of WMAP.buildings){if(WLIT&&[[-1076.7,-825.6],[-1096.8,-818.8],[-1024.9,-793.9],[-1052.6,-784.3],[-1050.6,-832.2]].some(p=>Math.hypot(p[0]-b.p[0][0],p[1]-b.p[0][1])<.3))WLIT.b.push(b.p);else CENTRAL.b.push(b)}
+ CENTRAL.b.push(...WEST.b);CENTRAL.shops.push(...WEST.shops.filter(s=>!/州廳|市役所|文化資產處|大屯郡|考棚/.test(s[2])&&!(WLIT&&(/^(太空紅茶冰|阿彬爌肉飯)$/.test(s[2])||inD(s[0],s[1],WMK5.map(p=>[-1110+(p[0]+1110)*1.06,-702+(p[1]+702)*1.06]))))));WORLD.lots.push(...WEST.lots);WORLD.real.push(WEST.district);
  const inP=(x,z,p)=>{let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++)if(p[i][1]>z!==p[j][1]>z&&x<(p[j][0]-p[i][0])*(z-p[i][1])/(p[j][1]-p[i][1])+p[i][0])c=!c;return c};
  CENTRAL.b=CENTRAL.b.filter(b=>{const x=b.p.reduce((s,q)=>s+q[0],0)/b.p.length,z=b.p.reduce((s,q)=>s+q[1],0)/b.p.length;return!WCLEAR.some(p=>inP(x,z,p))})}
 for(const k in WSITE){const[x,z]=WSITE[k],b=WORLD.buildings.find(b=>Math.hypot(b.p[0][0]-x,b.p[0][1]-z)<.3);if(b)b.lmk='open';WSITE[k]=b?b.p:null}

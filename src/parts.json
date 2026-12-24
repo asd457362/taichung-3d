@@ -41,7 +41,7 @@
   "zones/central/zhongshan_bridge.js",
   "gen/mesh_kit.js", "zones/central/taichung_park.js", "zones/central/second_market.js", "zones/central/liuchuan.js",
   "gen/landmark_kit.js", "zones/central/bank_halls.js", "zones/central/liuyuan_church.js", "zones/central/asean_square.js", "zones/central/wanchun_temple.js",
-  "gen/block_kit.js", "zones/west/prefecture.js", "zones/west/datun.js", "zones/west/comic_museum.js", "kit/school_grounds.js",
+  "gen/block_kit.js", "zones/west/prefecture.js", "zones/west/datun.js", "zones/west/comic_museum.js", "zones/west/literature.js","zones/west/fifth_market.js", "kit/school_grounds.js",
  "zones/east/shop_signs.js",
  "zones/station/front_platform.js",
  "zones/east/transfer.js",
