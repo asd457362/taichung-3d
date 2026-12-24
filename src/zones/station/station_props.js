@@ -3,6 +3,8 @@
 // Vertex colours carry the materials and a little top-to-bottom shading. Every instance takes its light from the baked light map at the floor
 // under it, so furniture is as bright or dim as the spot it stands on. station_hall.js calls stationProps(K) first and K.props.build() at the very end.
 // Only the pieces near the camera and in front of it are drawn: every set is repacked when the camera has moved or turned. Reach in metres by size.
+// places to sit in the station, for kit/sitting.js: {x,y,z,yaw (the seat faces +z at 0),sh seat height,free: no back, any direction}
+const SITP=[],SITK={chair:[.44,-.04],seatG:[.43,-.06],seatR:[.43,-.06],bench:[.455,0,1],stool:[.7,0,'round'],metal:[.735,0,'round'],low:[.48,0,'round']};
 const PROPSETS=[],PROPR={pack:26,bott:26,cup:18,drink:18,bowl:20,loaf:18,pot:26,pos:30,brew:30,dryer:30,grab:30,bulb:60,shade:60,blob:45,spray:80,arm:50,basin:40,wc:40,urinal:40,pole:220,'pack@':40},propC=new THREE.Vector3(1e9,0,0),propD=new THREE.Vector3(),propE=new THREE.Vector3();
 function cullProps(){if(!PROPSETS.length)return;cam.getWorldDirection(propE);const p=cam.position;if(p.distanceToSquared(propC)<.64&&propE.dot(propD)>.992)return;propC.copy(p);propD.copy(propE);
  const t=Math.tan(cam.fov*Math.PI/360),co=Math.cos(Math.min(1.5,Math.atan(t*Math.hypot(1,cam.aspect))+.2));
@@ -75,7 +77,7 @@ function stationProps({M,lowQ}){
   shoji:{glow:0xffe9c4,f(k){k.quad([-.5,0,0],[.5,0,0],[.5,1,0],[-.5,1,0],[1,1,1])}},
   pole:{out:1,f(k){k.turn([[0,.17],[.03,.17],[.05,.06],[.9,.05],[3.1,.045]],GRY,10);k.turn([[3.1,.05],[3.16,.42],[3.2,.44],[3.24,.3],[3.27,.001]],q=>q<1?W:GRY,16)}}};
  // a name ending in @ is the same piece standing outdoors: lit by the sun, not by the light map
- const add=(n,x,y,z,yaw=0,s=1,col=null,at=null)=>{(LIST[n]||(LIST[n]=[])).push([x,y,z,yaw,s,col,at])};
+ const add=(n,x,y,z,yaw=0,s=1,col=null,at=null)=>{const K=SITK[n.replace('@','')];if(K)for(const u of n.startsWith('bench')?[-.5,.5]:[0])SITP.push({x:x+Math.cos(yaw)*u+Math.sin(yaw)*K[1],y,z:z-Math.sin(yaw)*u+Math.cos(yaw)*K[1],yaw,sh:K[0],free:K[2]});(LIST[n]||(LIST[n]=[])).push([x,y,z,yaw,s,col,at])};
  // ---- after the light map has been laid out: one InstancedMesh per piece
  const build=(parent,org,QLIST,LUV)=>{const ups=QLIST.filter(r=>{const[,,a,b,c]=r.q;return Math.abs(a[1]-c[1])<.001&&Math.abs(a[1]-b[1])<.001}).map(r=>{const P=r.q.slice(2);return{r,y:P[0][1],x0:Math.min(...P.map(p=>p[0])),x1:Math.max(...P.map(p=>p[0])),z0:Math.min(...P.map(p=>p[2])),z1:Math.max(...P.map(p=>p[2]))}}).filter(u=>(u.x1-u.x0)*(u.z1-u.z0)>1.2);
   const cell=new Map(),ky=(x,z)=>(x/6|0)+','+(z/6|0);for(const u of ups)for(let i=u.x0/6|0;i<=(u.x1/6|0);i++)for(let j=u.z0/6|0;j<=(u.z1/6|0);j++){const k=i+','+j;(cell.get(k)||cell.set(k,[]).get(k)).push(u)}
