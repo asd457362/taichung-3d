@@ -836,5 +836,12 @@
  {"name": "臺中教育大學 中正樓西側入口", "start": [-983.6, 0, -1244.5, -2.009], "frames": 300, "yMin": 0.35, "yMax": 0.55, "minMove": 8, "maxMove": 14, "owner": "西區"},
  {"name": "臺中教育大學 民生路圍牆擋人", "start": [-1029.7, 0, -1198.7, -1.214], "frames": 300, "yMin": -0.1, "yMax": 0.5, "minMove": 1, "maxMove": 5, "owner": "西區"},
  {"name": "臺中教育大學 中軸步道往忠毅樓", "start": [-939.5, 0, -1164.5, -0.438], "frames": 1100, "yMin": -0.1, "yMax": 0.6, "minMove": 60, "maxMove": 105, "owner": "西區"},
- {"name": "臺中教育大學 民權路側門進校園", "start": [-833, 0, -1265.3, 1.962], "frames": 400, "yMin": -0.1, "yMax": 0.6, "minMove": 15, "maxMove": 60, "owner": "西區"}
+ {"name": "臺中教育大學 民權路側門進校園", "start": [-833, 0, -1265.3, 1.962], "frames": 400, "yMin": -0.1, "yMax": 0.6, "minMove": 15, "maxMove": 60, "owner": "西區"},
+ {"name": "公館公園 西端走步道到遊戲場再穿到另一側", "start": [-1699, 0, -205.7, -1.691], "frames": 700, "yMin": -0.1, "yMax": 0.4, "minMove": 40, "maxMove": 110, "owner": "西區"},
+ {"name": "公館公園 溜滑梯擋人要繞過去", "start": [-1627, 0, -187, -0.083], "frames": 300, "yMin": -0.1, "yMax": 0.4, "minMove": 25, "maxMove": 40, "owner": "西區"},
+ {"name": "光明福德祠 走進廟裡", "start": [-1431, 0, -133.5, -2.737], "frames": 300, "yMin": 0.25, "yMax": 0.45, "minMove": 6, "maxMove": 14, "owner": "西區"},
+ {"name": "檢察大樓工地 圍籬擋人", "start": [-1350, 0, -355, -2.761], "frames": 200, "yMin": -0.1, "yMax": 0.3, "minMove": 0.2, "maxMove": 6, "owner": "西區"},
+ {"name": "五權路加油站 走進加油島之間", "start": [-1900, 0, -174, 1.571], "frames": 300, "yMin": -0.1, "yMax": 0.4, "minMove": 12, "maxMove": 30, "owner": "西區"},
+ {"name": "瑪利諾會館 圍牆擋人", "start": [-1481, 0, -245, -1.207], "frames": 200, "yMin": -0.1, "yMax": 0.4, "minMove": 0.2, "maxMove": 9, "owner": "西區"},
+ {"name": "公館路46巷 沿路走到貴和街", "start": [-1420, 0, -137.5, -1.193], "frames": 700, "yMin": -0.1, "yMax": 0.4, "minMove": 40, "maxMove": 110, "owner": "西區"}
 ]
