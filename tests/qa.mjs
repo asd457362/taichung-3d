@@ -1,7 +1,7 @@
 // QA 自動檢查：頁面錯誤、載入時間、各畫質效能、走路測試、破圖偵測。
 // 用法（先 `npx vite build && npx vite preview --port 3000 &`）：
 //   node tests/qa.mjs              全部
-//   node tests/qa.mjs perf walk    只跑指定項目（trees / errors / perf / drive / street / walk / zfight）
+//   node tests/qa.mjs perf walk    只跑指定項目（trees / errors / perf / drive / train / street / walk / zfight）
 // 結果寫到 docs/quality/checks/latest.json；最後印出 ok 或失敗清單（exit code 1）。
 // 門檻在 tests/budgets.json，走路案例在 tests/walk_cases.json。
 import fs from 'node:fs'
@@ -103,6 +103,41 @@ try {
     r.bad.forEach(v => fail('開車：' + v.join(' ')))
     if (r.dist < 500) fail('開車：車子幾乎開不動')
     await page.close()
+  }
+
+  // ---------- 搭火車：月台等車、紅燈、開門上車、車廂走動、到站下車；車門關著上不去；終點站不會把人載走 ----------
+  if (on('train')) {
+    const {page} = await openScene(b, {quality: 'mid', width: 320, height: 180})
+    const r = await page.evaluate(() => {
+      const T = __t.TRAINS, bad = [], say = (n, ok, x = '') => { if (!ok) bad.push(n + ' ' + x) }
+      let time = 1e6; const step = (n, on = () => false) => { for (let i = 0; i < n; i++) { time += 1 / 30; T.moveTrains(time); T.walk(1 / 30); T.trainHUD(); if (on()) return true } return false }
+      const face = (dx, dz) => Math.atan2(-dx, -dz), K = T.keys, log = []
+      for (const [id, dest] of [['臺中2', '精武1'], ['精武2', '臺中1']]) {
+        const p = T.TPF.list.find(q => q.id === id), tr = p.tr, c = tr.cars[2], f = p.f
+        const at = (a, o) => [f.x + f.dx * a - f.dz * o * p.sd, f.z + f.dz * a + f.dx * o * p.sd]
+        // 站在第 3 車中門的位置等車，先試著在車門還沒開時走進去
+        const a0 = 20.7 * 1.5, [x, z] = at(a0, 3), [x1, z1] = at(a0, 0)
+        __t.walkTo(x, 15.3, z, face(x1 - x, z1 - z)); step(3)
+        T.wait(id, 12); step(30); say(id + ' 進站警示燈', p.warn)
+        step(30 * 30, () => tr.at === p.st); say(id + ' 停靠', tr.at === p.st)
+        K.KeyW = true; step(20); say(id + ' 車門沒開不能上車', !T.TRD.tr); say(id + ' 沒掉到軌道', __t.POS[1] > 15, __t.POS[1])
+        say(id + ' 上車', step(150, () => T.TRD.tr === tr)); step(8); K.KeyW = false
+        // 開關身邊的車門
+        const j = T.btn() && T.btn().j; T.useDoor(); step(70); say(id + ' 關車門', j >= 0 && tr.door[j] < .1, tr.door[j]); T.useDoor(); step(70); say(id + ' 開車門', tr.door[j] > .9, tr.door[j])
+        T.TRD.o = 0
+        step(30 * 40, () => tr.v > 20); say(id + ' 開車時車門都關著', tr.door.every(d => d < .03)); say(id + ' 人跟著車走', T.TRD.tr === tr)
+        // 車廂裡亂走，不能走出車外
+        for (let q = 0; q < 24; q++) { K.KeyW = true; __t.look ? __t.look(q * 1.7) : 0; step(20); const c = tr.cars[T.TRD.i], [a, o] = T.carL(c, __t.POS[0], __t.POS[2]); if (Math.abs(o) > 1.12 || Math.abs(a) > 10.5) { say(id + ' 走出車外', false, [a, o]); break } }
+        K.KeyW = false
+        const e = T.TPF.list.find(q => q.id === dest); say(id + ' 到 ' + dest, step(30 * 300, () => tr.at === e.st))
+        step(30 * 60); say(dest + ' 終點站等人下車', tr.at === e.st && T.TRD.tr === tr, tr.u)
+        Object.assign(T.TRD, {i: 3, a: T.trDoors(3)[1], o: 0}); const c3 = tr.cars[3], [ox, oz] = T.carP(c3, T.TRD.a, 5 * e.sd); const [ix, iz] = T.carP(c3, T.TRD.a, 0); __t.yaw(face(ox - ix, oz - iz))
+        K.KeyW = true; say(dest + ' 下車', step(120, () => !T.TRD.tr)); step(12); K.KeyW = false; step(20); say(dest + ' 站在月台上', Math.abs(__t.POS[1] - 15.3) < .1, __t.POS.join())
+        step(30 * 20, () => !tr.at); say(dest + ' 開走', !tr.at)
+      }
+      return bad
+    })
+    out.train = r; console.log(`搭火車：問題 ${r.length}`); r.forEach(v => fail('搭火車：' + v)); await page.close()
   }
 
   // ---------- 東區、中區街道設施：紅綠燈照實際位置、路全線有路燈、桿子不站在車道上 ----------

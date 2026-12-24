@@ -58,6 +58,7 @@
  "kit/street_dressing_instances.js",
  "kit/lamps_signals.js",
  "kit/street_signs.js",
+ "kit/train_interior.js",
  "kit/trains.js",
  "kit/hero.js",
  "kit/player_vehicles.js",
