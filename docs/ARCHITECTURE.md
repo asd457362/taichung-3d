@@ -87,3 +87,9 @@
   - 新站站前的銜接（平台、手扶梯、公車區）不自然，已暫緩。
   - 車輛和行人仍然偏低模。
   - 分隔島、人行道材質不像台中實景。
+
+## 路人與街上小物件
+
+- 路人：`src/kit/people.js` 畫（`PEOPLE.begin/put/end`），走路骨架和主角共用 `makeRig()`（`src/kit/hero.js`）。誰走哪裡在 `src/core/game_layer.js` 的 `moveNPC`。模型由 `scripts/people_build.py` 產生。路人不投影子，用圓形軟影。
+- 站著不動的人用 `makeHuman(上衣色, 褲色)`，把回傳的 `g` 擺好位置即可。
+- 小物件：`src/kit/props.js` 是近處的精細模型，用 `inst2(近, 遠, …)` 畫，超過 `PRNEAR` 換成簡單版。公園長椅只要 `PBENCH.push([x, z, 方向, 高度])`。
