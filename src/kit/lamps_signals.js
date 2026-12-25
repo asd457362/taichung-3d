@@ -3,7 +3,7 @@ const lampM=QN==='low'?new THREE.MeshLambertMaterial({vertexColors:true}):new TH
 const lampSet=(l,i,m)=>{Q.setFromAxisAngle(UP,l[2]);M4.compose(V.set(l[0],0,l[1]),Q,SC.setScalar(l[3]||1));m.setMatrixAt(i,M4)};
 // the small-street lamps drop out nearer than the tall ones on main roads
 const LAMPB=LAMPS.filter(l=>!l[3]||l[3]===1),LAMPS2=LAMPS.filter(l=>l[3]&&l[3]!==1);
-inst(LAMPG,lampM,LAMPB,lampSet,true,{r1:QN==='high'?700:350});inst(LAMPG,lampM,LAMPS2,lampSet,true,{r1:QN==='high'?260:170});
+inst2(PROP.lamp,()=>LAMPG,lampM,LAMPB,lampSet,true,QN==='high'?700:350,true);inst2(PROP.lamp,()=>LAMPG,lampM,LAMPS2,lampSet,true,QN==='high'?260:170,true);
 const lensM=new THREE.MeshBasicMaterial({color:0xffffff});inst(LAMPLENS,lensM,LAMPS,lampSet,false,{r1:QN==='high'?500:250});
 LAMPS.forEach(l=>{if(Math.hypot(l[0],l[1])<2400)col(l[0]-.2,l[0]+.2,l[1]-.2,l[1]+.2,0,8)});
 // ---- traffic signals at junctions of major streets (台灣樣式：橫式三色燈＋懸臂、行人小綠人＋倒數) ----
@@ -38,11 +38,11 @@ await LOAD.each([...JN.values()],j=>{const old=j.n>=3&&j.ways.some(r=>MAJOR.has(
  const hood=x=>{const g=new THREE.CylinderGeometry(.165,.175,.26,12,1,true,-Math.PI*.62,Math.PI*1.24);g.rotateX(-Math.PI/2);g.rotateZ(Math.PI);g.translate(x,0,.26);return vcol(g,HB)};
  const houseG=mergeG([bx(1.24,.42,.2,0,0,0,HY),bx(1.3,.48,.03,0,0,-.1,HB),bx(1.26,.03,.24,0,.215,.02,HB),...[-.4,0,.4].map(hood),bx(.08,.3,.08,0,.32,-.04,POLEC)],['position','normal','color']);
  const pedG=mergeG([bx(.36,.7,.2,0,0,0,HY),bx(.4,.03,.36,0,.36,.06,HB),bx(.4,.03,.3,0,.0,.04,HB),bx(.03,.36,.3,-.19,.18,.05,HB),bx(.03,.36,.3,.19,.18,.05,HB),bx(.08,.06,.26,0,.12,-.2,POLEC),bx(.08,.06,.26,0,-.2,-.2,POLEC)],['position','normal','color']);
- const pole=SIGH.map(h=>h.pole);inst(poleG2,vm,pole,(p,i,m)=>{M4.compose(V.set(p[0],0,p[1]),Q.identity(),SC.set(1,1,1));m.setMatrixAt(i,M4)},true,{r1:600});
+ const pole=SIGH.map(h=>h.pole);inst2(PROP.signalPole,()=>poleG2,vm,pole,(p,i,m)=>{M4.compose(V.set(p[0],0,p[1]),Q.identity(),SC.set(1,1,1));m.setMatrixAt(i,M4)},true,600,true);
  const HYY=6.26,r1=QN==='high'?400:280;
  inst(armG,vm,SIGH.map(h=>[...h.pole,h.arm[0],h.arm[1]+.5]),(a,i,m)=>m.setMatrixAt(i,M4.compose(V.set(a[0],0,a[1]),Q.setFromAxisAngle(UP,a[2]),SC.set(1,1,a[3]))),true,{r1:r1*1.5});
- inst(houseG,vm,SIGH.map(h=>h.head),(a,i,m)=>m.setMatrixAt(i,M4.compose(V.set(a[0],HYY,a[1]),Q.setFromAxisAngle(UP,a[2]),SC.set(1,1,1))),true,{r1});
- inst(pedG,vm,SIGP.map(p=>[...p.pos,p.face]),(a,i,m)=>m.setMatrixAt(i,M4.compose(V.set(a[0],2.7,a[1]),Q.setFromAxisAngle(UP,a[2]),SC.set(1,1,1))),true,{r1:r1*.6});
+ inst2(PROP.signal,()=>houseG,vm,SIGH.map(h=>h.head),(a,i,m)=>m.setMatrixAt(i,M4.compose(V.set(a[0],HYY,a[1]),Q.setFromAxisAngle(UP,a[2]),SC.set(1,1,1))),true,r1,true);
+ inst2(PROP.pedSignal,()=>pedG,vm,SIGP.map(p=>[...p.pos,p.face]),(a,i,m)=>m.setMatrixAt(i,M4.compose(V.set(a[0],2.7,a[1]),Q.setFromAxisAngle(UP,a[2]),SC.set(1,1,1))),true,r1*.6,true);
  // LED faces: strip of 14 cells — 0..9 digits, 10 round lens, 11 red man, 12 green man, 13 off
  const tx=ctex(14*64,128,k=>{k.fillStyle='#000';k.fillRect(0,0,14*64,128);k.strokeStyle=k.fillStyle='#fff';k.lineCap='round';k.lineJoin='round';
   const SEG=[[14,18,50,18],[50,18,50,62],[50,66,50,110],[14,110,50,110],[14,66,14,110],[14,18,14,62],[14,64,50,64]],DG=['012345','12','01346','01236','1256','02356','023456','012','0123456','012356'];k.lineWidth=11;DG.forEach((d,i)=>{for(const s of d){const[a,b,c,e]=SEG[s];k.beginPath();k.moveTo(i*64+a,b);k.lineTo(i*64+c,e);k.stroke()}});

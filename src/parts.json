@@ -66,6 +66,7 @@
  "kit/street_dressing_instances.js",
  "kit/lamps_signals.js",
  "kit/street_signs.js",
+  "kit/street_boxes.js",
  "kit/train_interior.js",
  "kit/trains.js", "kit/track_works.js",
  "kit/hero.js","kit/people.js",
