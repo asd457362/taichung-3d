@@ -48,6 +48,20 @@ button:focus-visible{outline:2px solid #fff}
 #lbar{width:min(300px,70vw);height:8px;border-radius:4px;background:#c4d3dc;overflow:hidden}#lbar i{display:block;height:100%;width:100%;background:#00684a;transform:scaleX(.02);transform-origin:left;transition:transform .35s}
 @media (max-width:760px) and (orientation:portrait){#zones{grid-template-columns:1fr;gap:10px;max-width:520px}.zone{flex-direction:row}.zone img{width:37%;aspect-ratio:auto;height:auto;min-height:118px;max-height:none;border-radius:10px 0 0 10px}.zone>span{padding:9px 13px 10px;border-radius:0 10px 10px 0}.zone b{font-size:26px}.zone i{margin-bottom:4px;font-size:13px}.zone small{font-size:14px;margin-bottom:7px}.zone em{padding-top:6px;font-size:15px}}
 @media (max-height:500px) and (orientation:landscape){#menu{gap:10px}#menu h1{font-size:38px}#menu header p{margin-top:2px;font-size:15px}.zone img{max-height:27vh}.zone>span{padding:7px 10px}.zone b{font-size:21px}.zone i{margin-bottom:3px;font-size:12px}.zone small{display:none}.zone em{padding-top:5px;font-size:14px}}
+/* car showroom: the car is drawn on the canvas behind it (core/garage.js) */
+#garage{position:fixed;inset:0;z-index:15;color:#f2f4f5}
+body.garage :is(#bar,#card,#help,#gbar,#mini,#stick,#note,#ride){visibility:hidden}
+#gview{position:absolute;inset:0;touch-action:none;cursor:grab}#gview:active{cursor:grabbing}
+#gshut{position:absolute;top:max(12px,env(safe-area-inset-top));right:12px;min-height:44px;background:#38424b}
+#gpanel{position:absolute;left:0;right:0;bottom:0;height:38%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(8px,1.8vh,18px);padding:0 16px max(12px,env(safe-area-inset-bottom));text-align:center;pointer-events:none}#gpanel>*{pointer-events:auto}
+#gpanel p,#gpanel h2{margin:0}#gcount{color:#aab4bb;font-variant-numeric:tabular-nums}
+#gtitle{display:flex;align-items:center;justify-content:space-between;gap:8px;width:min(420px,100%)}#gtitle h2{font-size:clamp(26px,3.4vw,40px);line-height:1.2;font-weight:700}#gtitle p{color:#c5cdd2}
+#gprev,#gnext{flex:none;width:52px;height:52px;padding:0 0 4px;font-size:32px;line-height:1;border-radius:50%;background:#38424b}
+#gpaint{display:grid;justify-items:center;gap:4px;min-height:74px}#gsw{display:flex;gap:6px}#gsw button{width:44px;height:44px;min-height:0;padding:0;border-radius:50%;background:var(--c);border:4px solid #1b2126;box-shadow:0 0 0 1.5px #77838c}#gsw button[aria-pressed=true]{box-shadow:0 0 0 3px #e8a33d}
+#ggo{min-height:50px;width:min(300px,100%);font-size:18px;font-weight:700;background:#e8a33d;color:#111}
+@media (min-aspect-ratio:115/100){#gpanel{left:auto;top:0;height:auto;width:36%;padding:56px 24px 16px}}
+@media (max-height:430px){body:not(.garage) #gbar:not([hidden]){display:grid;grid-template-columns:auto auto;gap:6px}}
+@media (max-height:430px){#gpanel{gap:6px;padding-top:50px}#gcount{display:none}#ggo{min-height:44px}#gpaint{min-height:66px}#gtitle h2{font-size:24px}}
 [hidden]{display:none!important}
 </style>
 </head>
@@ -75,9 +89,19 @@ document.getElementById('zones').onclick=function(e){var z=e.target.closest('.zo
   <h2 id="ct"></h2><p id="cx"></p>
   <div class="row"><button id="prev">上一站</button><span id="step"></span><button id="next">下一站</button><button id="auto">自動播放</button><button id="here">走進這裡</button></div>
 </aside>
-<div id="help" hidden>WASD 移動・Shift 跑・拖曳轉視角・2 騎機車・3 開車・E 上下車｜手機：左下搖桿、拖曳畫面轉視角｜新站 1、2 月台可以搭火車｜F 坐下、站起來</div>
-<div id="gbar" hidden><button id="bDoor" hidden>開車門 (E)</button><button id="bSit" hidden>坐下 (F)</button><button id="bRide">騎機車</button><button id="bCar">開車</button><button id="bView">第一人稱</button></div>
+<div id="help" hidden>WASD 移動・Shift 跑・拖曳轉視角・2 騎機車・3 開車・4 選車・E 上下車｜手機：左下搖桿、拖曳畫面轉視角｜新站 1、2 月台可以搭火車｜F 坐下、站起來</div>
+<div id="gbar" hidden><button id="bDoor" hidden>開車門 (E)</button><button id="bSit" hidden>坐下 (F)</button><button id="bRide">騎機車</button><button id="bCar">開車</button><button id="bPick">選車</button><button id="bView">第一人稱</button></div>
 <canvas id="mini" width="260" height="260" hidden></canvas>
+<section id="garage" role="dialog" aria-modal="true" aria-label="選車" hidden>
+  <div id="gview"></div>
+  <button id="gshut" type="button">不換了</button>
+  <div id="gpanel">
+    <p id="gcount"></p>
+    <div id="gtitle"><button id="gprev" type="button" aria-label="上一台">‹</button><div aria-live="polite"><h2 id="gname"></h2><p id="gsub"></p></div><button id="gnext" type="button" aria-label="下一台">›</button></div>
+    <div id="gpaint"><div id="gsw"></div><span id="gcol"></span></div>
+    <button id="ggo" type="button">開這台</button>
+  </div>
+</section>
 <div id="ride" hidden></div><div id="fade"></div>
 <div id="stick" hidden><div id="knob"></div></div>
 <div id="note">地圖資料 © OpenStreetMap contributors、Overture Maps、內政部國土測繪中心｜建築外觀為示意</div>

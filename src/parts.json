@@ -70,7 +70,7 @@
  "kit/train_interior.js",
  "kit/trains.js", "kit/track_works.js",
  "kit/hero.js","kit/people.js",
- "kit/player_vehicles.js",
+ "kit/garage_cars.js",  "kit/player_vehicles.js",
   "kit/sitting.js",
  "core/chunks.js",
  "core/districts.js",
@@ -81,7 +81,7 @@
  "core/driving.js",
  "core/input.js",
  "core/sky_hdri.js",
- "core/game_layer.js",
+ "core/game_layer.js",  "core/garage.js",
  "core/pbr_upgrade.js",
  "core/loop.js"
 ]

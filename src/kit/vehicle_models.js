@@ -5,12 +5,12 @@ await LOAD.step(.7,'安排車流');
 // 一種車只有一個網格、所有車共用一個材質，所以每種車每級 LOD 只要一次 draw call。
 // 座標：+z 前進方向，y 向上，公尺；右側（靠人行道、車門側）是 -x。
 const VEH=(()=>{
- const AT=2048,AH=4096,SCL={high:1,mid:.75,low:.5}[QN],cv=document.createElement('canvas');cv.width=AT*SCL;cv.height=AH*SCL;const K=cv.getContext('2d');K.scale(SCL,SCL);
+ let AT=2048,AH=4096,K;const SCL={high:1,mid:.75,low:.5}[QN],cv=document.createElement('canvas');cv.width=AT*SCL;cv.height=AH*SCL;K=cv.getContext('2d');K.scale(SCL,SCL);
  let sx=0,sy=0,sh=0;// shelf packer
  // cell of w×h metres at ppm px/m. draw(k) works in metres with y up, origin at (x0,y0). Returns uv(x,y).
- function cell(w,h,ppm,x0,y0,draw,mirrored){flip=mirrored?-1:1;const pw=Math.ceil(w*ppm),ph=Math.ceil(h*ppm);if(sx+pw+8>AT){sx=0;sy+=sh;sh=0}const px=sx+4,py=sy+4;sx+=pw+8;sh=Math.max(sh,ph+8);if(sy+sh>AH)console.warn('vehicle atlas full',sy+sh);
+ function cell(w,h,ppm,x0,y0,draw,mirrored){const W=AT,H=AH;flip=mirrored?-1:1;const pw=Math.ceil(w*ppm),ph=Math.ceil(h*ppm);if(sx+pw+8>AT){sx=0;sy+=sh;sh=0}const px=sx+4,py=sy+4;sx+=pw+8;sh=Math.max(sh,ph+8);if(sy+sh>AH)console.warn('vehicle atlas full',sy+sh);
   K.save();K.beginPath();K.rect(px-3,py-3,pw+6,ph+6);K.clip();K.translate(px,py+ph);K.scale(ppm,-ppm);K.translate(-x0,-y0);draw(K);K.restore();
-  return(x,y)=>[(px+(x-x0)*ppm)/AT,1-(py+ph-(y-y0)*ppm)/AH]}
+  return(x,y)=>[(px+(x-x0)*ppm)/W,1-(py+ph-(y-y0)*ppm)/H]}
  const GL='#131f2c',RUB='#161616',GREY='#5a5a5a',CHR='#b9bfc4',HEAD='#fff3c0',TAILC='#c81414',AMB='#ff9a1f',SEAM='rgba(10,10,12,.62)';
  const poly=(k,P,f)=>{k.fillStyle=f;k.beginPath();P.forEach((p,i)=>k[i?'lineTo':'moveTo'](p[0],p[1]));k.closePath();k.fill()};
  const line=(k,P,w=.012,c=SEAM)=>{k.strokeStyle=c;k.lineWidth=w;k.lineJoin='round';k.beginPath();P.forEach((p,i)=>k[i?'lineTo':'moveTo'](p[0],p[1]));k.stroke()};
@@ -18,8 +18,8 @@ const VEH=(()=>{
  let flip=1;// -1 while drawing a panel that is seen mirrored (left side, rear), so lettering reads the right way round
  const text=(k,s,x,y,h,f,bold=1)=>{k.save();k.translate(x,y);k.scale(.01*flip,-.01);k.fillStyle=f;k.font=`${bold?'bold ':''}${h*100}px "Noto Sans TC","Microsoft JhengHei",Arial,sans-serif`;k.textAlign='center';k.textBaseline='middle';k.fillText(s,0,0);k.restore()};
  const plate=(k,x,y,s)=>{rect(k,x-.19,y-.08,.38,.16,'#f1f1ee',.015);text(k,s,x,y-.005,.074,'#111')};
- const solid={};for(const[n,c]of Object.entries({blk:RUB,dark:'#282828',grey:GREY,chr:CHR,wht:'#eceeef',gls:GL,red:TAILC,amb:AMB,lit:HEAD,skin:'#c99775',jean:'#35373b',seat:'#1b1b1c',under:'#0c0c0d'}))solid[n]=cell(.1,.1,120,0,0,k=>rect(k,-.1,-.1,.4,.4,c));
- const paintUV=cell(.1,.1,120,0,0,()=>{});
+ const solid={},SOLIDS={blk:RUB,dark:'#282828',grey:GREY,chr:CHR,wht:'#eceeef',gls:GL,red:TAILC,amb:AMB,lit:HEAD,skin:'#c99775',jean:'#35373b',seat:'#1b1b1c',under:'#0c0c0d'},solids=L=>{for(const n in L)solid[n]=cell(.1,.1,120,0,0,k=>rect(k,-.1,-.1,.4,.4,L[n]))};solids(SOLIDS);
+ let paintUV=cell(.1,.1,120,0,0,()=>{});
  // wheel face: tyre wall, alloy spokes, dark gaps, hub. steel=true: bus/truck steel wheel with hand holes
  const wheelCell=(n,steel)=>cell(2,2,68,-1,-1,k=>{const disc=(r,f)=>{k.fillStyle=f;k.beginPath();k.arc(0,0,r,0,7);k.fill()};disc(1.2,RUB);k.strokeStyle='#2b2b2b';k.lineWidth=.03;k.beginPath();k.arc(0,0,.84,0,7);k.stroke();
   if(steel){disc(.62,'#a9adb0');disc(.55,'#8d9295');for(let i=0;i<8;i++){const a=i*.785;k.fillStyle='#1c1d1e';k.beginPath();k.ellipse(Math.cos(a)*.42,Math.sin(a)*.42,.07,.05,a,0,7);k.fill()}disc(.24,'#b9bdc0');for(let i=0;i<8;i++){const a=i*.785+.39;k.fillStyle='#4a4d50';k.beginPath();k.arc(Math.cos(a)*.2,Math.sin(a)*.2,.03,0,7);k.fill()}disc(.12,'#6b6f73')}
@@ -60,7 +60,7 @@ const VEH=(()=>{
   // sill / wheel-arch lip turned inward, so the shell has thickness; and a dark floor
   if(!lod){const uL=solid.blk(.05,.05);for(let i=0;i<Z.length-1;i++)for(const s of[0,row-1]){const a=V[idx(i,s)],b=V[idx(i+1,s)],sg=Math.sign(a[0]),a2=[a[0]-sg*.16,a[1],a[2]],b2=[b[0]-sg*.16,b[1],b[2]],n=[0,-1,0];G.tri(a,b,b2,n,n,n,uL,uL,uL);G.tri(a,b2,a2,n,n,n,uL,uL,uL);G.tri(b,a,b2,n,n,n,uL,uL,uL);G.tri(b2,a,a2,n,n,n,uL,uL,uL)}}
   const hw=o.half(0)*.93,yb=o.bot(0);G.box(hw*2,.05,o.z1-o.z0-.3,0,yb+.05,(o.z0+o.z1)/2,'under');
-  for(const ax of o.axles){const g=new THREE.CylinderGeometry(o.ra+.02,o.ra+.02,hw*2-(o.well||.44),lod?8:14);g.rotateZ(Math.PI/2);g.translate(0,o.ry,ax);G.add(g,'under')}}
+  for(const ax of o.axles){const g=new THREE.CylinderGeometry(o.ra+.02,o.ra+.02,hw*2-(o.well||.44),lod?8:14,1,false,0,o.half1?Math.PI:Math.PI*2);g.rotateZ(Math.PI/2);g.translate(0,o.ry,ax);G.add(g,'under')}}
  // tyre + textured wheel face
  function wheel(G,x,y,z,r,w,uvf,lod){const s=Math.sign(x)||1,n=lod?9:20,b=lod?0:.022;const prof2=lod?[[r,-w/2],[r,w/2]]:[[r-b*2,-w/2],[r,-w/2+b],[r,w/2-b],[r-b*2,w/2]];const g=new THREE.LatheGeometry(prof2.map(q=>new THREE.Vector2(...q)),n);g.rotateZ(-Math.PI/2*s);g.translate(x,y,z);G.add(g,'blk');
   const c=new THREE.CircleGeometry(r-b*2,n);c.rotateY(s*Math.PI/2);c.translate(x+s*(w/2-.004),y,z);G.add(c,(X,Y,Zz)=>uvf((Zz-z)/r,(Y-y)/r))}
@@ -287,7 +287,7 @@ const VEH=(()=>{
  const tex=cvTex(cv);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=Math.min(8,ANISO);
  // material: paint where the atlas is clear; glass / lamps are recognised by colour
  // opt 'cut': glass is left out and the inside of the shell reads dark; 'glass': only the glass, see-through (player's car)
- function material(opt=''){const m=QN==='low'?new THREE.MeshLambertMaterial({map:tex}):new THREE.MeshStandardMaterial({map:tex,roughness:.3,metalness:0});const u={value:0},w={value:0};m.userData.lit=u;m.userData.win=w;m.name='vehicle';
+ function material(opt='',map=tex){const m=QN==='low'?new THREE.MeshLambertMaterial({map}):new THREE.MeshStandardMaterial({map,roughness:.3,metalness:0});const u={value:0},w={value:0};m.userData.lit=u;m.userData.win=w;m.name='vehicle';
   m.onBeforeCompile=sh=>{sh.uniforms.uLit=u;sh.uniforms.uWin=w;let f=sh.fragmentShader;const std=f.includes('#include <roughnessmap_fragment>');
    f=f.replace('#include <common>','#include <common>\nuniform float uLit,uWin;').replace('#include <map_fragment>','').replace('#include <color_fragment>',`#include <color_fragment>
  vec4 vt=texture2D(map,vMapUv);float gls=vt.a*smoothstep(.006,.014,vt.b-vt.r)*(1.-step(.12,vt.b));
@@ -296,6 +296,10 @@ const VEH=(()=>{
    if(std)f=f.replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(mix(roughness,.62,vt.a),.07,gls);').replace('#include <metalnessmap_fragment>','float metalnessFactor=gls*.85;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.2,.235,.26),gls);');
    f=f.replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=vt.rgb*lampM*uLit+vec3(1.,.86,.62)*gls*uWin;');if(opt==='cut')f=f.replace(' float lampM=',' if(gls>.5)discard;if(!gl_FrontFacing)diffuseColor.rgb=vec3(.035);\n float lampM=');
    if(opt==='train')f=f.replace(' float lampM=',' float kg=max(vt.r,vt.b);if(vt.a*(vt.g-kg)>.1)discard;diffuseColor.g=min(diffuseColor.g,max(diffuseColor.r,diffuseColor.b)+.03);if(!gl_FrontFacing)diffuseColor.rgb=vec3(.035);\n float lampM=');
-   if(opt==='glass')f=f.replace('#include <opaque_fragment>','if(gls<.5)discard;diffuseColor.a=.42;\n#include <opaque_fragment>').replace('float metalnessFactor=gls*.85','float metalnessFactor=gls*.5');sh.fragmentShader=f};
-  if(opt==='cut'||opt==='train')m.side=THREE.DoubleSide;if(opt==='glass'){m.transparent=true;m.depthWrite=false}m.customProgramCacheKey=()=>'vehicle'+opt;return m}
- return{train,leaf,TR,panto,car,bus,truck,scooter,rider,helmet,material,tex,cv,myScooter,HEADSET,carWheel,cabin,steeringWheel,openHelmet,SPEC}})();
+   if(opt.startsWith('glass'))f=f.replace('#include <opaque_fragment>','if(gls<.5)discard;diffuseColor.a='+(opt==='glass2'?'.62':'.42')+';\n#include <opaque_fragment>').replace('float metalnessFactor=gls*.85','float metalnessFactor=gls*.5');sh.fragmentShader=f};
+  if(opt==='cut'||opt==='train')m.side=THREE.DoubleSide;if(opt.startsWith('glass')){m.transparent=true;m.depthWrite=false}m.customProgramCacheKey=()=>'vehicle'+opt;return m}
+ // a car with an atlas of its own, built when somebody asks for it (kit/garage_cars.js): build() draws cells and collects geometry, the usual atlas is put back afterwards
+ function own(w,h,extra,build){const keep=[AT,AH,K,sx,sy,sh,{...solid},paintUV],c=document.createElement('canvas');c.width=w*SCL;c.height=h*SCL;AT=w;AH=h;K=c.getContext('2d');K.scale(SCL,SCL);sx=sy=sh=0;solids({...SOLIDS,...extra});paintUV=cell(.1,.1,120,0,0,()=>{});
+  const r=build();[AT,AH,K,sx,sy,sh]=keep;for(const n in solid)delete solid[n];Object.assign(solid,keep[6]);paintUV=keep[7];r.tex=cvTex(c);r.tex.colorSpace=THREE.SRGBColorSpace;r.tex.anisotropy=Math.min(8,ANISO);return r}
+ const kit={own,Geo,loft,curve,cell,poly,line,rect,text,plate,solid,GL,HEAD,TAILC,CHR};
+ return{kit,train,leaf,TR,panto,car,bus,truck,scooter,rider,helmet,material,tex,cv,myScooter,HEADSET,carWheel,cabin,steeringWheel,openHelmet,SPEC}})();
