@@ -60,7 +60,7 @@ for r in pq.read_table(sys.argv[2]).to_pylist():
     if sum(p[i][0] * p[i - 1][1] - p[i - 1][0] * p[i][1] for i in range(len(p))) < 0: p = p[::-1]
     n = name(r); lv = LEVELS.get(n) or next((v for k, v in LEVELP.items() if math.dist(k, g.centroid.coords[0]) < 3), None) or r['num_floors'] or (1 if g.area < 40 else 2 if g.area < 120 else 4); out.append({'p': p, 'lv': int(lv), 'k': 'house', 'n': n}); print('building', n, p[0], round(g.area), lv)
 # ---- school grounds (as in zone_schools.py, whose extract ends at the old town): outline, track, courts, fence; the gate faces the street of the address
-SCH = [('臺中市西區忠信國民小學', '忠信國小', '五廊街'), ('國立臺中教育大學附設實驗國民小學', '中教大實小', '民權路'), ('臺中市立光明國民中學', '光明國中', '自由路'), ('臺中市立向上國民中學', '向上國中', '美村路'), ('國立臺中教育大學英才校區', '中教大英才校區', '民生路'), ('臺中市西區中正國民小學', '中正國小', '公益路'), ('臺中市西區大勇國民小學', '大勇國小', '忠明南路')]; KIND = {'basketball', 'volleyball', 'tennis'}
+SCH = [('臺中市西區忠信國民小學', '忠信國小', '五廊街'), ('國立臺中教育大學附設實驗國民小學', '中教大實小', '民權路'), ('臺中市立光明國民中學', '光明國中', '自由路'), ('臺中市立向上國民中學', '向上國中', '美村路'), ('國立臺中教育大學英才校區', '中教大英才校區', '民生路'), ('臺中市西區中正國民小學', '中正國小', '公益路'), ('臺中市西區大勇國民小學', '大勇國小', '忠明南路'), ('臺中市立崇倫國民中學', '崇倫國中', '忠明南路'), ('臺中市立四育國民中學', '四育國中', '復興路')]; KIND = {'basketball', 'volleyball', 'tennis'}
 allr = [(LineString(q['p']), q) for q in W['roads'] + roads if len(q['p']) > 1 and q['t'] in WIDTH]; blds = B0 + [Polygon(b['p']).buffer(0) for b in out]; camp = []; tracks = []; courts = []; grounds = []
 near45 = [q for q in allr if q[0].distance(PART) < 60]; street = unary_union([l.buffer(q['w'] / 2 + .4, cap_style=2) for l, q in near45])
 for n, k, st in SCH:
@@ -99,9 +99,12 @@ for r, g in LU:  # the village of 1969 is modelled by hand (zones/west/shenji.js
     if name(r) == '審計新村' and r['class'] == 'commercial': grounds.append({'n': '審計新村', 'k': 'village', 'p': [[round(x, 1), round(z, 1)] for x, z in g.exterior.coords][:-1]})
 # (西川景觀人行橋 is modelled in zones/west/banping.js)
 # ---- 柳川 upstream of the stretch in world.json, to 五權路 (line from OSM; bed and walls as zone_rivers.py makes them)
-LINE = [(-1201.7, -896.6), (-2125.3, -528.8), (-2393.7, -418.8), (-2425, -428), (-2475, -443), (-2525, -449), (-2568, -458)]  # the last four are the middle between the two streets
+LINE = [(-1201.7, -896.6), (-2125.3, -528.8), (-2393.7, -418.8), (-2425, -428), (-2475, -443), (-2525, -449), (-2568, -458), (-2604, -466.5), (-2625, -469.3), (-2640.4, -468.2), (-2654.3, -463), (-2667, -456.4), (-2681.8, -442.8), (-2692, -427.3), (-2710.5, -387.9), (-2730.9, -343), (-2845.3, -92), (-2844.6, 57.8), (-2844.4, 111.1), (-2845, 149.3), (-2848.5, 163), (-2856, 172.5), (-2866, 177.5), (-2946, 177.5)]  # (-2425, -428) to (-2568, -458) is the middle between the two streets
+# the bed widens below 美村柳橋: half widths (x or z reached -> metres) read off the mapped water surface
+half = lambda x, z: 8.5 if z > -92 else 5.5 + min(2, max(0, -2568 - x) / 40)
+low = LineString(LINE[LINE.index((-2568, -458)):]); bed = LineString(LINE[:LINE.index((-2568, -458)) + 1]).buffer(5.5, cap_style=2).union(unary_union([LineString([low.interpolate(t), low.interpolate(t + 6)]).buffer(half(*low.interpolate(t + 3).coords[0]), cap_style=2 if t + 9 > low.length else 1) for t in range(0, int(low.length) - 5, 3)]))
 ring = lambda p: [[round(x, 1), round(z, 1)] for x, z in p.exterior.coords][:-1]; polys = lambda g: [q for q in getattr(g, 'geoms', [g]) if q.geom_type == 'Polygon' and q.area > 1]
-bridges = unary_union([l.buffer(q['w'] / 2 + 2.6, cap_style=2) for l, q in near45 if l.distance(LineString(LINE)) < 30] + [LineString([(-2532, -430), (-2526, -462)]).buffer(2.4, cap_style=2)]); chan = [p.simplify(.2) for p in polys(LineString(LINE).buffer(5.5, cap_style=2).difference(bridges)) if p.area > 60]; 
+bridges = unary_union([l.buffer(q['w'] / 2 + 2.6, cap_style=2) for l, q in near45 if l.distance(LineString(LINE)) < 30] + [LineString([(-2532, -430), (-2526, -462)]).buffer(2.4, cap_style=2)]); chan = [p.simplify(.2) for p in polys(bed.difference(bridges)) if p.area > 60]
 # ---- 梅川: open between 梅川東路 and 梅川西路 from 民生路 to 英才路 (same bed and walls), then the stream rebuilt in 2001 as a chain of ponds through the museum park (zones/west/meichuan.js), covered beyond 五權西路
 LINE2 = [(-1171, -1459), (-1173.3, -1464.2)][:1] + [(-1214.4, -1372.7), (-1222, -1362), (-1234, -1353.5), (-1252.5, -1345.4), (-1509.1, -1233.8), (-1521, -1229.4)]
 br2 = unary_union([l.buffer(q['w'] / 2 + 2, cap_style=2) for l, q in allr if l.distance(LineString(LINE2)) < 30]); chan2 = [p.simplify(.2) for p in polys(LineString(LINE2).buffer(4.2, cap_style=2, join_style=1).difference(br2)) if p.area > 60]; chan += chan2; print('梅川', [round(q.area) for q in chan2])
@@ -112,7 +115,7 @@ def simple(g):  # no holes: cut through them
         x = Polygon(q.interiors[0]).centroid.x; a, b, c, d = q.bounds; o += simple(q.intersection(box(a - 1, b - 1, x, d + 1))) + simple(q.intersection(box(x, b - 1, c + 1, d + 1)))
     return o
 # ---- 麻園頭溪 between 臺灣大道 and 民生路: the mapped water surface (bed and rails: zones/west/mayuan.js)
-MY = next(g for r in pq.read_table(sys.argv[3].replace('lu.', 'wa.')).to_pylist() if r['class'] == 'river' for g in [wkb.loads(r['geometry'])] if g.geom_type == 'Polygon' and Polygon([fr(q) for q in g.exterior.coords]).buffer(0).intersection(PART).area > 4000)
+MY = max((g for r in pq.read_table(sys.argv[3].replace('lu.', 'wa.')).to_pylist() if r['class'] == 'river' for g in [wkb.loads(r['geometry'])] if g.geom_type == 'Polygon'), key=lambda g: Polygon([fr(q) for q in g.exterior.coords]).buffer(0).intersection(PART).area)
 MY = Polygon([fr(q) for q in MY.exterior.coords]).buffer(0).intersection(PART.buffer(12)); br3 = unary_union([l.buffer(q['w'] / 2 + 1.4, cap_style=2) for l, q in allr if l.distance(MY) < 30]); chan3 = [p.simplify(.25) for p in polys(MY.difference(br3).buffer(-1).buffer(1)) if p.area > 60]; chan += chan3; print('麻園頭溪', round(MY.area), [round(q.area) for q in chan3])
 # middle line of the bed and the riverside walk of November 2026 (公益路 to 民生路, on the side of 華美西街 and 大忠街)
 def middle(g):  # middle of the chords across a channel piece, from end to end
