@@ -94,6 +94,7 @@
 
 ## 路人與街上小物件
 
+- 選車：畫面在 `index.html`（`#garage`），行為在 `src/core/garage.js`。車款清單是 `src/kit/player_vehicles.js` 的 `PV.list`（名稱、車色、大小、座位視角），模型在 `src/kit/garage_cars.js`，選到才會建立。加一款車＝在 `GCARS` 加一個模型，再加進 `PV.list`；`qa.mjs drive` 會輪流開每一款。
 - 路人：`src/kit/people.js` 畫（`PEOPLE.begin/put/end`），走路骨架和主角共用 `makeRig()`（`src/kit/hero.js`）。誰走哪裡在 `src/core/game_layer.js` 的 `moveNPC`。模型由 `scripts/people_build.py` 產生。路人不投影子，用圓形軟影。
 - 站著不動的人用 `makeHuman(上衣色, 褲色)`，把回傳的 `g` 擺好位置即可。
 - 小物件：`src/kit/props.js` 是近處的精細模型，用 `inst2(近, 遠, …)` 畫，超過 `PRNEAR` 換成簡單版。公園長椅只要 `PBENCH.push([x, z, 方向, 高度])`。
