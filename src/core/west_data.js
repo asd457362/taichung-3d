@@ -48,6 +48,12 @@ const WCLU=WMAP&&WMAP.buildings.some(b=>b.n==='四育館')?(()=>{const b=(x,z)=>
  const W={hall:b(-2351,235.9),link:b(-2353.7,334.1),qun:b(-2370.5,335.4),gym:b(-2770.7,-623.3),twin:[b(-2853.3,316),b(-2981,321.1)],strip:WMAP.parks.find(p=>Math.hypot(p.p[0][0]+2873.7,p.p[0][1]+112.1)<2),fushun:WMAP.parks.find(p=>Math.hypot(p.p[0][0]+2779.3,p.p[0][1]-261.1)<2),track:WMAP.tracks.find(t=>Math.hypot(t.c[0]+2743.3,t.c[1]+519.6)<3),campC:WMAP.camp.find(c=>c.n.includes('崇倫')),campS:WMAP.camp.find(c=>c.n.includes('四育'))};
  if(W.strip)W.strip.n='崇倫綠園道';if(W.fushun)W.fushun.n='福順公園';
  WMAP.courts.push({p:[[-2755.4,-545.9],[-2771.4,-511.3],[-2753.7,-503.1],[-2737.7,-537.6]],k:0,c:[[-2754.5,-524.5,27,14.2,-.42,.9075]]},{p:[[-2732.2,-535],[-2748.2,-500.4],[-2730.5,-492.2],[-2714.5,-526.8]],k:0,c:[[-2731.3,-513.6,27,14.2,-.42,.9075]]});return W})():null;
+// 南區, second part: 國立公共資訊圖書館 (zones/south/library.js), 建成營區公園 and the green strips along 復興園路 (jiancheng_park.js), 臺中司法新廈 (court.js). The car park between library and park and the ball court in the strip are mapped
+const WNAN=WMAP&&WMAP.buildings.some(b=>b.n==='國立公共資訊圖書館')?(()=>{const t=n=>WMAP.buildings.splice(WMAP.buildings.findIndex(b=>b.n===n),1)[0].p,pk=(x,z)=>WMAP.parks.find(p=>Math.hypot(p.p[0][0]-x,p.p[0][1]-z)<2),o=WMAP.open.find(p=>p.n==='臺中司法新廈');
+ const W={lib:t('國立公共資訊圖書館'),court:t('臺中司法新廈'),yard:o&&o.p,heart:pk(-1738.8,262.7),lawn:pk(-1870.3,262.8),east:pk(-1677.3,245.9),strip:pk(-1692.8,167),strip2:pk(-1726.7,55),north:pk(-1738,132.6)};
+ W.lawn.n='國資圖綠地';W.strip.n=W.strip2.n='復興園道';W.north.n='建國南路綠地';
+ WMAP.lots.push([[-1863.8,264.4],[-1863.6,279],[-1777.6,279.4],[-1745.2,279.4],[-1745,264.4]]);
+ WMAP.courts.push({p:[[-1713.1,89.8],[-1713.5,121.2],[-1698,121.5],[-1697.8,90]],k:0,c:[[-1705.6,105.6,27,14.2,0,1]]});return W})():null;
 // nine storeys and more: zones/west/towers.js
 const WTWR=WMAP&&WMAP.buildings.filter(b=>b.lv>=9);if(WTWR)WMAP.buildings=WMAP.buildings.filter(b=>b.lv<9);
 if(WMAP){WORLD.roads.push(...WMAP.roads.filter(r=>!(WCAM&&r.p.every(q=>q[0]<-940&&q[0]>-994&&q[1]<-1080&&q[1]>-1126))/* the round drive of the campus */).map(r=>({...r,...r.n==='公舘路82巷'?{w:4.5}:{}/* squeezed between the garden wall and a block */,late:1})));

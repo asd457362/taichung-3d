@@ -951,5 +951,14 @@
  {"name": "大安國王大樓 門口人行道", "start": [-2917, 0, 262, -2.629], "frames": 300, "yMin": -0.1, "yMax": 0.6, "minMove": 10, "maxMove": 60, "owner": "南區"},
  {"name": "福順公園 草地", "start": [-2790, 0, 266, -2.007], "frames": 300, "yMin": -0.1, "yMax": 0.5, "minMove": 10, "maxMove": 60, "owner": "南區"},
  {"name": "崇倫國中 從側面樓梯上司令台", "start": [-2686.7, 0, -554.5, -0.433], "frames": 60, "yMin": 1.4, "yMax": 2, "minMove": 4, "maxMove": 14, "owner": "南區"},
- {"name": "崇倫國中 走上遮陽棚的階梯座位", "start": [-2698.1, 0, -552.4, -1.999], "frames": 95, "yMin": 0.9, "yMax": 1.7, "minMove": 6, "maxMove": 16, "owner": "南區"}
+ {"name": "崇倫國中 走上遮陽棚的階梯座位", "start": [-2698.1, 0, -552.4, -1.999], "frames": 95, "yMin": 0.9, "yMax": 1.7, "minMove": 6, "maxMove": 16, "owner": "南區"},
+ {"name": "國資圖 從花園穿過通道到五權南路", "start": [-1800, 0, 337, 1.571], "frames": 560, "yMin": -0.1, "yMax": 0.5, "minMove": 60, "maxMove": 100, "owner": "南區"},
+ {"name": "國資圖 花園入口走到草坪", "start": [-1736, 0, 336.8, 1.571], "frames": 300, "yMin": -0.1, "yMax": 0.5, "minMove": 12, "maxMove": 60, "owner": "南區"},
+ {"name": "國資圖 外牆擋人", "start": [-1800, 0, 300, 1.571], "frames": 300, "yMin": -0.1, "yMax": 0.5, "minMove": 8, "maxMove": 17, "owner": "南區"},
+ {"name": "建成營區公園 沿步道走過愛心", "start": [-1794, 0, 237, -0.08], "frames": 480, "yMin": -0.1, "yMax": 0.5, "minMove": 25, "maxMove": 80, "owner": "南區"},
+ {"name": "建成營區公園 停車場走過去", "start": [-1800, 0, 271, 1.03], "frames": 300, "yMin": -0.1, "yMax": 0.5, "minMove": 8, "maxMove": 60, "owner": "南區"},
+ {"name": "司法新廈 走上正門階梯", "start": [-1935, 0, 270, 1.571], "frames": 130, "yMin": 1.2, "yMax": 1.8, "minMove": 8, "maxMove": 20, "owner": "南區"},
+ {"name": "司法新廈 前庭車道", "start": [-1935, 0, 230, 3.142], "frames": 450, "yMin": -0.1, "yMax": 0.5, "minMove": 40, "maxMove": 75, "owner": "南區"},
+ {"name": "復興園道 沿步道走", "start": [-1708, 0, 250, 3.142], "frames": 220, "yMin": -0.1, "yMax": 0.5, "minMove": 25, "maxMove": 75, "owner": "南區"},
+ {"name": "復興園路公園 步道", "start": [-1662, 0, 362, -1.155], "frames": 300, "yMin": -0.1, "yMax": 0.5, "minMove": 15, "maxMove": 60, "owner": "南區"}
 ]

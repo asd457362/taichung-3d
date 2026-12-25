@@ -24,7 +24,7 @@ WIDTH = {'primary': 20, 'secondary': 14, 'tertiary': 10, 'unclassified': 7, 'res
 LANES = {'五權路': '2', '林森路': '4'}  # per way, as world.json has them elsewhere on these roads
 LEVELS = {'聖明宮三官廟': 1, '亞泰經華大樓': 12, '長億實業大樓': 12, '西區區公所': 4, '師院美術大廈': 12, 'CHI Coffee': 1, '7-Eleven': 1, '光明福德祠': 1, '英才福德廟': 1, '中正國小英才門': 1, '中正國小舊大門': 1, '伯爵': 12, '巴塞隆納大樓': 12, '華太企業大樓': 9, '全國大飯店': 13, '台中市第二信用合作社': 5, '忠明福德祠': 1, '消防局第七大隊': 5, '集玄宮': 3, '新光產物保險大樓': 12, '企業家大廈': 14, '鄉林科學大樓': 12, '興富發百達艷麗': 34, '台中貿易中心': 14, '龐德羅莎': 3, '基督教台中錫安堂': 5, '御博苑': 20, '科博園邸': 14, '科博綠園': 12, '科博行館': 14, '應天宮': 3}
 # storeys of mapped blocks without a name or a number: 龍寶品臻邸, 黃金新象 (estate agents' pages); the rest are estimates
-LEVELP = {(-2229, -1451): 19, (-2219, -1521): 12, (-2039, -1360): 13, (-2085, -1371): 14, (-2115, -1385): 14, (-2022, -1392): 14, (-2140, -1406): 12, (-2579, -1487): 7, (-2610, -1484): 12, (-2594, -1520): 7, (-2573, -1599): 14, (-2651, -1500): 12, (-2630, -1546): 12, (-2492, -1564): 3, (-2523, -1501): 7}
+LEVELP = {(-1784, 88): 3, (-2229, -1451): 19, (-2219, -1521): 12, (-2039, -1360): 13, (-2085, -1371): 14, (-2115, -1385): 14, (-2022, -1392): 14, (-2140, -1406): 12, (-2579, -1487): 7, (-2610, -1484): 12, (-2594, -1520): 7, (-2573, -1599): 14, (-2651, -1500): 12, (-2630, -1546): 12, (-2492, -1564): 3, (-2523, -1501): 7}
 W = json.load(open(os.path.join(ROOT, 'public/world.json')))
 name = lambda r: (r['names'] or {}).get('primary') or ''
 osm = lambda r: r['sources'][0]['dataset'] == 'OpenStreetMap'
@@ -95,6 +95,7 @@ for r, g in LU:  # the village of 1969 is modelled by hand (zones/west/shenji.js
     if name(r) in ('PARK2 草悟廣場', '勤美之森'): grounds.append({'n': name(r), 'k': 'plaza', 'p': [[round(x, 1), round(z, 1)] for x, z in g.exterior.coords][:-1]})  # modelled by hand (zones/west/caowu_plaza.js, cmp_block.js)
     if r['class'] == 'grass' and 13000 < g.area < 15000 and PART.contains(g): grounds.append({'n': '市民廣場', 'k': 'lawn', 'p': [[round(x, 1), round(z, 1)] for x, z in g.simplify(.15).exterior.coords][:-1]})
     if name(r) == '美村綜合服務園區' or r['class'] == 'village_green' and 9000 < g.area < 9800 and PART.contains(g): grounds.append({'n': name(r) or '富邦天空樹', 'k': 'plaza', 'p': [[round(x, 1), round(z, 1)] for x, z in g.simplify(.15).exterior.coords][:-1]})  # zones/west/meicun.js, sky_tree.js
+    if r['class'] == 'village_green' and 20000 < g.area < 30000 and PART.contains(g): grounds.append({'n': '臺中司法新廈', 'k': 'plaza', 'p': [[round(x, 1), round(z, 1)] for x, z in g.simplify(.15).exterior.coords][:-1]}); print('court', round(g.area))  # zones/west/sifa.js
     if name(r) in ('廣三SOGO', '台中金典酒店'): grounds.append({'n': name(r), 'k': 'plaza', 'p': [[round(x, 1), round(z, 1)] for x, z in g.simplify(.15).exterior.coords][:-1]})
     if name(r) == '審計新村' and r['class'] == 'commercial': grounds.append({'n': '審計新村', 'k': 'village', 'p': [[round(x, 1), round(z, 1)] for x, z in g.exterior.coords][:-1]})
 # (西川景觀人行橋 is modelled in zones/west/banping.js)
@@ -148,7 +149,7 @@ for i in range(28):
 # car parks beside the museum: bays are painted by zones/east/ground.js, so their mapped aisles go
 PARKING = [Polygon([fr(q) for q in g.exterior.coords]).buffer(0) for r in pq.read_table(sys.argv[4]).to_pylist() if r['class'] == 'parking' for g in [wkb.loads(r['geometry'])] if g.geom_type == 'Polygon']
 MUP = next(Polygon(p['p']).buffer(0) for p in parks if p['n'] == '臺灣美術館園區').union(next(Polygon(p['p']).buffer(0) for p in parks if p['n'] == '國立自然科學博物館')); CUNZ = Polygon([(-2330, -1945), (-1890, -1740), (-1960, -1440), (-2070, -1200), (-2700, -1520), (-2560, -1780)]); NANT = Polygon([(-2740, -860), (-2560, -770), (-2520, -700), (-2420, -720), (-2460, -830), (-2640, -760)]).convex_hull  # the car parks along 存中街 and 五權西路, along 南屯路 and beside 靜和醫院
-PARKING = [g for g in PARKING if g.intersection(MUP).area > .8 * g.area or g.area > 400 and CUNZ.contains(g) or 1400 < g.area < 1900 and NANT.contains(g.centroid)]; PU = unary_union(PARKING)
+PARKING = [g for g in PARKING if g.intersection(MUP).area > .8 * g.area or g.area > 400 and CUNZ.contains(g) or 1400 < g.area < 1900 and NANT.contains(g.centroid) or g.area > 1500 and box(-1690, 155, -1575, 230).contains(g)]; PU = unary_union(PARKING)
 roads = [r for r in roads if not (r['t'] == 'service' and LineString(r['p']).intersection(PU.buffer(9)).length > .7 * LineString(r['p']).length)]
 lots = [ring(q) for q in polys(PU.difference(unary_union([LineString(r['p']).buffer(r['w'] / 2 + .4, cap_style=2) for r in roads if LineString(r['p']).distance(PU) < 9]))) if q.area > 60]
 print('car parks', [round(q.area) for q in PARKING]); holes = holes.union(PU)
