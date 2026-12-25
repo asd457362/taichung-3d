@@ -22,7 +22,7 @@ from zone_west_part import PART
 from school_shapes import court, fence, oval
 WIDTH = {'primary': 20, 'secondary': 14, 'tertiary': 10, 'unclassified': 7, 'residential': 7, 'living_street': 6, 'service': 4.5, 'pedestrian': 5}  # as in osm2world.py
 LANES = {'五權路': '2', '林森路': '4'}  # per way, as world.json has them elsewhere on these roads
-LEVELS = {'長億實業大樓': 12, '西區區公所': 4, '師院美術大廈': 12, 'CHI Coffee': 1, '7-Eleven': 1, '光明福德祠': 1, '英才福德廟': 1, '中正國小英才門': 1, '中正國小舊大門': 1, '伯爵': 12, '巴塞隆納大樓': 12, '華太企業大樓': 9, '全國大飯店': 13}
+LEVELS = {'長億實業大樓': 12, '西區區公所': 4, '師院美術大廈': 12, 'CHI Coffee': 1, '7-Eleven': 1, '光明福德祠': 1, '英才福德廟': 1, '中正國小英才門': 1, '中正國小舊大門': 1, '伯爵': 12, '巴塞隆納大樓': 12, '華太企業大樓': 9, '全國大飯店': 13, '台中市第二信用合作社': 5, '忠明福德祠': 1, '消防局第七大隊': 5, '集玄宮': 3, '新光產物保險大樓': 12, '企業家大廈': 14, '鄉林科學大樓': 12, '興富發百達艷麗': 34, '台中貿易中心': 14, '龐德羅莎': 3, '基督教台中錫安堂': 5, '御博苑': 20, '科博園邸': 14, '科博綠園': 12, '科博行館': 14, '應天宮': 3}
 W = json.load(open(os.path.join(ROOT, 'public/world.json')))
 name = lambda r: (r['names'] or {}).get('primary') or ''
 osm = lambda r: r['sources'][0]['dataset'] == 'OpenStreetMap'
@@ -44,6 +44,7 @@ for r in pq.read_table(sys.argv[1]).to_pylist():
     for q in runs: roads.append({'p': q, 't': r['class'], 'w': WIDTH[r['class']], 'n': name(r), 'o': int(one), 'l': LANES.get(name(r), '')})
 LU = [(r, Polygon([fr(q) for q in g.exterior.coords]).buffer(0)) for r in pq.read_table(sys.argv[3]).to_pylist() for g in [wkb.loads(r['geometry'])] if g.geom_type == 'Polygon']
 XS = next(g for r, g in LU if name(r) == '向上國中'); roads = [r for r in roads if not (r['t'] == 'service' and LineString(r['p']).intersection(XS).length > .75 * LineString(r['p']).length)]  # drives inside the school would cut its ground in two
+NMNS = next(g for r, g in LU if name(r) == '國立自然科學博物館' and r['class'] == 'park'); roads = [r for r in roads if not (r['t'] in ('service', 'pedestrian') and LineString(r['p']).intersection(NMNS).length > .5 * LineString(r['p']).length)]  # laid by hand in zones/west/nmns.js
 UNI = next(g for r, g in LU if name(r) == '國立臺中教育大學'); uni = []
 B0 = [Polygon(b['p']).buffer(0) for b in W['buildings'] if len(b['p']) > 2]; BT = STRtree(B0); out = []
 for r in pq.read_table(sys.argv[2]).to_pylist():
@@ -91,6 +92,7 @@ for r, g in LU:
 for r, g in LU:  # the village of 1969 is modelled by hand (zones/west/shenji.js)
     if name(r) in ('PARK2 草悟廣場', '勤美之森'): grounds.append({'n': name(r), 'k': 'plaza', 'p': [[round(x, 1), round(z, 1)] for x, z in g.exterior.coords][:-1]})  # modelled by hand (zones/west/caowu_plaza.js, cmp_block.js)
     if r['class'] == 'grass' and 13000 < g.area < 15000 and PART.contains(g): grounds.append({'n': '市民廣場', 'k': 'lawn', 'p': [[round(x, 1), round(z, 1)] for x, z in g.simplify(.15).exterior.coords][:-1]})
+    if name(r) in ('廣三SOGO', '台中金典酒店'): grounds.append({'n': name(r), 'k': 'plaza', 'p': [[round(x, 1), round(z, 1)] for x, z in g.simplify(.15).exterior.coords][:-1]})
     if name(r) == '審計新村' and r['class'] == 'commercial': grounds.append({'n': '審計新村', 'k': 'village', 'p': [[round(x, 1), round(z, 1)] for x, z in g.exterior.coords][:-1]})
 # ---- 柳川 upstream of the stretch in world.json, to 五權路 (line from OSM; bed and walls as zone_rivers.py makes them)
 LINE = [(-1201.7, -896.6), (-2125.3, -528.8), (-2393.7, -418.8), (-2425, -428), (-2475, -443)]  # the last two are the middle between the two streets
@@ -120,7 +122,7 @@ for i in range(28):
         if c.intersects(holes): gnd[k] = [ring(q) for q in simple((unary_union([Polygon(q).buffer(0) for q in W['riv']['gnd'][k]]) if k in W['riv']['gnd'] else c).difference(holes))]
 # car parks beside the museum: bays are painted by zones/east/ground.js, so their mapped aisles go
 PARKING = [Polygon([fr(q) for q in g.exterior.coords]).buffer(0) for r in pq.read_table(sys.argv[4]).to_pylist() if r['class'] == 'parking' for g in [wkb.loads(r['geometry'])] if g.geom_type == 'Polygon']
-MUP = next(Polygon(p['p']).buffer(0) for p in parks if p['n'] == '臺灣美術館園區'); PARKING = [g for g in PARKING if g.intersection(MUP).area > .8 * g.area]; PU = unary_union(PARKING)
+MUP = next(Polygon(p['p']).buffer(0) for p in parks if p['n'] == '臺灣美術館園區').union(next(Polygon(p['p']).buffer(0) for p in parks if p['n'] == '國立自然科學博物館')); PARKING = [g for g in PARKING if g.intersection(MUP).area > .8 * g.area]; PU = unary_union(PARKING)
 roads = [r for r in roads if not (r['t'] == 'service' and LineString(r['p']).intersection(PU.buffer(9)).length > .7 * LineString(r['p']).length)]
 lots = [ring(q) for q in polys(PU.difference(unary_union([LineString(r['p']).buffer(r['w'] / 2 + .4, cap_style=2) for r in roads if LineString(r['p']).distance(PU) < 9]))) if q.area > 60]
 print('car parks', [round(q.area) for q in PARKING]); holes = holes.union(PU)
@@ -128,7 +130,7 @@ cut = {i: [ring(q) for q in simple(Polygon(p['p']).buffer(0).difference(holes))]
 print('channel', [round(q.area) for q in chan], 'cells', list(gnd), 'parks', list(cut))
 liu = {'p': LINE, 'mei': {'p': LINE2, 'l': [[round(x, 1), round(z, 1)] for x, z in ml.simplify(.1).coords], 's': [ring(q) for q in wet2], 'v': [ring(q) for q in VAL]}, 'chan': [ring(q) for q in chan], 'gnd': gnd, 'parks': cut}
 # ---- footpaths and sculptures in the parks round the museum and along 美術園道
-GREEN = [Polygon(p['p']).buffer(0) for p in parks if (p['p'][0][0] < -1550 or p['n'] in ('草悟道', '市民廣場')) and p['p'][0][1] < -560 and p['n'] not in ('上公館公園', '樂群公園') and Polygon(p['p']).area != 0 and not Polygon(p['p']).buffer(0).intersects(LineString(LINE))]
+GREEN = [Polygon(p['p']).buffer(0) for p in parks if (p['p'][0][0] < -1550 or p['n'] in ('草悟道', '市民廣場', '國立自然科學博物館')) and p['p'][0][1] < -560 and p['n'] not in ('上公館公園', '樂群公園') and Polygon(p['p']).area != 0 and not Polygon(p['p']).buffer(0).intersects(LineString(LINE))]
 GU = unary_union(GREEN).buffer(1.5); keep = GU.difference(unary_union([PIT.buffer(1), PU, unary_union(VAL).buffer(.9)] + [q.buffer(.5) for q in B1 if q.distance(GU) == 0])); paths = []
 for r in pq.read_table(sys.argv[1]).to_pylist():
     if r['subtype'] != 'road' or r['class'] not in ('footway', 'path', 'cycleway', 'steps', 'pedestrian') or r['subclass'] in ('sidewalk', 'crosswalk'): continue
