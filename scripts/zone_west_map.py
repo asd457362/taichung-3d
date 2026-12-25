@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Map features of 西區 that public/world.json lacks → public/zones/west_map.json, merged into WORLD by src/core/west_data.js before anything is built.
 
-usage: python3 scripts/zone_west_map.py segment.parquet building.parquet land_use.parquet infrastructure.parquet    (Overture Maps, cut to the city centre; run before zone_shops.py west and zone_central.py west)
+usage: python3 scripts/zone_west_map.py segment.parquet building.parquet land_use.parquet infrastructure.parquet    (water.parquet is read as wa.parquet beside lu.parquet; Overture Maps, cut to the city centre; run before zone_shops.py west and zone_central.py west)
 
 world.json was cut from OpenStreetMap along the edge of the old town: west of 民生路 many side streets, small parks and mapped buildings are missing.
 Only OpenStreetMap features are taken, and only those not in world.json yet. Footways are left out (crossings and pavements are made by the kit).
@@ -22,7 +22,7 @@ from zone_west_part import PART
 from school_shapes import court, fence, oval
 WIDTH = {'primary': 20, 'secondary': 14, 'tertiary': 10, 'unclassified': 7, 'residential': 7, 'living_street': 6, 'service': 4.5, 'pedestrian': 5}  # as in osm2world.py
 LANES = {'五權路': '2', '林森路': '4'}  # per way, as world.json has them elsewhere on these roads
-LEVELS = {'長億實業大樓': 12, '西區區公所': 4, '師院美術大廈': 12, 'CHI Coffee': 1, '7-Eleven': 1, '光明福德祠': 1, '英才福德廟': 1, '中正國小英才門': 1, '中正國小舊大門': 1, '伯爵': 12, '巴塞隆納大樓': 12, '華太企業大樓': 9, '全國大飯店': 13, '台中市第二信用合作社': 5, '忠明福德祠': 1, '消防局第七大隊': 5, '集玄宮': 3, '新光產物保險大樓': 12, '企業家大廈': 14, '鄉林科學大樓': 12, '興富發百達艷麗': 34, '台中貿易中心': 14, '龐德羅莎': 3, '基督教台中錫安堂': 5, '御博苑': 20, '科博園邸': 14, '科博綠園': 12, '科博行館': 14, '應天宮': 3}
+LEVELS = {'聖明宮三官廟': 1, '亞泰經華大樓': 12, '長億實業大樓': 12, '西區區公所': 4, '師院美術大廈': 12, 'CHI Coffee': 1, '7-Eleven': 1, '光明福德祠': 1, '英才福德廟': 1, '中正國小英才門': 1, '中正國小舊大門': 1, '伯爵': 12, '巴塞隆納大樓': 12, '華太企業大樓': 9, '全國大飯店': 13, '台中市第二信用合作社': 5, '忠明福德祠': 1, '消防局第七大隊': 5, '集玄宮': 3, '新光產物保險大樓': 12, '企業家大廈': 14, '鄉林科學大樓': 12, '興富發百達艷麗': 34, '台中貿易中心': 14, '龐德羅莎': 3, '基督教台中錫安堂': 5, '御博苑': 20, '科博園邸': 14, '科博綠園': 12, '科博行館': 14, '應天宮': 3}
 W = json.load(open(os.path.join(ROOT, 'public/world.json')))
 name = lambda r: (r['names'] or {}).get('primary') or ''
 osm = lambda r: r['sources'][0]['dataset'] == 'OpenStreetMap'
@@ -101,6 +101,29 @@ bridges = unary_union([l.buffer(q['w'] / 2 + 2.6, cap_style=2) for l, q in near4
 # ---- 梅川: open between 梅川東路 and 梅川西路 from 民生路 to 英才路 (same bed and walls), then the stream rebuilt in 2001 as a chain of ponds through the museum park (zones/west/meichuan.js), covered beyond 五權西路
 LINE2 = [(-1171, -1459), (-1173.3, -1464.2)][:1] + [(-1214.4, -1372.7), (-1222, -1362), (-1234, -1353.5), (-1252.5, -1345.4), (-1509.1, -1233.8), (-1521, -1229.4)]
 br2 = unary_union([l.buffer(q['w'] / 2 + 2, cap_style=2) for l, q in allr if l.distance(LineString(LINE2)) < 30]); chan2 = [p.simplify(.2) for p in polys(LineString(LINE2).buffer(4.2, cap_style=2, join_style=1).difference(br2)) if p.area > 60]; chan += chan2; print('梅川', [round(q.area) for q in chan2])
+def simple(g):  # no holes: cut through them
+    o = []
+    for q in polys(g):
+        if not q.interiors: o.append(q); continue
+        x = Polygon(q.interiors[0]).centroid.x; a, b, c, d = q.bounds; o += simple(q.intersection(box(a - 1, b - 1, x, d + 1))) + simple(q.intersection(box(x, b - 1, c + 1, d + 1)))
+    return o
+# ---- 麻園頭溪 between 臺灣大道 and 民生路: the mapped water surface (bed and rails: zones/west/mayuan.js)
+MY = next(g for r in pq.read_table(sys.argv[3].replace('lu.', 'wa.')).to_pylist() if r['class'] == 'river' for g in [wkb.loads(r['geometry'])] if g.geom_type == 'Polygon' and Polygon([fr(q) for q in g.exterior.coords]).buffer(0).intersection(PART).area > 4000)
+MY = Polygon([fr(q) for q in MY.exterior.coords]).buffer(0).intersection(PART.buffer(12)); br3 = unary_union([l.buffer(q['w'] / 2 + 1.4, cap_style=2) for l, q in allr if l.distance(MY) < 30]); chan3 = [p.simplify(.25) for p in polys(MY.difference(br3).buffer(-1).buffer(1)) if p.area > 60]; chan += chan3; print('麻園頭溪', round(MY.area), [round(q.area) for q in chan3])
+# middle line of the bed and the riverside walk of November 2026 (公益路 to 民生路, on the side of 華美西街 and 大忠街)
+def middle(g):  # middle of the chords across a channel piece, from end to end
+    r = g.minimum_rotated_rectangle.exterior.coords; e = max(zip(r, r[1:]), key=lambda q: math.dist(*q)); L = math.dist(*e); u = ((e[1][0] - e[0][0]) / L, (e[1][1] - e[0][1]) / L); c = g.centroid; o = []
+    for t in range(-int(L), int(L) + 1, 6):
+        x, z = c.x + u[0] * t, c.y + u[1] * t; h = max(polys_l(LineString([(x - u[1] * 60, z + u[0] * 60), (x + u[1] * 60, z - u[0] * 60)]).intersection(g)), key=lambda q: q.length, default=None)
+        if h is not None: o.append((h.centroid.x, h.centroid.y, h.length))
+    w = sorted(q[2] for q in o)[len(o) // 2] if o else 0; o = [q[:2] for q in o if q[2] > .85 * w]  # cut corners at the bridges give short, shifted chords
+    if len(o) < 3: return []
+    if len(o) > 8: o = o[2:-2]
+    k = min(3, len(o) - 1); ext = lambda a, b: (a[0] + (a[0] - b[0]) / k * 20, a[1] + (a[1] - b[1]) / k * 20); return [[round(x, 1), round(z, 1)] for x, z in [ext(o[0], o[k])] + o + [ext(o[-1], o[-1 - k])]]
+polys_l = lambda g: [q for q in getattr(g, 'geoms', [g]) if q.geom_type == 'LineString' and q.length > 1]
+midl = [middle(q) for q in chan3]
+WALKW = unary_union([l.buffer(30, cap_style=2, single_sided=True) for l, q in allr if q['n'] == '大忠街' and l.distance(MY) < 40] + [l.buffer(-30, cap_style=2, single_sided=True) for l, q in allr if q['n'] == '大忠街' and l.distance(MY) < 40])
+rds = unary_union([l.buffer(q['w'] / 2 + .3, cap_style=2) for l, q in allr if l.distance(MY) < 40]); prom = [q.simplify(.15) for q in polys(unary_union(chan3).buffer(4.5).difference(unary_union(chan3).buffer(.4)).intersection(WALKW).difference(rds).buffer(-.35).buffer(.35)) if q.area > 25]; prom = [r for q in prom for r in simple(q)]; print('walk', [round(q.area) for q in prom])
 MEI = [(-1524, -1228.3), (-1550.4, -1218.9), (-1562.0, -1217.4), (-1576.8, -1212.5), (-1589.4, -1210.9), (-1604.3, -1211.5), (-1612, -1206.8), (-1623.3, -1202.4), (-1633.5, -1197.4), (-1645, -1190), (-1656.4, -1184.5), (-1671.7, -1184.0), (-1685.9, -1188.5), (-1693.1, -1194.5), (-1707.3, -1204.6), (-1740, -1215.2), (-1762, -1226), (-1779.9, -1235.5)]
 for _ in range(2): MEI = [MEI[0]] + [q for a, b in zip(MEI, MEI[1:]) for q in ((a[0] * .75 + b[0] * .25, a[1] * .75 + b[1] * .25), (a[0] * .25 + b[0] * .75, a[1] * .25 + b[1] * .75))] + [MEI[-1]]
 ml = LineString(MEI); POOL = [(-1779, -1236.5, 6), (-1709, -1202.5, 6.2), (-1703, -1200, 5.6), (-1716, -1204.6, 5.2), (-1571, -1212.5, 5.6), (-1564, -1214.4, 5.4)]  # round pool at the west end, the wide water below the tiled steps, the pond with an island below 大墩文化中心
@@ -110,12 +133,6 @@ VAL = [p for p in polys(wet2.buffer(1.5).difference(mbr).intersection(next(Polyg
 print('stream', [round(q.area) for q in wet2], [round(q.area) for q in VAL])
 # sunken garden of the 國立臺灣美術館 (zones/west/museum.js): u = east, v = south from the south-west corner of the building, which stands square to true north
 MU = (-1921.4, -1386.3); mu = lambda a, b: (MU[0] + C * a - S * b, MU[1] + S * a + C * b); PIT = Polygon([mu(122, -27), mu(177, -27), mu(177, 15), mu(122, 15)]); holes = unary_union(chan + [PIT] + VAL); gnd = {}
-def simple(g):  # no holes: cut through them
-    o = []
-    for q in polys(g):
-        if not q.interiors: o.append(q); continue
-        x = Polygon(q.interiors[0]).centroid.x; a, b, c, d = q.bounds; o += simple(q.intersection(box(a - 1, b - 1, x, d + 1))) + simple(q.intersection(box(x, b - 1, c + 1, d + 1)))
-    return o
 for i in range(28):
     for j in range(28):
         c = box(-3500 + i * 250, -3500 + j * 250, -3250 + i * 250, -3250 + j * 250); k = f'{i},{j}'
@@ -128,9 +145,9 @@ lots = [ring(q) for q in polys(PU.difference(unary_union([LineString(r['p']).buf
 print('car parks', [round(q.area) for q in PARKING]); holes = holes.union(PU)
 cut = {i: [ring(q) for q in simple(Polygon(p['p']).buffer(0).difference(holes))] for i, p in enumerate(parks) if Polygon(p['p']).buffer(0).intersection(holes).area > 5}
 print('channel', [round(q.area) for q in chan], 'cells', list(gnd), 'parks', list(cut))
-liu = {'p': LINE, 'mei': {'p': LINE2, 'l': [[round(x, 1), round(z, 1)] for x, z in ml.simplify(.1).coords], 's': [ring(q) for q in wet2], 'v': [ring(q) for q in VAL]}, 'chan': [ring(q) for q in chan], 'gnd': gnd, 'parks': cut}
+liu = {'p': LINE, 'mei': {'p': LINE2, 'l': [[round(x, 1), round(z, 1)] for x, z in ml.simplify(.1).coords], 's': [ring(q) for q in wet2], 'v': [ring(q) for q in VAL]}, 'may': [ring(q) for q in chan3], 'mid': [q for q in midl if q], 'walk': [ring(q) for q in prom], 'chan': [ring(q) for q in chan], 'gnd': gnd, 'parks': cut}
 # ---- footpaths and sculptures in the parks round the museum and along 美術園道
-GREEN = [Polygon(p['p']).buffer(0) for p in parks if (p['p'][0][0] < -1550 or p['n'] in ('草悟道', '市民廣場', '國立自然科學博物館')) and p['p'][0][1] < -560 and p['n'] not in ('上公館公園', '樂群公園') and Polygon(p['p']).area != 0 and not Polygon(p['p']).buffer(0).intersects(LineString(LINE))]
+GREEN = [Polygon(p['p']).buffer(0) for p in parks if (p['p'][0][0] < -1550 or p['n'] in ('草悟道', '市民廣場', '國立自然科學博物館', '中美公園')) and p['p'][0][1] < -560 and p['n'] not in ('上公館公園', '樂群公園') and Polygon(p['p']).area != 0 and not Polygon(p['p']).buffer(0).intersects(LineString(LINE))]
 GU = unary_union(GREEN).buffer(1.5); keep = GU.difference(unary_union([PIT.buffer(1), PU, unary_union(VAL).buffer(.9)] + [q.buffer(.5) for q in B1 if q.distance(GU) == 0])); paths = []
 for r in pq.read_table(sys.argv[1]).to_pylist():
     if r['subtype'] != 'road' or r['class'] not in ('footway', 'path', 'cycleway', 'steps', 'pedestrian') or r['subclass'] in ('sidewalk', 'crosswalk'): continue
