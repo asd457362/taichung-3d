@@ -76,7 +76,7 @@ function clipSeg(a,b,s0,L,lo,hi){const t0=Math.max(0,(lo-s0)/L),t1=Math.min(1,(h
 function capAt(p,ux,uz,f,c,h,col){const nx=-uz,nz=ux;quad('plain',[p[0]+nx*f,0,p[1]+nz*f],[p[0]+nx*c,0,p[1]+nz*c],[p[0]+nx*c,h,p[1]+nz*c],[p[0]+nx*f,h,p[1]+nz*f],[0,0,1,1],col)}
 // half island from face offset f (facing this carriageway) to seam offset c
 // islands stay off crossing streets: 5 m short of the crossing carriageway leaves room for the crosswalk
-function isle(kind,cs0,f,c,own,y,capS,capE,trees,r){const small=!MAJOR.has(r.t);const L0=Math.hypot(cs0[1][0]-cs0[0][0],cs0[1][1]-cs0[0][1]);if(L0<.3)return[];const ux=(cs0[1][0]-cs0[0][0])/L0,uz=(cs0[1][1]-cs0[0][1])/L0,R=freeRuns(cs0,[f,(f+c)/2,c],(x,z)=>!onCross(x,z,r,ux,uz,5,true),Math.min(4,L0*.9));
+function isle(kind,cs0,f,c,own,y,capS,capE,trees,r){const small=!MAJOR.has(r.t);const L0=Math.hypot(cs0[1][0]-cs0[0][0],cs0[1][1]-cs0[0][1]);if(L0<.3)return[];const ux=(cs0[1][0]-cs0[0][0])/L0,uz=(cs0[1][1]-cs0[0][1])/L0,R=freeRuns(cs0,[f,(f+c)/2,c],(x,z)=>!onCross(x,z,r,ux,uz,5,true)&&!onBusPl(x,z),Math.min(4,L0*.9));
  R.forEach(([cs,s,e])=>isle1(kind,cs,f,c,own,y,capS||s,capE||e,trees,small));return R.map(q=>q[0])}
 function isle1(kind,cs,f,c,own,y,capS,capE,trees,small){const[a,b]=cs,L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<.3)return;const ux=(b[0]-a[0])/L,uz=(b[1]-a[1])/L,nx=-uz,nz=ux,sg=Math.sign(c-f)||1,w=Math.abs(c-f),fr={cx:a[0],cz:a[1],ax:ux,az:uz},H=ISH,SO=H-.05;// SO: soil, a little below the kerb
  const band=(o0,o1,hh,g,col)=>{if(Math.abs(o1-o0)>.01)ribbon(cs,Math.abs(o1-o0),hh,g,col,(o0+o1)/2||1e-6)},hedge=(o0,o1,hh)=>{hedgeRow(cs,o0,o1,SO,hh);ocol(fr,0,L,Math.min(o0,o1),Math.max(o0,o1),0,SO+hh)};
