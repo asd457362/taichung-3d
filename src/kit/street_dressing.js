@@ -1,5 +1,5 @@
 // ---------- 街景佈置 street dressing, Taipei-Rush style: data in zones/station.js, built here as parametric/instanced props ----------
-const ZB={bollard:[],bench:[],planter:[],pit:[],dock:[],bike:[],island:[],bus:[],totem:[]};
+const ZB={bollard:[],bench:[],planter:[],pit:[],dock:[],bike:[],shelter:[],stopE:[],island:[],bus:[],totem:[]};
 {const Z={...ZONE,busStops:[...ZONE.busStops,...EAST.busStops],youbike:[...ZONE.youbike,...EAST.youbike,...BIKES.map(([x,z,n,name])=>({at:[x,z],n,name}))],totems:[...(ZONE.totems||[]),...EAST.totems]};
  // nearest drivable road to a point: curb point on that side, normal toward the point, tangent along the road
  const curb=(px,pz)=>{let best=null;for(let dx=-2;dx<=2;dx++)for(let dz=-2;dz<=2;dz++){const L=RSEG.get((Math.floor(px/30)+dx)+','+(Math.floor(pz/30)+dz));if(!L)continue;
@@ -39,14 +39,9 @@ const ZB={bollard:[],bench:[],planter:[],pit:[],dock:[],bike:[],island:[],bus:[]
  const placeGroup=(g,x,z,ry)=>{g.position.set(x,0,z);g.rotation.y=ry;S.add(g)};
  const sidePost=(lines,bg,fg,w,h,top,par,x,z)=>{mesh(new THREE.CylinderGeometry(.05,.05,top),steel,x,top/2,z,par);const p=panel(lines,w,h,bg,fg);p.position.set(x,top-h/2,z+.06);par.add(p);return p};
  // bus stops (Taichung style: steel frame, glass roof and back wall, bench, blue stop sign, route board on the end panel)
- Z.busStops.forEach(s=>{const c=curb(...s.near);if(!c)return;const[x,z]=along(c,0,0,1.4),ry=Math.atan2(-c.nx,-c.nz),g=new THREE.Group();
-  mesh(new THREE.BoxGeometry(6.4,.12,2.2),glassM,0,2.72,-.15,g);mesh(new THREE.BoxGeometry(6.6,.16,.12),steel,0,2.68,.95,g);mesh(new THREE.BoxGeometry(6.6,.16,.12),steel,0,2.68,-1.25,g);
-  for(const px of[-3.1,3.1]){mesh(new THREE.BoxGeometry(.12,2.7,.12),steel,px,1.35,-1.2,g);mesh(new THREE.BoxGeometry(.1,.1,2.2),steel,px,2.62,-.15,g)}
-  mesh(new THREE.BoxGeometry(6.2,2.1,.04),glassM,0,1.25,-1.22,g);mesh(new THREE.BoxGeometry(3.6,.08,.45),new THREE.MeshStandardMaterial({color:0xb7bcc0,metalness:.7,roughness:.3}),-.6,.48,-.9,g);
-  for(const bx2 of[-2.2,1])mesh(new THREE.BoxGeometry(.06,.45,.4),steel,bx2,.24,-.9,g);
-  const rb=panel(s.routes.length?[s.name,'路線 Routes  '+s.routes.join('・'),'下一班 Next  '+s.routes[0]+' 號  3 分']:[s.name,'公車站 Bus Stop','路線請見站牌 See stop sign'],1.4,1.9,'#0f3a6e','#ffffff');rb.position.set(3.16,1.45,-.3);rb.rotation.y=Math.PI/2;g.add(rb);
-  sidePost(['公車站 BUS',s.name],'#1d5fa8','#ffffff',1.1,.75,3.3,g,-3.9,.5);
-  placeGroup(g,x,z,ry);OCOL.push({cx:x,cz:z,ax:Math.cos(ry),az:-Math.sin(ry),t0:-3.3,t1:3.3,o0:-1.3,o1:1.1,y0:0,y1:3})});
+ // 位置由 kit/bus_stops.js 找（避開房子、騎樓柱、機車和樹）；這裡只準備站牌和路線牌。kind 2 大候車亭、1 小候車亭、0 只有站牌
+ Z.busStops.forEach(s=>ZB.stopE.push({s,build(x,z,ry,kind){const g=new THREE.Group();if(kind===2){const rb=panel(s.routes.length?[s.name,'路線 Routes  '+s.routes.join('・'),'下一班 Next  '+s.routes[0]+' 號  3 分']:[s.name,'公車站 Bus Stop','路線請見站牌 See stop sign'],1.4,1.9,'#0f3a6e','#ffffff');rb.position.set(3.175,1.45,-.22);rb.rotation.y=Math.PI/2;const r2=rb.clone();r2.position.x=3.09;r2.rotation.y=-Math.PI/2;g.add(rb,r2)}
+  sidePost(['公車站 BUS',s.name],'#1d5fa8','#ffffff',1.1,.75,3.3,g,kind===2?-3.9:kind?-3.4:0,kind===2?.5:kind?.7:0);placeGroup(g,x,z,ry);g.position.y=SWH;if(kind===2)ZB.shelter.push([x,z,ry,SWH])}}));
  // 臺中轉運中心南站 + taxi lane (OSM): asphalt bus and taxi lanes, raised island platforms with canopies, benches, letter signs, buses at the bays, queued taxis
  if(Z.taxiLane){const T2=Z.taxiLane;fillPoly(T2.poly,.064,'asph');fillPoly(T2.rim,.065,'asph');T2.queue.forEach(([x,z,ry])=>PCAR.push([x,z,ry,'taxi']));
   const g=new THREE.Group();sidePost(['計程車排班','TAXI'],'#f5c518','#111111',.9,.7,2.9,g,0,0);placeGroup(g,T2.sign[0],T2.sign[1],0)}

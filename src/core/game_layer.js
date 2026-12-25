@@ -21,7 +21,7 @@ const NIMS=PEOPLE.ims;
 // street walkers in every district: people whose own route is far from the camera walk on a pavement near it instead (out of sight when they change)
 const SWK=(()=>{const r=TS_rng(77),N=QN==='high'?54:QN==='mid'?36:14;let G=null,nc=0;
  // everything that can stand in the way, in 20 m cells
- const grid=()=>{G=new Map();const put=(x0,x1,z0,z1,c)=>{for(let a=Math.floor(x0/20);a<=Math.floor(x1/20);a++)for(let b=Math.floor(z0/20);b<=Math.floor(z1/20);b++){const k=a+','+b;(G.get(k)||G.set(k,[]).get(k)).push(c)}};for(const c of COL)if(c.y0<1.5&&c.y1>.25&&c.x1-c.x0<200)put(c.x0,c.x1,c.z0,c.z1,c)};
+ const grid=()=>{G=new Map();const put=(x0,x1,z0,z1,c)=>{for(let a=Math.floor(x0/20);a<=Math.floor(x1/20);a++)for(let b=Math.floor(z0/20);b<=Math.floor(z1/20);b++){const k=a+','+b;(G.get(k)||G.set(k,[]).get(k)).push(c)}};for(const c of COL)if(c.y0<1.5&&c.y1>.25&&c.x1-c.x0<200)put(c.x0,c.x1,c.z0,c.z1,c);for(const[x,z]of KERBOX)put(x-.4,x+.4,z-.4,z+.4,{x0:x-.4,x1:x+.4,z0:z-.4,z1:z+.4})};
  const hit=(x,z)=>(G.get(Math.floor(x/20)+','+Math.floor(z/20))||[]).some(c=>x>c.x0-.3&&x<c.x1+.3&&z>c.z0-.3&&z<c.z1+.3)||roadsAt(x,z)||inBld(x,z);
  // a clear stretch of pavement 45 m or more from the camera (nearer on the first call of a new place)
  const find=(cx,cz,near)=>{if(!G||nc!==COL.length){nc=COL.length;grid()}for(let t=0;t<14;t++){const a=r()*6.283,d=(near?8:50)+r()*(near?60:55),L=RSEG.get(Math.floor((cx+Math.cos(a)*d)/30)+','+Math.floor((cz+Math.sin(a)*d)/30));if(!L||!L.length)continue;const s=L[Math.floor(r()*L.length)];if(s.r.t==='service'||s.w<5||s.r.b)continue;
