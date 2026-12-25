@@ -928,5 +928,17 @@
  {"name": "存中街休閒公園 沿小路走", "start": [-2118, 0.0, -1518, 1.084], "frames": 350, "yMin": -0.1, "yMax": 0.5, "minMove": 25, "maxMove": 60, "owner": "西區"},
  {"name": "綠十八公園 走過草地", "start": [-2395, 0.0, -1637, 1.142], "frames": 400, "yMin": -0.1, "yMax": 0.5, "minMove": 20, "maxMove": 65, "owner": "西區"},
  {"name": "麻園頭溪 大忠南街水岸人行道", "start": [-2489.6, 0.0, -1737, 2.725], "frames": 450, "yMin": -0.1, "yMax": 0.5, "minMove": 25, "maxMove": 75, "owner": "西區"},
- {"name": "五權西橋 走過麻園頭溪", "start": [-2618, 0.0, -1595, 1.142], "frames": 500, "yMin": -0.1, "yMax": 0.5, "minMove": 40, "maxMove": 85, "owner": "西區"}
+ {"name": "五權西橋 走過麻園頭溪", "start": [-2618, 0.0, -1595, 1.142], "frames": 500, "yMin": -0.1, "yMax": 0.5, "minMove": 40, "maxMove": 85, "owner": "西區"},
+ {"name": "大勇國小 從球場走到操場", "start": [-2541, 0, -877, -1.571], "frames": 350, "yMin": -0.1, "yMax": 0.6, "minMove": 15, "maxMove": 60, "owner": "西區"},
+ {"name": "半平厝公園 走上六角亭", "start": [-2477.5, 0, -536.5, 2.17], "frames": 250, "yMin": -0.1, "yMax": 0.7, "minMove": 8, "maxMove": 30, "owner": "西區"},
+ {"name": "半平厝公園 走上圓形舞場", "start": [-2662.6, 0, -733.6, 1.571], "frames": 260, "yMin": -0.1, "yMax": 0.7, "minMove": 8, "maxMove": 36, "owner": "西區"},
+ {"name": "半平厝公園 從南屯路門口走進去", "start": [-2492.6, 0, -639.8, 2.19], "frames": 400, "yMin": -0.1, "yMax": 0.5, "minMove": 25, "maxMove": 70, "owner": "西區"},
+ {"name": "西川景觀人行橋 走過柳川", "start": [-2532.6, 0, -427, -0.197], "frames": 420, "yMin": -0.1, "yMax": 0.9, "minMove": 28, "maxMove": 70, "owner": "西區"},
+ {"name": "忠明南路口人行陸橋 公園側樓梯上橋", "start": [-2719.6, 0, -833.7, -0.404], "frames": 230, "yMin": -0.1, "yMax": 5.4, "minMove": 12, "maxMove": 40, "owner": "西區"},
+ {"name": "忠明南路口人行陸橋 學校側樓梯上橋", "start": [-2696.7, 0, -888.1, 2.717], "frames": 230, "yMin": -0.1, "yMax": 5.4, "minMove": 12, "maxMove": 40, "owner": "西區"},
+ {"name": "忠明南路口人行陸橋 西側樓梯上橋", "start": [-2748.3, 0, -864.1, -0.4226], "frames": 300, "yMin": -0.1, "yMax": 5.4, "minMove": 12, "maxMove": 40, "owner": "西區"},
+ {"name": "忠明南路口人行陸橋 走過忠明南路", "start": [-2739.8, 5.05, -874.2, -2.427], "frames": 260, "yMin": 4.7, "yMax": 5.4, "minMove": 22, "maxMove": 50, "owner": "西區"},
+ {"name": "土庫公園 走上獅子亭", "start": [-2566.5, 0, -1085.5, 0.46], "frames": 250, "yMin": -0.1, "yMax": 0.5, "minMove": 8, "maxMove": 32, "owner": "西區"},
+ {"name": "靜和醫院 走到正門", "start": [-2536.5, 0, -727, -0.42], "frames": 220, "yMin": -0.1, "yMax": 0.5, "minMove": 5, "maxMove": 40, "owner": "西區"},
+ {"name": "麻園頭溪 五權五街橋走過去", "start": [-2790, 0, -1233, 1.142], "frames": 500, "yMin": -0.1, "yMax": 0.5, "minMove": 25, "maxMove": 85, "owner": "西區"}
 ]
