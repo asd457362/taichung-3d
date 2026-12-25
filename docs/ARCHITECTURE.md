@@ -93,3 +93,4 @@
 - 路人：`src/kit/people.js` 畫（`PEOPLE.begin/put/end`），走路骨架和主角共用 `makeRig()`（`src/kit/hero.js`）。誰走哪裡在 `src/core/game_layer.js` 的 `moveNPC`。模型由 `scripts/people_build.py` 產生。路人不投影子，用圓形軟影。
 - 站著不動的人用 `makeHuman(上衣色, 褲色)`，把回傳的 `g` 擺好位置即可。
 - 小物件：`src/kit/props.js` 是近處的精細模型，用 `inst2(近, 遠, …)` 畫，超過 `PRNEAR` 換成簡單版。公園長椅只要 `PBENCH.push([x, z, 方向, 高度])`。
+- 變電箱、電信箱、郵筒：`src/kit/street_boxes.js` 沿大路人行道找空位，位置是推定的，正面的圖畫在同一張圖集。
