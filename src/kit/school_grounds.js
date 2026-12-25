@@ -6,10 +6,10 @@ if(SCHOOLG){const K=meshKit(),{put,bx,AT,flat}=K,hx=MKHX,X=SCHOOLG,LOW=QN==='low
  for(const t of X.tracks){const F={o:t.c,u:t.u},N=LOW?10:18,W=Math.min(t.n*LW,t.r*.5),ri=t.r-W,W1=(a,b)=>{const q=AT(F,a,b,0);return[q[0],q[2]]},A=ov(t,t.r,N),B=ov(t,ri,N),n=A.length;clear.push([A.map(q=>W1(...q)),.2]);
   const ring=(m,P,Q,y,col)=>{for(let i=0;i<n;i++){const j=(i+1)%n,a=AT(F,...P[i],y),b=AT(F,...P[j],y),c=AT(F,...Q[j],y),d=AT(F,...Q[i],y);put(m,a,b,c,d,[a[0]/3,a[2]/3,c[0]/3,c[2]/3],col,[a[0],-9,a[2]])}};
   // sprint straights that run past the bends
-  for(const[a0,a1,b0,b1]of t.ch){const q=[[a0,b0],[a1,b0],[a1,b1],[a0,b1]].map(p=>W1(...p));clear.push([q,.2]);flat('pu',q,.057,3);const s=Math.sign(b0+b1),k=Math.floor((Math.abs(b0)>Math.abs(b1)?Math.abs(b0)-Math.abs(b1):Math.abs(b1)-Math.abs(b0))/LW+.2);
+  for(const[a0,a1,b0,b1]of t.ch){const q=[[a0,b0],[a1,b0],[a1,b1],[a0,b1]].map(p=>W1(...p));clear.push([q,.2]);flat(t.col?'plain':'pu',q,.057,3,t.col);const s=Math.sign(b0+b1),k=Math.floor((Math.abs(b0)>Math.abs(b1)?Math.abs(b0)-Math.abs(b1):Math.abs(b1)-Math.abs(b0))/LW+.2);
    for(let i=0;i<=k;i++){const b=s*(t.r-.05-i*LW);if(Math.abs(b)<Math.min(Math.abs(b0),Math.abs(b1))-.1)break;put('line',AT(F,a0,b-.03,.075),AT(F,a1,b-.03,.075),AT(F,a1,b+.03,.075),AT(F,a0,b+.03,.075),MKUV,[1,1,1],AT(F,a0,b,-9))}
    const e=Math.abs(a0)>Math.abs(a1)?a0+2:a1-2;put('line',AT(F,e-.04,b0,.076),AT(F,e+.04,b0,.076),AT(F,e+.04,b1,.076),AT(F,e-.04,b1,.076),MKUV,[1,1,1],AT(F,e,b0,-9))}
-  ring('pu',A,B,.062);for(let k=0;k<=t.n;k++){const r=t.r-.04-(W-.08)*k/t.n;ring('line',ov(t,r+.03,N),ov(t,r-.03,N),.08)}
+  ring(t.col?'plain':'pu',A,B,.062,t.col);for(let k=0;k<=t.n;k++){const r=t.r-.04-(W-.08)*k/t.n;ring('line',ov(t,r+.03,N),ov(t,r-.03,N),.08)}
   // finish line, lane numbers on the home straight, stagger marks at the bends
   for(const[a,b]of[[t.s,1],[-t.s,-1]]){put('line',AT(F,a-.04,b*ri,.082),AT(F,a+.04,b*ri,.082),AT(F,a+.04,b*t.r,.082),AT(F,a-.04,b*t.r,.082),MKUV,[1,1,1],AT(F,a,0,-9));for(let k=0;k<t.n;k++){const w=W/t.n,c=b*(ri+w*(k+.5)),s=a-b*1.3,h=.36,q=(x,y)=>AT(F,s+x*b*.62,c+y*b*h,.083);put('num',q(-1,-1),q(-1,1),q(1,1),q(1,-1),[k/8,0,(k+1)/8,1],[1,1,1],AT(F,s,c,-9))}}
   // turf, kerb

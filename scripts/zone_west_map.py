@@ -60,7 +60,7 @@ for r in pq.read_table(sys.argv[2]).to_pylist():
     if sum(p[i][0] * p[i - 1][1] - p[i - 1][0] * p[i][1] for i in range(len(p))) < 0: p = p[::-1]
     n = name(r); lv = LEVELS.get(n) or next((v for k, v in LEVELP.items() if math.dist(k, g.centroid.coords[0]) < 3), None) or r['num_floors'] or (1 if g.area < 40 else 2 if g.area < 120 else 4); out.append({'p': p, 'lv': int(lv), 'k': 'house', 'n': n}); print('building', n, p[0], round(g.area), lv)
 # ---- school grounds (as in zone_schools.py, whose extract ends at the old town): outline, track, courts, fence; the gate faces the street of the address
-SCH = [('臺中市西區忠信國民小學', '忠信國小', '五廊街'), ('國立臺中教育大學附設實驗國民小學', '中教大實小', '民權路'), ('臺中市立光明國民中學', '光明國中', '自由路'), ('臺中市立向上國民中學', '向上國中', '美村路'), ('國立臺中教育大學英才校區', '中教大英才校區', '民生路'), ('臺中市西區中正國民小學', '中正國小', '公益路')]; KIND = {'basketball', 'volleyball', 'tennis'}
+SCH = [('臺中市西區忠信國民小學', '忠信國小', '五廊街'), ('國立臺中教育大學附設實驗國民小學', '中教大實小', '民權路'), ('臺中市立光明國民中學', '光明國中', '自由路'), ('臺中市立向上國民中學', '向上國中', '美村路'), ('國立臺中教育大學英才校區', '中教大英才校區', '民生路'), ('臺中市西區中正國民小學', '中正國小', '公益路'), ('臺中市西區大勇國民小學', '大勇國小', '忠明南路')]; KIND = {'basketball', 'volleyball', 'tennis'}
 allr = [(LineString(q['p']), q) for q in W['roads'] + roads if len(q['p']) > 1 and q['t'] in WIDTH]; blds = B0 + [Polygon(b['p']).buffer(0) for b in out]; camp = []; tracks = []; courts = []; grounds = []
 near45 = [q for q in allr if q[0].distance(PART) < 60]; street = unary_union([l.buffer(q['w'] / 2 + .4, cap_style=2) for l, q in near45])
 for n, k, st in SCH:
@@ -97,10 +97,11 @@ for r, g in LU:  # the village of 1969 is modelled by hand (zones/west/shenji.js
     if name(r) == '美村綜合服務園區' or r['class'] == 'village_green' and 9000 < g.area < 9800 and PART.contains(g): grounds.append({'n': name(r) or '富邦天空樹', 'k': 'plaza', 'p': [[round(x, 1), round(z, 1)] for x, z in g.simplify(.15).exterior.coords][:-1]})  # zones/west/meicun.js, sky_tree.js
     if name(r) in ('廣三SOGO', '台中金典酒店'): grounds.append({'n': name(r), 'k': 'plaza', 'p': [[round(x, 1), round(z, 1)] for x, z in g.simplify(.15).exterior.coords][:-1]})
     if name(r) == '審計新村' and r['class'] == 'commercial': grounds.append({'n': '審計新村', 'k': 'village', 'p': [[round(x, 1), round(z, 1)] for x, z in g.exterior.coords][:-1]})
+# (西川景觀人行橋 is modelled in zones/west/banping.js)
 # ---- 柳川 upstream of the stretch in world.json, to 五權路 (line from OSM; bed and walls as zone_rivers.py makes them)
-LINE = [(-1201.7, -896.6), (-2125.3, -528.8), (-2393.7, -418.8), (-2425, -428), (-2475, -443)]  # the last two are the middle between the two streets
+LINE = [(-1201.7, -896.6), (-2125.3, -528.8), (-2393.7, -418.8), (-2425, -428), (-2475, -443), (-2525, -449), (-2568, -458)]  # the last four are the middle between the two streets
 ring = lambda p: [[round(x, 1), round(z, 1)] for x, z in p.exterior.coords][:-1]; polys = lambda g: [q for q in getattr(g, 'geoms', [g]) if q.geom_type == 'Polygon' and q.area > 1]
-bridges = unary_union([l.buffer(q['w'] / 2 + 2.6, cap_style=2) for l, q in near45 if l.distance(LineString(LINE)) < 30]); chan = [p.simplify(.2) for p in polys(LineString(LINE).buffer(5.5, cap_style=2).difference(bridges)) if p.area > 60]; 
+bridges = unary_union([l.buffer(q['w'] / 2 + 2.6, cap_style=2) for l, q in near45 if l.distance(LineString(LINE)) < 30] + [LineString([(-2532, -430), (-2526, -462)]).buffer(2.4, cap_style=2)]); chan = [p.simplify(.2) for p in polys(LineString(LINE).buffer(5.5, cap_style=2).difference(bridges)) if p.area > 60]; 
 # ---- 梅川: open between 梅川東路 and 梅川西路 from 民生路 to 英才路 (same bed and walls), then the stream rebuilt in 2001 as a chain of ponds through the museum park (zones/west/meichuan.js), covered beyond 五權西路
 LINE2 = [(-1171, -1459), (-1173.3, -1464.2)][:1] + [(-1214.4, -1372.7), (-1222, -1362), (-1234, -1353.5), (-1252.5, -1345.4), (-1509.1, -1233.8), (-1521, -1229.4)]
 br2 = unary_union([l.buffer(q['w'] / 2 + 2, cap_style=2) for l, q in allr if l.distance(LineString(LINE2)) < 30]); chan2 = [p.simplify(.2) for p in polys(LineString(LINE2).buffer(4.2, cap_style=2, join_style=1).difference(br2)) if p.area > 60]; chan += chan2; print('梅川', [round(q.area) for q in chan2])
@@ -143,8 +144,8 @@ for i in range(28):
         if c.intersects(holes): gnd[k] = [ring(q) for q in simple((unary_union([Polygon(q).buffer(0) for q in W['riv']['gnd'][k]]) if k in W['riv']['gnd'] else c).difference(holes))]
 # car parks beside the museum: bays are painted by zones/east/ground.js, so their mapped aisles go
 PARKING = [Polygon([fr(q) for q in g.exterior.coords]).buffer(0) for r in pq.read_table(sys.argv[4]).to_pylist() if r['class'] == 'parking' for g in [wkb.loads(r['geometry'])] if g.geom_type == 'Polygon']
-MUP = next(Polygon(p['p']).buffer(0) for p in parks if p['n'] == '臺灣美術館園區').union(next(Polygon(p['p']).buffer(0) for p in parks if p['n'] == '國立自然科學博物館')); CUNZ = Polygon([(-2330, -1945), (-1890, -1740), (-1960, -1440), (-2070, -1200), (-2700, -1520), (-2560, -1780)])  # the car parks along 存中街 and 五權西路
-PARKING = [g for g in PARKING if g.intersection(MUP).area > .8 * g.area or g.area > 400 and CUNZ.contains(g)]; PU = unary_union(PARKING)
+MUP = next(Polygon(p['p']).buffer(0) for p in parks if p['n'] == '臺灣美術館園區').union(next(Polygon(p['p']).buffer(0) for p in parks if p['n'] == '國立自然科學博物館')); CUNZ = Polygon([(-2330, -1945), (-1890, -1740), (-1960, -1440), (-2070, -1200), (-2700, -1520), (-2560, -1780)]); NANT = Polygon([(-2740, -860), (-2560, -770), (-2520, -700), (-2420, -720), (-2460, -830), (-2640, -760)]).convex_hull  # the car parks along 存中街 and 五權西路, along 南屯路 and beside 靜和醫院
+PARKING = [g for g in PARKING if g.intersection(MUP).area > .8 * g.area or g.area > 400 and CUNZ.contains(g) or 1400 < g.area < 1900 and NANT.contains(g.centroid)]; PU = unary_union(PARKING)
 roads = [r for r in roads if not (r['t'] == 'service' and LineString(r['p']).intersection(PU.buffer(9)).length > .7 * LineString(r['p']).length)]
 lots = [ring(q) for q in polys(PU.difference(unary_union([LineString(r['p']).buffer(r['w'] / 2 + .4, cap_style=2) for r in roads if LineString(r['p']).distance(PU) < 9]))) if q.area > 60]
 print('car parks', [round(q.area) for q in PARKING]); holes = holes.union(PU)
