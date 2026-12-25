@@ -908,5 +908,12 @@
  {"name": "草悟廣場 穿過圓環門進中庭", "start": [-1318, 0.0, -2081, 0.062], "frames": 500, "yMin": -0.1, "yMax": 0.6, "minMove": 40, "maxMove": 80, "owner": "西區"},
  {"name": "勤美術館 走階梯上平台", "start": [-1300, 0.0, -2418, -2.085], "frames": 300, "yMin": 2.5, "yMax": 4.2, "minMove": 15, "maxMove": 50, "owner": "西區"},
  {"name": "草悟道南側公園 往北走", "start": [-1430, 0.0, -1890, -0.441], "frames": 500, "yMin": -0.1, "yMax": 0.4, "minMove": 40, "maxMove": 80, "owner": "西區"},
- {"name": "草悟道北段 走到館前路口", "start": [-1263, 0.0, -2621, -0.935], "frames": 1200, "yMin": -0.1, "yMax": 0.4, "minMove": 90, "maxMove": 180, "owner": "西區"}
+ {"name": "草悟道北段 走到館前路口", "start": [-1263, 0.0, -2621, -0.935], "frames": 1200, "yMin": -0.1, "yMax": 0.4, "minMove": 90, "maxMove": 180, "owner": "西區"},
+ {"name": "科博館 從館前路口穿過柱廊到水池", "start": [-862, 0.0, -2733.5, -1.4], "frames": 900, "yMin": -0.1, "yMax": 0.6, "minMove": 60, "maxMove": 130, "owner": "西區"},
+ {"name": "科博館 西屯路側大門走到館前", "start": [-712, 0.0, -2876, 1.636], "frames": 500, "yMin": -0.1, "yMax": 0.5, "minMove": 40, "maxMove": 75, "owner": "西區"},
+ {"name": "科博館 北側草地小路", "start": [-811, 0.0, -3035.5, 1.75], "frames": 300, "yMin": -0.1, "yMax": 0.5, "minMove": 20, "maxMove": 50, "owner": "西區"},
+ {"name": "植物園 走到溫室和蝴蝶前", "start": [-660, 0.0, -2884.5, -1.42], "frames": 700, "yMin": -0.1, "yMax": 0.5, "minMove": 40, "maxMove": 75, "owner": "西區"},
+ {"name": "金典酒店前人行道往南走", "start": [-1207.4, 0.0, -2842.2, -2.514], "frames": 500, "yMin": -0.1, "yMax": 0.5, "minMove": 35, "maxMove": 80, "owner": "西區"},
+ {"name": "廣三SOGO前走到健行路口", "start": [-1300, 0.0, -2871, -2.54], "frames": 400, "yMin": -0.1, "yMax": 0.5, "minMove": 25, "maxMove": 60, "owner": "西區"},
+ {"name": "科博館站 公車月台上走", "start": [-1212, 0.38, -2784, -2.56], "frames": 300, "yMin": 0.2, "yMax": 0.6, "minMove": 15, "maxMove": 45, "owner": "西區"}
 ]
