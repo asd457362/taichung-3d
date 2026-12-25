@@ -19,12 +19,11 @@ const SHIRT=[0xf0f0ec,0xb23a34,0x3d6ea3,0x5b8a62,0xd9bd5c,0x26282b,0x7a5a86,0xd0
 NPC.forEach((n,i)=>{n.sc=.95+rnd()*.09;const bag=rnd()<.35;n.long=rnd()<.4;n.top=C(pick(SHIRT));n.tone=pick(SKIN);pick([0,1,2,3]);n.bot=C(pick(PANTS));const bc=C(pick([0x2a2b2d,0x5a4636,0x2f4f78,0x8f3530,0x85888a]));n.bag=bag?bc:null;n.k=n.long?[0,2,5][i%3]:[1,3,4,1][i%4];n.v*=.92;n.home=n.p;n.spd=n.v*Math.hypot(n.p[2]-n.p[0],n.p[3]-n.p[1])});
 const NIMS=PEOPLE.ims;
 // street walkers in every district: people whose own route is far from the camera walk on a pavement near it instead (out of sight when they change)
-const SWK=(()=>{const r=TS_rng(77),N=QN==='high'?54:QN==='mid'?36:14;let G=null,nc=0;
- // everything that can stand in the way, in 20 m cells
- const grid=()=>{G=new Map();const put=(x0,x1,z0,z1,c)=>{for(let a=Math.floor(x0/20);a<=Math.floor(x1/20);a++)for(let b=Math.floor(z0/20);b<=Math.floor(z1/20);b++){const k=a+','+b;(G.get(k)||G.set(k,[]).get(k)).push(c)}};for(const c of COL)if(c.y0<1.5&&c.y1>.25&&c.x1-c.x0<200)put(c.x0,c.x1,c.z0,c.z1,c);for(const[x,z]of KERBOX)put(x-.4,x+.4,z-.4,z+.4,{x0:x-.4,x1:x+.4,z0:z-.4,z1:z+.4})};
- const hit=(x,z)=>(G.get(Math.floor(x/20)+','+Math.floor(z/20))||[]).some(c=>x>c.x0-.3&&x<c.x1+.3&&z>c.z0-.3&&z<c.z1+.3)||roadsAt(x,z)||inBld(x,z);
+const SWK=(()=>{const r=TS_rng(77),N=QN==='high'?54:QN==='mid'?36:14;
+ // is something in the way? (colAt: the collision grid of core/walking.js, which takes in the boxes of newly built houses by itself)
+ const boxAt=solidGrid(KERBOX,([x,z])=>[x-.4,x+.4,z-.4,z+.4]),hit=(x,z)=>colAt(x,z).some(n=>{const c=COL[n];return c.y0<1.5&&c.y1>.25&&c.x1-c.x0<200&&x>c.x0-.3&&x<c.x1+.3&&z>c.z0-.3&&z<c.z1+.3})||boxAt(x,z).some(n=>Math.abs(KERBOX[n][0]-x)<.7&&Math.abs(KERBOX[n][1]-z)<.7)||roadsAt(x,z)||inBld(x,z);
  // a clear stretch of pavement 45 m or more from the camera (nearer on the first call of a new place)
- const find=(cx,cz,near)=>{if(!G||nc!==COL.length){nc=COL.length;grid()}for(let t=0;t<14;t++){const a=r()*6.283,d=(near?8:50)+r()*(near?60:55),L=RSEG.get(Math.floor((cx+Math.cos(a)*d)/30)+','+Math.floor((cz+Math.sin(a)*d)/30));if(!L||!L.length)continue;const s=L[Math.floor(r()*L.length)];if(s.r.t==='service'||s.w<5||s.r.b)continue;
+ const find=(cx,cz,near)=>{for(let t=0;t<14;t++){const a=r()*6.283,d=(near?8:50)+r()*(near?60:55),L=RSEG.get(Math.floor((cx+Math.cos(a)*d)/30)+','+Math.floor((cz+Math.sin(a)*d)/30));if(!L||!L.length)continue;const s=L[Math.floor(r()*L.length)];if(s.r.t==='service'||s.w<5||s.r.b)continue;
   const ex=s.b[0]-s.a[0],ez=s.b[1]-s.a[1],l=Math.hypot(ex,ez);if(l<14)continue;const sd=r()<.5?-1:1,big=MAJOR.has?MAJOR.has(s.r.t):[...MAJOR].includes(s.r.t),o=s.w/2+(big?1.5+r()*1.1:.45+r()*.4),nx=-ez/l*sd*o,nz=ex/l*sd*o,at=u=>[s.a[0]+ex*u/l+nx,s.a[1]+ez*u/l+nz];
   let u0=Math.max(1,Math.min(l-1,(cx-s.a[0])*ex/l+(cz-s.a[1])*ez/l+(r()-.5)*90)),lo=u0,hi=u0;if(hit(...at(u0)))continue;while(lo>1.2&&u0-lo<60&&!hit(...at(lo-.7)))lo-=.7;while(hi<l-1.2&&hi-u0<60&&!hit(...at(hi+.7)))hi+=.7;if(hi-lo<9)continue;const A=at(lo),B=at(hi),M=at(u0);if(Math.hypot(M[0]-cx,M[1]-cz)<(near?4:45)||NPC.some(n=>n.st&&n.x!==undefined&&Math.hypot(n.x-M[0],n.z-M[1])<5))continue;return{p:[...A,...B,0],t:(u0-lo)/(hi-lo),h:Math.atan2(nx,nz)}}return null};
  return{N,find}})();

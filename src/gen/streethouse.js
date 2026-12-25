@@ -10,7 +10,7 @@
 // Storeys that OSM doesn't map are re-estimated per tag/area (the old random 3–12 made the old town look like a CBD).
 // Merged geometry for the new materials goes to ZG (meshes built in streethouse_mesh.js, after core/materials.js);
 // 鐵窗 cages and 雨遮 hoods are instanced and only drawn near the camera; existing materials (shop/sign/plain/roof) use core quad().
-let ZDET=false;const ZFU=[];// ZFU: street-front units [left corner x, z, foot y, normal x, z, width, height, kind 0–23, wall colour r, g, b, room depth 0–1], drawn as real geometry near the camera by gen/shopfronts.js
+let ZDET=false;const ZFU=[];// ZFU: street-front units [left corner x, z, foot y, normal x, z, width, height, kind 0–23, wall colour r, g, b, room depth 0–1, arcade depth in metres (0 = none, negative = scooters stand in it)], drawn as real geometry near the camera by gen/shopfronts.js
 const ZG={},ZTS={ztile:2.4,zmos:1.2,zpaint:4,zmetal:2,zfront:4},ZCAGE=[],ZHOOD=[],ZFR=[],ZPARK=[];
 const zh=(x,z,k=0)=>{const s=Math.sin(x*12.9898+z*78.233+k*37.719)*43758.5453;return s-Math.floor(s)};
 // detail parts (ledges, balconies, coping, pilasters, fins) go to 300 m cells that streethouse_mesh.js hides beyond a few hundred metres
@@ -81,7 +81,7 @@ const zShop=r=>ZSHOPC[Math.floor(r*ZSHOPC.length)],zHome=r=>ZHOMEC[Math.floor(r*
 // one street-front unit: the picture for the distance (material zfront) and a row in ZFU for the real one. dk = how deep the room behind may be
 function zFront(b,f,t0,t1,h,q,col,p,corner){const la=b.fu&&b.fu[b.fu.length-1];if(la&&la.row[7]===q&&q>1&&q<16&&q!==12)q=[0,3,12,9,0,13,8,1][Math.floor(q/2)];/* no two of the same shop side by side */const u=frontUV(q),right=f.ux*f.nz-f.uz*f.nx>0,uv=right?u:[u[2],u[1],u[0],u[3]],g0=zgr('zfront',f.ax+f.ux*t0,f.az+f.uz*t0),o=g0.u.length;zface('zfront',f,t0,t1,0,0,h,col,0,uv);
  let dk=corner?.3:1;for(;dk>.12;dk-=.18){const a=EP(f,t0+.2,-3.1*dk,0),c=EP(f,t1-.2,-3.1*dk,0);if(inPoly(a[0],a[2],p)&&inPoly(c[0],c[2],p))break}
- const L=EP(f,right?t0:t1,0,0),row=[L[0],L[2],0,f.nx,f.nz,t1-t0,h,q,col.r,col.g,col.b,Math.max(.1,dk)];ZFU.push(row);(b.fu||(b.fu=[])).push({row,u:g0.u,o,f,tc:(t0+t1)/2})}
+ const L=EP(f,right?t0:t1,0,0),row=[L[0],L[2],0,f.nx,f.nz,t1-t0,h,q,col.r,col.g,col.b,Math.max(.1,dk),0];ZFU.push(row);(b.fu||(b.fu=[])).push({row,u:g0.u,o,f,tc:(t0+t1)/2})}
 // a mapped shop moves into a unit that was drawn as something else
 function zRefit(b,f,tc,q){let m=null;for(const w of b.fu||[])if(w.f.nx*f.nx+w.f.nz*f.nz>.99&&Math.hypot(w.f.ax-f.ax,w.f.az-f.az)<7){const d=Math.abs(w.tc/w.f.L-tc/f.L);if(!m||d<m.d)m={d,w}}if(!m)return false;const{row,u,o}=m.w,A=frontUV(row[7]),B=frontUV(q);row[7]=q;for(let i=0;i<8;i+=2){u[o+i]+=B[0]-A[0];u[o+i+1]+=B[1]-A[1]}return m.w}
 // how often each cell is used
@@ -140,7 +140,7 @@ function streetHouse(b,p0,A){b.fu=null;
   if(arc&&e.front){const nu=Math.max(1,Math.round(L/4)),uw=L/nu,i0=IV[i],i1=IV[(i+1)%p0.length],iL=Math.hypot(i1[0]-i0[0],i1[1]-i0[1]),inF={...f,ax:i0[0],az:i0[1],ux:(i1[0]-i0[0])/iL,uz:(i1[1]-i0[1])/iL,L:iL},iu=iL/nu;
    quad('plain',EP(f,0,0,FH0-.01),EP(f,L,0,FH0-.01),EP(inF,iL,0,FH0-.01),EP(inF,0,0,FH0-.01),[0,0,1,1],C(0xe2ded6));
    for(let k=0;k<nu;k++){const t0=k*iu,t1=t0+iu,hr=zh(cx+k,cz,9),hm=zh(cx+k,cz,8)<.42;
-    zFront(b,inF,t0,t1,FH0,hm?zHome(hr):zShop(hr),hm?wc.clone().lerp(WHITE,.55):WHITE,IV,(k===0&&cnr(i,-1))||(k===nu-1&&cnr(i,1)));
+    zFront(b,inF,t0,t1,FH0,hm?zHome(hr):zShop(hr),hm?wc.clone().lerp(WHITE,.55):WHITE,IV,(k===0&&cnr(i,-1))||(k===nu-1&&cnr(i,1)));ZFU[ZFU.length-1][12]=zh(cx+k,cz,21)<.75?-D:D;
     // shopfront depth: roller-shutter box over the opening, step at the threshold, divider piers between units
     {const g=zh(cx+k,cz,21);ebox('zpaint',inF,t0+.08,t1-.08,0,.3,FH0-.52,FH0-.02,C(g<.5?0xc9cbc8:0x8f9497),'et');
      ebox('zpaint',inF,t0,t1,0,.4,0,.24,C(0x9d9b95),'e');if(k>0)ebox(wm,inF,t0-.18,t0+.18,0,.24,0,FH0-.02,wc.clone().multiplyScalar(.9),'tb');

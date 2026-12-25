@@ -16,7 +16,17 @@ function groundAt(x,z,cy){const lg=liftGround(x,z,cy);if(lg!==null)return lg;let
  if(TCPARK&&TCPARK.ground&&cy<6){const g=TCPARK.ground(x,z);if(g!==null)return g}
  if(LAKEP&&cy<3){const g=LAKEP.ground(x,z);if(g!==null)return g}
  return 0}
-function collide(y,O=OCOL,B=COL){const r=.35;for(const c of O){if(y+1.6<c.y0||y+.3>c.y1)continue;const[t,o]=fLoc(c,pos.x,pos.z);if(t<c.t0-r||t>c.t1+r||o<c.o0-r||o>c.o1+r)continue;
+// The lists hold tens of thousands of boxes, so they are looked up by 8 m cell: a cell knows every box that comes within SOLM metres of it, in the order of the list
+// (the order matters: each box pushes on from where the one before left the walker). New boxes are taken in on the next look-up; boxes must not move sideways afterwards.
+const SOLC=8,SOLM=1.5,solidGrid=(list,box)=>{const G=new Map(),none=[];let n=0;return(x,z)=>{for(;n<list.length;n++){const c=list[n],[x0,x1,z0,z1]=box(c);for(let i=Math.floor((x0-SOLM)/SOLC);i<=Math.floor((x1+SOLM)/SOLC);i++)for(let j=Math.floor((z0-SOLM)/SOLC);j<=Math.floor((z1+SOLM)/SOLC);j++){const k=(i+4096)*8192+j+4096,L=G.get(k);if(L)L.push(n);else G.set(k,[n])}}
+ return G.get((Math.floor(x/SOLC)+4096)*8192+Math.floor(z/SOLC)+4096)||none}};
+const oBox=c=>{const X=[],Z=[];for(const t of[c.t0,c.t1])for(const o of[c.o0,c.o1]){X.push(c.cx+t*c.ax-o*c.az);Z.push(c.cz+t*c.az+o*c.ax)}return[Math.min(...X),Math.max(...X),Math.min(...Z),Math.max(...Z)]};
+const colAt=solidGrid(COL,c=>[c.x0,c.x1,c.z0,c.z1]),ocolAt=solidGrid(OCOL,oBox);
+// the boxes near pos, one by one; when a push has carried the walker further than the margin, it goes on with the cell of the new place
+function*nearPos(list,at){let x=pos.x,z=pos.z,L=at(x,z);for(let i=0;i<L.length;i++){const n=L[i];yield list[n];if(Math.abs(pos.x-x)>1||Math.abs(pos.z-z)>1){x=pos.x;z=pos.z;L=at(x,z);i=L.findIndex(q=>q>n)-1;if(i<-1)return}}}
+// all boxes that may lie within R metres of (x,z), in list order
+const solidsIn=(list,at,x,z,R)=>{const s=new Set();for(let a=Math.floor((x-R)/SOLC);a<=Math.floor((x+R)/SOLC);a++)for(let b=Math.floor((z-R)/SOLC);b<=Math.floor((z+R)/SOLC);b++)for(const n of at((a+.5)*SOLC,(b+.5)*SOLC))s.add(n);return[...s].sort((p,q)=>p-q).map(n=>list[n])};
+function collide(y,O=nearPos(OCOL,ocolAt),B=nearPos(COL,colAt)){const r=.35;for(const c of O){if(y+1.6<c.y0||y+.3>c.y1)continue;const[t,o]=fLoc(c,pos.x,pos.z);if(t<c.t0-r||t>c.t1+r||o<c.o0-r||o>c.o1+r)continue;
   const nt=Math.max(c.t0,Math.min(t,c.t1)),no=Math.max(c.o0,Math.min(o,c.o1));let dt=t-nt,dd=o-no,d=Math.hypot(dt,dd),T=t,O=o;
   if(d>1e-6){if(d<r){T=nt+dt/d*r;O=no+dd/d*r}}else{const e=[t-c.t0,c.t1-t,o-c.o0,c.o1-o],m=Math.min(...e);if(m===e[0])T=c.t0-r;else if(m===e[1])T=c.t1+r;else if(m===e[2])O=c.o0-r;else O=c.o1+r}
   pos.x=c.cx+T*c.ax-O*c.az;pos.z=c.cz+T*c.az+O*c.ax}
