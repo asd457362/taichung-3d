@@ -38,7 +38,7 @@ function walk(dt){if(ride)return drive(dt);if(SIT.s)return sitStep(dt);if(TRD.tr
  const mvx=-Math.sin(yaw)*f+Math.cos(yaw)*r,mvz=-Math.cos(yaw)*f-Math.sin(yaw)*r,mv=Math.min(1,Math.hypot(mvx,mvz)),moving=mv>.05;spd=moving?v*mv:0;
  const ox=pos.x,oz=pos.z;pos.x+=mvx*sp;pos.z+=mvz*sp;
  collide(pos.y);collideBld(pos,pos.y,.35);if(pos.y>13.5&&trainWall())return trainWalk(dt);if(WQS&&pos.y>11.5&&pos.x<-1000){pos.x=Math.max(WQS.cx-WQS.L+.4,Math.min(WQS.cx+WQS.L-.4,pos.x));pos.z=Math.max(WQS.cz-11.2,Math.min(WQS.cz+11.2,pos.z))}/* 五權車站 */else if(pos.y>11.5&&pos.x<340){pos.z=Math.max(101+SDZ,Math.min(157+SDZ,pos.z));pos.x=Math.max(-66+SDX,Math.min(645+SDX,pos.x))}
- pos.x=Math.max(-2950,Math.min(1800,pos.x));pos.z=Math.max(-3130,Math.min(1300,pos.z));
+ pos.x=Math.max(-3010,Math.min(1800,pos.x));pos.z=Math.max(-3130,Math.min(1300,pos.z));
  const g=groundAt(pos.x,pos.z,pos.y);if(g>pos.y+1.0&&!STAIRS.some(s=>pos.x>s.x0&&pos.x<s.x1&&pos.z>s.z0&&pos.z<s.z1)){pos.x=ox;pos.z=oz}else pos.y+=(g-pos.y)*Math.min(1,dt*(g<pos.y-1?4:14));
  liftStep(dt);updatePlayer(dt,moving,mvx,mvz,spd)}
 
