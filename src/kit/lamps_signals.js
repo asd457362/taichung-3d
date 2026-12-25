@@ -16,7 +16,7 @@ const sigGroup=(j,ux,uz)=>Math.abs(Math.cos(Math.atan2(ux,uz)-j.sig.axis))>.7?0:
 const realSig=(x,z,d,L=SIGNALS)=>L.some(p=>Math.hypot(p[0]-x,p[1]-z)<d);
 // mapped beside a junction instead of on its node (五岔路口): they count for the main-street junction next to them
 const sigBeside=SIGNALS.filter(p=>{for(const j of JN.values())if(j.n>=2&&Math.hypot(j.p[0]-p[0],j.p[1]-p[1])<3)return false;return true});
-JN.forEach(j=>{const old=j.n>=3&&j.ways.some(r=>MAJOR.has(r.t))&&!inHand(j.p[0],j.p[1])&&inTraffic(j.p[0],j.p[1]),off=old?rnd()*CYC:kh(j.p[0],j.p[1])*CYC;// one rnd() per old junction whatever happens to it
+await LOAD.each([...JN.values()],j=>{const old=j.n>=3&&j.ways.some(r=>MAJOR.has(r.t))&&!inHand(j.p[0],j.p[1])&&inTraffic(j.p[0],j.p[1]),off=old?rnd()*CYC:kh(j.p[0],j.p[1])*CYC;// one rnd() per old junction whatever happens to it
  if(kitArea(j.p[0],j.p[1])?!(j.n>=2&&(realSig(j.p[0],j.p[1],3)||old&&realSig(j.p[0],j.p[1],35,sigBeside))):!old)return;
  const wide=j.ways.reduce((a,b)=>b.w>a.w?b:a),wi=wide.p.findIndex(p=>jk(p)===jk(j.p)),q=wide.p[wi+1]||wide.p[wi-1];const mate=SIGJ.find(k=>Math.hypot(k.p[0]-j.p[0],k.p[1]-j.p[1])<32);// the nodes of one divided-road junction change together
  j.sig=mate?mate.sig:{off,axis:Math.atan2(q[0]-j.p[0],q[1]-j.p[1])};SIGJ.push(j);

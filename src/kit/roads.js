@@ -91,7 +91,7 @@ function isle1(kind,cs,f,c,own,y,capS,capE,trees,small){const[a,b]=cs,L=Math.hyp
   fillPoly([...A.map(v=>inw(v,.045)),q],H,'plain',MEDK);if(kind!=='A')capAt(p,ux,uz,f,c,H,MEDK);
   const m=[p[0]+ux*d*r*.75,p[1]+uz*d*r*.75];d<0?DRV.add(DRV.isl,m,p,f,c):DRV.add(DRV.isl,p,m,f,c)}
  if(trees)for(const[o,sp,sc,ph]of trees)for(let s2=ph;s2<L-1;s2+=sp){const t=[a[0]+ux*s2+nx*o,a[1]+uz*s2+nz*o,sc];MEDOK.add(t);if(small)XTREE.add(t);MEDTREE.push(t);if(kind==='C'&&w>1.4&&Math.abs(o-f)>1.7)SOILAT.push(t)}}
-const LSR=lateSeed();RD.forEach(r=>{LSR.at(r);const y=ROADY[r.t]||.07,py=y+.012,major=MAJOR.has(r.t),wide=r.w>=14&&!r.o&&['primary','trunk'].includes(r.t),fastSlow=r.o&&r.w>=18&&['primary','trunk'].includes(r.t);
+const LSR=lateSeed();await LOAD.each(RD,r=>{LSR.at(r);const y=ROADY[r.t]||.07,py=y+.012,major=MAJOR.has(r.t),wide=r.w>=14&&!r.o&&['primary','trunk'].includes(r.t),fastSlow=r.o&&r.w>=18&&['primary','trunk'].includes(r.t);
  ribbon(r.p,r.w,y,'asph');
  for(const q of trimmed(r.p)){
   // pass 1: per segment median side (+1/-1) and type
@@ -136,7 +136,7 @@ const LSR=lateSeed();RD.forEach(r=>{LSR.at(r);const y=ROADY[r.t]||.07,py=y+.012,
    if(r.w>=9){const a2=Math.atan2(b[0]-a[0],b[1]-a[1]),offs=[];if(r.o){const W2=hi2-lo2-1.2,n2=Math.max(1,Math.round(W2/3.3));for(let k=1;k<n2;k++)offs.push(lo2+.6+k*W2/n2)}else{const hw=wide?(r.w/2-1.1):r.w/2;for(let k=1;k<per;k++){const o=(wide?1.1:0)+k*(hw-.6)/per;offs.push(o,-o)}}
     for(let s=3;s<L-3;s+=10){const x=a[0]+(b[0]-a[0])*s/L,z=a[1]+(b[1]-a[1])*s/L;offs.forEach(o=>{if(!onCross(x+nx*o,z+nz*o,r,ux,uz,1))DASH.push([x+nx*o,z+nz*o,.15,4,a2,0,py])})}}})}});
 // crosswalks, stop lines and scooter waiting boxes at junctions
-JN.forEach(j=>{if(j.n<2)return;const R=j.w/2+2.5,jy=Math.max(...j.ways.map(w=>ROADY[w.t]||.07))+.012;j.ways.forEach(r=>{if(r.w<6.5)return;const i=r.p.findIndex(p=>jk(p)===jk(j.p));if(i<0)return;for(const k of[i-1,i+1]){const q=r.p[k];if(!q)continue;const dx=q[0]-j.p[0],dz=q[1]-j.p[1],L=Math.hypot(dx,dz);if(L<R+5)continue;const ux=dx/L,uz=dz/L,nx=-uz,nz=ux,a=Math.atan2(ux,uz),cx=j.p[0]+ux*(R+1.7),cz=j.p[1]+uz*(R+1.7);
+await LOAD.each([...JN.values()],j=>{if(j.n<2)return;const R=j.w/2+2.5,jy=Math.max(...j.ways.map(w=>ROADY[w.t]||.07))+.012;j.ways.forEach(r=>{if(r.w<6.5)return;const i=r.p.findIndex(p=>jk(p)===jk(j.p));if(i<0)return;for(const k of[i-1,i+1]){const q=r.p[k];if(!q)continue;const dx=q[0]-j.p[0],dz=q[1]-j.p[1],L=Math.hypot(dx,dz);if(L<R+5)continue;const ux=dx/L,uz=dz/L,nx=-uz,nz=ux,a=Math.atan2(ux,uz),cx=j.p[0]+ux*(R+1.7),cz=j.p[1]+uz*(R+1.7);
  if(inHand(cx,cz))continue;if(onCross(cx,cz,r,ux,uz))continue;// lands on another carriageway: that junction has its own crosswalk
  for(let o=-r.w/2+.7;o<=r.w/2-.6;o+=.9)ZEBRA.push([cx+nx*o,cz+nz*o,.4,4,a,jy]);
  // stop line on the approaching (right-hand) half, 1 m behind the crosswalk
@@ -146,7 +146,7 @@ JN.forEach(j=>{if(j.n<2)return;const R=j.w/2+2.5,jy=Math.max(...j.ways.map(w=>RO
 // the main lines through 東區 have their own deck, tracks and piers (zones/east/viaduct_jingwu.js): rails 0/1 up to the first point past x 2300 / z -1800, rails 4/5 east of x = WXR (core/west_data.js)
 LSR.end();
 {const done=[0,1].map(i=>{const k=WORLD.rails[i].p.findIndex(p=>p[0]>2300||p[1]<-1800);return k<0?1e9:k}),own=(ri,i,a,b)=>ri<2?i<=done[ri]:(ri===4||ri===5)&&Math.min(a[0],b[0])>WXR-1;
-WORLD.rails.forEach((r,ri)=>{const el=+r.l>0||r.b;for(let i=1;i<r.p.length;i++){const a=r.p[i-1],b=r.p[i];if(own(ri,i,a,b))continue;const mid=[(a[0]+b[0])/2,(a[1]+b[1])/2];if(inHand(mid[0],mid[1]))continue;
+await LOAD.each(WORLD.rails,(r,ri)=>{const el=+r.l>0||r.b;for(let i=1;i<r.p.length;i++){const a=r.p[i-1],b=r.p[i];if(own(ri,i,a,b))continue;const mid=[(a[0]+b[0])/2,(a[1]+b[1])/2];if(inHand(mid[0],mid[1]))continue;
  if(el){ribbon([a,b],6,14.4,'plain',C(0xbdb8ae));ribbon([a,b],3,14.6,'gravel');const L=Math.hypot(b[0]-a[0],b[1]-a[1]);for(let s=0;s<L;s+=28){const at=q=>[a[0]+(b[0]-a[0])*q/L,a[1]+(b[1]-a[1])*q/L],q=[0,4,-4,8,-8,12,-12].map(d=>s+d).find(q=>q>=0&&q<=L&&!roadsAt(...at(q),1.4));if(q===undefined)continue;/* no pier on a carriageway: the deck spans the street */const[x,z]=at(q);box(x-.9,x+.9,0,14.4,z-.9,z+.9,C(0xbdb8ae),'plain');col(x-.9,x+.9,z-.9,z+.9,0,14)}}
  else{ribbon([a,b],3,.12,'gravel');ribbon([a,b],.12,.3,'plain',C(0x9aa0a6),.72);ribbon([a,b],.12,.3,'plain',C(0x9aa0a6),-.72)}}});}
 function roadFacing(e){const mx=e.mx+e.nx,mz=e.mz+e.nz;for(let dx=-1;dx<=1;dx++)for(let dz=-1;dz<=1;dz++){const L=RSEG.get((Math.floor(mx/30)+dx)+','+(Math.floor(mz/30)+dz));if(!L)continue;for(const s2 of L){const ex=s2.b[0]-s2.a[0],ez=s2.b[1]-s2.a[1],l2=ex*ex+ez*ez||1;let t=((mx-s2.a[0])*ex+(mz-s2.a[1])*ez)/l2;t=Math.max(0,Math.min(1,t));const qx=s2.a[0]+ex*t,qz=s2.a[1]+ez*t,d=Math.hypot(qx-mx,qz-mz);if(d<s2.w/2+6&&(qx-e.mx)*e.nx+(qz-e.mz)*e.nz>0)return true}}return false}

@@ -43,7 +43,7 @@
  // 1. road names. At signals: on the mast arm of each approach, showing the street being crossed
  SIGH.forEach(h=>{const x=h.j.ways.map(r=>r.n).find(n=>MAINN(n)&&n!==h.r.n)||(MAINN(h.r.n)?h.r.n:null);if(!x)return;const uv=plateUV(x),f=Math.min(1.75,h.arm[1]*.42),c=Math.cos(h.arm[0]),s=Math.sin(h.arm[0]);board(uv,h.pole[0]+s*f,6.05+f*.02,h.pole[1]+c*f,h.head[2],1.7,.42,true)});
  //    elsewhere: a post on one corner with a double-sided plate along each street
- JN.forEach(j=>{const E=kitArea(j.p[0],j.p[1]);if(j.heads||j.sig&&!E||j.n<2||!E&&!inTraffic(j.p[0],j.p[1])||inHand(j.p[0],j.p[1]))return;const by=new Map();j.ways.forEach(r=>{if(MAINN(r.n)&&!by.has(r.n))by.set(r.n,r)});
+ await LOAD.each([...JN.values()],j=>{const E=kitArea(j.p[0],j.p[1]);if(j.heads||j.sig&&!E||j.n<2||!E&&!inTraffic(j.p[0],j.p[1])||inHand(j.p[0],j.p[1]))return;const by=new Map();j.ways.forEach(r=>{if(MAINN(r.n)&&!by.has(r.n))by.set(r.n,r)});
   // 東區、中區: alleys get their own small plate at the mouth
   if(E&&by.size<2)j.ways.forEach(r=>{if(ALLEY(r.n)&&!by.has(r.n))by.set(r.n,r)});if(by.size<2)return;const D=[...by].slice(0,2).map(([n,r])=>{const i=r.p.findIndex(p=>jk(p)===jk(j.p)),q=r.p[i+1]||r.p[i-1],L=Math.hypot(q[0]-j.p[0],q[1]-j.p[1])||1;return{n,w:r.w,u:[(q[0]-j.p[0])/L,(q[1]-j.p[1])/L]}});
   const cr=D[0].u[0]*D[1].u[1]-D[0].u[1]*D[1].u[0];if(Math.abs(cr)<(E?.3:.5))return;const CN=[[1,1],[1,-1],[-1,1],[-1,-1]];for(const[a,b,ex]of E?[0,.8,1.8,3].flatMap(e=>CN.map(c=>[...c,e])):CN.map(c=>[...c,0])){// corner at the crossing of the two kerb lines
@@ -62,14 +62,14 @@
  JN.forEach(j=>{if(j.sig||j.n<2||!kitArea(...j.p)||inHand(...j.p))return;const top=j.ways.reduce((a,b)=>b.w>a.w?b:a);if(!MAJOR.has(top.t))return;
   j.ways.forEach(r=>{if(MAJOR.has(r.t)||!CARROAD.has(r.t)||r.n===top.n)return;const i=r.p.findIndex(p=>jk(p)===jk(j.p));for(const k of r.o?[i-1]:[i-1,i+1]){const q=r.p[k];if(!q)continue;const L=Math.hypot(j.p[0]-q[0],j.p[1]-q[1]),R=top.w/2+2.2;if(L<R+4)continue;const ux=(j.p[0]-q[0])/L,uz=(j.p[1]-q[1])/L;
    for(const e of[0,1.5,3,4.5,6])if(sign([ALLEY(r.n||'')||!r.n?'stop':'yield'],j.p[0]-ux*(R+e)-uz*(r.w/2+.5),j.p[1]-uz*(R+e)+ux*(r.w/2+.5),Math.atan2(-ux,-uz),true))break}})});
- RD.forEach(r=>{if(!CARROAD.has(r.t)||r.t==='service')return;const[mx,mz]=cen(r.p),E=kitArea(mx,mz);if(!E&&!inTraffic(mx,mz))return;const big=MAJOR.has(r.t);
+ await LOAD.each(RD,r=>{if(!CARROAD.has(r.t)||r.t==='service')return;const[mx,mz]=cen(r.p),E=kitArea(mx,mz);if(!E&&!inTraffic(mx,mz))return;const big=MAJOR.has(r.t);
   for(const dir of r.o?[1]:[1,-1]){const p=dir>0?r.p:[...r.p].reverse();let cum=0,next=16+kh(p[0][0],p[0][1])*8,k=0;for(let i=1;i<p.length;i++){const a=p[i-1],b=p[i],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<1)continue;const ux=(b[0]-a[0])/L,uz=(b[1]-a[1])/L,nx=-uz,nz=ux;
     while(next<cum+L){const s=next-cum,o=r.w/2+.5,x=a[0]+ux*s+nx*o,z=a[1]+uz*s+nz*o,ry=Math.atan2(-ux,-uz),h=kh(x,z);const set=k===0?(r.o&&!big?['oneway','nopark']:big?[r.w>=14?'sp50':'sp40','nopark']:h<.35?['slow']:['nopark']):h<.3?['nopark']:h<.45&&r.w>=14?['moto']:h<.6?['cross']:h<.68&&!big?['school']:h<.8?[big?'sp50':'slow']:null;
      if(set)sign(E&&k?ahead(p,i,s,big,r,x,z,h):set,x,z,ry);k++;next+=big?80:105}cum+=L}
    // no-entry at the far end of a one-way street, facing drivers who would turn in against the flow
    if(r.o&&!big&&cum>40){const e=r.p[r.p.length-1],f=r.p[r.p.length-2],L=Math.hypot(e[0]-f[0],e[1]-f[1])||1,ux=(e[0]-f[0])/L,uz=(e[1]-f[1])/L,R=(JN.get(jk(e))||{w:7}).w/2+3;if(L>R+2)sign(['noentry'],e[0]-ux*R-uz*(r.w/2+.5),e[1]-uz*R+ux*(r.w/2+.5),Math.atan2(ux,uz))}}});
  // 3. overhead guide signs on the wide approaches, 45–70 m before the signals
- const GP=[],GUV=new Map();SIGH.forEach(h=>{if(h.r.w<(kitArea(...h.j.p)?10:14)||GP.length>=40)return;const j=h.j,i=h.r.p.findIndex(p=>jk(p)===jk(j.p));const c=Math.cos(h.head[2]),s=Math.sin(h.head[2]),ux=-s,uz=-c;// heading of this approach
+ const GP=[],GUV=new Map();await LOAD.each(SIGH,h=>{if(h.r.w<(kitArea(...h.j.p)?10:14)||GP.length>=40)return;const j=h.j,i=h.r.p.findIndex(p=>jk(p)===jk(j.p));const c=Math.cos(h.head[2]),s=Math.sin(h.head[2]),ux=-s,uz=-c;// heading of this approach
   let l=null,rr=null,st=null;j.ways.forEach(w=>{if(!MAINN(w.n))return;const k=w.p.findIndex(p=>jk(p)===jk(j.p));for(const q of[w.p[k-1],w.p[k+1]]){if(!q)continue;const L=Math.hypot(q[0]-j.p[0],q[1]-j.p[1])||1,dx=(q[0]-j.p[0])/L,dz=(q[1]-j.p[1])/L,dt=dx*ux+dz*uz,cr=ux*dz-uz*dx;if(dt>.7)st=st||w.n;else if(Math.abs(dt)<.7){if(cr>0)rr=rr||w.n;else l=l||w.n}}});
   if(!l&&!rr)return;const nx=-uz,nz=ux,B=52,x=h.pole[0]-ux*B,z=h.pole[1]-uz*B;
   // the approach must still be the same straight road there

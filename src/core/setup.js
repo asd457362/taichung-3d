@@ -15,9 +15,17 @@ import SHOPS from './zones/shops.js'
 // ---------- loading screen ----------
 // It stays up until every file has arrived, every material is compiled and a few finished frames have been drawn (LOAD.finish, called at the end of loop.js).
 // step() also hands the main thread back for a moment, so the bar really moves while the city is being built.
+// breathe() does the same, but only when the page has been busy for a while. A phone says 「網頁無回應」 when a touch waits about five seconds, so no stretch of building may be long:
+// vite.config.js puts one between all parts, and loops that take longer than about 0.1 s on a PC call it themselves.
 const LOAD={el:document.getElementById('load'),p:0,busy:0,idle:performance.now(),done:false,
  show(p,t){if(!this.el)return;this.p=Math.max(this.p,p);this.el.querySelector('#lbar i').style.transform=`scaleX(${this.p})`;if(t)this.el.querySelector('#ltxt').textContent=`${t} ${Math.round(this.p*100)}%`},
- async step(p,t){this.show(p,t);await new Promise(r=>setTimeout(r,0))},
+ rest:performance.now(),
+ yield(){return new Promise(r=>{const go=()=>{this.rest=performance.now();r()};if(!document.hidden)return setTimeout(go,0);const c=new MessageChannel();c.port1.onmessage=()=>{c.port1.close();go()};c.port2.postMessage(0)})},// timers of a tab in the background run once a second
+ async step(p,t){this.t=t;this.show(p,t);await this.yield()},
+ breathe(d=0){if(performance.now()-this.rest<40)return;if(d)this.show(this.p+d,this.t);return this.yield()},
+ // forEach that breathes, for long lists at the top level of a part; run() does it for a generator (function*), at each of its yields
+ async each(L,f){const n=L.length;for(let i=0;i<n;i++){f(L[i],i);if(performance.now()-this.rest>40)await this.breathe()}},
+ async run(g){for(;;){const r=g.next();if(r.done)return r.value;if(performance.now()-this.rest>40)await this.breathe()}},
  track(pr){this.busy++;const e=()=>{this.busy--;this.idle=performance.now()};pr.then(e,e);return pr}};
 THREE.DefaultLoadingManager.onStart=()=>{LOAD.mgr=true};THREE.DefaultLoadingManager.onLoad=()=>{LOAD.mgr=false;LOAD.idle=performance.now()};
 LOAD.show(.04,'讀取地圖資料');

@@ -1,3 +1,4 @@
+await LOAD.step(.58,'蓋綠空鐵道');
 // ---------- 綠空鐵道1908, south section (國光路 → 互助街): the old railway embankment as a raised garden, with bridges over 民生路, 綠川 and 台中路 ----------
 // After photos of June 2023 (Wikimedia Commons, 臺中綠空鐵道1908 Taichung Overpass 01–12) and written accounts: three greys of plank paving, one track kept in ballast and one in lawn, brown timber decks with
 // the riveted girders of the old bridges standing on them, bar tables along glass railings, black planters, weathering-steel frames over the track, station-style totems, the grey perforated lift tower and the white

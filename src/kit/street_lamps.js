@@ -10,7 +10,7 @@
   // the station halls and forecourts have their own lighting
   hall=(x,z)=>inHand(x,z)&&x<215,
   bld=(x,z)=>{const L=BGRID.get(gkey(x,z));return!!L&&L.some(b=>x>b.bb[0]-.2&&x<b.bb[1]+.2&&z>b.bb[2]-.2&&z<b.bb[3]+.2&&[[0,0],[.2,0],[-.2,0],[0,.2],[0,-.2]].some(([a,c])=>inPoly(x+a,z+c,b.poly)))};
- let side=1;RD.forEach(r=>{if(!CARROAD.has(r.t)||!r.p.some(p=>kitArea(...p)))return;const big=MAJOR.has(r.t);for(let i=1;i<r.p.length;i++){const a=r.p[i-1],b=r.p[i],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<.5)continue;const ux=(b[0]-a[0])/L,uz=(b[1]-a[1])/L;
+ let side=1;await LOAD.each(RD,r=>{if(!CARROAD.has(r.t)||!r.p.some(p=>kitArea(...p)))return;const big=MAJOR.has(r.t);for(let i=1;i<r.p.length;i++){const a=r.p[i-1],b=r.p[i],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<.5)continue;const ux=(b[0]-a[0])/L,uz=(b[1]-a[1])/L;
   for(let s=1;s<L;s+=2){const x=a[0]+ux*s,z=a[1]+uz*s,d=nearest(x,z);if(d<26){s+=Math.max(0,24-d);continue}// still lit for the next 26 - d metres
    if(!kitArea(x,z)||hall(x,z))continue;
    for(const sd of[side,-side]){const o=sd*(r.w/2+(big?.8:.45)),px=x-uz*o,pz=z+ux*o;if(hit(px,pz)||bld(px,pz))continue;

@@ -1,3 +1,4 @@
+await LOAD.step(.53,'蓋中區');
 // ---------- 中山綠橋 (1908, repaired 2018) and the planted ledges of the 綠川 ----------
 // Arch bridge with concrete posts, a railing with openings and Art Nouveau cast-iron spacers, lamp posts at the ends (after written descriptions of the 2018 repair; sizes of the parts are estimates).
 if(RIVER){const CON=C(0xcfc6b4),CO2=C(0xb9b09e),IRON=C(0x2f3d38),DK=C(0x3b3a36),BR=C(0xa9a294);
