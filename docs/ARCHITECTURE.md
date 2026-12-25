@@ -12,6 +12,7 @@
   - 新增片段時，把路徑加進 `src/parts.json` 的正確位置。用到誰，就要排在誰後面。
   - 載入時不能一口氣做太久，手機會跳「網頁無回應」。片段之間會自動讓出主執行緒（`LOAD.breathe`，在 `src/core/setup.js`）；片段裡的長迴圈在最外層改用 `await LOAD.each(清單, 函式)`，或在 for 迴圈裡加 `await LOAD.breathe()`（不要放在 `beginXF`／`endXF` 中間）。
   - 問「這一點是不是在房子裡」用 `inPlan(x,z)`，不要用 `BLD.some(b=>inPoly(...))`，後者會把全市的房子算一遍。
+  - 手機給一個網頁的記憶體不多，超過就會「分頁已故障」。模型的座標請用 `gBufs()`／`meshKit()`（每個數字 4 bytes，做完就送進顯示卡），不要自己用一般陣列累積到最後；畫完就不再改的 canvas 貼圖用 `cvTex(canvas)`（在 `src/core/setup.js`），之後還要重畫的才用 `new THREE.CanvasTexture`。
 - 資料檔（非片段）放在 `zones/*.js`，例如站牌、YouBike、店名，由 `setup.js` import。
 - 主選單「偉爸爸city」：畫面在 `index.html`（`#menu`），行為在 `src/core/menu.js`。各區的導覽站和順序在 `src/core/districts.js` 的 `DISTRICTS`，用站名對應 `POIS`。
   - 新增一區：在 `DISTRICTS` 加一筆、`index.html` 加一張卡片、`public/menu/` 放一張 640×640 的圖。改了選單文字要重做字型子集（見 `public/menu/SOURCES.md`）。

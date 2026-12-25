@@ -1,6 +1,6 @@
 // ---------- where is lawn? 1 m raster of the topmost low surface, read from the ground triangles just before they are merged (used by the grass blades in kit/nature.js) ----------
 const GMASK=QN==='low'?null:(()=>{const X0=-1320,Z0=-1320,W=3140,H=2640,top=new Int16Array(W*H).fill(-300),out=new Uint8Array(W*H);// out: 0 = no lawn, else 1 + height / 2 cm
- for(const key in G){const g=G[key],n=g.nm;if(['glass','lit','sign','goods','fridge','books','shop','fac','office','wall'].includes(n))continue;const p=g.p,I=g.i,lawn=n==='grass';
+ for(const key in G){const g=G[key],n=g.nm;if(['glass','lit','sign','goods','fridge','books','shop','fac','office','wall'].includes(n))continue;const p=g.p.a,I=g.i.out(),lawn=n==='grass';
   for(let t=0;t<I.length;t+=3){const a=I[t]*3,b=I[t+1]*3,c=I[t+2]*3,ya=p[a+1],yb=p[b+1],yc=p[c+1];if(ya>2.6||yb>2.6||yc>2.6||ya<-.3)continue;const ax=p[a]-X0,az=p[a+2]-Z0,bx=p[b]-X0,bz=p[b+2]-Z0,cx=p[c]-X0,cz=p[c+2]-Z0,d=(bz-cz)*(ax-cx)+(cx-bx)*(az-cz);if(Math.abs(d)<.02)continue;
    const x0=Math.max(0,Math.ceil(Math.min(ax,bx,cx))),x1=Math.min(W-1,Math.floor(Math.max(ax,bx,cx))),z0=Math.max(0,Math.ceil(Math.min(az,bz,cz))),z1=Math.min(H-1,Math.floor(Math.max(az,bz,cz)));
    const ux=(bz-cz)/d,uz=(cx-bx)/d,vx=(cz-az)/d,vz=(ax-cx)/d;

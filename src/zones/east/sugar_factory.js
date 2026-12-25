@@ -38,7 +38,7 @@ beginXF(fitXF(WORLD.landmarks['帝國製糖廠臺中營業所'],[60,226],52,19,f
  S.add(G);col(X0,X1,Z0,Z1,0,10);
  // TSC lettering on the medallion band, name board on the canopy, vertical stone name pillar, two clipped conical evergreens
  textPlane('TSC',1,.42,'#b8965c','#4a3b22',60,6.75,216.35,Math.PI);textPlane('帝國製糖廠臺中營業所',7,.5,'#b8965c','#3a2c14',60,5.15,216.45,Math.PI);
- {const vt=document.createElement('canvas');vt.width=96;vt.height=384;const k=vt.getContext('2d');k.fillStyle='#e6dccb';k.fillRect(0,0,96,384);k.fillStyle='#4a3b2c';k.font='bold 54px "Noto Sans TC",sans-serif';k.textAlign='center';[...'帝國製糖廠'].forEach((ch,i)=>k.fillText(ch,48,62+i*66));const tx=new THREE.CanvasTexture(vt);tx.colorSpace=THREE.SRGBColorSpace;
+ {const vt=document.createElement('canvas');vt.width=96;vt.height=384;const k=vt.getContext('2d');k.fillStyle='#e6dccb';k.fillRect(0,0,96,384);k.fillStyle='#4a3b2c';k.font='bold 54px "Noto Sans TC",sans-serif';k.textAlign='center';[...'帝國製糖廠'].forEach((ch,i)=>k.fillText(ch,48,62+i*66));const tx=cvTex(vt);tx.colorSpace=THREE.SRGBColorSpace;
   bx(48.2,49.4,0,2.6,207.2,207.8,ST2);const p=new THREE.Mesh(new THREE.PlaneGeometry(1.1,2.4),new THREE.MeshLambertMaterial({map:tx}));p.position.set(48.8,1.35,207.18);p.rotation.y=Math.PI;G.add(p);col(48.2,49.4,207.2,207.8,0,3)}
  // the two clipped evergreens in stone planters (leaves come from kit/leafy.js)
  for(const x of[51.4,68.6]){bx(x-1.1,x+1.1,0,.75,212.6,214.8,ST);bx(x-1.2,x+1.2,.68,.8,212.5,214.9,ST2);const t=new THREE.Mesh(new THREE.CylinderGeometry(.12,.16,.9,8),new THREE.MeshLambertMaterial({color:0x5e5146}));t.position.set(x,1.1,213.7);G.add(t);const w=xfP([x,1.15,213.7]);LEAFY.push(['egg',w[0],w[1],w[2],1.75,3.9,1.75,x,0x5f8f42]);col(x-1.1,x+1.1,212.6,214.8,0,5)}}
