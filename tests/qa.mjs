@@ -86,6 +86,7 @@ try {
       for (let i = 0; i < 27; i++) starts.push([350 + rn() * 1100, 0, -900 + rn() * 1700, rn() * 6.28])
       starts.forEach((s, i) => {
         const k = i % 2 ? 'car' : 'scooter'
+        T.PV.pick(T.PV.list[(i >> 1) % T.PV.list.length].id)   // 三款車輪流開
         T.setRide(null, true); T.PV.car.at = T.PV.scooter.at = null; __t.walkTo(...s)
         if (!T.setRide(k) || off(k)) return bad.push(['上車', k, ...s])
         for (let q = 0; q < 450; q++) {   // 每 25 步換一次亂數操作

@@ -55,10 +55,10 @@ function setRide(k,quiet){if(k===ride)return true;if(TRD.tr){say('先下火車�
  if(!q){P.at=keep;say('附近沒有可以開車的馬路');return false}
  if(from)curb();if(from)PV[from].at=null;// one vehicle at a time when swapping
  ride=k;Object.assign(DV,{v:0,st:0,lean:0,pitch:0,h:q.h,x:q.x,z:q.z,look:0});heading=yaw=q.h;pitch=0;pos.set(q.x,.09,q.z);blink();
- const n=streetAt(q.x,q.z);say((k==='car'?'開車':'騎機車')+(n?'：'+n:''));rideUI();return true}
+ const n=streetAt(q.x,q.z);say((k==='car'?'開'+(/^\w/.test(P.name)?' ':'')+P.name:'騎機車')+(n?'：'+n:''));rideUI();return true}
 const DSPEC={car:{max:16.7,fast:22.5,acc:5.2,brk:11,rev:3.2,steer:.6},scooter:{max:13.9,fast:18,acc:5.6,brk:10,rev:1.6,steer:.62}};
 let camD=8,lastYaw=0;
-function drive(dt){const P=PV[ride],K=DSPEC[ride],car=ride==='car',dead=v=>Math.abs(v)<.12?0:v;
+function drive(dt){const P=PV[ride],K=ride==='car'?{...DSPEC.car,...P.drive}:DSPEC.scooter,car=ride==='car',dead=v=>Math.abs(v)<.12?0:v;
  const th=Math.max(-1,Math.min(1,(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0)-dead(joy.y)*1.15)),tr=Math.max(-1,Math.min(1,(keys.KeyA||keys.ArrowLeft?1:0)-(keys.KeyD||keys.ArrowRight?1:0)-dead(joy.x))),fast=keys.ShiftLeft||keys.ShiftRight||Math.hypot(joy.x,joy.y)>.97&&joy.y<-.9;
  // speed
  const v0=DV.v,top=fast?K.fast:K.max;let a;if(keys.Space)a=-Math.sign(DV.v)*K.brk;else if(th>0)a=DV.v<-.1?K.brk:K.acc*th*Math.max(0,1-(DV.v/top)**2)-(DV.v>top?3:0);else if(th<0)a=DV.v>.3?K.brk*th:DV.v>-K.rev?2.4*th:0;else a=-Math.sign(DV.v)*Math.min(Math.abs(DV.v)/dt,1.1+Math.abs(DV.v)*.09);
@@ -90,7 +90,7 @@ const _p={x:0,z:0};const inBld=(x,z)=>{_p.x=x;_p.z=z;collideBld(_p,1,.3);return 
 const NEAR=cam.near,nearClip=n=>{if(cam.near!==n){cam.near=n;cam.updateProjectionMatrix()}};
 function rideCam(dt){const car=ride==='car';if(tp)nearClip(NEAR);
  if(!tp){HERO.g.updateMatrixWorld(true);HERO.headPos(cam.position);const e=yaw-heading;cam.position.x+=-Math.sin(heading)*(car?.1:.17);cam.position.z+=-Math.cos(heading)*(car?.1:.17);cam.position.y+=.1;nearClip(.12);cam.rotation.set(pitch-(car?.1:.4),yaw,(DV.lean||0)*.6,'YXZ');return}
- const cp=Math.max(.02,Math.min(1.2,(car?.2:.22)-pitch)),D0=car?7.4:5.2,ty=DV.y+(car?1.15:1.3),sx=Math.sin(yaw)*Math.cos(cp),sz=Math.cos(yaw)*Math.cos(cp);let D=D0;for(let d=1.5;d<=D0;d+=.5)if(inBld(DV.x+sx*d,DV.z+sz*d)){D=Math.max(1.5,d-.6);break}
+ const cp=Math.max(.02,Math.min(1.2,(car?.2:.22)-pitch)),D0=car?PV.car.cam:5.2,ty=DV.y+(car?PV.car.look:1.3),sx=Math.sin(yaw)*Math.cos(cp),sz=Math.cos(yaw)*Math.cos(cp);let D=D0;for(let d=1.5;d<=D0;d+=.5)if(inBld(DV.x+sx*d,DV.z+sz*d)){D=Math.max(1.5,d-.6);break}
  camD+=(D-camD)*Math.min(1,dt*(D<camD?12:3));cam.position.set(DV.x+sx*camD,ty+Math.sin(cp)*camD,DV.z+sz*camD);cam.lookAt(DV.x-Math.sin(heading)*.6,ty+.15,DV.z-Math.cos(heading)*.6)}
 // traffic waits behind the player (on foot in the road, or in a vehicle) and behind a vehicle left in a lane
 const inWay=(m,x,z,half,hl)=>{const dx=x-m.px,dz=z-m.pz,al=dx*m.hx+dz*m.hz;if(al<0||al>45)return 1e9;const sd=Math.abs(dx*m.hz-dz*m.hx);return sd<half+(m.sc?.35:m.len>9?1.25:.9)?al-hl-m.len/2-1.6:1e9};
