@@ -113,4 +113,4 @@ const PROP=(()=>{const V3=(x,y,z)=>new THREE.Vector3(x,y,z),G=L=>{const g=mergeG
  return o})();
 // 近處精細、遠處簡單的兩組 instancing。視窗每走 25 公尺才更新一次，所以 r0 要比想看清楚的距離多 25
 const PRNEAR=QN==='high'?75:50;
-const inst2=(near,far,mat,list,set,shadow,r1,farShadow=false)=>{if(!list.length)return;if(QN==='low'){inst(far(),mat,list,set,farShadow,{r1});return}const a=inst(near(),mat,list,set,shadow,{r1:Math.min(PRNEAR,r1)});a.frustumCulled=false;if(r1>PRNEAR)inst(far(),mat,list,set,farShadow,{r0:PRNEAR,r1}).frustumCulled=false};
+const inst2=(near,far,mat,list,set,shadow,r1,farShadow=false,rn=PRNEAR)=>{if(!list.length)return;if(QN==='low'){inst(far(),mat,list,set,farShadow,{r1});return}const a=inst(near(),mat,list,set,shadow,{r1:Math.min(rn,r1)});a.frustumCulled=false;if(r1>rn)inst(far(),mat,list,set,farShadow,{r0:rn,r1}).frustumCulled=false};
