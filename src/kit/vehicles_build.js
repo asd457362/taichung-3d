@@ -31,14 +31,13 @@ let pkX=1e9,pkZ=1e9,pkV=-1;function parkedLOD(){const x=cam.position.x,z=cam.pos
  // buses standing at the bays
  const bb={bus:[],coach:[],bus2:[],bus3:[],ubus:[]};[...ZB.bus,...BUS].forEach(p=>{const h=kh(p[0],p[1]),k=p[3]||busOp(h<.5?'bus':'coach',h);bb[k].push({x:p[0],y:.07,z:p[1],ry:p[2],c:vcolor(k,(h*9.7)%1)})});for(const k in bb)parkPool(k,bb[k],rc[0]+20,rc[1]+100)}
 // ---- rooftop water tanks and wall-mounted air-conditioner units ----
-{const tg=new THREE.CylinderGeometry(.62,.62,1.5,12);tg.translate(0,1.25,0);const sg=new THREE.BoxGeometry(1.4,.5,1.4);sg.translate(0,.25,0);
- const tm=new THREE.MeshPhongMaterial({color:0xffffff,shininess:90,specular:0x888888});
- const set=(p,i,m)=>{M4.compose(V.set(p[0],p[2],p[1]),Q.identity(),SC.set(1,1,1));m.setMatrixAt(i,M4);if(m.geometry===tg)m.setColorAt(i,C(p[3]?0x2f6fb0:0xd6dade))};
- inst(tg,tm,WTANK,set,QP.sh>0,{r1:QN==='low'?300:600});inst(sg,new THREE.MeshLambertMaterial({color:0x6d6f72}),WTANK,set,false,{r1:QN==='low'?300:600});
- const ag=new THREE.BoxGeometry(.85,.6,.32);ag.translate(0,.3,.16);const fan=new THREE.CircleGeometry(.21,10);fan.translate(.12,.3,.33);
- const acM=new THREE.MeshLambertMaterial({color:0xe9e7e1}),fanM=new THREE.MeshBasicMaterial({color:0x3a3d40});
+{const N=['position','normal','color'],low=QN==='low',vm=o=>low?new THREE.MeshLambertMaterial({vertexColors:true}):new THREE.MeshStandardMaterial({vertexColors:true,...o});
+ const T0=C(0xe3e6e8),T1=C(0x3f80c4),tset=(p,i,m)=>{M4.compose(V.set(p[0],p[2],p[1]),Q.identity(),SC.set(1,1,1));m.setMatrixAt(i,M4);m.setColorAt(i,p[3]?T1:T0)},sset=(p,i,m)=>{M4.compose(V.set(p[0],p[2],p[1]),Q.identity(),SC.set(1,1,1));m.setMatrixAt(i,M4)};
+ const tm=vm({metalness:.55,roughness:.36}),pm=vm({metalness:.3,roughness:.6}),fr=low?300:600;
+ inst2(PROP.tank,()=>vcol(new THREE.LatheGeometry([[0,.5],[.61,.5],[.61,1.84],[.2,1.98],[.2,2.05],[0,2.06]].map(q=>new THREE.Vector2(...q)),10),0xffffff),tm,WTANK,tset,true,fr);
+ inst2(PROP.tankStand,()=>bx(1.1,.5,1.1,0,.25,0,0x6d6f72),pm,WTANK,sset,false,low?200:320);
  const aset=(p,i,m)=>{Q.setFromAxisAngle(UP,p[3]);M4.compose(V.set(p[0],p[2],p[1]),Q,SC.set(1,1,1));m.setMatrixAt(i,M4)};
- const r1=QN==='high'?260:QN==='mid'?170:110;inst(ag,acM,ACU,aset,false,{r1});inst(fan,fanM,ACU,aset,false,{r1})}
+ inst2(PROP.ac,()=>mergeG([bx(.84,.58,.3,0,.33,.18,0xe9e7e1),vcol(new THREE.CircleGeometry(.24,10).translate(-.1,.33,.335),0x3a3d40)],N),vm({metalness:.05,roughness:.62}),ACU,aset,false,QN==='high'?260:QN==='mid'?170:110)}
 // moving traffic: everything in range drives; full models (with shadows) near the camera, light models beyond. [car near, car far, scooter near, scooter far]
 const LODR={high:[70,480,45,200],mid:[38,450,22,170],low:[0,300,0,110]}[QN];
 function moveTraffic(dt){const t=performance.now()/1000,grp=new Map();vmV.userData.lit.value=TOD==='day'?0:TOD==='dusk'?1.2:2.2;parkedLOD();

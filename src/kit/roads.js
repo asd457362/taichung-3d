@@ -13,7 +13,7 @@ const JN=new Map(),jk=p=>p[0].toFixed(1)+','+p[1].toFixed(1);
 RD.forEach(r=>{const seen=new Set();r.p.forEach(p=>{const k=jk(p);if(seen.has(k))return;seen.add(k);const j=JN.get(k)||{n:0,w:0,p,ways:[]};j.n++;j.w=Math.max(j.w,r.w);j.ways.push(r);JN.set(k,j)})});
 const jR=p=>{const j=JN.get(jk(p));return j&&j.n>=2?j.w/2+2.5:0};
 // street index used to find facades that face a road
-const RSEG=new Map(),rkey=(x,z)=>Math.floor(x/30)+','+Math.floor(z/30),WTANK=[],ACU=[];
+const RSEG=new Map(),rkey=(x,z)=>Math.floor(x/30)+','+Math.floor(z/30),WTANK=[],ACU=[],PBENCH=[];
 RD.forEach(r=>{for(let i=1;i<r.p.length;i++){const a=r.p[i-1],b=r.p[i],seg={a,b,w:r.w,r},L=Math.hypot(b[0]-a[0],b[1]-a[1]),n=Math.ceil(L/15);const ks=new Set();for(let k=0;k<=n;k++)ks.add(rkey(a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n));ks.forEach(k=>{if(!RSEG.has(k))RSEG.set(k,[]);RSEG.get(k).push(seg)})}});
 // is (x,z) on the carriageway of a road other than those in `skip`? (m = extra margin)
 function onOther(x,z,skip,m=0){for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const L=RSEG.get((Math.floor(x/30)+a)+','+(Math.floor(z/30)+b));if(L)for(const s of L){if(skip.includes(s.r))continue;const dx=s.b[0]-s.a[0],dz=s.b[1]-s.a[1],l2=dx*dx+dz*dz||1,t=Math.max(0,Math.min(1,((x-s.a[0])*dx+(z-s.a[1])*dz)/l2));if(Math.hypot(x-s.a[0]-dx*t,z-s.a[1]-dz*t)<s.w/2+m)return true}}return false}
