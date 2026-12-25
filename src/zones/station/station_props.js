@@ -91,5 +91,5 @@ function stationProps({M,lowQ}){
    mesh(g,d.glow?new THREE.MeshBasicMaterial({color:d.glow,side:THREE.DoubleSide}):d.out?outM:mat,L,n);if(d.r)for(const[x,y,z,yaw,s]of L)blobs.push([x,y+.012,z,yaw,[d.r*2*(+s||1),1,(d.rz||d.r)*2*(+s||1)]])}
   // soft contact shadows
   const bc=document.createElement('canvas');bc.width=bc.height=64;const bk=bc.getContext('2d'),gr=bk.createRadialGradient(32,32,4,32,32,31);gr.addColorStop(0,'rgba(0,0,0,.5)');gr.addColorStop(.6,'rgba(0,0,0,.26)');gr.addColorStop(1,'rgba(0,0,0,0)');bk.fillStyle=gr;bk.fillRect(0,0,64,64);const bg=new THREE.PlaneGeometry(1,1);bg.rotateX(-Math.PI/2);
-  mesh(bg,new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(bc),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),blobs,'blob').renderOrder=1;for(const n in LIST)delete LIST[n]};
+  mesh(bg,new THREE.MeshBasicMaterial({map:cvTex(bc),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),blobs,'blob').renderOrder=1;for(const n in LIST)delete LIST[n]};
  return{add,build}}

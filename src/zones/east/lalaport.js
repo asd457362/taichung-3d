@@ -39,7 +39,7 @@
   for(const e of ES)q4(fm,[e.a[0]+e.nx*.2,HS+4,e.a[1]+e.nz*.2],[e.c[0]+e.nx*.2,HS+4,e.c[1]+e.nz*.2],[e.c[0]+e.nx*.2,HS+4.25,e.c[1]+e.nz*.2],[e.a[0]+e.nx*.2,HS+4.25,e.a[1]+e.nz*.2])}
  // logo: blue "l·l·" mark with LaLaport wordmark
  const logo=(x,y,z,ry,s=1)=>{const c=document.createElement('canvas');c.width=512;c.height=384;const k=c.getContext('2d');k.fillStyle='#1d5fb4';k.fillRect(150,40,42,190);k.fillRect(300,40,42,190);k.beginPath();k.arc(236,206,24,0,6.3);k.arc(386,206,24,0,6.3);k.fill();
-  k.font='bold 92px sans-serif';k.textAlign='center';k.fillText('LaLaport',256,340);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;const m=new THREE.MeshLambertMaterial({map:t,transparent:true,alphaTest:.3,side:THREE.DoubleSide,emissiveMap:t});TXTM.push(m);
+  k.font='bold 92px sans-serif';k.textAlign='center';k.fillText('LaLaport',256,340);const t=cvTex(c);t.colorSpace=THREE.SRGBColorSpace;const m=new THREE.MeshLambertMaterial({map:t,transparent:true,alphaTest:.3,side:THREE.DoubleSide,emissiveMap:t});TXTM.push(m);
   const p=new THREE.Mesh(new THREE.PlaneGeometry(8*s,6*s),m);p.position.set(x,y,z);p.rotation.y=ry;S.add(p)};
  const onEdge=(E,x,z)=>{let best=null,bd=1e9;for(const e of E){const ex=e.c[0]-e.a[0],ez=e.c[1]-e.a[1],t=Math.max(0,Math.min(1,((x-e.a[0])*ex+(z-e.a[1])*ez)/(e.L*e.L))),px=e.a[0]+ex*t,pz=e.a[1]+ez*t,d=Math.hypot(px-x,pz-z);if(d<bd){bd=d;best={x:px,z:pz,nx:e.nx,nz:e.nz,tx:ex/e.L,tz:ez/e.L}}}return best};
  // entrance portals: protruding frame, glass doors, soffit lights, sign

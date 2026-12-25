@@ -1,7 +1,7 @@
 // ---------- street-house generator: materials, merged meshes, instanced 鐵窗 / 雨遮 (see gen/streethouse.js) ----------
 const ZMAT={};
 // one batch of generated geometry → mesh (not added to the scene: the caller places or disposes it). key as in ZG: 'zpaint|0,1' = base shell, 'zpaint#3,4' = near detail
-function zMesh(key,g){const geo=new THREE.BufferGeometry(),nv=g.p.length/3;geo.setAttribute('position',new THREE.Float32BufferAttribute(g.p,3));geo.setAttribute('normal',pack8(g.n,Int8Array,127));geo.setAttribute('uv',new THREE.Float32BufferAttribute(g.u,2));geo.setAttribute('color',pack8(g.c,Uint8Array,255));geo.setIndex(nv>65535?new THREE.Uint32BufferAttribute(g.i,1):new THREE.Uint16BufferAttribute(g.i,1));geo.computeBoundingSphere();gpuOnly(geo);
+function zMesh(key,g){const geo=new THREE.BufferGeometry(),nv=g.p.length/3;geo.setAttribute('position',gAttr(g.p,3));geo.setAttribute('normal',g.n.attr());geo.setAttribute('uv',gAttr(g.u,2));geo.setAttribute('color',g.c.attr());geo.setIndex(gIndex(g.i,nv));geo.computeBoundingSphere();gpuWait(geo,1);
  const m=new THREE.Mesh(geo,ZMAT[g.nm]);m.castShadow=g.nm!=='zwin';m.receiveShadow=true;m.userData.dynamic=key.includes('#');return m}
 // boxes of one detail cell (ZBOX) → one instanced draw. Texture runs in metres like the merged walls: faces by length/height, tops by length/depth; ends and undersides a little darker
 const ZBG0=(()=>{const g=new THREE.BoxGeometry(1,1,1);g.translate(0,.5,0);return g})(),ZBM={};
@@ -42,8 +42,8 @@ function zBoxMesh(key,L){const n=L.length/11,P=new Float32Array(n*4),Z=new Float
  ZMAT.zfrontx=ZMAT.zfront;// fronts that stay a picture at every distance
  if(hi)ZMAT.zfront=sfPicture(ZMAT.zfront.clone());
  const ZDM=[],st={};
- for(const key in ZG){const g=ZG[key],m=zMesh(key,g),det=key.includes('#'),geo=m.geometry;S.add(m);const rec={m,c:geo.boundingSphere.center.clone(),r:geo.boundingSphere.radius};(det?ZDM:TILES).push(rec);st[key[0]+(det?'#':'')]=(st[key[0]+(det?'#':'')]||0)+g.i.length/3;delete ZG[key]}
- for(const key in ZBOX){const m=zBoxMesh(key,ZBOX[key]),s=m.geometry.boundingSphere;S.add(m);ZDM.push({m,c:s.center.clone(),r:s.radius});st.box=(st.box||0)+ZBOX[key].length/11;delete ZBOX[key]}
+ for(const key in ZG){await LOAD.breathe();const g=ZG[key],m=zMesh(key,g),det=key.includes('#'),geo=m.geometry;S.add(m);const rec={m,c:geo.boundingSphere.center.clone(),r:geo.boundingSphere.radius};(det?ZDM:TILES).push(rec);st[key[0]+(det?'#':'')]=(st[key[0]+(det?'#':'')]||0)+g.i.length/3;delete ZG[key]}
+ for(const key in ZBOX){await LOAD.breathe();const m=zBoxMesh(key,ZBOX[key].end()),s=m.geometry.boundingSphere;S.add(m);ZDM.push({m,c:s.center.clone(),r:s.radius});st.box=(st.box||0)+ZBOX[key].length/11;delete ZBOX[key]}
  // detail cells: drawn only near the camera (TILES keep the base shell visible out to the view distance)
  {const DD=QN==='high'?420:QN==='mid'?260:150,prev=S.onBeforeRender;let tod=null;S.onBeforeRender=function(r,s,cam,...a){if(prev)prev.call(this,r,s,cam,...a);
   try{if(tod!==TOD&&ZX.wine){tod=TOD;for(const m of[ZMAT.zfront,ZMAT.zfrontx])m.emissive.setScalar(TODS[TOD].win>0?Math.min(1.1,TODS[TOD].win*1.8):.12);ZMAT.zwin.emissive.setScalar(TODS[TOD].win>0?Math.min(1,TODS[TOD].win*1.6):0)}}catch(e){}// TOD lives in core/game_layer.js, not yet initialised during load-time renders

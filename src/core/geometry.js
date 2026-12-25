@@ -1,7 +1,34 @@
 // ---------- merged geometry builder ----------
+// Growing list of numbers with 4 bytes each. A plain array takes 8 and keeps up to half as much again in reserve: with the whole city in such arrays loading took more memory than a phone gives a page.
+// Read and write single numbers through .a; out() = a copy of exactly the numbers in use
+// abFree: gives an array's memory back at once instead of at the next garbage collection (which comes late: hundreds of MB pile up). Only for arrays nobody else reads
+const abFree=a=>{const b=a&&a.buffer;if(b&&b.transfer&&b.byteLength===a.byteLength)b.transfer(0)};
+class GBuf{constructor(T=Float32Array){this.a=new T(24);this.length=0}
+ push(...v){const n=this.length+v.length;if(n>this.a.length){const b=new this.a.constructor(Math.max(n,Math.ceil(this.a.length*1.5)));b.set(this.a);abFree(this.a);this.a=b}for(let i=0,o=this.length;i<v.length;i++)this.a[o+i]=v[i];this.length=n;return n}
+ out(){return this.a.slice(0,this.length)}
+ end(){const o=this.a.length===this.length?this.a:this.a.slice(0,this.length);if(o!==this.a)abFree(this.a);this.a=new this.a.constructor(0);this.length=0;return o}// out() for the last time
+ [Symbol.iterator](){return this.a.subarray(0,this.length)[Symbol.iterator]()}}
+// the same for normals and colours, one byte each: numbers from -1 to 1 are kept times k (127 or 255), as the finished mesh has them
+class GBuf8 extends GBuf{constructor(T,k){super(T);this.k=k}
+ push(...v){for(let i=0;i<v.length;i++)v[i]=Math.round(Math.max(-1,Math.min(1,v[i]))*this.k);return super.push(...v)}
+ attr(){const n=this.length/3,o=new this.a.constructor(n*4).fill(this.k),a=this.a;for(let i=0;i<n;i++)for(let j=0;j<3;j++)o[i*4+j]=a[i*3+j];this.end();return new THREE.BufferAttribute(o,4,true)}}
+const gBufs8=nm=>({nm,p:new GBuf(),n:new GBuf8(Int8Array,127),u:new GBuf(),c:new GBuf8(Uint8Array,255),i:new GBuf(Uint32Array)});
+const gBufs=nm=>({nm,p:new GBuf(),n:new GBuf(),u:new GBuf(),c:new GBuf(),i:new GBuf(Uint32Array)}),
+ gAttr=(b,k)=>new THREE.BufferAttribute(b.end(),k),gIndex=(b,nv)=>{if(nv>65535)return new THREE.BufferAttribute(b.end(),1);const o=new Uint16Array(b.length);o.set(b.a.subarray(0,b.length));b.end();return new THREE.BufferAttribute(o,1)};
+// normals and colours as normalised bytes: 28 instead of 44 bytes per vertex (the city has millions of them)
+const pack8=(src,T,k)=>{const n=src.length/3,a=new T(n*4).fill(k);for(let i=0;i<n;i++)for(let j=0;j<3;j++)a[i*4+j]=Math.round(Math.max(-1,Math.min(1,src[i*3+j]))*k);return new THREE.BufferAttribute(a,4,true)};
+// once a big static buffer is on the GPU its CPU copy is dropped (hundreds of MB); a lost WebGL context therefore needs a reload
+const gpuOnly=(geo,own)=>{const drop=function(){if(own)abFree(this.array);this.array=null};for(const k in geo.attributes)geo.attributes[k].onUpload(drop);if(geo.index)geo.index.onUpload(drop);return geo};
+// a buffer only reaches the GPU when its mesh is first drawn, so everything out of sight would keep its copy (200 MB at the station). gpuFlush sends the waiting ones ahead of time,
+// up to `mb` megabytes a call: each is drawn once with an empty range. LOAD.breathe sends what is waiting while the city is being built, LOAD.finish the rest, the loop a little per frame for chunks built later
+const GPUQ=[],gpuWait=(geo,own)=>{gpuOnly(geo,own);GPUQ.push(geo);const gone=()=>{const i=GPUQ.indexOf(geo);if(i>=0)GPUQ.splice(i,1);geo.removeEventListener('dispose',gone)};geo.addEventListener('dispose',gone);return geo};
+const gpuFlush=(()=>{const s=new THREE.Scene(),c=new THREE.OrthographicCamera(),mat=new THREE.MeshBasicMaterial(),rt=new THREE.WebGLRenderTarget(1,1),own=g=>[...Object.values(g.attributes),g.index].filter(a=>a&&a.array);
+ return mb=>{if(!GPUQ.length)return;const L=[];while(GPUQ.length&&mb>0){const g=GPUQ.pop(),A=own(g);if(!A.length)continue;let b=0;for(const a of A)b+=a.array.byteLength;mb-=b/1e6;L.push([g,g.drawRange.start,g.drawRange.count]);g.setDrawRange(0,0);const m=new THREE.Mesh(g,mat);m.frustumCulled=false;s.add(m)}
+  const t=R.getRenderTarget(),sh=R.shadowMap.autoUpdate,nu=R.shadowMap.needsUpdate;R.shadowMap.autoUpdate=R.shadowMap.needsUpdate=false;R.setRenderTarget(rt);R.render(s,c);R.setRenderTarget(t);R.shadowMap.autoUpdate=sh;R.shadowMap.needsUpdate=nu;s.clear();for(const[g,a,n]of L)g.setDrawRange(a,n)}})();
+LOAD.send=()=>{gpuFlush(16);texSend()};
 const G={},TILE={roof:[8,8],fac:[1,1],water:[8,8],lit:[1,1],floor:[2.4,2.4],yard:[6,6],gravel:[2.4,2.4],plaza2:[36,36],pave:[4.8,4.8],fins:[4,3.6],res:[12,3.3],wall:[2,2],office:[4,3.6],brick:[1.5,1.5],plain:[1,1],asph:[8,8],side:[2,2],curb:[2,.5],hedge:[1.2,1.2],plaza:[4,4],grass:[6,6],glass:[3,3],roofgrid:[8,8],shop:[1,1],sign:[1,1]};
 const GT=600;// merged-geometry tile size (m): bigger tiles = fewer draw calls
-const gr=(n,p)=>{const k=n+'|'+(p?Math.floor(p[0]/GT)+','+Math.floor(p[2]/GT):'x');return G[k]||(G[k]={nm:n,p:[],n:[],u:[],c:[],i:[]})};
+const gr=(n,p)=>{const k=n+'|'+(p?Math.floor(p[0]/GT)+','+Math.floor(p[2]/GT):'x');return G[k]||(G[k]=gBufs8(n))};
 function nrm(a,b,d){const ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],vx=d[0]-a[0],vy=d[1]-a[1],vz=d[2]-a[2];let x=uy*vz-uz*vy,y=uz*vx-ux*vz,z=ux*vy-uy*vx;const l=Math.hypot(x,y,z)||1;return[x/l,y/l,z/l]}
 let XF=null,YB=0;// YB: floor base height for the storey being built (new station 2F = L2)
 const xfP=p=>XF?[XF.tx+((p[0]-XF.ox)*XF.c-(p[2]-XF.oz)*XF.s)*XF.k,p[1]*XF.k+YB,XF.tz+((p[0]-XF.ox)*XF.s+(p[2]-XF.oz)*XF.c)*XF.k]:p;
@@ -38,4 +65,4 @@ const BCOL=[0xf1ede4,0xe6dccb,0xd9d9d6,0xe8d4cc,0xcfd8cf,0xc9b6a0,0xdfe3e8,0xbfa
 const OPP={nz:'pz',pz:'nz',nx:'px',px:'nx'};
 function L(dir,R,a0,a1,b0,b1){if(dir==='nz')return[R.x0+a0,R.x0+a1,R.z0+b0,R.z0+b1];if(dir==='pz')return[R.x0+a0,R.x0+a1,R.z1-b1,R.z1-b0];if(dir==='nx')return[R.x0+b0,R.x0+b1,R.z0+a0,R.z0+a1];return[R.x1-b1,R.x1-b0,R.z0+a0,R.z0+a1]}
 const along=d=>d==='nz'||d==='pz';
-function textPlane(txt,w,h,bg,fg,x,y,z,ry,font=1){const c=document.createElement('canvas');c.width=Math.min(4096,Math.round(220*w/h));c.height=Math.round(c.width*h/w);const k=c.getContext('2d');k.fillStyle=bg;k.fillRect(0,0,c.width,c.height);k.fillStyle=fg;k.font=`bold ${Math.round(c.height*.62*font)}px "Noto Sans TC",sans-serif`;k.textAlign='center';k.textBaseline='middle';k.fillText(txt,c.width/2,c.height*.54);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=ANISO;const mt=new THREE.MeshLambertMaterial({map:t});TXTM.push(mt);const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),mt);m.position.set(x,y,z);m.rotation.y=ry;S.add(m);return m}
+function textPlane(txt,w,h,bg,fg,x,y,z,ry,font=1){const c=document.createElement('canvas');c.width=Math.min(4096,Math.round(220*w/h));c.height=Math.round(c.width*h/w);const k=c.getContext('2d');k.fillStyle=bg;k.fillRect(0,0,c.width,c.height);k.fillStyle=fg;k.font=`bold ${Math.round(c.height*.62*font)}px "Noto Sans TC",sans-serif`;k.textAlign='center';k.textBaseline='middle';k.fillText(txt,c.width/2,c.height*.54);const t=cvTex(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=ANISO;const mt=new THREE.MeshLambertMaterial({map:t});TXTM.push(mt);const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),mt);m.position.set(x,y,z);m.rotation.y=ry;S.add(m);return m}

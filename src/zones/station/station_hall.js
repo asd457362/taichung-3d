@@ -30,7 +30,7 @@ await LOAD.step(.4,'布置車站大廳');
  const tube=(n,P,z,h,w)=>{const S=P.map((p,i)=>{const a=P[Math.max(0,i-1)],b=P[Math.min(P.length-1,i+1)],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,x=-(b[1]-a[1])/l*h/2,y=(b[0]-a[0])/l*h/2;return[[p[0]+x,p[1]+y],[p[0]-x,p[1]-y]]}),z0=z-w/2,z1=z+w/2;for(let i=1;i<S.length;i++){const[a,b]=S[i-1],[c,d]=S[i];Q4(n,[a[0],a[1],z1],[c[0],c[1],z1],[c[0],c[1],z0],[a[0],a[1],z0]);Q4(n,[b[0],b[1],z0],[d[0],d[1],z0],[d[0],d[1],z1],[b[0],b[1],z1]);Q4(n,[b[0],b[1],z1],[d[0],d[1],z1],[c[0],c[1],z1],[a[0],a[1],z1]);Q4(n,[a[0],a[1],z0],[c[0],c[1],z0],[d[0],d[1],z0],[b[0],b[1],z0])}};
  const uprightQuad=(n,a,b,c,d)=>{Q4(n,a,b,c,d,[a[0],a[1],b[0],b[1],c[0],c[1],d[0],d[1]])};
  // ---- textures
- const cv=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=ANISO;t.wrapS=t.wrapT=THREE.RepeatWrapping;return t};
+ const cv=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=cvTex(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=ANISO;t.wrapS=t.wrapT=THREE.RepeatWrapping;return t};
  let sd=20161016;const rr=()=>{sd=Math.imul(sd,1664525)+1013904223|0;return(sd>>>0)/4294967296};// own PRNG: never touch the shared rnd()
  const speck=(k,w,h,n,a)=>{for(let i=0;i<n;i++){k.fillStyle=`rgba(${rr()<.5?'70,60,45':'255,250,238'},${rr()*a})`;k.fillRect(rr()*w,rr()*h,1+rr()*2,1+rr()*2)}};
  const TS=lowQ?512:1024;
@@ -315,7 +315,7 @@ outgoingLight+=rc*fr*min(1.,dot(lmL,vec3(.5)));}
  if(new URLSearchParams(location.search).has('hallbake'))console.log('sign atlas used',ah,'of',AH);
  await LOAD.breathe();
  // ---- build
- const SG=new THREE.CanvasTexture(ac);SG.colorSpace=THREE.SRGBColorSpace;SG.anisotropy=ANISO;MT.sign=new THREE.MeshBasicMaterial({map:SG});MT.cut=new THREE.MeshBasicMaterial({map:SG,alphaTest:.5});MT.print=M(0xffffff,{map:SG,roughness:.45,envMapIntensity:.4});
+ const SG=cvTex(ac);SG.colorSpace=THREE.SRGBColorSpace;SG.anisotropy=ANISO;MT.sign=new THREE.MeshBasicMaterial({map:SG});MT.cut=new THREE.MeshBasicMaterial({map:SG,alphaTest:.5});MT.print=M(0xffffff,{map:SG,roughness:.45,envMapIntensity:.4});
  const SKYL={day:[1,1.04,1.1],dusk:[.6,.42,.34],night:[.03,.035,.05]};
  // outdoor copies for the parts up on the platforms
  const outM=n=>{const b=MT[n];return lowQ?new THREE.MeshLambertMaterial({color:b.color,map:b.map,side:b.side}):new THREE.MeshStandardMaterial({color:b.color,map:b.map,roughness:b.roughness,metalness:b.metalness*.4,side:b.side})};

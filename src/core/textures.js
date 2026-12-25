@@ -1,5 +1,5 @@
 // ---------- textures ----------
-function ctex(w,h,draw,srgb=true){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=ANISO;if(srgb)t.colorSpace=THREE.SRGBColorSpace;return t}
+function ctex(w,h,draw,srgb=true){const c=document.createElement('canvas');c.width=w;c.height=h;draw(c.getContext('2d'),w,h);const t=cvTex(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=ANISO;if(srgb)t.colorSpace=THREE.SRGBColorSpace;return t}
 let seed=7;const rnd=()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const pick=a=>a[Math.floor(rnd()*a.length)];
 // loops over map data that was added later (`late`, always at the end of the list): the shared sequence goes on afterwards as if they were not there
@@ -68,4 +68,5 @@ T.roofgrid=ctex(256,256,(k)=>{k.fillStyle='#f3f3f1';k.fillRect(0,0,256,256);k.fi
 T.plaza2=ctex(512,512,(k)=>{k.fillStyle='#dedbd4';k.fillRect(0,0,512,512);k.strokeStyle='rgba(0,0,0,.025)';for(let i=0;i<512;i+=16){k.beginPath();k.moveTo(i,0);k.lineTo(i,512);k.moveTo(0,i);k.lineTo(512,i);k.stroke()}k.save();k.translate(256,256);k.rotate(-.5);k.fillStyle='#a9aaa6';k.fillRect(-400,-14,800,28);k.fillStyle='#cfcdc6';k.fillRect(-400,120,800,16);k.fillRect(-400,-150,800,10);k.restore()});
 T.pave=ctex(512,512,(k)=>{k.fillStyle='#8d8a85';k.fillRect(0,0,512,512);for(let r=0;r<16;r++)for(let c=0;c<16;c++){const l=58+zr()*9,h=30+zr()*20;k.fillStyle=`hsl(${h},${4+zr()*5}%,${l}%)`;k.fillRect(c*32+1,r*32+1,30,30);for(let i=0;i<14;i++){k.fillStyle=`rgba(0,0,0,${zr()*.08})`;k.fillRect(c*32+1+zr()*28,r*32+1+zr()*28,2,2)}}for(let i=0;i<40;i++){k.fillStyle=`rgba(40,35,30,${.04+zr()*.05})`;k.beginPath();k.arc(zr()*512,zr()*512,8+zr()*30,0,6.29);k.fill()}});
 T.train=ctex(512,128,(k)=>{k.fillStyle='#f4f5f6';k.fillRect(0,0,512,128);k.fillStyle='#22303c';for(let i=0;i<6;i++)if(i!==2)k.fillRect(30+i*80,30,60,32);k.fillStyle='#1d4f9c';k.fillRect(0,74,512,14);k.fillStyle='#f2b705';k.fillRect(0,90,512,4);k.fillStyle='#c9ced2';k.fillRect(190,24,50,96);k.fillStyle='#22303c';k.fillRect(196,32,38,30);k.fillStyle='#7a8086';k.fillRect(0,118,512,10)});
+for(const k in T)if(T[k].image.width<=512)T[k].source.shared=true;// small tiles that other parts copy with a repeat of their own: their canvases stay (setup.js, cvTex)
 
