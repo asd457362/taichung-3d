@@ -24,7 +24,7 @@ const hits=(P,x,z,h,L,m=0)=>{const fx=-Math.sin(h),fz=-Math.cos(h),n=P.hl>1.5?3:
 // walls, columns and hedges: reuse the walker's collision at points along the vehicle. Returns the push [dx,dz]
 // (the lists hold thousands of boxes: keep the ones within reach, renewed every few metres)
 const NS={x:1e9,z:1e9,O:[],C:[]};
-function nearSolids(x,z){if(Math.hypot(x-NS.x,z-NS.z)<6)return;NS.x=x;NS.z=z;const R=14;NS.C=COL.filter(c=>c.y0<1.8&&x>c.x0-R&&x<c.x1+R&&z>c.z0-R&&z<c.z1+R);NS.O=OCOL.filter(c=>{if(c.y0>1.8)return false;const[t,o]=fLoc(c,x,z);return t>c.t0-R&&t<c.t1+R&&o>c.o0-R&&o<c.o1+R})}
+function nearSolids(x,z){if(Math.hypot(x-NS.x,z-NS.z)<6)return;NS.x=x;NS.z=z;const R=14;NS.C=solidsIn(COL,colAt,x,z,R).filter(c=>c.y0<1.8&&x>c.x0-R&&x<c.x1+R&&z>c.z0-R&&z<c.z1+R);NS.O=solidsIn(OCOL,ocolAt,x,z,R*1.5).filter(c=>{if(c.y0>1.8)return false;const[t,o]=fLoc(c,x,z);return t>c.t0-R&&t<c.t1+R&&o>c.o0-R&&o<c.o1+R})}
 function solidPush(P,x,z,h){nearSolids(x,z);const sx=pos.x,sy=pos.y,sz=pos.z,fx=-Math.sin(h),fz=-Math.cos(h);let dx=0,dz=0;for(const a of[P.hl-P.hw,0,P.hw-P.hl]){pos.set(x+fx*a,.1,z+fz*a);const ox=pos.x,oz=pos.z;collide(.1,NS.O,NS.C);collideBld(pos,.1,P.hw);const ax=pos.x-ox,az=pos.z-oz;if(Math.hypot(ax,az)>Math.hypot(dx,dz)){dx=ax;dz=az}}pos.set(sx,sy,sz);return[dx,dz]}
 // nearest place in a lane to put the vehicle: kerb lane, right direction, clear of other vehicles, with room ahead
 function nearLane(kind,x,z,yw){const P=PV[kind],sc=kind==='scooter',C=[],fx=-Math.sin(yw),fz=-Math.cos(yw);
