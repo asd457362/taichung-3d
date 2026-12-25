@@ -20,7 +20,8 @@ import SHOPS from './zones/shops.js'
 const LOAD={el:document.getElementById('load'),p:0,busy:0,idle:performance.now(),done:false,
  show(p,t){if(!this.el)return;this.p=Math.max(this.p,p);this.el.querySelector('#lbar i').style.transform=`scaleX(${this.p})`;if(t)this.el.querySelector('#ltxt').textContent=`${t} ${Math.round(this.p*100)}%`},
  rest:performance.now(),
- yield(){return new Promise(r=>{const go=()=>{this.rest=performance.now();r()};if(!document.hidden)return setTimeout(go,0);const c=new MessageChannel();c.port1.onmessage=()=>{c.port1.close();go()};c.port2.postMessage(0)})},// timers of a tab in the background run once a second
+ send:null,// set in core/geometry.js: finished geometry and pictures go to the graphics card and their copies here are dropped
+ yield(){if(this.send)this.send();return new Promise(r=>{const go=()=>{this.rest=performance.now();r()};if(!document.hidden)return setTimeout(go,0);const c=new MessageChannel();c.port1.onmessage=()=>{c.port1.close();go()};c.port2.postMessage(0)})},// timers of a tab in the background run once a second
  async step(p,t){this.t=t;this.show(p,t);await this.yield()},
  breathe(d=0){if(performance.now()-this.rest<40)return;if(d)this.show(this.p+d,this.t);return this.yield()},
  // forEach that breathes, for long lists at the top level of a part; run() does it for a generator (function*), at each of its yields
@@ -45,6 +46,9 @@ function gpuQuality(n){if(/SwiftShader|llvmpipe|Basic Render|Intel.*HD Graphics|
  return/RTX (?![234]050)|Radeon RX (6[6-9]|7[6-9]|90)\d\d|Apple M\d+ (Pro|Max|Ultra)|Arc.* B\d{3}/i.test(n)?'high':'mid'}
 const QS=['high','mid','low'];let QN=QSTORE.get('tc3dQ');const QAUTO=!QS.includes(QN);
 if(QAUTO){QN=QSTORE.get('tc3dAuto');if(!QS.includes(QN))QN=mobile?((navigator.deviceMemory||4)<=3||(navigator.hardwareConcurrency||8)<=4?'low':'mid'):gpuQuality(GPU.name)}
+// tc3dTry: the quality being loaded on a phone. It is taken away when loading ends or the visitor leaves; when it is still there at the start, the last load crashed the page (too little memory): go one step down.
+if(/Android|iPhone|iPad|Mobi/i.test(navigator.userAgent)){const q=QSTORE.get('tc3dTry');if(QS.includes(q)){QN=QS[Math.min(2,Math.max(QS.indexOf(QN),QS.indexOf(q)+1))];if(!QAUTO)QSTORE.set('tc3dQ',QN);else QSTORE.set('tc3dAuto',QN)}
+ const mark=()=>QSTORE.set('tc3dTry',LOAD.done||document.hidden?'':QN);mark();document.addEventListener('visibilitychange',mark);addEventListener('pagehide',()=>QSTORE.set('tc3dTry',''));LOAD.tried=()=>QSTORE.set('tc3dTry','')}
 const QP={high:{pr:2,aa:false,log:true,sh:2048,shEvery:.016,cards:true,view:1100,traffic:900,far:3000},mid:{pr:1.25,aa:false,log:false,sh:1024,shEvery:.5,cards:false,view:650,traffic:450,far:1600},low:{pr:1,aa:false,log:false,sh:0,shEvery:0,cards:false,view:420,traffic:300,far:1000}}[QN];
 // far precision on high: reversed depth where the browser has it, because the logarithmic buffer writes gl_FragDepth and so turns off early depth rejection
 const R=new THREE.WebGLRenderer({antialias:QP.aa,logarithmicDepthBuffer:QP.log&&!GPU.clip,reversedDepthBuffer:QP.log&&GPU.clip,powerPreference:'high-performance'});
@@ -55,4 +59,15 @@ document.body.prepend(R.domElement);
 const S=new THREE.Scene();
 const cam=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,QP.log?0.3:0.6,QP.far);
 const ANISO=R.capabilities.getMaxAnisotropy();
+// ---------- pictures: kept in one place only ----------
+// A picture drawn on a canvas stays in memory twice, on the canvas and on the graphics card: 700 MB of canvases for the whole city, and a phone closes a page that takes too much.
+// cvTex(canvas) makes the texture of a finished drawing (one that is drawn again later must use THREE.CanvasTexture): once it is on the card the canvas is emptied.
+// A phone (SLIM) also gets large pictures at half the size, and sends them while the city is being built instead of when they are first seen.
+const SLIM=/Android|iPhone|iPad|Mobi/i.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1,TEXQ=[];
+const texHalf=(t,max)=>{const c=t.image,w=c.width,h=c.height;if(w*h<=max)return;const d=document.createElement('canvas'),k=d.getContext('2d');d.width=Math.max(1,w>>1);d.height=Math.max(1,h>>1);k.imageSmoothingQuality='high';k.drawImage(c,0,0,d.width,d.height);t.image=d;if(c.getContext)c.width=c.height=0},
+ texFree=t=>{t.onUpdate=()=>{t.onUpdate=null;const c=t.source.data;if(t.source.shared||!c||!c.getContext||c.width*c.height<6e4)return;t.source.gone=true;c.width=c.height=0}},
+ cvTex=c=>{const t=new THREE.CanvasTexture(c);texFree(t);if(SLIM)TEXQ.push(t);return t},
+ texSend=()=>{let px=3e6;while(TEXQ.length&&px>0){const t=TEXQ.shift();if(!t.image||!t.image.width||t.source.shared)continue;texHalf(t,6e4);px-=t.image.width*t.image.height;R.initTexture(t)}};
+{const P=THREE.Texture.prototype,copy=P.copy;P.copy=function(s){if(s.source.gone)console.warn('copy of a texture whose canvas is gone');s.source.shared=true;return copy.call(this,s)};
+ if(SLIM){const L=THREE.TextureLoader.prototype,load=L.load;L.load=function(u,ok,...a){return load.call(this,u,t=>{if(!u.startsWith('sky/')){texHalf(t,/_(n|r|h|nor\w*|rough|arm)(_s)?\.\w+$/.test(u)?3e5:1.1e6);texFree(t);if(t.image.getContext)TEXQ.push(t)}if(ok)ok(t)},...a)}}}
 

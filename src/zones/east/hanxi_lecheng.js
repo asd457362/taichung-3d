@@ -10,7 +10,7 @@ const NMPATHS=[],NMLOT=[[1462,955],[1554,999],[1550,1041],[1456,1000]];{const O=
  const BG=['#c8102e','#f2c230','#0b6e4f','#1d4f9c','#e36414','#6a1b9a','#111111','#d81b60'];
  // sign atlas: 4 × 6 cells
  const cv=document.createElement('canvas');cv.width=1024;cv.height=768;{const k=cv.getContext('2d');NAMES.forEach((n,i)=>{const x=(i%4)*256,y=Math.floor(i/4)*128;k.fillStyle=BG[i%BG.length];k.fillRect(x,y,256,128);k.fillStyle=i%8===1?'#1a1a1a':'#ffffff';k.font='bold 56px "Noto Sans TC",sans-serif';k.textAlign='center';k.textBaseline='middle';k.fillText(n,x+128,y+66,236);k.strokeStyle='#ffffff';k.lineWidth=6;k.strokeRect(x+5,y+5,246,118)})}
- const st=new THREE.CanvasTexture(cv);st.colorSpace=THREE.SRGBColorSpace;const SM=new THREE.MeshLambertMaterial({map:st,side:THREE.DoubleSide});TXTM.push(SM);
+ const st=cvTex(cv);st.colorSpace=THREE.SRGBColorSpace;const SM=new THREE.MeshLambertMaterial({map:st,side:THREE.DoubleSide});TXTM.push(SM);
  const sp=[],su=[],bulbs=[],TARP=[0xc62828,0xf5f5f5,0x1565c0,0xf9a825,0x2e7d32,0xef6c00];
  // stalls: food carts, drinks, grills, prize tiers and clothes rails from the 東區 stall kit; a striped canopy and a signboard over each
  const FOOD=['fry','soup','grill','drink','grill','soup','fry','fry','fry','soup','grill','fry','drink','fry','game','game','game','game','cloth','cloth','grill','drink','fry','fry'],SL={},CAN=[],FRM=[];
@@ -93,7 +93,7 @@ const NMPATHS=[],NMLOT=[[1462,955],[1554,999],[1550,1041],[1456,1000]];{const O=
    for(let i=0;i<6;i++){k.fillStyle='rgba(230,235,240,.9)';k.beginPath();k.arc(36+i*37,486-(i%2)*4,10,Math.PI,0);k.fill()}k.fillStyle='rgba(0,0,0,.10)';k.fillRect(0,0,256,512)};
   leaf('#e8c4a0','#a8322a','#1d1815');k.save();k.translate(512,0);k.scale(-1,1);leaf('#7a5038','#2f6a4c','#120f0d');k.restore();
   for(const x of[232,280]){k.fillStyle='#d9b050';k.beginPath();k.arc(x,250,11,0,6.3);k.fill();k.strokeStyle='#8a5a20';k.lineWidth=3;k.beginPath();k.arc(x,262,10,0,6.3);k.stroke()}k.fillStyle='#1c0806';k.fillRect(254,0,4,512);
-  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=ANISO;return new THREE.MeshLambertMaterial({map:t})})();
+  const t=cvTex(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=ANISO;return new THREE.MeshLambertMaterial({map:t})})();
  // a doorway: both leaves on one plane, set in a stone surround with a raised sill, drum stones and a lintel with two gilt bosses
  const door=(x,w,h,y0,z)=>{add(new THREE.PlaneGeometry(w,h),DG,x,y0+h/2+.12,z-.03).rotation.y=Math.PI;for(const s of[-1,1]){bx(x+s*(w/2+.13)-.13,x+s*(w/2+.13)+.13,y0,y0+h+.2,z-.18,z,STN);const d=add(new THREE.CylinderGeometry(.3,.3,.2,18),STN,x+s*(w/2+.16),y0+.52,z-.42);d.rotation.z=Math.PI/2;bx(x+s*(w/2+.16)-.16,x+s*(w/2+.16)+.16,y0,y0+.24,z-.75,z-.1,STN)}bx(x-w/2-.3,x+w/2+.3,y0+h+.12,y0+h+.5,z-.2,z,DRED);for(const s of[-1,1]){const d=add(new THREE.CylinderGeometry(.11,.11,.14,8),GOLD,x+s*w*.22,y0+h+.3,z-.26);d.rotation.x=Math.PI/2}bx(x-w/2,x+w/2,y0,y0+.16,z-.16,z,DRED)};
  const stoneT=ctex(256,336,(k)=>{k.fillStyle='#8b8981';k.fillRect(0,0,256,336);const rim=(x,y,w,h)=>{k.fillStyle='rgba(30,30,28,.55)';k.fillRect(x,y,w,3);k.fillRect(x,y,3,h);k.fillStyle='rgba(225,222,212,.5)';k.fillRect(x,y+h-3,w,3);k.fillRect(x+w-3,y,3,h)};rim(8,8,240,320);rim(20,20,216,60);rim(20,92,216,168);rim(20,272,216,44);

@@ -38,7 +38,7 @@ const POIS=[];{
  POIS.forEach((p,i)=>{if(!DISTRICTS.some(d=>d.list.includes(i)))console.warn('districts: stop belongs to no tour:',p.n)})
 }
 function label(txt,x,y,z){const c=document.createElement('canvas'),k=c.getContext('2d');c.width=512;c.height=112;k.fillStyle='rgba(20,24,28,.85)';k.fillRect(4,4,504,104);k.fillStyle='#fff';k.font='bold 50px "Noto Sans TC",sans-serif';k.textAlign='center';k.textBaseline='middle';k.fillText(txt,256,58);
- const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false}));s.scale.set(26,5.7,1);s.position.set(x,y,z);s.renderOrder=9;S.add(s);return s}
+ const s=new THREE.Sprite(new THREE.SpriteMaterial({map:cvTex(c),depthTest:false}));s.scale.set(26,5.7,1);s.position.set(x,y,z);s.renderOrder=9;S.add(s);return s}
 const labs=POIS.map(p=>label(p.n.replace(/（.*）/,''),p.look[0],p.look[1]+14,p.look[2]));
 // place names in the free-fly view: none close to the camera (they would cover the building being looked at), and where two would overlap on screen only the nearer one stays
 const labV=new THREE.Vector3();let labT=0;

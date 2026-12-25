@@ -26,7 +26,7 @@ const TRIN=(()=>{const TR=VEH.TR,F=TR.F,CEIL=2.92,WX=1.33,HL=9.88,GW=.42,GH=2.75
   bike:cell(.6,.6,90,(k,w,h)=>{R(k,0,0,w,h,'#1d6fb0',.03);k.strokeStyle='#fff';k.lineWidth=.025;for(const x of[.17,.43]){k.beginPath();k.arc(x,.36,.1,0,7);k.stroke()}k.beginPath();k.moveTo(.17,.36);k.lineTo(.25,.2);k.lineTo(.4,.2);k.lineTo(.43,.36);k.moveTo(.25,.2);k.lineTo(.31,.36);k.lineTo(.4,.2);k.stroke();T(k,'自行車停放區',w/2,.53,.06,'#fff')}),
   rack:cell(1,.12,90,(k,w,h)=>{R(k,0,0,w,h,'#b7bcbf');for(let i=0;i<60;i++)R(k,0,rr()*h,w,.002,rr()>.5?'#d2d6d8':'#9aa0a4')}),
   fire:cell(.2,.55,90,(k,w,h)=>{R(k,0,0,w,h,'#e8e9e7');R(k,.05,.14,.1,.36,'#c4231c',.03);R(k,.075,.08,.05,.07,'#222')})};
- const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=Math.min(8,ANISO);
+ const tex=cvTex(cv);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=Math.min(8,ANISO);
  // ---- collector: position, vertex colour with the lamp light baked in, uv. a b c d counter-clockwise as seen
  class G{constructor(){this.p=[];this.c=[];this.u=[]}
   quad(a,b,c,d,col,uv=U.w,lit=0){const e1=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],e2=[d[0]-a[0],d[1]-a[1],d[2]-a[2]],n=[e1[1]*e2[2]-e1[2]*e2[1],e1[2]*e2[0]-e1[0]*e2[2],e1[0]*e2[1]-e1[1]*e2[0]],l=Math.hypot(...n)||1,C1=new THREE.Color(col),

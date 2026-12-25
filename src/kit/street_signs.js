@@ -75,7 +75,7 @@
   // the approach must still be the same straight road there
   const on=h.r.p.some((q,k)=>{if(!k)return false;const a=h.r.p[k-1],dx=q[0]-a[0],dz=q[1]-a[1],l2=dx*dx+dz*dz||1,px=x-nx*(h.r.w/2+1.1),pz=z-nz*(h.r.w/2+1.1),t=((px-a[0])*dx+(pz-a[1])*dz)/l2;return t>0&&t<1&&Math.hypot(px-a[0]-dx*t,pz-a[1]-dz*t)<1.2});
   if(!on||!freeAt(x,z)||onRoad(x,z)||kitArea(x,z)&&onGap(x,z,.2)||GP.some(g=>Math.hypot(g.x-x,g.z-z)<120))return;const gk=[l,st,rr].join(),uv=GUV.get(gk)||guideUV(l,st,rr);if(!uv)return;GUV.set(gk,uv);GP.push({x,z,ry:Math.atan2(-nx,-nz)});board(uv,x-nx*3.3-ux*.16,6.35,z-nz*3.3-uz*.16,h.head[2],3.4,1.7);col(x-.2,x+.2,z-.2,z+.2,0,7)});
- const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=ANISO;
+ const tex=cvTex(cv);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=ANISO;
  // retro-reflective sheeting: a little self-light after dark
  const sm=QN==='low'?new THREE.MeshLambertMaterial({map:tex}):new THREE.MeshStandardMaterial({map:tex,roughness:.5});TXTM.push(sm);const bm=new THREE.MeshLambertMaterial({color:BACK});
  for(const g of CE.values())for(const[p,n,u,m]of[[g.p,g.n,g.u,sm],[g.bp,g.bn,null,bm]]){if(!p.length)continue;const q=new THREE.BufferGeometry();q.setAttribute('position',new THREE.Float32BufferAttribute(p,3));q.setAttribute('normal',new THREE.Float32BufferAttribute(n,3));if(u)q.setAttribute('uv',new THREE.Float32BufferAttribute(u,2));const o=new THREE.Mesh(q,m);o.receiveShadow=true;S.add(o)}

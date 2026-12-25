@@ -284,7 +284,7 @@ const VEH=(()=>{
  function leaf(){const G=new Geo(),y0=.8,h=TR.DT-.8+.03,w=TR.DW,q=(x,y,z)=>TRUV.D(x/w*.68,y),n=[0,0,1];G.tri([0,y0,.02],[w,y0,.02],[w,y0+h,.02],n,n,n,q(0,y0),q(w,y0),q(w,y0+h));G.tri([0,y0,.02],[w,y0+h,.02],[0,y0+h,.02],n,n,n,q(0,y0),q(w,y0+h),q(0,y0+h));return G.build()}
  // single-arm pantograph raised to the contact wire (about 5.1 m above the rail)
  function panto(){const G=new Geo(),H=TR.H;for(const s of[-1,1]){G.box(.12,.2,.12,s*.45,H+.12,-.7,'red');G.box(.12,.2,.12,s*.45,H+.12,.5,'red')}G.box(1.1,.06,1.5,0,H+.24,-.1,'dark');G.tube([[0,H+.28,-.7],[0,4.5,.85]],.045,'dark',1,6);G.tube([[.2,H+.28,-.5],[.06,4.4,.75]],.018,'dark',1,5);for(const s of[-1,1])G.tube([[0,4.5,.85],[s*.3,5.02,-.3]],.026,'dark',1,6);for(const d of[-.16,.16])G.tube([[-.85,4.9,-.3+d],[-.6,5.04,-.3+d],[.6,5.04,-.3+d],[.85,4.9,-.3+d]],.02,'dark',8,4);const g=G.build();g.rotateY(Math.PI/2);return g}
- const tex=new THREE.CanvasTexture(cv);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=Math.min(8,ANISO);
+ const tex=cvTex(cv);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=Math.min(8,ANISO);
  // material: paint where the atlas is clear; glass / lamps are recognised by colour
  // opt 'cut': glass is left out and the inside of the shell reads dark; 'glass': only the glass, see-through (player's car)
  function material(opt=''){const m=QN==='low'?new THREE.MeshLambertMaterial({map:tex}):new THREE.MeshStandardMaterial({map:tex,roughness:.3,metalness:0});const u={value:0},w={value:0};m.userData.lit=u;m.userData.win=w;m.name='vehicle';

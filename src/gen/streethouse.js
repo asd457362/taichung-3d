@@ -14,7 +14,7 @@ let ZDET=false;const ZFU=[];// ZFU: street-front units [left corner x, z, foot y
 const ZG={},ZTS={ztile:2.4,zmos:1.2,zpaint:4,zmetal:2,zfront:4},ZCAGE=[],ZHOOD=[],ZFR=[],ZPARK=[];
 const zh=(x,z,k=0)=>{const s=Math.sin(x*12.9898+z*78.233+k*37.719)*43758.5453;return s-Math.floor(s)};
 // detail parts (ledges, balconies, coping, pilasters, fins) go to 300 m cells that streethouse_mesh.js hides beyond a few hundred metres
-function zgr(n,x,z){const cs=ZDET?300:GT,k=n+(ZDET?'#':'|')+Math.floor(x/cs)+','+Math.floor(z/cs);return ZG[k]||(ZG[k]={nm:n,p:[],n:[],u:[],c:[],i:[]})}
+function zgr(n,x,z){const cs=ZDET?300:GT,k=n+(ZDET?'#':'|')+Math.floor(x/cs)+','+Math.floor(z/cs);return ZG[k]||(ZG[k]=gBufs8(n))}
 // near-detail boxes are not built as triangles: ZBOX[cell key] = flat list of 11 numbers per box (centre x, foot y, centre z, direction ux uz, length, height, depth, r, g, b),
 // drawn by streethouse_mesh.js with one shared unit box (44 bytes instead of ~600 per ledge, column, sill …)
 const ZBOX={};
@@ -30,7 +30,7 @@ const EP=(f,t,o,y)=>[f.ax+f.ux*t+f.nx*o,y,f.az+f.uz*t+f.nz*o];
 function zface(n,f,t0,t1,o,y0,y1,col,u0=0,uv){const s=ZTS[n]||1;zq(n,EP(f,t0,o,y0),EP(f,t1,o,y0),EP(f,t1,o,y1),EP(f,t0,o,y1),uv||[(u0+t0)/s,y0/s,(u0+t1)/s,y1/s],col,EP(f,(t0+t1)/2,o-1,(y0+y1)/2))}
 // box in the edge frame (no back face: it sits on the wall). sk: 'e' skip ends, 'b' skip bottom, 't' skip top; det=false keeps it in the far LOD
 function ebox(n,f,t0,t1,o0,o1,y0,y1,col,sk='',det=true){
- if(det&&n[0]==='z'){const t=(t0+t1)/2,o=(o0+o1)/2,x=f.ax+f.ux*t+f.nx*o,z=f.az+f.uz*t+f.nz*o,k=n+'#'+Math.floor(x/300)+','+Math.floor(z/300);(ZBOX[k]||(ZBOX[k]=[])).push(x,y0,z,f.ux,f.uz,t1-t0,y1-y0,o1-o0,col.r,col.g,col.b);return}
+ if(det&&n[0]==='z'){const t=(t0+t1)/2,o=(o0+o1)/2,x=f.ax+f.ux*t+f.nx*o,z=f.az+f.uz*t+f.nz*o,k=n+'#'+Math.floor(x/300)+','+Math.floor(z/300);(ZBOX[k]||(ZBOX[k]=new GBuf())).push(x,y0,z,f.ux,f.uz,t1-t0,y1-y0,o1-o0,col.r,col.g,col.b);return}
  const s=ZTS[n]||1,c=EP(f,(t0+t1)/2,(o0+o1)/2,(y0+y1)/2),pd=ZDET;ZDET=det;
  zq(n,EP(f,t0,o1,y0),EP(f,t1,o1,y0),EP(f,t1,o1,y1),EP(f,t0,o1,y1),[t0/s,y0/s,t1/s,y1/s],col,c);
  if(!sk.includes('t'))zq(n,EP(f,t0,o0,y1),EP(f,t1,o0,y1),EP(f,t1,o1,y1),EP(f,t0,o1,y1),[t0/s,o0/s,t1/s,o1/s],col,c);
