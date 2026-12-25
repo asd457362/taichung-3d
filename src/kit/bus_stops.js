@@ -14,6 +14,13 @@ const BSTOP=[],KERBOX=[];// BSTOP: [x,z,heading of the side facing the road,name
   for(const kind of sh?[1,0]:[0])for(const s of[0,3,-3,6,-6,9,-9,12,-12]){const at=(t,o)=>[c.x+c.tx*(s+t)+c.nx*o,c.z+c.tz*(s+t)+c.nz*o],P=kind?[-2.5,-1.2,0,1.2,2.5].flatMap(t=>[at(t,.35),at(t,1.9)]):[];
    const pole=at(kind?-3.4:0,.55);if(!free(...pole,.25)||thing(...pole,.7)||SIGNALS.some(q=>Math.hypot(q[0]-pole[0],q[1]-pole[1])<9)||!P.every(q=>free(...q,.1)&&!thing(...q,.9)))continue;
    const ry=Math.atan2(-c.nx,-c.nz);BSTOP.push([...pole,ry,name]);if(kind){const[x,z]=at(0,1.25);SH.push([x,z,ry]);OCOL.push({cx:x,cz:z,ax:Math.cos(ry),az:-Math.sin(ry),t0:-2.6,t1:2.6,o0:-.8,o1:-.6,y0:0,y1:2.6});KERBOX.push(...P)}else KERBOX.push(pole);return}});
+ // 東區：先試大候車亭，放不下換小的，再不行只立站牌
+ const solid=(x,z,m)=>COL.some(q=>x>q.x0-m&&x<q.x1+m&&z>q.z0-m&&z<q.z1+m&&q.y0<2&&q.y1>.3)||ZPARK.some(p=>Math.abs(p[0]-x)<1.1&&Math.abs(p[1]-z)<1.1),row=(a,b)=>{const o=[];for(let t=a;t<b+.4;t+=.8)o.push(Math.min(t,b));return o};
+ let kinds=[0,0,0];ZB.stopE.forEach(({s:st,build})=>{const c=kerb(...st.near,()=>true);if(!c)return;const S=[0];for(let i=2;i<=26;i+=2)S.push(i,-i);
+  const put=(kind,s,P)=>{const o=[.55,1.25,1.4][kind],x=c.x+c.tx*s+c.nx*o,z=c.z+c.tz*s+c.nz*o,ry=Math.atan2(-c.nx,-c.nz),w=[.3,2.7,3.3][kind];build(x,z,ry,kind);if(kind===1)SH.push([x,z,ry]);if(kind)OCOL.push({cx:x,cz:z,ax:Math.cos(ry),az:-Math.sin(ry),t0:-w,t1:w,o0:kind===2?-1.3:-.8,o1:kind===2?-1.1:-.6,y0:0,y1:2.6});KERBOX.push(...(P||[[x,z]]));kinds[kind]++};
+  for(const kind of[2,1,0])for(const s of S){const W=kind===2?row(-4,3.3):kind?row(-3.5,2.7):[0],P=W.flatMap(t=>(kind===2?[.4,1.5,2.7]:kind?[.35,1.1,1.95]:[.55]).map(o=>[c.x+c.tx*(s+t)+c.nx*o,c.z+c.tz*(s+t)+c.nz*o]));
+   if(!P.every(q=>free(...q,.1)&&!thing(...q,.85)&&!solid(...q,.1))||SIGNALS.some(q=>P.some(e=>Math.hypot(q[0]-e[0],q[1]-e[1])<5))||KERBOX.some(q=>P.some(e=>Math.hypot(q[0]-e[0],q[1]-e[1])<1)))continue;put(kind,s,P);return}
+  put(0,0)});
  // shelter: +z faces the road. Steel posts, slim roof, glass back wall, bench
  const ST=0x5c6469,sm=QN==='low'?new THREE.MeshLambertMaterial({vertexColors:true}):new THREE.MeshStandardMaterial({vertexColors:true,metalness:.35,roughness:.55}),
   gl=new THREE.MeshStandardMaterial({color:0xbfd8e4,metalness:.1,roughness:.1,transparent:true,opacity:.3,depthWrite:false,side:THREE.DoubleSide}),
@@ -24,4 +31,4 @@ const BSTOP=[],KERBOX=[];// BSTOP: [x,z,heading of the side facing the road,name
  const HY=[];HYDRANTS.forEach(([px,pz])=>{const c=kerb(px,pz,r=>r.t!=='service');if(!c||c.d>12)return;for(const s of[0,1.5,-1.5,3,-3,5,-5]){const x=c.x+c.tx*s+c.nx*.55,z=c.z+c.tz*s+c.nz*.55;if(!free(x,z,.2)||thing(x,z,.7)||BSTOP.some(b=>Math.hypot(b[0]-x,b[1]-z)<1))continue;HY.push([x,z,Math.atan2(-c.nx,-c.nz)]);KERBOX.push([x,z]);col(x-.14,x+.14,z-.14,z+.14,0,.8);return}});
  const RD1=0xb3201c,cy=(r0,r1,h,y,k=10)=>vcol(new THREE.CylinderGeometry(r0,r1,h,k).translate(0,y,0),RD1),out=s=>vcol(new THREE.CylinderGeometry(.055,.055,.12,8).rotateZ(Math.PI/2).translate(s*.15,.52,0),0xb9bec1);
  if(HY.length)inst2(PROP.hydrant,()=>mergeG([cy(.15,.15,.04,.02,7),cy(.095,.1,.6,.32,7),cy(.12,.12,.05,.62,7),cy(.03,.1,.1,.7,7),out(1),out(-1)],['position','normal','color']),sm,HY,(p,i,m)=>m.setMatrixAt(i,M4.compose(V.set(p[0],SWH,p[1]),Q.setFromAxisAngle(UP,p[2]),SC.set(1,1,1))),false,QN==='high'?120:80);
- window.__stops={stops:BSTOP,shelters:SH,hydrants:HY}}
+ window.__stops={east:kinds,stops:BSTOP,shelters:SH,hydrants:HY}}

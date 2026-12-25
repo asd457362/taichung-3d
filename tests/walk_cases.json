@@ -915,5 +915,12 @@
  {"name": "植物園 走到溫室和蝴蝶前", "start": [-660, 0.0, -2884.5, -1.42], "frames": 700, "yMin": -0.1, "yMax": 0.5, "minMove": 40, "maxMove": 75, "owner": "西區"},
  {"name": "金典酒店前人行道往南走", "start": [-1207.4, 0.0, -2842.2, -2.514], "frames": 500, "yMin": -0.1, "yMax": 0.5, "minMove": 35, "maxMove": 80, "owner": "西區"},
  {"name": "廣三SOGO前走到健行路口", "start": [-1300, 0.0, -2871, -2.54], "frames": 400, "yMin": -0.1, "yMax": 0.5, "minMove": 25, "maxMove": 60, "owner": "西區"},
- {"name": "科博館站 公車月台上走", "start": [-1212, 0.38, -2784, -2.56], "frames": 300, "yMin": 0.2, "yMax": 0.6, "minMove": 15, "maxMove": 45, "owner": "西區"}
+ {"name": "科博館站 公車月台上走", "start": [-1212, 0.38, -2784, -2.56], "frames": 300, "yMin": 0.2, "yMax": 0.6, "minMove": 15, "maxMove": 45, "owner": "西區"},
+ {"name": "麻園頭溪 水岸步道往南走", "start": [-2055, 0.0, -2442, 2.708], "frames": 700, "yMin": -0.1, "yMax": 0.5, "minMove": 45, "maxMove": 110, "owner": "西區"},
+ {"name": "向上市場 從中美街牌坊走進巷子", "start": [-1838.88, 0.0, -2109.55, 1.142], "frames": 600, "yMin": -0.1, "yMax": 0.5, "minMove": 40, "maxMove": 90, "owner": "西區"},
+ {"name": "向上市場 從路口走到向上路", "start": [-1900.98, 0.0, -2132.45, 2.713], "frames": 500, "yMin": -0.1, "yMax": 0.5, "minMove": 35, "maxMove": 80, "owner": "西區"},
+ {"name": "裕毛屋前人行道往東走", "start": [-1722, 0.0, -2495.3, -2.008], "frames": 400, "yMin": -0.1, "yMax": 0.5, "minMove": 25, "maxMove": 65, "owner": "西區"},
+ {"name": "忠明福德祠 走到廟口", "start": [-1464, 0.0, -2773, 1.896], "frames": 200, "yMin": -0.1, "yMax": 0.7, "minMove": 2, "maxMove": 12, "owner": "西區"},
+ {"name": "聖明宮 走到廟口", "start": [-2020, 0.0, -2556.5, -1.994], "frames": 200, "yMin": -0.1, "yMax": 0.7, "minMove": 2, "maxMove": 16, "owner": "西區"},
+ {"name": "公益公園 沿小路往公益路走", "start": [-1903.1, 0.0, -2516.6, 1.769], "frames": 400, "yMin": -0.1, "yMax": 0.5, "minMove": 25, "maxMove": 70, "owner": "西區"}
 ]

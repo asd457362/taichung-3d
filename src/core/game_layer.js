@@ -21,7 +21,7 @@ const NIMS=PEOPLE.ims;
 // street walkers in every district: people whose own route is far from the camera walk on a pavement near it instead (out of sight when they change)
 const SWK=(()=>{const r=TS_rng(77),N=QN==='high'?54:QN==='mid'?36:14;
  // is something in the way? (colAt: the collision grid of core/walking.js, which takes in the boxes of newly built houses by itself)
- const hit=(x,z)=>colAt(x,z).some(n=>{const c=COL[n];return c.y0<1.5&&c.y1>.25&&c.x1-c.x0<200&&x>c.x0-.3&&x<c.x1+.3&&z>c.z0-.3&&z<c.z1+.3})||roadsAt(x,z)||inBld(x,z);
+ const boxAt=solidGrid(KERBOX,([x,z])=>[x-.4,x+.4,z-.4,z+.4]),hit=(x,z)=>colAt(x,z).some(n=>{const c=COL[n];return c.y0<1.5&&c.y1>.25&&c.x1-c.x0<200&&x>c.x0-.3&&x<c.x1+.3&&z>c.z0-.3&&z<c.z1+.3})||boxAt(x,z).some(n=>Math.abs(KERBOX[n][0]-x)<.7&&Math.abs(KERBOX[n][1]-z)<.7)||roadsAt(x,z)||inBld(x,z);
  // a clear stretch of pavement 45 m or more from the camera (nearer on the first call of a new place)
  const find=(cx,cz,near)=>{for(let t=0;t<14;t++){const a=r()*6.283,d=(near?8:50)+r()*(near?60:55),L=RSEG.get(Math.floor((cx+Math.cos(a)*d)/30)+','+Math.floor((cz+Math.sin(a)*d)/30));if(!L||!L.length)continue;const s=L[Math.floor(r()*L.length)];if(s.r.t==='service'||s.w<5||s.r.b)continue;
   const ex=s.b[0]-s.a[0],ez=s.b[1]-s.a[1],l=Math.hypot(ex,ez);if(l<14)continue;const sd=r()<.5?-1:1,big=MAJOR.has?MAJOR.has(s.r.t):[...MAJOR].includes(s.r.t),o=s.w/2+(big?1.5+r()*1.1:.45+r()*.4),nx=-ez/l*sd*o,nz=ex/l*sd*o,at=u=>[s.a[0]+ex*u/l+nx,s.a[1]+ez*u/l+nz];
@@ -45,7 +45,7 @@ function moveNPC(dt){PEOPLE.begin();if(!PEOPLE.ready)return;const cx=cam.positio
  PEOPLE.end()}
 
 // minimap (pre-rendered, north = up)
-const MM={x0:-2630,z0:-3130,s:.25},mapC=document.createElement('canvas');mapC.width=Math.round(4430*MM.s);mapC.height=Math.round(4430*MM.s);
+const MM={x0:-2630,z0:-3170,s:.25},mapC=document.createElement('canvas');mapC.width=Math.round(4430*MM.s);mapC.height=Math.round(4470*MM.s);
 {const k=mapC.getContext('2d'),X=x=>(x-MM.x0)*MM.s,Z=z=>(z-MM.z0)*MM.s,path=(p,close)=>{k.beginPath();p.forEach(([x,z],i)=>k[i?'lineTo':'moveTo'](X(x),Z(z)));if(close)k.closePath()};
  k.fillStyle='#e9e6dc';k.fillRect(0,0,mapC.width,mapC.height);k.fillStyle='#bfe0a8';WORLD.parks.forEach(p=>{path(p,1);k.fill()});
  k.strokeStyle='#8ec5e8';k.lineCap='round';WORLD.waterways.forEach(w=>{k.lineWidth=Math.max(2,w.w*MM.s);path(w.p);k.stroke()});k.fillStyle='#8ec5e8';WORLD.water.forEach(p=>{path(p,1);k.fill()});
