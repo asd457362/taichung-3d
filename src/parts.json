@@ -43,7 +43,7 @@
   "gen/landmark_kit.js", "zones/central/bank_halls.js", "zones/central/liuyuan_church.js", "zones/central/asean_square.js", "zones/central/wanchun_temple.js",
   "gen/block_kit.js", "zones/west/prefecture.js", "zones/west/datun.js", "zones/west/comic_museum.js", "zones/west/literature.js", "zones/west/fifth_market.js",
   "zones/west/ntcu.js", "zones/west/gongguan.js",
-  "zones/west/museum.js", "zones/west/museum_park.js", "zones/west/art_greenway.js", "zones/west/wuquan.js", "zones/west/shenji.js", "zones/west/meichuan.js", "zones/west/minsheng_offices.js", "zones/west/towers.js", "zones/west/caowu_square.js", "zones/west/parklane.js", "zones/west/caowu_plaza.js", "zones/west/cmp_block.js", "zones/west/nmns.js", "zones/west/nmns_garden.js", "zones/west/jindian_sogo.js", "zones/west/mayuan.js", "zones/west/xiangshang.js", "zones/central/green_rail.js", "zones/central/green_path.js", "kit/school_grounds.js",
+  "zones/west/museum.js", "zones/west/museum_park.js", "zones/west/art_greenway.js", "zones/west/wuquan.js", "zones/west/shenji.js", "zones/west/meichuan.js", "zones/west/minsheng_offices.js", "zones/west/towers.js", "zones/west/caowu_square.js", "zones/west/parklane.js", "zones/west/caowu_plaza.js", "zones/west/cmp_block.js", "zones/west/nmns.js", "zones/west/nmns_garden.js", "zones/west/jindian_sogo.js", "zones/west/mayuan.js", "zones/west/xiangshang.js","zones/west/meicun.js","zones/west/sky_tree.js", "zones/central/green_rail.js", "zones/central/green_path.js", "kit/school_grounds.js",
  "zones/east/shop_signs.js",
  "zones/station/front_platform.js",
  "zones/east/transfer.js", "zones/east/transfer_hall.js", "zones/east/transfer_deck.js",
