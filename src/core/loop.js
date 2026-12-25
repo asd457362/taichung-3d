@@ -98,14 +98,12 @@ let last=performance.now(),t0=last;let shX=0,shZ=0,winT=-1e9,winX=1e9,winZ=1e9,w
 if(QN==='high'){const v=QSTORE.get('tc3dTier');TIER.lock=/!$/.test(v||'');/* '0!' in storage holds a tier: used by the tests */TIER.set(v?parseInt(v):gpuQuality(GPU.name)==='high'?0:2,false)}
 // districts built later (core/chunks.js) can bring more items than the buffers were made for
 function winGrow(m,n){m.dispose();m.instanceMatrix=new THREE.InstancedBufferAttribute(new Float32Array(n*16),16);if(m.instanceColor)m.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(n*3),3)}
-// people are only moved and drawn within 250 m of the paths they walk on
-const NBOX=PATHS.map(p=>[Math.min(p[0],p[2])-250,Math.max(p[0],p[2])+250,Math.min(p[1],p[3])-250,Math.max(p[1],p[3])+250]);
 function loop(now){const real=Math.min(1,(now-last)/1000),dt=Math.min(.1,real);last=now;
  if(MENU.open&&LOAD.done){t0+=real*1000;requestAnimationFrame(loop);return}// nothing is drawn behind the menu
  if(tween){const k=Math.min(1,(now-tween.t0)/tween.d),e=k<.5?2*k*k:1-(-2*k+2)**2/2;cam.position.lerpVectors(tween.fp,tween.tp,e);cam.quaternion.copy(tween.fq).slerp(tween.tq,e);if(k>=1)tween=null}
  else if(mode==='fly')setOrbitCam();
  moveTrains(window.__ft??(now-t0)/1000);if(mode==='walk')walk(dt);else if(!LFM||mode!=='walk')liftDraw();
- VIEW.upd();moveTraffic(dt);updateSignals(performance.now()/1000);trainHUD();sitHUD();{const on=NBOX.some(b=>cam.position.x>b[0]&&cam.position.x<b[1]&&cam.position.z>b[2]&&cam.position.z<b[3]);if(on)moveNPC(dt);if(on!==NIMS.on){NIMS.on=on;for(const m of NIMS)m.visible=on}}if(mode==='walk')drawMini();else{PL.g.visible=PV.car.g.visible=PV.scooter.g.visible=false}
+ VIEW.upd();moveTraffic(dt);updateSignals(performance.now()/1000);trainHUD();sitHUD();moveNPC(dt);if(mode==='walk')drawMini();else{PL.g.visible=PV.car.g.visible=PV.scooter.g.visible=false}
  const fx=mode==='fly'?orbit.tx:cam.position.x,fz=mode==='fly'?orbit.tz:cam.position.z;
  // mid quality redraws shadows only now and then: the shadow box moves in 8 m steps, so between redraws shadows stay put instead of sliding
  const st=(TRD.tr&&QN==='mid'?40:8)*SHB.slow,sx=QP.shEvery?Math.round(fx/st)*st:fx,sz=QP.shEvery?Math.round(fz/st)*st:fz;/* on a train 8 m would mean three redraws a second */sun.target.position.set(sx,0,sz);{const sr=mode==='fly'?180:QN==='high'?55:80,sc=sun.shadow.camera;if(sc.right!==sr){sc.left=sc.bottom=-sr;sc.right=sc.top=sr;sc.updateProjectionMatrix()}}skyDome.position.copy(cam.position);S.fog.density=FOGD*(mode==='fly'?.55:1);sun.position.set(sx+SUN.x,SUN.y,sz+SUN.z);SHB.upd(sx,sz,sun.shadow.camera.right);
