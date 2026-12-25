@@ -16,7 +16,8 @@
  const mail=(c,a,b)=>k=>{k.fillStyle=c;k.fillRect(0,0,256,256);k.fillStyle='rgba(0,0,0,.6)';k.fillRect(48,34,160,18);k.fillStyle='rgba(255,255,255,.3)';k.fillRect(44,28,168,5);tx(k,'郵筒',128,96,56,'#f7f7f2');k.fillStyle='#f4f4ee';k.fillRect(52,136,152,72);tx(k,a,128,158,25,'#222');tx(k,b,128,188,17,'#444');k.fillStyle='rgba(0,0,0,.35)';k.fillRect(22,120,212,3)};
  cell(5,mail('#b8231f','限時郵件','航空郵件'));cell(6,mail('#1f6b45','普通郵件','平常信函'));
  const T=cvTex(cv);T.colorSpace=THREE.SRGBColorSpace;T.anisotropy=ANISO;
- // ---- 空位
+ // ---- 空位（自成一個函式：畫圖用的函式會留著，不能讓它們一起留住這個格子）
+ await(async()=>{
  const bld=(x,z)=>{const L=BGRID.get(gkey(x,z));return!!L&&L.some(b=>x>b.bb[0]-.5&&x<b.bb[1]+.5&&z>b.bb[2]-.5&&z<b.bb[3]+.5&&[[0,0],[.5,0],[-.5,0],[0,.5],[0,-.5]].some(([a,c])=>inPoly(x+a,z+c,b.poly)))},
   G=new Map(),gk=(x,z)=>Math.floor(x/20)+','+Math.floor(z/20),add=(x,z,r)=>{const k=gk(x,z);(G.get(k)||G.set(k,[]).get(k)).push([x,z,r])};
  for(const[L,r]of[[TREES,1],[LAMPS,.5],[PARK,1.15],[PCAR,2.4],[KERBOX,.7],[__signs.STK,.35],[SIGH.map(h=>h.pole),.6],[ZB.dock,1.9],[ZPARK,1.1],[TACT,2.9],[ZEBRA,2.6]])for(const p of L)add(p[0],p[1],r);
@@ -30,6 +31,7 @@
    const ry=Math.atan2(nx,nz)/* 門朝人行道 */;add(x,z,1);
    if(k===2){for(const e of[-.3,.3])MB.push([x+tx2*e,z+tz*e,ry,e*sd<0?5:6])}else(k?TE:XF).push([x,z,ry,k?4:[0,3,1,3,2,3][Math.floor(kh(z0,x0)*6)]]);
    const cx=Math.abs(tx2)*hl+Math.abs(nx)*hd,cz=Math.abs(tz)*hl+Math.abs(nz)*hd;col(x-cx,x+cx,z-cz,z+cz,0,1.5);s+=48+h*55}}}});
+ })();
  // ---- 畫
  const vm=QN==='low'?new THREE.MeshLambertMaterial({vertexColors:true}):new THREE.MeshStandardMaterial({vertexColors:true,roughness:.6,metalness:.15}),N=['position','normal','color'],r1=QN==='high'?260:QN==='mid'?170:90,
   set=(p,i,m)=>m.setMatrixAt(i,M4.compose(V.set(p[0],SWH,p[1]),Q.setFromAxisAngle(UP,p[2]),SC.set(1,1,1))),CB=new THREE.Color();
@@ -39,4 +41,7 @@
  // 正面的圖：一片板子，依種類取圖集的格子
  const fm=new (QN==='low'?THREE.MeshLambertMaterial:THREE.MeshStandardMaterial)({map:T});if(QN!=='low')fm.roughness=.6;fm.onBeforeCompile=sh=>{sh.vertexShader='attribute float aC;\n'+sh.vertexShader.replace('#include <uv_vertex>','#include <uv_vertex>\nvMapUv=vec2((uv.x*.985+.0075+mod(aC,4.))*.25,(uv.y*.985+.0075+(aC<3.5?1.:0.))*.5);')};fm.customProgramCacheKey=()=>'boxart';
  for(const[L,w,h,y,z]of[[XF,1.36,1.08,.7,.402],[TE,.76,1.12,.68,.252],[MB,.44,.86,.72,.237]]){if(!L.length)continue;const g=new THREE.PlaneGeometry(w,h).translate(0,y,z),a=new THREE.InstancedBufferAttribute(new Float32Array(L.length),1);a.setUsage(THREE.DynamicDrawUsage);g.setAttribute('aC',a);inst(g,fm,L,(p,i,m)=>{set(p,i,m);a.setX(i,p[3]);a.needsUpdate=true},false,{r1}).frustumCulled=false}
+ // 箱底和地面交接處的暗影：影子圖在這裡會空一小條，看起來像浮著
+ if(QN!=='low'){const t=ctex(64,64,k=>{k.clearRect(0,0,64,64);k.filter='blur(5px)';k.fillStyle='rgba(0,0,0,.62)';k.fillRect(11,11,42,42)}),L=[[XF,2.1,1.35],[TE,1.35,.9],[MB,.85,.8]].flatMap(([l,w,d])=>l.map(p=>[p[0],p[1],p[2],w,d]));
+  if(L.length)inst(new THREE.PlaneGeometry(1,1).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:t,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),L,(p,i,m)=>m.setMatrixAt(i,M4.compose(V.set(p[0],SWH+.012,p[1]),Q.setFromAxisAngle(UP,p[2]),SC.set(p[3],1,p[4]))),false,{r1:60}).frustumCulled=false}
  window.__boxes={xfmr:XF,telecom:TE,mailbox:MB}}
