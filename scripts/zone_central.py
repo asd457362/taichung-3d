@@ -49,7 +49,7 @@ near = lambda g: g.intersects(D.buffer(40))
 street = [l.buffer(r['w'] / 2 + (1.6 if r['w'] >= 6 else .5), cap_style=2) for l, r in roads if near(l) and r['t'] not in CAR]
 street += [l.buffer(r['w'] / 2 + .3, cap_style=2) for l, r in roads if near(l) and r['t'] in CAR]
 if WEST: W['waterways'] += [{'p': M['liu']['p'], 'w': 11, 'n': '柳川', 'c': 0}, {'p': M['liu']['mei']['p'], 'w': 9, 'n': '梅川', 'c': 0}]
-wet = [LineString(w['p']).buffer(w['w'] / 2 + 3.2) for w in W['waterways'] if len(w['p']) > 1 and not w['c'] and w['n'] != '旱溪'] + [poly(p) for p in W['water']]
+wet = [LineString(w['p']).buffer(w['w'] / 2 + 3.2) for w in W['waterways'] if len(w['p']) > 1 and not w['c'] and w['n'] != '旱溪'] + [poly(p) for p in W['water']] + ([poly(p).buffer(4) for p in M['liu'].get('may', [])] if WEST else [])
 lots = []; openg = [poly(p) for p in W['parks'] + W['plazas'] + W['railarea']] + [LineString(r['p']).buffer(9) for r in W['rails'] if len(r['p']) > 1]
 B0 = [poly(b['p']) for b in W['buildings'] if not b.get('s') and len(b['p']) > 2]
 if WEST:

@@ -11,7 +11,7 @@ const WGONG=WMAP&&WMAP.open?{park:(WMAP.parks.find(p=>p.n==='公館公園')||{})
 // 梅川 through the museum park (zones/west/meichuan.js): water and banks
 const WMEI=WMAP&&WMAP.liu&&WMAP.liu.mei||null;
 // 國立臺灣美術館, its sculpture park and 美術園道 (zones/west/museum.js, museum_park.js, art_greenway.js): park outline, footpaths, sculptures; the museum and 大墩文化中心 are modelled there
-const WMUS=WMAP&&WMAP.paths&&WMAP.parks.some(p=>p.n==='臺灣美術館園區')?{park:WMAP.parks.find(p=>p.n==='臺灣美術館園區').p,paths:WMAP.paths,art:WMAP.art,lots:WMAP.lots,green:WMAP.parks.filter(p=>p.n!=='臺灣美術館園區'&&p.p[0][0]<-1800&&p.p[0][1]<-640&&!['上公館公園','樂群公園'].includes(p.n)).map(p=>p.p)}:null;
+const WMUS=WMAP&&WMAP.paths&&WMAP.parks.some(p=>p.n==='臺灣美術館園區')?{park:WMAP.parks.find(p=>p.n==='臺灣美術館園區').p,paths:WMAP.paths,art:WMAP.art,lots:WMAP.lots,green:WMAP.parks.filter(p=>p.n!=='臺灣美術館園區'&&p.p[0][0]<-1800&&p.p[0][1]<-640&&p.p[0][1]>-1900&&!['上公館公園','樂群公園'].includes(p.n)).map(p=>p.p)}:null;
 if(WMUS){WMAP.buildings=WMAP.buildings.filter(b=>!['國立臺灣美術館','大墩文化中心'].includes(b.n)&&!(Math.hypot(b.p[0][0]+1680.8,b.p[0][1]+1302)<9));WEST.lots.push(...WMUS.lots.map(p=>({t:'parking',p})))}
 // 審計新村 (zones/west/shenji.js): site frame, true north up, origin where 368巷 and 2弄 meet; its houses are modelled there, map pins inside it become signs there
 const WSHEN=WMAP&&WMAP.open&&WMAP.open.some(p=>p.k==='village')?{F:{o:[-1742.8,-1734.6],u:[Math.cos(24.6*Math.PI/180),Math.sin(24.6*Math.PI/180)],n:[-Math.sin(24.6*Math.PI/180),Math.cos(24.6*Math.PI/180)],L:60},p:WMAP.open.find(p=>p.k==='village').p,shops:[]}:null;
@@ -32,6 +32,8 @@ const WNMS=WMAP&&WMAP.parks.some(p=>p.n==='國立自然科學博物館')?(()=>{c
  WEST.shops=WEST.shops.filter(q=>{const k=W.hotel&&inn(q,W.hotel)?'hotel':W.sogo&&inn(q,W.sogo)?'sogo':inn(q,park)?'museum':0;if(k)W.shops.push([...q,k]);return!k});return W})():null;
 // bus platforms in the middle of 臺灣大道 take the place of the planted island and of one lane (kit/roads.js, kit/traffic.js)
 const onBusPl=(x,z,m=.6)=>!!WNMS&&WNMS.bus.some(p=>x>-1222-m&&x<-1172+m&&z>-2814-m&&z<-2737+m&&[[0,0],[m,0],[-m,0],[0,m],[0,-m]].some(([u,v])=>inPoly(x+u,z+v,p)));
+// 麻園頭溪 with its walk, two small temples, the supermarket 裕毛屋 and the site of 富旺千蘊 (zones/west/mayuan.js): these buildings are taken out of the map
+const WMAY=WMAP&&WMAP.liu&&WMAP.liu.may?(()=>{const b=n=>{const i=WMAP.buildings.findIndex(b=>b.n===n);return i<0?null:WMAP.buildings.splice(i,1)[0].p},o=WMAP.open.find(p=>p.n==='富旺千蘊');return{may:WMAP.liu.may,mid:WMAP.liu.mid,walk:WMAP.liu.walk,sanguan:b('聖明宮三官廟'),fude:b('忠明福德祠'),market:b('裕毛屋凱福登'),site:o?o.p:null}})():null;
 // nine storeys and more: zones/west/towers.js
 const WTWR=WMAP&&WMAP.buildings.filter(b=>b.lv>=9);if(WTWR)WMAP.buildings=WMAP.buildings.filter(b=>b.lv<9);
 if(WMAP){WORLD.roads.push(...WMAP.roads.filter(r=>!(WCAM&&r.p.every(q=>q[0]<-940&&q[0]>-994&&q[1]<-1080&&q[1]>-1126))/* the round drive of the campus */).map(r=>({...r,...r.n==='公舘路82巷'?{w:4.5}:{}/* squeezed between the garden wall and a block */,late:1})));
