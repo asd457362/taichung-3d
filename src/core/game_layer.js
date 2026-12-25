@@ -1,56 +1,49 @@
 // ---------- game layer: player character, scooter, pedestrians, minimap, night ----------
 let tp=true,heading=0,phase=0,spd=0,gaitRun=0,gaitAmt=0,footY=0,walkD=4.4;// walkD: camera distance, shortened so that no wall comes between camera and player
 const lm=c=>new THREE.MeshLambertMaterial({color:c});
-const HG=(()=>{
- const tor=lathe([[.001,.86],[.165,.88],[.18,.98],[.15,1.1],[.172,1.28],[.205,1.42],[.18,1.5],[.1,1.55],[.05,1.57]],10);tor.scale(1,1,.62);
- const hip=lathe([[.001,.84],[.17,.85],[.18,.92],[.17,.98],[.001,.99]],12);hip.scale(1,1,.66);
- const torso=mergeG([vcol(tor,0xffffff),vcol(hip,0x4a4a4a)],['position','normal','color']);
- const hd=new THREE.SphereGeometry(.118,12,9);hd.scale(1,1.13,1.06);hd.translate(0,1.735,0);const jaw=new THREE.SphereGeometry(.085,8,5);jaw.scale(1,.8,1);jaw.translate(0,1.66,-.03);
- const nk=new THREE.CylinderGeometry(.052,.058,.12,10);nk.translate(0,1.6,0);const nose=new THREE.ConeGeometry(.022,.05,6);nose.rotateX(-Math.PI/2);nose.translate(0,1.72,-.13);
- const ears=[-1,1].map(s=>{const e=new THREE.SphereGeometry(.028,8,6);e.scale(.5,1,.8);e.translate(s*.118,1.73,0);return vcol(e,0xffffff)});
- const eyes=[-1,1].map(s=>{const e=new THREE.SphereGeometry(.016,8,6);e.translate(s*.042,1.755,-.112);return vcol(e,0x1a1412)});
- const brows=[-1,1].map(s=>bx(.045,.009,.01,s*.042,1.79,-.118,0x2a2018));
- const hr=new THREE.SphereGeometry(.128,12,6,0,Math.PI*2,0,Math.PI*.5);hr.scale(1,1.08,1.08);hr.translate(0,1.758,.008);const fr=new THREE.SphereGeometry(.126,8,4,Math.PI*.15,Math.PI*.7,Math.PI*.35,Math.PI*.25);fr.rotateY(Math.PI);fr.translate(0,1.74,.02);
- const head=mergeG([vcol(hd,0xffffff),vcol(jaw,0xffffff),vcol(nk,0xffffff),vcol(nose,0xffffff),...ears,...eyes,...brows,vcol(hr,0x141210),vcol(fr,0x141210)],['position','normal','color']);
- const lh=new THREE.CylinderGeometry(.13,.15,.36,14,1,true,Math.PI*.15,Math.PI*1.7);lh.rotateY(Math.PI/2+Math.PI);lh.translate(0,1.6,.03);const lb=new THREE.SphereGeometry(.135,14,8,0,Math.PI*2,0,Math.PI*.5);lb.scale(1.05,1,1.12);lb.translate(0,1.77,.01);
- const hairLong=mergeG([vcol(lh,0x15110f),vcol(lb,0x15110f)],['position','normal','color']);
- const lg=lathe([[.001,0],[.088,-.02],[.082,-.2],[.066,-.44],[.064,-.5],[.06,-.66],[.042,-.84],[.001,-.86]],10);const sho=new THREE.BoxGeometry(.11,.08,.26);sho.translate(0,-.885,-.045);const toe=new THREE.SphereGeometry(.058,8,6);toe.scale(1,.7,1.2);toe.translate(0,-.88,-.15);
- const leg=mergeG([vcol(lg,0xffffff),vcol(sho,0x1a1a1a),vcol(toe,0x1a1a1a)],['position','normal','color']);
- const ar=lathe([[.001,0],[.05,-.02],[.048,-.28],[.04,-.32],[.036,-.56],[.001,-.58]],8);const hn=new THREE.SphereGeometry(.048,8,6);hn.scale(.8,1.1,1);hn.translate(0,-.62,0);
- const arm=mergeG([vcol(ar,0xffffff),vcol(hn,0xffffff)],['position','normal','color']);
- const sl=new THREE.CylinderGeometry(.068,.062,.24,10);sl.translate(0,-.1,0);const sleeve=mergeG([vcol(sl,0xffffff)],['position','normal','color']);
- const bag=new THREE.BoxGeometry(.3,.38,.14);bag.translate(0,1.25,.19);
- return{torso,head,hairLong,leg,arm,sleeve,bag}})();
-function makeHuman(shirt,pants,skin=0xe0b48f,longHair=false){const g=new THREE.Group(),legs=[],arms=[],mat=c=>new THREE.MeshLambertMaterial({color:c,vertexColors:true});
- for(const s of[-1,1]){const p=new THREE.Group();p.position.set(s*.095,.93,0);p.add(new THREE.Mesh(HG.leg,mat(pants)));g.add(p);legs.push(p)}
- g.add(new THREE.Mesh(HG.torso,mat(shirt)));g.add(new THREE.Mesh(HG.head,mat(skin)));if(longHair)g.add(new THREE.Mesh(HG.hairLong,mat(0xffffff)));
- for(const s of[-1,1]){const p=new THREE.Group();p.position.set(s*.25,1.46,0);p.rotation.z=s*.07;p.add(new THREE.Mesh(HG.arm,mat(skin)),new THREE.Mesh(HG.sleeve,mat(shirt)));g.add(p);arms.push(p)}
- g.traverse(o=>{if(o.isMesh)o.castShadow=true});return{g,legs,arms}}
+// someone who stands still (station clerks): drawn with the pedestrians below. The caller places the returned group
+const STILL=[];function makeHuman(shirt,pants){const g=new THREE.Group(),i=STILL.length;STILL.push({g,k:[0,2,1,4,5][i%5],sc:1,top:C(shirt),bot:C(pants),tone:1,ph:i*1.7});return{g,legs:[],arms:[]}}
 
 // the player: skinned model from kit/hero.js; the simple figure stands in only if the model cannot be loaded
 const PL={g:HERO.g};S.add(PL.g);PL.g.visible=false;HERO.load.then(ok=>{if(!ok)PL.g.add(makeHuman(0x2f6fb0,0x30343a).g)});
 // height of the surface under the feet: carriageways and sidewalks are raised above the ground plane the walker moves on
 const _sw=[...MAJOR];function surfaceY(x,z){if(roadsAt(x,z))return .085;for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)for(const s of RSEG.get((Math.floor(x/30)+a)+','+(Math.floor(z/30)+b))||[]){if(!_sw.includes(s.r.t))continue;const dx=s.b[0]-s.a[0],dz=s.b[1]-s.a[1],t=((x-s.a[0])*dx+(z-s.a[1])*dz)/(dx*dx+dz*dz||1);if(t>=0&&t<=1&&Math.hypot(x-s.a[0]-dx*t,z-s.a[1]-dz*t)<s.w/2+SW_W)return SWH+.005}return .06}
 
-// pedestrians (instanced, 4 parts each)
+// pedestrians: models in kit/people.js. NPC = who walks where, PATHS = routes in and round the station and along the big roads near it
 const NPC=[],PATHS=[[50+SDX,75+SDZ,145+SDX,92+SDZ,L2],[52+SDX,92+SDZ,140+SDX,78+SDZ,L2],[64+SDX,93.5+SDZ,130+SDX,93.5+SDZ,L2],[0+SDX,110.3+SDZ,200+SDX,110.3+SDZ,15.3],[10+SDX,127.3+SDZ,210+SDX,127.3+SDZ,15.3],[-20+SDX,148.6+SDZ,200+SDX,148.6+SDZ,15.3],[64+SDX,106+SDZ,108+SDX,106+SDZ,L2],[114+SDX,145.5+SDZ,138+SDX,119+SDZ,L2],[-60,-25,55,-25,0],[-50,-38,40,-15,0],[-40,-12,30,-12,0]];
 PATHS.push(...(ELINE.npcPaths||[]),...NMPATHS);
 RD.forEach(r=>{if(!['primary','trunk','secondary','tertiary'].includes(r.t))return;for(let k=1;k<r.p.length;k++){const[x0,z0]=r.p[k-1],[x1,z1]=r.p[k],L=Math.hypot(x1-x0,z1-z0);if(L<25||Math.hypot((x0+x1)/2-100,(z0+z1)/2)>800||PATHS.length>70)continue;const nx=-(z1-z0)/L,nz=(x1-x0)/L,o=r.w/2+1.6;for(const sd of[-1,1])PATHS.push([x0+nx*o*sd,z0+nz*o*sd,x1+nx*o*sd,z1+nz*o*sd,0])}});
 for(let i=0;i<140;i++){const p=PATHS[i%PATHS.length];NPC.push({p,t:rnd(),dir:rnd()<.5?1:-1,v:(1.1+rnd()*.6)/Math.hypot(p[2]-p[0],p[3]-p[1]),side:(rnd()-.5)*1.6,ph:rnd()*6})}
-const NN=NPC.length,hm=()=>new THREE.MeshLambertMaterial({vertexColors:true});
-const torsoIM=new THREE.InstancedMesh(HG.torso,hm(),NN),headIM=new THREE.InstancedMesh(HG.head,hm(),NN),hairIM=new THREE.InstancedMesh(HG.hairLong,hm(),NN),legIM=new THREE.InstancedMesh(HG.leg,hm(),NN*2),armIM=new THREE.InstancedMesh(HG.arm,hm(),NN*2),slvIM=new THREE.InstancedMesh(HG.sleeve,hm(),NN*2),bagIM=new THREE.InstancedMesh(HG.bag,new THREE.MeshLambertMaterial({color:0xffffff}),NN);
-const SHIRT=[0xffffff,0xe53935,0x1e88e5,0x43a047,0xfdd835,0x212121,0x8e24aa,0xff7043,0x90a4ae,0xf8bbd0,0xbcaaa4,0x4db6ac,0xf5f0e6,0x37474f],PANTS=[0x263238,0x1a237e,0x3e2723,0x37474f,0xd7ccc8,0x111111,0x5d4037,0x455a64,0x2f4f6f],SKIN=[0xe8c0a0,0xd9a77f,0xc68d64,0xf0cdb0,0xe2b48c];
-NPC.forEach((n,i)=>{n.sc=.9+rnd()*.16;n.bag=rnd()<.35;n.long=rnd()<.4;const sh=C(pick(SHIRT));torsoIM.setColorAt(i,sh);slvIM.setColorAt(i*2,sh);slvIM.setColorAt(i*2+1,sh);const sk=C(pick(SKIN));headIM.setColorAt(i,sk);hairIM.setColorAt(i,C(pick([0xffffff,0xffffff,0xb08060,0x8a5a3a])));armIM.setColorAt(i*2,sk);armIM.setColorAt(i*2+1,sk);const pc=C(pick(PANTS));legIM.setColorAt(i*2,pc);legIM.setColorAt(i*2+1,pc);bagIM.setColorAt(i,C(pick([0x212121,0x5d4037,0x1565c0,0xc62828,0x9e9e9e])))});
-const NIMS=[torsoIM,headIM,hairIM,legIM,armIM,slvIM,bagIM];NIMS.forEach(m=>{m.castShadow=true;m.instanceMatrix.setUsage(THREE.DynamicDrawUsage);S.add(m)});
-const _A=new THREE.Matrix4(),_B=new THREE.Matrix4(),_R=new THREE.Matrix4(),_T=new THREE.Matrix4(),_Q=new THREE.Quaternion(),_V=new THREE.Vector3(),_S=new THREE.Vector3(),ZERO=new THREE.Matrix4().makeScale(0,0,0);
-function moveNPC(dt){NPC.forEach((n,i)=>{const p=n.p;n.t+=n.dir*n.v*dt;if(n.t>1){n.t=1;n.dir=-1}if(n.t<0){n.t=0;n.dir=1}
- const dx=(p[2]-p[0])*n.dir,dz=(p[3]-p[1])*n.dir,L=Math.hypot(dx,dz)||1,h=Math.atan2(-dx,-dz),ox=-dz/L*n.side,oz=dx/L*n.side;
- const x=p[0]+(p[2]-p[0])*n.t+ox,z=p[1]+(p[3]-p[1])*n.t+oz,y=p[4];n.ph+=dt*6.2;const sw=Math.sin(n.ph)*.45,bob=Math.abs(Math.cos(n.ph))*.025;
- _Q.setFromAxisAngle(UP,h);_A.compose(_V.set(x,y+bob,z),_Q,_S.set(n.sc,n.sc,n.sc));
- torsoIM.setMatrixAt(i,_A);headIM.setMatrixAt(i,_A);hairIM.setMatrixAt(i,n.long?_A:ZERO);bagIM.setMatrixAt(i,n.bag?_A:ZERO);
- for(const[s,k]of[[-1,0],[1,1]]){_B.copy(_A).multiply(_T.makeTranslation(s*.095,.93,0)).multiply(_R.makeRotationX(sw*s));legIM.setMatrixAt(i*2+k,_B);
-  _B.copy(_A).multiply(_T.makeTranslation(s*.25,1.46,0)).multiply(_R.makeRotationX(-sw*s*.8)).multiply(_T.makeRotationZ(s*.07));armIM.setMatrixAt(i*2+k,_B);slvIM.setMatrixAt(i*2+k,_B)}});
- NIMS.forEach(m=>m.instanceMatrix.needsUpdate=true)}
+// the draws from the shared rnd() stay in this order: everything placed later depends on them
+const SHIRT=[0xf0f0ec,0xb23a34,0x3d6ea3,0x5b8a62,0xd9bd5c,0x26282b,0x7a5a86,0xd08258,0x8d9ba3,0xe3bcc6,0xb3a294,0x6fa39c,0xe9e2d2,0x3a4a55],PANTS=[0x2c3a4c,0x35496b,0x4a3d33,0x3f4a50,0xb8ab95,0x1b1c1e,0x5a4a3c,0x55697d,0x3f5670],SKIN=[1,.94,.86,1.05,.98];
+NPC.forEach((n,i)=>{n.sc=.95+rnd()*.09;const bag=rnd()<.35;n.long=rnd()<.4;n.top=C(pick(SHIRT));n.tone=pick(SKIN);pick([0,1,2,3]);n.bot=C(pick(PANTS));const bc=C(pick([0x2a2b2d,0x5a4636,0x2f4f78,0x8f3530,0x85888a]));n.bag=bag?bc:null;n.k=n.long?[0,2,5][i%3]:[1,3,4,1][i%4];n.v*=.92;n.home=n.p;n.spd=n.v*Math.hypot(n.p[2]-n.p[0],n.p[3]-n.p[1])});
+const NIMS=PEOPLE.ims;
+// street walkers in every district: people whose own route is far from the camera walk on a pavement near it instead (out of sight when they change)
+const SWK=(()=>{const r=TS_rng(77),N=QN==='high'?54:QN==='mid'?36:14;let G=null,nc=0;
+ // everything that can stand in the way, in 20 m cells
+ const grid=()=>{G=new Map();const put=(x0,x1,z0,z1,c)=>{for(let a=Math.floor(x0/20);a<=Math.floor(x1/20);a++)for(let b=Math.floor(z0/20);b<=Math.floor(z1/20);b++){const k=a+','+b;(G.get(k)||G.set(k,[]).get(k)).push(c)}};for(const c of COL)if(c.y0<1.5&&c.y1>.25&&c.x1-c.x0<200)put(c.x0,c.x1,c.z0,c.z1,c)};
+ const hit=(x,z)=>(G.get(Math.floor(x/20)+','+Math.floor(z/20))||[]).some(c=>x>c.x0-.3&&x<c.x1+.3&&z>c.z0-.3&&z<c.z1+.3)||roadsAt(x,z)||inBld(x,z);
+ // a clear stretch of pavement 45 m or more from the camera (nearer on the first call of a new place)
+ const find=(cx,cz,near)=>{if(!G||nc!==COL.length){nc=COL.length;grid()}for(let t=0;t<14;t++){const a=r()*6.283,d=(near?8:50)+r()*(near?60:55),L=RSEG.get(Math.floor((cx+Math.cos(a)*d)/30)+','+Math.floor((cz+Math.sin(a)*d)/30));if(!L||!L.length)continue;const s=L[Math.floor(r()*L.length)];if(s.r.t==='service'||s.w<5||s.r.b)continue;
+  const ex=s.b[0]-s.a[0],ez=s.b[1]-s.a[1],l=Math.hypot(ex,ez);if(l<14)continue;const sd=r()<.5?-1:1,big=MAJOR.has?MAJOR.has(s.r.t):[...MAJOR].includes(s.r.t),o=s.w/2+(big?1.5+r()*1.1:.45+r()*.4),nx=-ez/l*sd*o,nz=ex/l*sd*o,at=u=>[s.a[0]+ex*u/l+nx,s.a[1]+ez*u/l+nz];
+  let u0=Math.max(1,Math.min(l-1,(cx-s.a[0])*ex/l+(cz-s.a[1])*ez/l+(r()-.5)*90)),lo=u0,hi=u0;if(hit(...at(u0)))continue;while(lo>1.2&&u0-lo<60&&!hit(...at(lo-.7)))lo-=.7;while(hi<l-1.2&&hi-u0<60&&!hit(...at(hi+.7)))hi+=.7;if(hi-lo<9)continue;const A=at(lo),B=at(hi),M=at(u0);if(Math.hypot(M[0]-cx,M[1]-cz)<(near?4:45)||NPC.some(n=>n.st&&n.x!==undefined&&Math.hypot(n.x-M[0],n.z-M[1])<5))continue;return{p:[...A,...B,0],t:(u0-lo)/(hi-lo),h:Math.atan2(nx,nz)}}return null};
+ return{N,find}})();
+window.__npc={NPC,PEOPLE,SWK,STILL};
+let npT=0,npX=1e9,npZ=1e9;
+function moveNPC(dt){PEOPLE.begin();if(!PEOPLE.ready)return;const cx=cam.position.x,cz=cam.position.z,F=PEOPLE.FAR,jump=Math.hypot(cx-npX,cz-npZ)>60,sky=cam.position.y>70;npX=cx;npZ=cz;npT+=dt;
+ let on=0;if(!sky)for(const n of NPC)if(n.st&&Math.hypot(n.x-cx,n.z-cz)<F+15)on++;let tries=jump?60:2;
+ for(const n of NPC){const H=n.home,hd=Math.max(0,Math.hypot((H[0]+H[2])/2-cx,(H[1]+H[3])/2-cz)-Math.hypot(H[2]-H[0],H[3]-H[1])/2);
+  if(!sky&&n.st&&(Math.hypot(n.x-cx,n.z-cz)>F+15)){n.st=0;n.p=H;n.t=(n.ph*.618)%1}
+  if(!sky&&!n.st&&hd>F&&on<SWK.N&&tries>0){tries--;const q=SWK.find(cx,cz,jump);if(q){n.st=1+(n.ph*7.3%1<.16);n.p=q.p;n.t=q.t;n.face=q.h+Math.PI;n.x=q.p[0]+(q.p[2]-q.p[0])*q.t;n.z=q.p[1]+(q.p[3]-q.p[1])*q.t;on++}}
+  if(!n.st&&hd>F)continue;
+  const p=n.p,dx=p[2]-p[0],dz=p[3]-p[1],L=Math.hypot(dx,dz)||1,idle=n.st===2;if(!idle){n.t+=n.dir*n.spd/L*dt;if(n.t>1){n.t=1;n.dir=-1}if(n.t<0){n.t=0;n.dir=1}n.ph+=dt*(.5+n.spd*.36)/n.sc}
+  const off=n.st?n.dir*(n.st===1?.28:0):n.side*n.dir,x=p[0]+dx*n.t-dz/L*off,z=p[1]+dz*n.t+dx/L*off,h=idle?n.face:Math.atan2(-dx*n.dir,-dz*n.dir);n.x=x;n.z=z;
+  // turn round smoothly at the end of the route
+  if(n.h===undefined)n.h=h;let a=h-n.h;a=Math.atan2(Math.sin(a),Math.cos(a));n.h+=a*Math.min(1,dt*5);
+  let y=p[4];if(!y){if(n.y===undefined||(n.yt=(n.yt||0)-dt)<0){n.yt=.25;n.ty=surfaceY(x,z);if(n.y===undefined)n.y=n.ty}n.y+=(n.ty-n.y)*Math.min(1,dt*8);y=n.y}
+  PEOPLE.put(n,x,y,z,n.h,idle?PEOPLE.PHONE:(n.ph%1)*PEOPLE.PF)}
+ for(const s of STILL){const g=s.g.position;PEOPLE.put(s,g.x,g.y,g.z,s.g.rotation.y+Math.sin(npT*.25+s.ph)*.12,PEOPLE.STAND)}
+ PEOPLE.end()}
 
 // minimap (pre-rendered, north = up)
 const MM={x0:-2630,z0:-3130,s:.25},mapC=document.createElement('canvas');mapC.width=Math.round(4430*MM.s);mapC.height=Math.round(4430*MM.s);

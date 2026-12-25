@@ -1,5 +1,6 @@
 // ---------- planting beds of the street: clipped hedges and flowers on the islands, soil round island trees, tree pits in the sidewalks ----------
 // SHRUB comes from kit/roads.js: [x, z, ground height, width, heading, hash, planting 0–3, height]. Leaves use the street-tree atlas (TS_tex).
+let BUSHY=null;
 {const lowQ=QN==='low',hi=QN==='high',UPN=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <normal_fragment_begin>','vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;').replace('#include <lights_physical_fragment>',LEAFSPEC)};
  // leaf wall of the hedge cores: overlapping leaves over dark gaps
  {const t=ctex(256,256,k=>{const r=TS_rng(77);k.fillStyle='#2b3320';k.fillRect(0,0,256,256);for(let i=0;i<1500;i++){const x=r()*256,y=r()*256,a=r()*6.28,L=7+r()*5,v=i/1500;k.fillStyle=`hsl(${74+r()*18},${24+r()*12}%,${26+v*36+r()*9}%)`;for(const ox of[-256,0,256])for(const oy of[-256,0,256]){if(x+ox<-14||x+ox>270||y+oy<-14||y+oy>270)continue;k.save();k.translate(x+ox,y+oy);k.rotate(a);k.beginPath();k.ellipse(0,0,L,L*.42,0,0,6.283);k.fill();k.restore()}}});
@@ -11,7 +12,7 @@
    for(const j of I){const y=Math.max(0,P.getY(j)),s=(.42+.62*Math.min(1,y))*tn;o.p.push(P.getX(j),y,P.getZ(j));const m=new THREE.Vector3(d.x,d.y*.8+.45,d.z).normalize();o.n.push(m.x,m.y,m.z);o.u.push(tu+(.13+U.getX(j)*.74)*.5,tv+(.13+U.getY(j)*.74)*th);o.c.push(s,s,s*.95)}}
   const G=new THREE.BufferGeometry();for(const[k,a,w]of[['position','p',3],['normal','n',3],['uv','u',2],['color','c',3]])G.setAttribute(k,new THREE.Float32BufferAttribute(o[a],w));return mergeVertices(G,1e-4)};
  const leafM=new (lowQ?THREE.MeshLambertMaterial:THREE.MeshStandardMaterial)({map:TS_tex,vertexColors:true,alphaTest:.4,side:THREE.DoubleSide});if(!lowQ)leafM.roughness=.8;leafM.onBeforeCompile=UPN;leafM.customProgramCacheKey=()=>'bed leaves';
- const TINT=[C(0x8fb86a),C(0xe6ea62),C(0xa4c274),C(0xb9d862)],far=hi?170:95,yaw=(p,i,m,sx,sy,sz,y)=>{Q.setFromAxisAngle(UP,p[4]);M4.compose(V.set(p[0],y,p[1]),Q,SC.set(sx,sy,sz));m.setMatrixAt(i,M4)},nc=m=>{m.frustumCulled=false;return m};
+ const TINT=[C(0x8fb86a),C(0xe6ea62),C(0xa4c274),C(0xb9d862)],far=hi?170:95,yaw=(p,i,m,sx,sy,sz,y)=>{Q.setFromAxisAngle(UP,p[4]);M4.compose(V.set(p[0],y,p[1]),Q,SC.set(sx,sy,sz));m.setMatrixAt(i,M4)},nc=m=>{m.frustumCulled=false;return m};BUSHY={bush,leafM,TINT};
  if(!lowQ&&SHRUB.length){
   const set=(p,i,m)=>{const h=p[5];yaw(p,i,m,(p[3]+.1)*(.96+h*.1)*(h>.5?-1:1),p[7]*(1.04+h*.16),1.12*(((h*7)%1)>.5?1:-1),p[2]);const t=.86+((h*13)%1)*.3;m.setColorAt(i,CB.copy(TINT[p[6]]).multiplyScalar(t))},CB=new THREE.Color();
   nc(inst(bush(501,hi?72:52,.42,.62),leafM,SHRUB,set,hi,{r1:far}));

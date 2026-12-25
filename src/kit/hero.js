@@ -2,7 +2,8 @@
 // 模型 public/models/hero.glb 由 scripts/hero_build.py 從 MakeHuman 核心素材（CC0）轉出。面向 -z，腳底 y=0，公尺。
 // 每根骨頭的初始旋轉都是 0，所以姿勢就是繞主角自己的 x/y/z 軸轉；手腳用兩段 IK 對準握把、方向盤、踏板。
 // HERO.pose(kind, t, o)：kind = idle | gait | ride | drive。沒載入完成前 HERO.ready 是 false，畫面上先沒有主角。
-const HERO=(()=>{const g=new THREE.Group(),B={},REST={},CH={},hat=new THREE.Group();let pel=null;
+// makeRig 也給路人用（kit/people.js）：同一副骨架、同一套走路動作。
+const makeRig=()=>{const g=new THREE.Group(),B={},REST={},CH={},hat=new THREE.Group();let pel=null;
  const o={g,hat,ready:false,H:1.74};
  const v3=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),q4=()=>new THREE.Quaternion();
  const MQ={},MP={},_a=v3(),_b=v3(),_c=v3(),_d=v3(),_q=q4(),_e=new THREE.Euler(),DEG=Math.PI/180;
@@ -50,15 +51,15 @@ const HERO=(()=>{const g=new THREE.Group(),B={},REST={},CH={},hat=new THREE.Grou
   const up=(p.lean||0)-(p.tilt||0)-(p.curve||0)*3;rot('neck_01',up*.4,(p.look||0)*.4,-(p.roll||0)*.5);rot('head',up*.5+(p.nod||0),(p.look||0)*.6,-(p.roll||0)*.4);
   for(const[s,sd]of legs){const F=p.feet[sd<0?0:1],H=p.hands[sd<0?0:1];reach('thigh'+s,'calf'+s,'foot'+s,v3(F[0],F[1],F[2]),v3(sd*(p.knee??.25),1,-.35));put('foot'+s,q4().setFromEuler(new THREE.Euler(p.toe||0,-sd*(p.splay??.12),0,'YXZ')));rot('ball'+s);
    rot('clavicle'+s,0,sd*(p.sh||0),0);reach('upperarm'+s,'lowerarm'+s,'hand'+s,H.p,p.pole(sd));hand(s,H.f,H.k);curl(s,p.grip??1.15,p.grip2??1.25,.5)}}
- o.gait=gait;o.sit=sit;o.v3=v3;
+ o.gait=gait;o.sit=sit;o.v3=v3;o.reach=reach;o.rot=rot;o.B=B;
  o.headPos=out=>g.localToWorld(out.copy(MP.head||_a.set(0,1.58,0)));
  function build(gl){let m=null;gl.scene.traverse(x=>{if(x.isSkinnedMesh)m=x});const T=m.material,low=QN==='low';T.map.anisotropy=ANISO;
   const M=low?new THREE.MeshLambertMaterial({map:T.map,alphaTest:.45,side:THREE.DoubleSide}):new THREE.MeshStandardMaterial({map:T.map,normalMap:T.normalMap,roughness:.82,metalness:0,alphaTest:.45,side:THREE.DoubleSide});
   if(!low){T.normalMap.repeat.set(2,2);T.normalMap.wrapS=T.normalMap.wrapT=THREE.ClampToEdgeWrapping;T.normalMap.needsUpdate=true;
    // skin, eyes and hair share the material: the atlas tile decides how glossy a texel is
    M.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <roughnessmap_fragment>','float roughnessFactor=roughness;{vec2 q=vMapUv;if(q.x>.75&&q.y>.5&&q.y<.625&&q.x<.875)roughnessFactor=.12;else if(q.x<.5&&q.y>.5)roughnessFactor=.56;else if(q.x>.5&&q.y<.5)roughnessFactor=.5;}')}}
-  m.material=M;m.castShadow=true;m.receiveShadow=true;m.frustumCulled=false;o.mesh=m;
-  const root=m.skeleton.bones[0],walkB=b=>{B[b.name]=b;b.children.forEach(walkB)};walkB(root);
+  m.material=M;m.castShadow=true;m.receiveShadow=true;m.frustumCulled=false;o.mesh=m;o.rig(m.skeleton.bones[0],gl.scene)}
+ o.rig=(root,scene)=>{const walkB=b=>{B[b.name]=b;b.children.forEach(walkB)};walkB(root);
   // the root bone only adds an offset: fold it into the pelvis
   B.pelvis.position.add(root.position);root.position.set(0,0,0);
   for(const n in B){const b=B[n];MQ[n]=q4();MP[n]=v3();REST[n]=b.position.clone();if(b!==root&&b.parent!==root)PAR[n]=b.parent.name}
@@ -67,6 +68,7 @@ const HERO=(()=>{const g=new THREE.Group(),B={},REST={},CH={},hat=new THREE.Grou
   SOLE.foot=abs('foot_l').y;SOLE.ball=abs('ball_l').y;
   for(const[s,sd]of legs){const f=REST['fing1'+s].clone().normalize(),k=REST['thumb_01'+s].clone();HB[s]=basis(f,k).invert();const K=k.addScaledVector(f,-k.dot(f)).normalize(),palm=v3().crossVectors(f,K).multiplyScalar(-sd);CURL[s]=v3().crossVectors(f,palm).normalize()}
   {const h=abs('head');hat.position.set(-h.x,-h.y,-h.z)};hat.visible=false;B.head.add(hat);
-  g.add(gl.scene);o.ready=true;gait(0,0,0,0)}
- o.load=new Promise(ok=>new GLTFLoader().load('models/hero.glb',gl=>{build(gl);ok(true)},undefined,e=>{console.warn('hero model',e);ok(false)}));
- return o})();
+  g.add(scene);o.ready=true;gait(0,0,0,0)};
+ o.build=build;return o};
+const HERO=makeRig();
+HERO.load=new Promise(ok=>new GLTFLoader().load('models/hero.glb',gl=>{HERO.build(gl);ok(true)},undefined,e=>{console.warn('hero model',e);ok(false)}));
