@@ -922,5 +922,10 @@
  {"name": "裕毛屋前人行道往東走", "start": [-1722, 0.0, -2495.3, -2.008], "frames": 400, "yMin": -0.1, "yMax": 0.5, "minMove": 25, "maxMove": 65, "owner": "西區"},
  {"name": "忠明福德祠 走到廟口", "start": [-1464, 0.0, -2773, 1.896], "frames": 200, "yMin": -0.1, "yMax": 0.7, "minMove": 2, "maxMove": 12, "owner": "西區"},
  {"name": "聖明宮 走到廟口", "start": [-2020, 0.0, -2556.5, -1.994], "frames": 200, "yMin": -0.1, "yMax": 0.7, "minMove": 2, "maxMove": 16, "owner": "西區"},
- {"name": "公益公園 沿小路往公益路走", "start": [-1903.1, 0.0, -2516.6, 1.769], "frames": 400, "yMin": -0.1, "yMax": 0.5, "minMove": 25, "maxMove": 70, "owner": "西區"}
+ {"name": "公益公園 沿小路往公益路走", "start": [-1903.1, 0.0, -2516.6, 1.769], "frames": 400, "yMin": -0.1, "yMax": 0.5, "minMove": 25, "maxMove": 70, "owner": "西區"},
+ {"name": "美村綜合服務園區 走到舊招待所門口", "start": [-1869.6, 0.0, -1713, 1.142], "frames": 250, "yMin": -0.1, "yMax": 0.5, "minMove": 14, "maxMove": 30, "owner": "西區"},
+ {"name": "富邦天空樹 從五權西路大門走進庭園", "start": [-2229.5, 0.0, -1391.3, 2.356], "frames": 300, "yMin": -0.1, "yMax": 0.5, "minMove": 12, "maxMove": 45, "owner": "西區"},
+ {"name": "存中街休閒公園 沿小路走", "start": [-2118, 0.0, -1518, 1.084], "frames": 350, "yMin": -0.1, "yMax": 0.5, "minMove": 25, "maxMove": 60, "owner": "西區"},
+ {"name": "綠十八公園 走過草地", "start": [-2395, 0.0, -1637, 1.142], "frames": 400, "yMin": -0.1, "yMax": 0.5, "minMove": 20, "maxMove": 65, "owner": "西區"},
+ {"name": "麻園頭溪 大忠南街水岸人行道", "start": [-2489.6, 0.0, -1737, 2.725], "frames": 450, "yMin": -0.1, "yMax": 0.5, "minMove": 25, "maxMove": 75, "owner": "西區"}
 ]

@@ -33,7 +33,11 @@ const WNMS=WMAP&&WMAP.parks.some(p=>p.n==='國立自然科學博物館')?(()=>{c
 // bus platforms in the middle of 臺灣大道 take the place of the planted island and of one lane (kit/roads.js, kit/traffic.js)
 const onBusPl=(x,z,m=.6)=>!!WNMS&&WNMS.bus.some(p=>x>-1222-m&&x<-1172+m&&z>-2814-m&&z<-2737+m&&[[0,0],[m,0],[-m,0],[0,m],[0,-m]].some(([u,v])=>inPoly(x+u,z+v,p)));
 // 麻園頭溪 with its walk, two small temples, the supermarket 裕毛屋 and the site of 富旺千蘊 (zones/west/mayuan.js): these buildings are taken out of the map
-const WMAY=WMAP&&WMAP.liu&&WMAP.liu.may?(()=>{const b=n=>{const i=WMAP.buildings.findIndex(b=>b.n===n);return i<0?null:WMAP.buildings.splice(i,1)[0].p},o=WMAP.open.find(p=>p.n==='富旺千蘊');return{may:WMAP.liu.may,mid:WMAP.liu.mid,walk:WMAP.liu.walk,sanguan:b('聖明宮三官廟'),fude:b('忠明福德祠'),market:b('裕毛屋凱福登'),site:o?o.p:null}})():null;
+const WMAY=WMAP&&WMAP.liu&&WMAP.liu.may?(()=>{const b=n=>{const i=WMAP.buildings.findIndex(b=>b.n===n);return i<0?null:WMAP.buildings.splice(i,1)[0].p},o=WMAP.open.find(p=>p.n==='富旺千蘊');return{may:WMAP.liu.may,mid:WMAP.liu.mid,walk:WMAP.liu.walk,old:WMAP.liu.old||[],sanguan:b('聖明宮三官廟'),fude:b('忠明福德祠'),market:b('裕毛屋凱福登'),site:o?o.p:null}})():null;
+// 美村綜合服務園區 (zones/west/meicun.js) and 富邦天空樹 with its garden (sky_tree.js): footprints taken out of the map, their grounds become lawns. 碧根迎白 (23 storeys) was due in February 2026: its site in the map gets the finished block
+const WPLOT=n=>{const o=WMAP&&WMAP.open?WMAP.open.find(p=>p.n===n):null,i=o?WMAP.buildings.findIndex(b=>b.n===n):-1;if(i<0)return null;WMAP.parks.push({n,p:o.p});return{p:o.p,b:WMAP.buildings.splice(i,1)[0].p}},WMEC=WPLOT('美村綜合服務園區'),WSKY=WPLOT('富邦天空樹');
+if(WSKY){WSKY.cars=WMAP.lots.filter(q=>q.some(p=>p[0]<-1970&&p[0]>-2370&&p[1]<-1440&&p[1]>-1645));for(const p of WMAP.parks)if(!p.n&&Math.hypot(p.p[0][0]+2222.1,p.p[0][1]+1578.8)<2)p.n='存中街休閒公園';
+ const s=WMAP.open.find(p=>p.n==='碧根迎白');if(s){const c=[0,1].map(k=>s.p.reduce((t,q)=>t+q[k],0)/s.p.length);WMAP.buildings.push({n:'碧根迎白',lv:23,k:'house',p:s.p.map(q=>q.map((v,k)=>c[k]+(v-c[k])*.76))})}}
 // nine storeys and more: zones/west/towers.js
 const WTWR=WMAP&&WMAP.buildings.filter(b=>b.lv>=9);if(WTWR)WMAP.buildings=WMAP.buildings.filter(b=>b.lv<9);
 if(WMAP){WORLD.roads.push(...WMAP.roads.filter(r=>!(WCAM&&r.p.every(q=>q[0]<-940&&q[0]>-994&&q[1]<-1080&&q[1]>-1126))/* the round drive of the campus */).map(r=>({...r,...r.n==='公舘路82巷'?{w:4.5}:{}/* squeezed between the garden wall and a block */,late:1})));
