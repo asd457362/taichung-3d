@@ -258,8 +258,22 @@ def person(k, c):
     uv = (UV + [ox, oy]) / [2 * CELL, 3 * CELL]
     att = np.ascontiguousarray(np.concatenate([uv * 6, N * .3], 1), np.float32)
     lods = []
-    for goal, err, opt in ((4200, .02, 0), (620, 1, 8)):   # 8 = may drop small loose pieces
-        i = simplify(IDX.astype(np.uint32), P.astype(np.float32), att, goal, err, opt)
+    for goal, err, opt in ((4200, .02, 0), (1000, 1, 0)):
+        if goal > 2000:
+            i = simplify(IDX.astype(np.uint32), P.astype(np.float32), att, goal, err, opt)
+        else:   # far: a budget for each kind, so dense hair does not eat the triangles of the body
+            tri, i = IDX.reshape(-1, 3).astype(np.uint32), []
+            u, v, hair = UV[tri[:, 0], 0], UV[tri[:, 0], 1], PT[tri[:, 0]] == 3
+            cloth = (PT[tri[:, 0]] == 1) | (PT[tri[:, 0]] == 2)
+            shoe = ~hair & ~cloth & (v >= 512)
+            for name, m, n in (('cloth', cloth, 430), ('skin', ~hair & ~cloth & ~shoe, 260), ('shoe', shoe, 90), ('hair', hair, 200)):
+                q = tri[m].ravel()
+                g = simplify(np.ascontiguousarray(q), P.astype(np.float32), att, n, err, 0)
+                if len(g) > n * 6:   # many loose strands: keep the big ones only
+                    g = max((simplify(np.ascontiguousarray(q), P.astype(np.float32), att, n * k, err, 8) for k in (1, 2, 4, 8)), key=lambda e: len(e) if len(e) < n * 6 else 0)
+                print('   ', name, len(q) // 3, '->', len(g) // 3)
+                i.append(g)
+            i = np.concatenate(i)
         n = len(i)
         use, inv = np.unique(i, return_inverse=True)
         print('  lod', len(IDX) // 3, '->', n // 3, 'tris', len(use), 'verts')

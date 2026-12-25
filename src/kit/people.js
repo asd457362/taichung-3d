@@ -2,7 +2,7 @@
 // 模型 public/models/people.bin + people.webp：6 個人，各有近、遠兩種精細度，由 scripts/people_build.py 從 MakeHuman 核心素材（CC0）轉出。
 // 載入時把每個人的走路動作（一步循環 PF 格）、站立、看手機的骨架算好存進一張小貼圖，之後全部用 instancing 畫，每人只傳位置、動作格數、衣服顏色。
 // 用法：每格 PEOPLE.begin()，每個要畫的人 PEOPLE.put(...)，最後 PEOPLE.end()。太遠的人不要 put。
-const PEOPLE=(()=>{const PF=24,ROWS=PF+3,NK=6,CAP=QN==='high'?70:QN==='mid'?48:26,NEAR=QN==='high'?26:QN==='mid'?15:0,FAR=QN==='high'?150:QN==='mid'?120:80,TW=150;
+const PEOPLE=(()=>{const PF=24,ROWS=PF+3,NK=6,CAP=QN==='high'?70:QN==='mid'?48:26,NEAR=QN==='high'?26:QN==='mid'?15:9,FAR=QN==='high'?150:QN==='mid'?120:80,TW=150;
  const o={ready:false,ims:[],n:NK,h:[1.61,1.73,1.58,1.69,1.55,1.64],FAR,PF,STAND:PF+1,PHONE:PF+2},near=[],far=[],data=new Float32Array(TW*4*ROWS*NK),tex=new THREE.DataTexture(data,TW,ROWS*NK,THREE.RGBAFormat,THREE.FloatType);
  const C0=new THREE.Color();
  const mat=lite=>{const m=lite||QN==='low'?new THREE.MeshLambertMaterial({alphaTest:.42,side:THREE.DoubleSide}):new THREE.MeshStandardMaterial({roughness:.78,metalness:0,alphaTest:.42,side:THREE.DoubleSide});
@@ -37,7 +37,7 @@ vTi=aP<.5?vec3(iB.w):aP<1.5?iT.rgb*1.75:aP<2.5?iB.rgb*1.75:vec3(1.);}vec3 object
    R0.g.updateMatrixWorld(true);B.forEach((b,i)=>{M0.multiplyMatrices(b.matrixWorld,T0.makeTranslation(-bind[i].x,-bind[i].y,-bind[i].z));const e=M0.elements,w=((k*ROWS+r)*TW+i*3)*4;for(let c=0;c<3;c++)for(let q=0;q<4;q++)data[w+c*4+q]=e[q*4+c]})}};
  o.load=new Promise(ok=>{const L=new THREE.FileLoader();L.setResponseType('arraybuffer');TLD.load('models/people.webp',t=>{t.flipY=false;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=Math.min(4,ANISO);
    L.load('models/people.bin',buf=>{const n=new DataView(buf).getUint32(0,true),J=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,4,n)));M.forEach(m=>{m.map=t;m.needsUpdate=true});
-    J.forEach((p,k)=>{bake(k,p);o.h[k]=p.h;if(NEAR)near.push(im(geo(buf,4+n,p.lod[0]),M[0],16));far.push(im(geo(buf,4+n,p.lod[1]),M[1],CAP))});tex.needsUpdate=true;o.ims.push(...near,...far);o.ready=true;ok(true)},undefined,()=>ok(false))},undefined,()=>ok(false))});
+    J.forEach((p,k)=>{bake(k,p);o.h[k]=p.h;near.push(im(geo(buf,4+n,p.lod[0]),M[0],16));far.push(im(geo(buf,4+n,p.lod[1]),M[1],CAP))});tex.needsUpdate=true;o.ims.push(...near,...far);o.ready=true;ok(true)},undefined,()=>ok(false))},undefined,()=>ok(false))});
  o.ims.push(blob,bag);
  const M1=new THREE.Matrix4(),M2=new THREE.Matrix4(),q=new THREE.Quaternion(),v=new THREE.Vector3(),s=new THREE.Vector3(),fw=new THREE.Vector3();let cx=0,cz=0,cy=0;
  o.begin=()=>{for(const m of o.ims)m.count=0;cx=cam.position.x;cy=cam.position.y;cz=cam.position.z;cam.getWorldDirection(fw)};
