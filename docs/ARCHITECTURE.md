@@ -98,3 +98,4 @@
 - 站著不動的人用 `makeHuman(上衣色, 褲色)`，把回傳的 `g` 擺好位置即可。
 - 小物件：`src/kit/props.js` 是近處的精細模型，用 `inst2(近, 遠, …)` 畫，超過 `PRNEAR` 換成簡單版。公園長椅只要 `PBENCH.push([x, z, 方向, 高度])`。
 - 變電箱、電信箱、郵筒：`src/kit/street_boxes.js` 沿大路人行道找空位，位置是推定的，正面的圖畫在同一張圖集。
+- 騎樓和店門口的小物（盆栽、板凳、瓦斯桶等 16 種）：模型在 `gen/shopfront_models.js` 的 `SFM.items`，由 `gen/shopfronts.js` 的 `things()` 依店種和地址挑選，和立體店面共用同一個 BatchedMesh。不存位置清單；`ZFU` 最後一欄是騎樓深度（負數表示停了機車）。沒有碰撞，擺放是推定。

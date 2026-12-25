@@ -75,5 +75,5 @@ function zBoxMesh(key,L){const n=L.length/11,P=new Float32Array(n*4),Z=new Float
 #if defined(USE_INSTANCING)&&defined(USE_INSTANCING_COLOR)
 if(aO.z>.5){float h=fract(sin(dot(floor(instanceMatrix[3].xz*2.),vec2(12.99,78.23)))*43758.5);vColor.rgb=h<.62?vec3(.6,.63,.65):h<.82?vec3(.82,.83,.8):h<.94?vec3(.16,.12,.09):vec3(.2,.32,.26);}
 #endif`)};
-  inst(fg,fm,ZFR,(it,i,m)=>{Q.setFromAxisAngle(UP,it[3]);M4.compose(V.set(it[0],it[2],it[1]),Q,SC.set(it[4],it[5],1));m.setMatrixAt(i,M4);m.setColorAt(i,cc.set(it[6]))},false,{r1:QN==='high'?220:150})}
+  inst(fg,fm,ZFR,(it,i,m)=>{Q.setFromAxisAngle(UP,it[3]);M4.compose(V.set(it[0],it[2],it[1]),Q,SC.set(it[4],it[5],1));m.setMatrixAt(i,M4);m.setColorAt(i,cc.set(it[6]))},false,{r1:QN==='high'?220:115})}
  window.__zgen={cage:ZCAGE.length,hood:ZHOOD.length,fr:ZFR.length,park:ZPARK.length}}

@@ -34,10 +34,11 @@ let pkX=1e9,pkZ=1e9,pkV=-1;function parkedLOD(){const x=cam.position.x,z=cam.pos
 {const N=['position','normal','color'],low=QN==='low',vm=o=>low?new THREE.MeshLambertMaterial({vertexColors:true}):new THREE.MeshStandardMaterial({vertexColors:true,...o});
  const T0=C(0xe3e6e8),T1=C(0x3f80c4),tset=(p,i,m)=>{M4.compose(V.set(p[0],p[2],p[1]),Q.identity(),SC.set(1,1,1));m.setMatrixAt(i,M4);m.setColorAt(i,p[3]?T1:T0)},sset=(p,i,m)=>{M4.compose(V.set(p[0],p[2],p[1]),Q.identity(),SC.set(1,1,1));m.setMatrixAt(i,M4)};
  const tm=vm({metalness:.55,roughness:.36}),pm=vm({metalness:.3,roughness:.6}),fr=low?300:600;
- inst2(PROP.tank,()=>vcol(new THREE.LatheGeometry([[0,.5],[.61,.5],[.61,1.84],[.2,1.98],[.2,2.05],[0,2.06]].map(q=>new THREE.Vector2(...q)),10),0xffffff),tm,WTANK,tset,true,fr);
+ inst2(PROP.tank,()=>vcol(new THREE.LatheGeometry([[0,.5],[.61,.5],[.61,1.84],[.2,1.98],[.2,2.05],[0,2.06]].map(q=>new THREE.Vector2(...q)),10),0xffffff),tm,WTANK,tset,true,low?fr:150);
+ if(!low)inst(vcol(new THREE.LatheGeometry([[.61,.5],[.61,1.84],[0,2.06]].map(q=>new THREE.Vector2(...q)),6),0xffffff),tm,WTANK,tset,false,{r0:150,r1:fr}).frustumCulled=false;// a few pixels high from here on
  inst2(PROP.tankStand,()=>bx(1.1,.5,1.1,0,.25,0,0x6d6f72),pm,WTANK,sset,false,low?200:320);
  const aset=(p,i,m)=>{Q.setFromAxisAngle(UP,p[3]);M4.compose(V.set(p[0],p[2],p[1]),Q,SC.set(1,1,1));m.setMatrixAt(i,M4)};
- inst2(PROP.ac,()=>mergeG([bx(.84,.58,.3,0,.33,.18,0xe9e7e1),vcol(new THREE.CircleGeometry(.24,10).translate(-.1,.33,.335),0x3a3d40)],N),vm({metalness:.05,roughness:.62}),ACU,aset,false,QN==='high'?260:QN==='mid'?170:110)}
+ inst2(PROP.ac,()=>mergeG([bx(.84,.58,.3,0,.33,.18,0xe9e7e1),vcol(new THREE.CircleGeometry(.24,10).translate(-.1,.33,.335),0x3a3d40)],N),vm({metalness:.05,roughness:.62}),ACU,aset,false,QN==='high'?260:QN==='mid'?170:110,false,QN==='high'?60:38)}
 // moving traffic: everything in range drives; full models (with shadows) near the camera, light models beyond. [car near, car far, scooter near, scooter far]
 const LODR={high:[70,480,45,200],mid:[38,450,22,170],low:[0,300,0,110]}[QN];
 function moveTraffic(dt){const t=performance.now()/1000,grp=new Map();vmV.userData.lit.value=TOD==='day'?0:TOD==='dusk'?1.2:2.2;parkedLOD();
