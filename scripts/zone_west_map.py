@@ -22,7 +22,7 @@ from zone_west_part import PART
 from school_shapes import court, fence, oval
 WIDTH = {'primary': 20, 'secondary': 14, 'tertiary': 10, 'unclassified': 7, 'residential': 7, 'living_street': 6, 'service': 4.5, 'pedestrian': 5}  # as in osm2world.py
 LANES = {'五權路': '2', '林森路': '4'}  # per way, as world.json has them elsewhere on these roads
-LEVELS = {'長億實業大樓': 12, '西區區公所': 4, '師院美術大廈': 12, 'CHI Coffee': 1, '7-Eleven': 1, '光明福德祠': 1}
+LEVELS = {'長億實業大樓': 12, '西區區公所': 4, '師院美術大廈': 12, 'CHI Coffee': 1, '7-Eleven': 1, '光明福德祠': 1, '英才福德廟': 1, '中正國小英才門': 1, '中正國小舊大門': 1, '伯爵': 12, '巴塞隆納大樓': 12, '華太企業大樓': 9, '全國大飯店': 13}
 W = json.load(open(os.path.join(ROOT, 'public/world.json')))
 name = lambda r: (r['names'] or {}).get('primary') or ''
 osm = lambda r: r['sources'][0]['dataset'] == 'OpenStreetMap'
@@ -57,7 +57,7 @@ for r in pq.read_table(sys.argv[2]).to_pylist():
     if sum(p[i][0] * p[i - 1][1] - p[i - 1][0] * p[i][1] for i in range(len(p))) < 0: p = p[::-1]
     n = name(r); lv = LEVELS.get(n) or r['num_floors'] or (1 if g.area < 40 else 2 if g.area < 120 else 4); out.append({'p': p, 'lv': int(lv), 'k': 'house', 'n': n}); print('building', n, p[0], round(g.area), lv)
 # ---- school grounds (as in zone_schools.py, whose extract ends at the old town): outline, track, courts, fence; the gate faces the street of the address
-SCH = [('臺中市西區忠信國民小學', '忠信國小', '五廊街'), ('國立臺中教育大學附設實驗國民小學', '中教大實小', '民權路'), ('臺中市立光明國民中學', '光明國中', '自由路'), ('臺中市立向上國民中學', '向上國中', '美村路'), ('國立臺中教育大學英才校區', '中教大英才校區', '民生路')]; KIND = {'basketball', 'volleyball', 'tennis'}
+SCH = [('臺中市西區忠信國民小學', '忠信國小', '五廊街'), ('國立臺中教育大學附設實驗國民小學', '中教大實小', '民權路'), ('臺中市立光明國民中學', '光明國中', '自由路'), ('臺中市立向上國民中學', '向上國中', '美村路'), ('國立臺中教育大學英才校區', '中教大英才校區', '民生路'), ('臺中市西區中正國民小學', '中正國小', '公益路')]; KIND = {'basketball', 'volleyball', 'tennis'}
 allr = [(LineString(q['p']), q) for q in W['roads'] + roads if len(q['p']) > 1 and q['t'] in WIDTH]; blds = B0 + [Polygon(b['p']).buffer(0) for b in out]; camp = []; tracks = []; courts = []; grounds = []
 near45 = [q for q in allr if q[0].distance(PART) < 60]; street = unary_union([l.buffer(q['w'] / 2 + .4, cap_style=2) for l, q in near45])
 for n, k, st in SCH:
@@ -89,6 +89,8 @@ for r, g in LU:
     if any(q['k'] == r['class'] and Polygon(q['p']).intersection(g).area > .8 * g.area for q in grounds): continue
     grounds.append({'n': name(r), 'k': r['class'], 'p': [[round(x, 1), round(z, 1)] for x, z in g.simplify(.3).exterior.coords][:-1]}); print('ground', r['class'], name(r), round(g.area), grounds[-1]['p'][0])
 for r, g in LU:  # the village of 1969 is modelled by hand (zones/west/shenji.js)
+    if name(r) in ('PARK2 草悟廣場', '勤美之森'): grounds.append({'n': name(r), 'k': 'plaza', 'p': [[round(x, 1), round(z, 1)] for x, z in g.exterior.coords][:-1]})  # modelled by hand (zones/west/caowu_plaza.js, cmp_block.js)
+    if r['class'] == 'grass' and 13000 < g.area < 15000 and PART.contains(g): grounds.append({'n': '市民廣場', 'k': 'lawn', 'p': [[round(x, 1), round(z, 1)] for x, z in g.simplify(.15).exterior.coords][:-1]})
     if name(r) == '審計新村' and r['class'] == 'commercial': grounds.append({'n': '審計新村', 'k': 'village', 'p': [[round(x, 1), round(z, 1)] for x, z in g.exterior.coords][:-1]})
 # ---- 柳川 upstream of the stretch in world.json, to 五權路 (line from OSM; bed and walls as zone_rivers.py makes them)
 LINE = [(-1201.7, -896.6), (-2125.3, -528.8), (-2393.7, -418.8), (-2425, -428), (-2475, -443)]  # the last two are the middle between the two streets
@@ -126,7 +128,7 @@ cut = {i: [ring(q) for q in simple(Polygon(p['p']).buffer(0).difference(holes))]
 print('channel', [round(q.area) for q in chan], 'cells', list(gnd), 'parks', list(cut))
 liu = {'p': LINE, 'mei': {'p': LINE2, 'l': [[round(x, 1), round(z, 1)] for x, z in ml.simplify(.1).coords], 's': [ring(q) for q in wet2], 'v': [ring(q) for q in VAL]}, 'chan': [ring(q) for q in chan], 'gnd': gnd, 'parks': cut}
 # ---- footpaths and sculptures in the parks round the museum and along 美術園道
-GREEN = [Polygon(p['p']).buffer(0) for p in parks if (p['p'][0][0] < -1550 or p['n'] == '草悟道') and p['p'][0][1] < -560 and p['n'] not in ('上公館公園', '樂群公園') and Polygon(p['p']).area != 0 and not Polygon(p['p']).buffer(0).intersects(LineString(LINE))]
+GREEN = [Polygon(p['p']).buffer(0) for p in parks if (p['p'][0][0] < -1550 or p['n'] in ('草悟道', '市民廣場')) and p['p'][0][1] < -560 and p['n'] not in ('上公館公園', '樂群公園') and Polygon(p['p']).area != 0 and not Polygon(p['p']).buffer(0).intersects(LineString(LINE))]
 GU = unary_union(GREEN).buffer(1.5); keep = GU.difference(unary_union([PIT.buffer(1), PU, unary_union(VAL).buffer(.9)] + [q.buffer(.5) for q in B1 if q.distance(GU) == 0])); paths = []
 for r in pq.read_table(sys.argv[1]).to_pylist():
     if r['subtype'] != 'road' or r['class'] not in ('footway', 'path', 'cycleway', 'steps', 'pedestrian') or r['subclass'] in ('sidewalk', 'crosswalk'): continue

@@ -19,6 +19,13 @@ if(WSHEN){const at=q=>{const x=q[0]-WSHEN.F.o[0],z=q[1]-WSHEN.F.o[1],{u,n}=WSHEN
  WEST.shops=WEST.shops.filter(s=>{if(!inS(s))return true;if(!/Come True|三時福利社|Dope|SUIT|Boho|Just$/.test(s[2]))WSHEN.shops.push(s);return false});WSHEN.shops.push([-1762,-1731,'成真咖啡',0])}
 // 臺中英才郵局 and 財政部中區國稅局 (zones/west/minsheng_offices.js)
 const WOFF=WMAP&&WMAP.buildings.filter(b=>/^(臺中英才郵局|財政部中區國稅局)$/.test(b.n));if(WOFF&&WOFF.length)WEST.lots.push(...[[[-1368,-1548],[-1352,-1541],[-1326,-1600],[-1341,-1606]],[[-1236,-1556],[-1205,-1542],[-1198,-1556],[-1229,-1570]],[[-1455,-1650],[-1395,-1622],[-1387,-1640],[-1447,-1668]]].map(p=>({t:'parking',p})));if(WOFF)WMAP.buildings=WMAP.buildings.filter(b=>!WOFF.includes(b));
+// 市民廣場, 勤美誠品綠園道, PARK2 草悟廣場 and the block of 勤美術館 (zones/west/caowu_square.js, parklane.js, caowu_plaza.js, cmp_block.js). F: true north up, origin at the south-west corner of the block of 勤美術館
+const WCAO=WMAP&&WMAP.open&&WMAP.open.some(p=>p.k==='lawn')?(()=>{const g=n=>WMAP.open.find(p=>p.n===n).p,c=Math.cos(24.6*Math.PI/180),s=Math.sin(24.6*Math.PI/180),b=(x,z)=>{const i=WMAP.buildings.findIndex(b=>Math.hypot(b.p[0][0]-x,b.p[0][1]-z)<.6);return i<0?null:WMAP.buildings.splice(i,1)[0].p};
+ const W={F:{o:[-1331.5,-2409.1],u:[c,s],n:[-s,c],L:80},lawn:WMAP.open.find(p=>p.k==='lawn').p,square:WMAP.parks.find(p=>p.n==='市民廣場').p,green:WMAP.parks.filter(p=>p.n==='草悟道'&&p.p[0][1]<-1840).map(p=>p.p),plaza:g('PARK2 草悟廣場'),block:g('勤美之森'),site:g('勤美之真'),mall:b(-1266.8,-2370.8),hotel:b(-1243.2,-2485.5),park2:b(-1352,-2149.4),church:b(-1268.2,-2531),pylon:b(-1410.2,-2319.7),shops:[]};
+ const into=(q,p)=>{let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++)if(p[i][1]>q[1]!==p[j][1]>q[1]&&q[0]<(p[j][0]-p[i][0])*(q[1]-p[i][1])/(p[j][1]-p[i][1])+p[i][0])c=!c;return c};
+ WEST.shops=WEST.shops.filter(q=>{const k=W.mall&&into(q,W.mall)?'mall':into(q,W.plaza)?'park2':into(q,W.block)?'block':0;if(k)W.shops.push([...q,k]);return!k});return W})():null;
+// nine storeys and more: zones/west/towers.js
+const WTWR=WMAP&&WMAP.buildings.filter(b=>b.lv>=9);if(WTWR)WMAP.buildings=WMAP.buildings.filter(b=>b.lv<9);
 if(WMAP){WORLD.roads.push(...WMAP.roads.filter(r=>!(WCAM&&r.p.every(q=>q[0]<-940&&q[0]>-994&&q[1]<-1080&&q[1]>-1126))/* the round drive of the campus */).map(r=>({...r,...r.n==='公舘路82巷'?{w:4.5}:{}/* squeezed between the garden wall and a block */,late:1})));
  if(SCHOOLG)for(const k of['camp','tracks','courts'])SCHOOLG[k].push(...WMAP[k]);// drawn by kit/school_grounds.js
  // 柳川 from 林森路 up to 五權路: open channel, lawns and ground cut around it (river.js, core/materials.js)

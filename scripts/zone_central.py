@@ -61,6 +61,7 @@ if WEST:
     openg += [poly(g['p']) for g in M['open']] + [Polygon([(-1929, -186), (-1906, -186), (-1904, -134), (-1921, -126), (-1929, -130)]), Polygon([(-1437, -127), (-1415, -136), (-1414, -128), (-1421, -108), (-1433, -109)]),
               Polygon([(-1400, -336), (-1309, -372), (-1254, -218), (-1335, -184)]), Polygon([(-1456, -309), (-1408, -331), (-1383, -270), (-1435, -253)])]  # petrol station, 光明福德祠, prosecutors' building site and the vacant lot beside it up to 三民路 (nothing stands there on the satellite image)
     openg += [Polygon([(-1325, -1657), (-1375, -1540), (-1275, -1497), (-1177, -1540), (-1190, -1600)]), Polygon([(-1510, -1587), (-1380, -1537), (-1320, -1665), (-1470, -1645)])]  # forecourts of 財政部中區國稅局 and 臺中英才郵局
+    openg += [Polygon([(-1366, -2118), (-1272, -2076), (-1262, -2098), (-1356, -2140)]), Polygon([(-1257, -2371), (-1329, -2404), (-1356, -2333), (-1290, -2300)])]  # south side of PARK2, pavements round 勤美誠品綠園道
     openg += [Polygon([(-1147.8, -727.6), (-1120, -659), (-1078.5, -676), (-1074.5, -685), (-1097.1, -741.2), (-1105.8, -744.4)])]  # 第五市場
     GROUNDS = ('hospital', 'school', 'university', 'courthouse', 'police', 'place_of_worship', 'townhall')
 BT = STRtree(B0)
