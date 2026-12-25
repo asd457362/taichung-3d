@@ -3,8 +3,8 @@
 if(WMUS){const K=landmarkKit(),{AT,bx,put,lathe,rod,ball,hx}=K,LO=QN==='low',ST=[.12,.14,.15],PT=WMUS.paths.map(q=>q.p),G0=WMUS.green;
  const PLAY=[[-1885,-1061],[-1867,-1098.5],[-1794,-1152],[-2070.5,-1174],[-2022.5,-1025],[-2069,-662]];
  for(let i=TREES.length;i--;)if(G0.some(p=>inPoly(TREES[i][0],TREES[i][1],p)))TREES.splice(i,1);
- const free=(x,z,r)=>!PT.some(p=>lineDist(x,z,p)<r)&&!WMUS.art.some(a=>Math.hypot(a[0]-x,a[1]-z)<r+1.2)&&!PLAY.some(p=>Math.hypot(p[0]-x,p[1]-z)<r+5.2)&&!roadsAt(x,z,1)&&!BLD.some(b=>inPoly(x,z,b.poly));
- G0.forEach((P,gi)=>{const u=[.419,-.908],v=[.908,.419],S=P.map(p=>p[0]*u[0]+p[1]*u[1]),T=P.map(p=>p[0]*v[0]+p[1]*v[1]),s0=Math.min(...S),s1=Math.max(...S),t0=Math.min(...T),t1=Math.max(...T),ring=[...P,P[0]],wide=t1-t0>24;// u runs along the greenway
+ const free=(x,z,r)=>!PT.some(p=>lineDist(x,z,p)<r)&&!WMUS.art.some(a=>Math.hypot(a[0]-x,a[1]-z)<r+1.2)&&!PLAY.some(p=>Math.hypot(p[0]-x,p[1]-z)<r+5.2)&&!roadsAt(x,z,1)&&!inPlan(x,z);
+ await LOAD.each(G0,(P,gi)=>{const u=[.419,-.908],v=[.908,.419],S=P.map(p=>p[0]*u[0]+p[1]*u[1]),T=P.map(p=>p[0]*v[0]+p[1]*v[1]),s0=Math.min(...S),s1=Math.max(...S),t0=Math.min(...T),t1=Math.max(...T),ring=[...P,P[0]],wide=t1-t0>24;// u runs along the greenway
   const rows=wide?[t0+3.4,t0+(t1-t0)*.36,t0+(t1-t0)*.68,t1-3.4]:[t0+3,t1-3];rows.forEach((t,ri)=>{for(let s=s0+4+(ri%2)*4,i=0;s<s1-3;s+=8.6,i++){const j=(zh(i,ri+gi*9,141)-.5)*1.6,x=u[0]*(s+j)+v[0]*t,z=u[1]*(s+j)+v[1]*t;if(!inPoly(x,z,P)||lineDist(x,z,ring)<2||!free(x,z,2)||wide&&(ri===1||ri===2)&&zh(i,ri+gi*9,142)<.45)continue;TREES.push([x,z,.75+.4*zh(i,ri+gi*9,143),['banyan','camphor','luan','camphor'][(ri+gi)%4]])}});
   // clipped beds along both kerbs, broken at the paths
   for(const t of[t0+1.5,t1-1.5])for(let s=s0+3,i=0;s<s1-3;s+=LO?2.2:1.15,i++){const x=u[0]*s+v[0]*t,z=u[1]*s+v[1]*t;if(!inPoly(x,z,P)||(Math.floor(s/13)%4===0)||!free(x,z,1.7))continue;LEAFY.push(['bush',x,.04,z,.68,.72,.68,i,[0x5f8a38,0x4c7430,0x848238,0x7a9a48][(Math.floor(s/13)+gi)%4]])}});

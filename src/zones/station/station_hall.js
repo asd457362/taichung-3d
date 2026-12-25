@@ -41,6 +41,7 @@ await LOAD.step(.4,'布置車站大廳');
  const tTact=cv(128,128,(k,w)=>{k.fillStyle='#c99b3c';k.fillRect(0,0,w,w);speck(k,w,w,700,.12);for(let i=0;i<4;i++)for(let j=0;j<4;j++){const x=16+i*32,y=16+j*32;k.fillStyle='#8f6a20';k.beginPath();k.arc(x+1.5,y+1.5,8,0,7);k.fill();k.fillStyle='#e0b452';k.beginPath();k.arc(x,y,7,0,7);k.fill()}k.strokeStyle='#7d6126';k.strokeRect(0,0,w,w)});tTact.repeat.set(1/.3,1/.3);
  const tTread=cv(128,64,(k,w,h)=>{k.fillStyle='#34373b';k.fillRect(0,0,w,h);k.fillStyle='#74797e';for(let x=0;x<w;x+=6)k.fillRect(x,0,2,h);k.fillStyle='#e2b21a';k.fillRect(0,0,w,4);k.fillRect(0,0,4,h);k.fillRect(w-4,0,4,h)});
  const tConc=new THREE.TextureLoader().load('tex/tc_conc_c.jpg');tConc.wrapS=tConc.wrapT=THREE.RepeatWrapping;tConc.colorSpace=THREE.SRGBColorSpace;tConc.anisotropy=ANISO;tConc.repeat.set(1/2.4,1/2.4);
+ await LOAD.breathe();
  // ---- materials. `glow` stands in for the hall's own lamps (no real lights: they would cost every material in the city)
  // Indoor image-based light: scene.environment is the open sky, which turns a windowless hall blue, so these materials reflect a small lamp-lit room instead.
  const ROOM=QN==='low'?null:(()=>{const rs=new THREE.Scene(),bx=(c,x,y,z,sx,sy,sz)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(sx,sy,sz),new THREE.MeshBasicMaterial({color:c,side:THREE.DoubleSide}));m.position.set(x,y,z);rs.add(m)};
@@ -79,6 +80,7 @@ outgoingLight+=rc*fr*min(1.,dot(lmL,vec3(.5)));}
   lamp:new THREE.MeshBasicMaterial({color:0xfff6df}),cove:new THREE.MeshBasicMaterial({color:0xffd27a}),
   glass:new THREE.MeshStandardMaterial({color:0xa9c4c8,roughness:.06,metalness:0,envMap:ROOM,transparent:true,opacity:.2,side:THREE.DoubleSide,depthWrite:false})};
  const PROPS=stationProps({M,lowQ});
+ await LOAD.breathe();
  // ---- sign atlas: every sign, board and screen shares one texture
  const AW=lowQ?2048:4096,AH=lowQ?2560:5120,PPM=lowQ?60:120,ac=document.createElement('canvas');ac.width=AW;ac.height=AH;const ak=ac.getContext('2d');let ah=0;const FNT='"Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif';
  const SHF=[];// shelves already opened in the atlas: [y, height, x used]
@@ -104,6 +106,7 @@ outgoingLight+=rc*fr*min(1.,dot(lmL,vec3(.5)));}
  const board=(tex,x,y,z,w,h,dir,top)=>{const o=dir[0]==='p'?1:-1,t=.1;if(dir[1]==='x')B('white',x-t,x+t,y-h/2-.04,y+h/2+.04,z-w/2-.04,z+w/2+.04);else B('white',x-w/2-.04,x+w/2+.04,y-h/2-.04,y+h/2+.04,z-t,z+t);const e=(t+.012)*o;put(tex,x+(dir[1]==='x'?e:0),y,z+(dir[1]==='x'?0:e),w,h,dir);
   if(top)for(const s of[-.4,.4])dir[1]==='x'?B('steel',x-.03,x+.03,y+h/2,top,z+s*w-.03,z+s*w+.03):B('steel',x+s*w-.03,x+s*w+.03,y+h/2,top,z-.03,z+.03)};
 
+ await LOAD.breathe();
  // ---- floors, ceiling
  const MW=MALLW,WL=OPEN,EX=[H2[4][0]+SDX,H2[4][1]+SDX,H2[4][2]+SDZ,H2[4][3]+SDZ];// OPEN is already in world coordinates here (see west_entrance.js)
  const SE=.004;// neighbouring pieces overlap by a few mm: exact butt joints show as dotted cracks
@@ -121,6 +124,7 @@ outgoingLight+=rc*fr*min(1.,dot(lmL,vec3(.5)));}
  // concrete columns on the 12 m grid
  for(const x of[101,125,149,161,173,185])for(const z of[17.9,33.6,40.8,49,57.2,66.4]){if((x===161&&z>50)||(x===101&&(z===40.8||z>57))||(x<164&&z>60&&x!==125&&x!==149))continue;const r=x>GX?.62:.55;B('conc',x-r,x+r,Y,CH+.1,z-r,z+r,'pyny');B('steel',x-r-.012,x+r+.012,Y,Y+.1,z-r-.012,z+r+.012,'ny');COLS.push([x,z,r]);col(x-r,x+r,z-r,z+r,L2,CH)}
 
+ await LOAD.breathe();
  // ---- walls
  const wall=(n,x0,x1,z0,z1,y0=Y,y1=CH+.12)=>{B(n,x0,x1,y0,y1,z0,z1,'ny');if(y0<L2+1.9){col(x0,x1,z0,z1,y0,y1);if(n!=='white')B('steel',x0-.012,x1+.012,Y,Y+.12,z0-.012,z1+.012,'ny')}};
  // wall with staffed windows: openings [a,b] along its length from the sill to the head
@@ -133,6 +137,7 @@ outgoingLight+=rc*fr*min(1.,dot(lmL,vec3(.5)));}
  B('glass',117,157.6,Y,CH,67.5,67.56,'pyny');for(let x=117;x<=157.7;x+=2.9)B('steel',x-.05,x+.05,Y,CH,67.44,67.62);for(const y of[Y+.05,L2+1.1,L2+3])B('steel',117,157.6,y,y+.08,67.45,67.61);col(X0,GX,67.4,67.7,L2,CH);wall('tile',X0,117,67.45,67.6);
  wall('tile',X0,142.4,Z1-.12,Z1,Y);wall('tile',142.3,142.45,67.6,Z1-.1);
  rail(142.5,HX,72.72,72.8);rail(159.95,160.05,67.6,69.1);
+ await LOAD.breathe();
  // ---- main gates: four gate lanes beside the fare office, then card pillars, wheelchair lane by the wall
  // gate cabinet (photo): stainless body with rounded ends, blue upper band, black top with the card pad and the round go/stop light on each end
  const gEnd=on=>patch(.26,.5,(k,w,h)=>{k.fillStyle='#14171a';k.fillRect(0,0,w,h);k.fillStyle='#2c3238';k.fillRect(.03,.03,w-.06,h-.06);k.lineWidth=.022;k.strokeStyle=on?'#31e06b':'#ff3b30';k.beginPath();k.arc(w/2,.17,.07,0,7);k.stroke();k.beginPath();if(on){k.moveTo(w/2,.21);k.lineTo(w/2,.13);k.moveTo(w/2-.03,.16);k.lineTo(w/2,.125);k.lineTo(w/2+.03,.16)}else{k.moveTo(w/2-.03,.14);k.lineTo(w/2+.03,.2);k.moveTo(w/2+.03,.14);k.lineTo(w/2-.03,.2)}k.stroke();k.fillStyle='#d8a400';k.fillRect(.05,.33,w-.1,.09);T1(k,'票卡',w/2,.375,.06,'#14171a','center')}),gG=gEnd(true),gR=gEnd(false);
@@ -148,6 +153,7 @@ outgoingLight+=rc*fr*min(1.,dot(lmL,vec3(.5)));}
  for(let i=0;i<5;i++)gate(WX,56.6-i*1.14);pillar(WX,50.4);pillar(WX,48.75);flap(WX,55);
  hang([['剪票口','Ticket Gate',WHT,1.2],['無障礙專用通道','Wheelchair Passageway',WHT,1.3]],[['← 出口 臺灣大道・轉運中心','Taiwan Blvd. / Transfer Center',YEL,1.6],['無障礙通道','',WHT,.8],['出口 復興路 →','Exit  Fuxing Rd.',YEL,1.2]],GX,L2+2.85,49.2,9,.5,'px',CH);
  board(led(['南','下'],RW.s,4.4,1.35),GX+.32,L2+3.62,54.2,4.4,1.35,'px');board(led(['北','上'],RW.n,4.4,1.35),GX+.32,L2+3.62,46.2,4.4,1.35,'px');
+ await LOAD.breathe();
  // ---- fare office (補票處) beside the main gates, windows to the gates and to the paid area
  wall('tile',157.6,157.8,57.6,67.45);
  // staffed window in a wallW opening: stainless frame, glass with a pass-through slot, black counter; o = outward sign
@@ -164,6 +170,7 @@ outgoingLight+=rc*fr*min(1.,dot(lmL,vec3(.5)));}
  wall('tile',WX-.15,WX+.15,17.4,37.4);wall('tile',WX-.15,WX+.15,42,47.6);B('steel',WX-.2,WX+.2,L2+3.15,CH+.1,47.6,57.4);board(led(['往','北'],RW.n,3.6,1.1),WX-.32,L2+3.6,52.5,3.6,1.1,'nx');
  hang([['↑ 出口 1','Exit 1',YEL,1.4],['無障礙專用通道','Wheelchair Passageway',WHT,1]],[['剪票口','Ticket Gate',WHT]],WX,L2+2.85,52.5,6,.5,'px',CH);
  // restrooms on the paid side: station_front.js
+ await LOAD.breathe();
  // ---- ticket hall fittings. +x side: ticket counter with the big screens, service counter in mint green, reserved-seat machines in an alcove
  wallW('tile',HX,HX+.3,30.3,49.8,[[31.6,48.24]]);win('x',HX,31.6,48.24,-1);wall('tile',HX+3.3,HX+3.5,30.3,50);wall('tile',HX,HX+3.5,49.8,50);wall('tile',HX+.3,HX+3.3,30.3,30.4);office(HX+.3,HX+3.3,30.4,49.8,'px');for(const[a,b]of[[31.2,39.4],[40.4,48.6]]){B('black',HX-.26,HX,L2+2.5,L2+4.1,a,b);B('steel',HX-.27,HX-.26,L2+2.5,L2+2.53,a,b)}
  const scr=(t,rows)=>patch(3.2,1.4,(k,w,h)=>{k.fillStyle='#0c1c3c';k.fillRect(0,0,w,h);const g=k.createLinearGradient(0,0,w,0);g.addColorStop(0,'#ffe9a8');g.addColorStop(1,'#8fd0ee');k.fillStyle=g;k.fillRect(0,0,w,h*.24);T1(k,'臺中車站  '+t,.15,h*.125,h*.15,'#17355f');k.fillStyle='#1c4c9c';k.fillRect(0,h*.24,w,h*.09);['車次','終點站','經由','車種','時間','月台'].forEach((v,i)=>T1(k,v,w*(.08+i*.168),h*.287,h*.06,'#cfe2ff','center'));[...rows,...rows].slice(0,7).forEach((r,j)=>{k.fillStyle=j%2?'#0f2348':'#091630';k.fillRect(0,h*(.33+j*.095),w,h*.095);r.forEach((v,i)=>T1(k,v,w*(.08+i*.168),h*(.378+j*.095),h*.072,['#fff','#fff','#9fd3ff','#ffb04a','#ffe27a','#8be28b'][i],'center'))})});
@@ -218,6 +225,7 @@ outgoingLight+=rc*fr*min(1.,dot(lmL,vec3(.5)));}
  plant(171.6,20);plant(187,20);plant(129.2,49);plant(144.8,49);
 
  const escS=patch(.24,.76,(k,w,h)=>{k.fillStyle='#fbfbf6';k.fillRect(0,0,w,h);k.fillStyle='#d2342a';k.fillRect(0,0,w,.16);T1(k,'注意安全',w/2,.08,.05,'#fff','center');k.fillStyle='#1d5fae';for(let i=0;i<4;i++){k.beginPath();k.arc(w/2,.25+i*.135,.052,0,7);k.fill()}}),stepS=patch(1.5,.13,(k,w,h)=>{k.fillStyle='#f7f4ee';k.fillRect(0,0,w,h);T1(k,'上下階梯請小心行走  Watch Your Step',w/2,h*.55,.078,'#c0302a','center',w*.95)});
+ await LOAD.breathe();
  // ---- stairs and escalators. s=+1 rises toward +x, −1 toward −x; st/es = z ranges
  const esc=(xa,ya,s,z0,z1,run,H)=>{const w=z1-z0,P=t=>[xa+s*t*run,ya+t*H],n=Math.round(H/.2),cz=(z0+z1)/2;
   for(let i=0;i<n;i++){const a=P(i/n),b=P((i+1)/n),x0=a[0],x1=b[0],y=b[1]-H/n*.5+.02,yb=y-H/n;// grooved tread + riser
@@ -276,6 +284,7 @@ outgoingLight+=rc*fr*min(1.,dot(lmL,vec3(.5)));}
  hang([['↑ 剪票口・出口 2・5・7','Main Gates',YEL,1.6],['售票大廳','Ticket Hall',WHT,1]],[['↑ 1・2 月台','Platforms 1 / 2',BLK,1.1],['3 月台 →','Platform 3',BLK,.9],['↑ 洗手間','Restrooms',WHT,.9]],157,L2+3.05,52.8,7,.6,'nx');
  hang([['↑ 1 出口','Exit 1',YEL,1],['↑ 洗手間','Restrooms',WHT,1]],[['↑ 售票大廳','Main Gates',YEL,1.2],['電梯 ↑','Elevator',WHT,.8]],121,L2+3.05,52.8,5.6,.55,'px');
 
+ await LOAD.breathe();
  // ---- small fittings seen in the photos: cameras, extinguisher cabinets, green exit lights, steel lockers
  const cam2=(x,y,z,dx,dz)=>{post('white',x,z,.05,y,y+.1);const a=Math.atan2(dz,dx),c=Math.cos(a),q=Math.sin(a),P=(u,v,w)=>[x+u*c-v*q,y-.02+w,z+u*q+v*c],bx=(n,u0,u1,r)=>{const k=[[-r,-r],[r,-r],[r,r],[-r,r]];for(let i=0;i<4;i++){const[p0,p1]=[k[i],k[(i+1)%4]];Q4(n,P(u0,p0[0],p0[1]),P(u1,p0[0],p0[1]),P(u1,p1[0],p1[1]),P(u0,p1[0],p1[1]))}Q4(n,P(u1,-r,-r),P(u1,r,-r),P(u1,r,r),P(u1,-r,r))};bx('white',-.08,.26,.05);bx('black',.255,.263,.036)};
  cam2(GX+.3,L2+3.1,41.6,1,.6);cam2(GX+.3,L2+3.1,57,1,-.6);cam2(GX-.3,L2+3.1,56.8,-1,-.6);cam2(HX-.3,L2+3.9,49.4,-1,.3);cam2(WX+.3,L2+3.1,47,1,.6);cam2(142.6,L2+3.2,71.5,1,-.4);
@@ -283,8 +292,10 @@ outgoingLight+=rc*fr*min(1.,dot(lmL,vec3(.5)));}
  const hyd=(x,z,d)=>{const o=d[0]==='p'?1:-1;B('red',Math.min(x,x+o*.14),Math.max(x,x+o*.14),Y+.5,Y+1.5,z-.36,z+.36);print(fhS,x+o*.146,Y+1,z,.68,.94,d)};hyd(GX+.15,19.2,'px');hyd(WX+.15,24,'px');hyd(HX,30.3-.01,'nx');hyd(109.6,66.6,'nx');
  for(const[x,y,z,d]of[[GX+.17,L2+2.7,18.6,'px'],[HX-.03,L2+2.6,70.5,'nx'],[WX+.17,L2+2.7,26,'px']])put(exS,x,y,z,.6,.22,d);
  for(const[x,z]of[[161.56,34.3],[125.56,40.2],[149.56,57.6]])for(let i=0;i<2;i++){B('steel',x,x+.42,Y+.06,Y+1.05,z-1.0+i*.62,z-.42+i*.62);B('glass',x+.421,x+.424,Y+.2,Y+.95,z-.94+i*.62,z-.48+i*.62,'pypxny');B('dark',x+.4,x+.43,Y+.5,Y+.62,z-.47+i*.62,z-.44+i*.62);col(x,x+.42,z-1+i*.62,z-.4+i*.62,L2,Y+1)}
+ await LOAD.breathe();
  // ---- south lobby (outside the small gates): two ticket windows, three machines, way out to the forecourt
  for(let i=0;i<3;i++)kiosk(109.1,64+i*1.15,-1);hang([['← 往站前平台・轉運中心','To Forecourt / Transfer Center',YEL,1.6],['售票處','Tickets',WHT,.8]],[['↑ 剪票口','Ticket Gate',WHT]],106,L2+3.05,52.5,5.6,.55,'px');
+ await LOAD.breathe();
  // ---- exit 2: two escalators and a narrow stair down to 復興路
  bank(145,0,1,15,Y,[['e',69.35,70.5],['s',70.6,71.45],['e',71.55,72.6]],{soffit:'conc',flank:'conc'});rail(145,160,69.1,69.2);rail(144.9,145,69.1,72.7);
  {const s=STAIRS[STAIRS.length-1];s.y0=0;s.y1=L2;plate([['2F 售票大廳・月台 ↑','Ticket Hall / Platforms',BLK]],144.6,3.1,71,3.2,.6,'nx');hang([['↓ 出口 2 復興路','Exit 2  Fuxing Rd.',YEL]],null,160.6,L2+3,71,3.2,.55,'px')}
@@ -292,6 +303,7 @@ outgoingLight+=rc*fr*min(1.,dot(lmL,vec3(.5)));}
  // tactile paving along both edges of every platform: one continuous strip of studded tiles (photo), cut at the lifts and wells by keeping to the edge
  for(const[z0,z1]of[[109.5,117.5],[126.5,134.5],[141,149.5]])for(const z of[z0+.7,z1-1.3])up('tact',-67+SDX,272+SDX,z+SDZ,z+.6+SDZ,PY+.014);
  const KIT={Y,CH,M,MT,UNLIT,cv,speck,rr,Q4,B,up,down,post,prism,rrect,spot,put,print,patch,T1,plate,hang,wall,wallW,win,rail,bank,hyd,cam2,seat,exS,COLS,WHT,BLK,YEL,lowQ,SE,shaft,liftFace,segs,led,RW,board,kiosk,plant,cut,props:PROPS,zone:z=>{ZN8=z}};stationNorth(KIT);stationMall(KIT);stationFront(KIT);stationOld(KIT);
+ await LOAD.breathe();
  // ---- light map: every lit quad gets a w×h patch (LMD texels per metre), shelf-packed tallest first; scripts/bake_hall.mjs reads the same list from __hallBake
  const LMW=2048,LMD=8;const LQ=QL.map((q,i)=>{const L=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]),t=v=>Math.min(LMW,Math.max(2,Math.ceil(v*LMD)+1));return{i,w:t(Math.max(L(q[2],q[3]),L(q[4],q[5]))),h:t(Math.max(L(q[2],q[5]),L(q[3],q[4]))),q}}).sort((a,b)=>b.h-a.h||b.w-a.w||a.i-b.i);
  let lx=0,ly=0,lh=0;for(const r of LQ){if(lx+r.w>LMW){lx=0;ly+=lh;lh=0}r.x=lx;r.y=ly;lx+=r.w;lh=Math.max(lh,r.h)}const LMH=Math.ceil((ly+lh)/64)*64;
@@ -301,6 +313,7 @@ outgoingLight+=rc*fr*min(1.,dot(lmL,vec3(.5)));}
  LOAD.track(fetch('bake/station_hall_lm.json')).then(r=>r.json()).then(j=>{if(j.key!==key||j.h!==LMH){console.warn('station_hall: light map is out of date, run scripts/bake_hall.mjs');window.__hallLM='old';return}
   new THREE.TextureLoader().load('bake/station_hall_lm.jpg?'+key,t=>{t.flipY=false;t.generateMipmaps=false;t.minFilter=t.magFilter=THREE.LinearFilter;LMU.tLM.value=t;window.__hallLM='ok'})}).catch(()=>{});
  if(new URLSearchParams(location.search).has('hallbake'))console.log('sign atlas used',ah,'of',AH);
+ await LOAD.breathe();
  // ---- build
  const SG=new THREE.CanvasTexture(ac);SG.colorSpace=THREE.SRGBColorSpace;SG.anisotropy=ANISO;MT.sign=new THREE.MeshBasicMaterial({map:SG});MT.cut=new THREE.MeshBasicMaterial({map:SG,alphaTest:.5});MT.print=M(0xffffff,{map:SG,roughness:.45,envMapIntensity:.4});
  const SKYL={day:[1,1.04,1.1],dusk:[.6,.42,.34],night:[.03,.035,.05]};

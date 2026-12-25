@@ -10,7 +10,7 @@
  const rbox=(f,s0,s1,t0,t1,y0,y1,c,bottom)=>{const q=(s,t,y)=>{const p=AT(f,s,t);return[p[0],y,p[1]]},m=q((s0+s1)/2,(t0+t1)/2,(y0+y1)/2),F=(a,b,d,e)=>quadOut('plain',[a,b,d,e],m,[0,0,1,1],c);
   F(q(s0,t0,y0),q(s1,t0,y0),q(s1,t0,y1),q(s0,t0,y1));F(q(s0,t1,y0),q(s1,t1,y0),q(s1,t1,y1),q(s0,t1,y1));F(q(s0,t0,y0),q(s0,t1,y0),q(s0,t1,y1),q(s0,t0,y1));F(q(s1,t0,y0),q(s1,t1,y0),q(s1,t1,y1),q(s1,t0,y1));F(q(s0,t0,y1),q(s1,t0,y1),q(s1,t1,y1),q(s0,t1,y1));if(bottom)F(q(s0,t0,y0),q(s1,t0,y0),q(s1,t1,y0),q(s0,t1,y0))};
  const depth=(p,f)=>Math.max(...p.map(q=>(q[0]-f.o[0])*f.v[0]+(q[1]-f.o[1])*f.v[1])),span=(p,f)=>{const s=p.map(q=>(q[0]-f.o[0])*f.u[0]+(q[1]-f.o[1])*f.u[1]);return[Math.min(...s),Math.max(...s)]};
- for(const l of WORLD.lots||[]){const p=l.p,k=LK[l.t],[cx,cz]=cen(p),A=Math.abs(pArea(p));if(!k||l.t==='parking'&&inPoly(cx,cz,NMLOT))continue;// (the car park the night market stands on is shown with its stalls up)
+ for(const l of WORLD.lots||[]){await LOAD.breathe();const p=l.p,k=LK[l.t],[cx,cz]=cen(p),A=Math.abs(pArea(p));if(!k||l.t==='parking'&&inPoly(cx,cz,NMLOT))continue;// (the car park the night market stands on is shown with its stalls up)
   if(l.t!=='river'||!WORLD.riv)fillPoly(p,k[0],k[1],k[2]);
   if(l.t==='parking'){for(let i=0;i<p.length;i++){const e=edgeOut(p,i),L=e.L;if(L<6)continue;const f=FR(p,i);
     // low kerb, broken where a driveway could pass

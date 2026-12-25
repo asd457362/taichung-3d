@@ -1,6 +1,9 @@
 await LOAD.step(.2,'蓋街屋');
 // buildings
 let PLATF=null,TRANSFER=null,TRF2=null,TRCOLS=[],BAKECTL=null;const BLD=[],BGRID=new Map(),gkey=(x,z)=>Math.floor(x/25)+','+Math.floor(z/25);
+// is a point inside any building outline; the box first, because the full test over every outline in the city takes seconds when asked for thousands of points.
+// Goes through BLD and not BGRID: some outlines are only in BLD, to keep trees out (treeBlock in zones/west/museum.js)
+const inPlan=(x,z)=>{for(const b of BLD){const q=b.bb;if(x>=q[0]&&x<=q[1]&&z>=q[2]&&z<=q[3]&&inPoly(x,z,b.poly))return true}return false};
 const BPAL=[0xf1ede4,0xe6dccb,0xd9d9d6,0xe8d4cc,0xcfd8cf,0xc9b6a0,0xdfe3e8,0xbfae99,0xe3d7c1,0xd4c7b8,0xeae3d2,0xc8ccd0];
 // outward side of an edge from the winding of the outline: a centre point is on the wrong side of some walls of an L- or U-shaped plan
 function wallQuads(p,y0,y1,g,col,uvf){const sg=pArea(p)>0?1:-1;for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<.2)continue;quadOut(g,[[a[0],y0,a[1]],[b[0],y0,b[1]],[b[0],y1,b[1]],[a[0],y1,a[1]]],[(a[0]+b[0])/2-(b[1]-a[1])/L*sg,(y0+y1)/2,(a[1]+b[1])/2+(b[0]-a[0])/L*sg],uvf(L,i),col)}}
@@ -13,7 +16,7 @@ const inTRP=(p,cx,cz)=>TRP0&&[[cx,cz],...p].some(([x,z])=>inPoly(x,z,TRP0));
 // station-front deck and grand stair (zones/station/front_platform.js): an infill plot in here is hidden inside the stair and only its collision shows
 const DECKP=[[111.5,-14.2],[59.6,-29.7],[64.6,-46.6],[116.5,-31.1]];
 // b.x: plots added by scripts/zone_infill.py (last in the list; own random sequence, so the rest of the city stays as it was); b.s: footprint replaced by such plots
-let seedX=null;WORLD.buildings.forEach(b=>{if(b.x&&seedX===null){seedX=-854639356/* where the shared sequence stood after the OSM buildings before streetHouse() got its own; keeps trees, cars and the station as they were */;seed=4242}if(b.s)return;let p=b.p;if(b.k==='house'&&Math.hypot(p[0][0]-143.4,p[0][1]+44.1)<.2)p=p.map(([x,z])=>[x-43,z+20]);/* the station-front lift tower is modelled in front_platform.js: its plain box goes inside the solid podium, so the shared random sequence stays the same */const[cx,cz]=cen(p);if(inHand(cx,cz)||(b.k!=='transfer'&&inTRP(p,cx,cz))||b.n==='精武火車站'||b.n==='舊臺中後站'||b.n==='大魯閣新時代'||b.n==='臺中市公有建國零售市場'||b.n==='天幕空橋'||b.k==='brick'||(b.k==='mall'&&(b.n==='北館'||b.n==='南館')))return;const A=Math.abs(pArea(p));
+let seedX=null;await LOAD.each(WORLD.buildings,b=>{if(b.x&&seedX===null){seedX=-854639356/* where the shared sequence stood after the OSM buildings before streetHouse() got its own; keeps trees, cars and the station as they were */;seed=4242}if(b.s)return;let p=b.p;if(b.k==='house'&&Math.hypot(p[0][0]-143.4,p[0][1]+44.1)<.2)p=p.map(([x,z])=>[x-43,z+20]);/* the station-front lift tower is modelled in front_platform.js: its plain box goes inside the solid podium, so the shared random sequence stays the same */const[cx,cz]=cen(p);if(inHand(cx,cz)||(b.k!=='transfer'&&inTRP(p,cx,cz))||b.n==='精武火車站'||b.n==='舊臺中後站'||b.n==='大魯閣新時代'||b.n==='臺中市公有建國零售市場'||b.n==='天幕空橋'||b.k==='brick'||(b.k==='mall'&&(b.n==='北館'||b.n==='南館')))return;const A=Math.abs(pArea(p));
  let H=3.6+(b.lv-1)*3.3;const col0=C(pick(BPAL)).offsetHSL(0,0,(rnd()-.5)*.05),roofC=C(0x9b9893),sty=b.lv>=8?pick([1,3,3,1,2,3]):pick([0,0,2,1,0,2,3]),ftint=col0.clone().lerp(WHITE,.6),fuv=(L,v0,v1)=>[sty*100,v0,sty*100+L/12,v1];
  if(b.lmk==='open')return;// walk-in landmark with its own colliders (after the shared draws, so the rest of the city keeps its looks)
  if(b.x&&inPoly(cx,cz,DECKP)){rnd();return}// same number of draws as if it were built, so the plots that follow keep their looks
@@ -30,7 +33,7 @@ let seedX=null;WORLD.buildings.forEach(b=>{if(b.x&&seedX===null){seedX=-85463935
 {const put=(key,txt,h,bg,fg)=>{const L=MALLSIGN[key];if(!L)return;const s=L.reduce((a,b)=>b.A>a.A?b:a);const e=s.e;textPlane(txt,Math.min(e.L*.7,txt.length*h*.75),h,bg,fg,e.mx+e.nx*.3,Math.min(s.H-2,s.H*.8),e.mz+e.nz*.3,e.ry)};
  put('大魯閣新時代','iFG 遠雄台中店',3,'#8b1a1a','#ffffff');put('lala','LaLaport TAICHUNG',3.4,'#ffffff','#1d1d1d');put('transfer','臺中轉運中心 TAICHUNG TRANSFER CENTER',2,'#f4f4f2','#0b5d3b');put('宮原眼科','宮原眼科',1.6,'#2d1e16','#f3d9a4')}
 // trees, lamps and parked scooters along the real streets
-const LSB=lateSeed();RD.forEach(r=>{LSB.at(r);const big=['primary','trunk','secondary'].includes(r.t),mid=r.t==='tertiary';for(const q of trimmed(r.p))for(let i=1;i<q.length;i++){const[x0,z0]=q[i-1],[x1,z1]=q[i],L=Math.hypot(x1-x0,z1-z0);if(L<1)continue;const nx=-(z1-z0)/L,nz=(x1-x0)/L;
+const LSB=lateSeed();await LOAD.each(RD,r=>{LSB.at(r);const big=['primary','trunk','secondary'].includes(r.t),mid=r.t==='tertiary';for(const q of trimmed(r.p))for(let i=1;i<q.length;i++){const[x0,z0]=q[i-1],[x1,z1]=q[i],L=Math.hypot(x1-x0,z1-z0);if(L<1)continue;const nx=-(z1-z0)/L,nz=(x1-x0)/L;
  let med=0;if(r.o&&r.n){const P=partner(r,(x0+x1)/2,(z0+z1)/2);if(P&&P.d-r.w/2-P.w/2<40)med=((P.px-(x0+x1)/2)*nx+(P.pz-(z0+z1)/2)*nz)>0?1:-1}
  for(let s=4;s<L-3;s+=big?11:mid?15:40){const t=s/L,x=x0+(x1-x0)*t,z=z0+(z1-z0)*t;if(inHand(x,z))continue;const o=r.w/2+(big||mid?1.5:.8);
   if(big||mid||rnd()<.25)for(const sd of[-1,1])if(sd!==med)TREES.push([x+nx*o*sd,z+nz*o*sd,big?1.1:.9]);
