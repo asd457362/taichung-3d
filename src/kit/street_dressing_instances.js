@@ -17,7 +17,11 @@
  inst2(PROP.dock,()=>mergeG([bx(.1,.8,.09,0,.4,0,0xc9cdcf),bx(.15,.12,.19,0,.82,0,0xeceae2)],K),pm,ZB.dock,yaw,false,r1);
  const wh=z=>{const g=new THREE.TorusGeometry(.31,.025,3,12);g.rotateY(Math.PI/2);g.translate(0,.33,z);return vcol(g,0x1b1b1b)},FW=0xf0ede1,FY=0xdba21f;
  inst2(PROP.bike,()=>mergeG([wh(-.53),wh(.55),bx(.06,.06,.62,0,.42,.1,FW),bx(.05,.5,.05,0,.6,-.2,FW),bx(.05,.6,.05,0,.7,.42,FW),bx(.12,.05,.26,0,.88,-.27,0x1c1e20),bx(.58,.03,.04,0,1.04,.24,0x333333),bx(.3,.24,.24,0,.84,.6,0x3a3e41),bx(.07,.03,.5,0,.69,-.53,FY),bx(.07,.03,.4,0,.69,.55,FY)],K),pm,ZB.bike,yaw,false,r1);
- {const ac=ACU.slice(0,40),tank=WTANK.slice(0,40);window.__obj=()=>({...ZB,bench:PBENCH,ac,tank,shelter:__stops.shelters,hydrant:__stops.hydrants})}// test hook: where one of each stands
+ {const ac=ACU.slice(0,40),tank=WTANK.slice(0,40);window.__obj=()=>({...ZB,bench:PBENCH,ac,tank,shelterE:ZB.shelter,shelter:__stops.shelters,hydrant:__stops.hydrants})}// test hook: where one of each stands
+ // 東區候車亭：骨架、玻璃；站牌和路線牌在 street_dressing.js
+ {const gl=new THREE.MeshStandardMaterial({color:0xbfd8e4,metalness:.1,roughness:.08,transparent:true,opacity:.28,depthWrite:false,side:THREE.DoubleSide});
+  inst2(PROP.shelterE,()=>mergeG([bx(6.6,.14,.1,0,2.68,.95,0x6c7378),bx(6.6,.14,.1,0,2.68,-1.25,0x6c7378),bx(.12,2.6,.12,-3.1,1.3,-1.2,0x6c7378),bx(.12,2.6,.12,0,1.3,-1.2,0x6c7378),bx(.12,2.6,.12,3.1,1.3,-1.2,0x6c7378),bx(3.6,.06,.4,-.6,.46,-.9,0x9c6b3f)],K),pm,ZB.shelter,yaw,true,r1);
+  if(ZB.shelter.length)inst(mergeG([new THREE.BoxGeometry(6.4,.02,2.14).translate(0,2.775,-.15),new THREE.PlaneGeometry(6.1,2.05).translate(0,1.255,-1.215)],['position','normal']),gl,ZB.shelter,yaw,false,{r1}).frustumCulled=false}
  // 島式月台: raised granite islands with yellow safety edges
  put(mergeG([bx(1,.18,1,0,.09,0,0xc4c0b8),bx(.06,.005,1,-.44,.182,0,0xf2c230),bx(.06,.005,1,.44,.182,0,0xf2c230)],['position','normal','color']),pm,ZB.island,p=>at(p[0],p[1],p[2],p[3],1,p[4]));
  // buses standing at the bays: parkPool in kit/vehicles_build.js
