@@ -18,7 +18,7 @@ def fr(p):
     E, N = (p[0] - G0) * KE, (p[1] - L0) * KN
     return (round(E * C + N * S, 1), round(E * S - N * C, 1))
 sys.path.insert(0, os.path.join(ROOT, 'scripts'))
-from zone_west_part import PART, PARTN, S5, EAST
+from zone_west_part import PART, PARTN, S5, S6, EAST
 from school_shapes import court, fence, oval
 WIDTH = {'primary': 20, 'secondary': 14, 'tertiary': 10, 'unclassified': 7, 'residential': 7, 'living_street': 6, 'service': 4.5, 'pedestrian': 5}  # as in osm2world.py
 LANES = {'五權路': '2', '林森路': '4'}  # per way, as world.json has them elsewhere on these roads
@@ -161,6 +161,23 @@ kb = []; prev = KS
 for d in (.45, 2.8): nx = KS.buffer(d).intersection(KV).segmentize(7); kb.append([ring(q) for p in polys(nx.difference(prev)) for q in simple(p) if q.area > .3]); prev = nx
 nx = KV.difference(prev); kb.append([ring(p) for x in range(-2260, -1430, 7) for p in polys(nx.intersection(box(x, 1490, x + 7, 1780))) if p.area > .05])  # the slope in short pieces: long triangles would fold it
 print('康橋', round(KS.area), round(KV.area), KV.bounds, [len(b) for b in kb], [round(v) for v in KL.bounds])
+# ---- 麻園頭溪 below 五權西路 and 柳川 below 忠明南路 (eighteenth part): the mapped water surfaces, open between the bridges; ponds, paths and bridges of 西川公園 (zones/south/xichuan.js, xichuan_bridges.js)
+W6 = [(r['class'], Polygon([fr(q) for q in g.exterior.coords]).buffer(0)) for r in pq.read_table(sys.argv[3].replace('lu.', 'wa.')).to_pylist() for g in [wkb.loads(r['geometry'])] if g.geom_type == 'Polygon']; W6 = [(k, g) for k, g in W6 if g.intersection(S6).area > 40]
+R6 = unary_union([g for k, g in W6 if k == 'stream'] + [Polygon([(-4028, -188), (-4078, -185), (-4146, -166), (-4250, -137), (-4452, -80), (-4452, -42), (-4396, -57), (-4250, -99), (-4139, -130), (-4072, -152), (-4022, -158)])])  # west of 文心南路 the map has no water surface: drawn between 精誠南路 and the mapped path on the south bank, ends at 遶境橋
+R6 = R6.buffer(.3).buffer(-.3).intersection(S6.buffer(6)); L6 = max((g for k, g in W6 if k == 'river'), key=lambda g: g.area).intersection(S6.buffer(6).union(box(-2965, 150, -2940, 200)))
+FB6 = [LineString([fr(q) for q in wkb.loads(r['geometry']).coords]).buffer(2.4, cap_style=2) for r in pq.read_table(sys.argv[1]).to_pylist() if name(r) in ('麻園第二橋', '麻園第三橋')] + [Polygon([(-3444, -358), (-3434, -318), (-3421, -318), (-3397, -377), (-3409, -368)]).buffer(1), Polygon([(-3392, -377), (-3417, -318), (-3372.5, -335), (-3383, -374)]).buffer(1), Polygon([(-4436.3, -89.2), (-4421.6, -28.1), (-4378.2, -38.9), (-4394, -99.8)])]  # footbridges, both triangular squares on 玉音橋, 遶境橋
+PO6 = [g.simplify(.2) for k, g in W6 if k == 'pond' and g.centroid.x < -3180 and g.centroid.x > -3230]; BAS = box(-3217, -399, -3189, -379)  # basin between 西川橋 and the culvert into the river
+b6 = lambda g, m: unary_union([l.buffer(q['w'] / 2 + m, cap_style=2) for l, q in allr if l.distance(g) < 5] + FB6); c6 = [[p.simplify(.25) for p in polys(g.difference(b6(g, m)).buffer(-1).buffer(1)) if p.area > 60] for g, m in ((R6, 2.2), (L6, 1.4))]
+CH6 = unary_union(polys(L6)).difference(unary_union(chan).buffer(.1)); c6[1] = [p for p in c6[1] if p.centroid.x < -2948]; c6.append(PO6 + [BAS]); chan += c6[0] + c6[1] + c6[2]; print('part 18: river', [round(p.area) for p in c6[0]], '柳川', [round(p.area) for p in c6[1]])
+XP = unary_union([Polygon([fr(q) for q in h.exterior.coords]).buffer(0) for r in pq.read_table(sys.argv[3]).to_pylist() if name(r) == '西川公園' for g in [wkb.loads(r['geometry'])] for h in getattr(g, 'geoms', [g])]); path6 = []
+for r in pq.read_table(sys.argv[1]).to_pylist():
+    if r['subtype'] != 'road' or r['class'] not in ('footway', 'path', 'cycleway', 'steps', 'pedestrian') or r['subclass'] in ('sidewalk', 'crosswalk'): continue
+    g = LineString([fr(q) for q in wkb.loads(r['geometry']).coords]).intersection(S6)
+    for l in getattr(g, 'geoms', [g]):
+        if l.geom_type == 'LineString' and l.length > 4: path6.append({'k': r['class'][0], 'n': name(r), 'p': [[round(x, 1), round(z, 1)] for x, z in l.simplify(.2).coords]})
+MRT6 = [[list(fr(q)) for q in wkb.loads(r['geometry']).coords] for r in pq.read_table(sys.argv[1]).to_pylist() if r['subtype'] == 'rail' and r['class'] == 'subway' and any(-4700 < fr(q)[0] < -3950 and -600 < fr(q)[1] < 400 for q in wkb.loads(r['geometry']).coords)]
+parks = [p for p in parks if p['n'] != '西川公園'] + [{'n': '西川公園', 'p': ring(q)} for p in polys(XP.difference(unary_union([g.buffer(.3) for g in c6[2]] + c6[0]))) if p.area > 25 for q in simple(p.simplify(.2))]
+xi = {'river': [ring(q) for q in c6[0]], 'liu': [ring(q) for q in c6[1]], 'mid': [q for q in (middle(q) for q in c6[0]) if q], 'park': [ring(p.simplify(.2)) for p in polys(XP)], 'pond': [ring(g) for g in PO6], 'paths': path6, 'mrt': MRT6}; print('西川公園', len(xi['pond']), 'ponds', len(path6), 'paths', len(MRT6), 'metro ways')
 MEI = [(-1524, -1228.3), (-1550.4, -1218.9), (-1562.0, -1217.4), (-1576.8, -1212.5), (-1589.4, -1210.9), (-1604.3, -1211.5), (-1612, -1206.8), (-1623.3, -1202.4), (-1633.5, -1197.4), (-1645, -1190), (-1656.4, -1184.5), (-1671.7, -1184.0), (-1685.9, -1188.5), (-1693.1, -1194.5), (-1707.3, -1204.6), (-1740, -1215.2), (-1762, -1226), (-1779.9, -1235.5)]
 for _ in range(2): MEI = [MEI[0]] + [q for a, b in zip(MEI, MEI[1:]) for q in ((a[0] * .75 + b[0] * .25, a[1] * .75 + b[1] * .25), (a[0] * .25 + b[0] * .75, a[1] * .25 + b[1] * .75))] + [MEI[-1]]
 ml = LineString(MEI); POOL = [(-1779, -1236.5, 6), (-1709, -1202.5, 6.2), (-1703, -1200, 5.6), (-1716, -1204.6, 5.2), (-1571, -1212.5, 5.6), (-1564, -1214.4, 5.4)]  # round pool at the west end, the wide water below the tiled steps, the pond with an island below 大墩文化中心
@@ -170,7 +187,7 @@ VAL = [p for p in polys(wet2.buffer(1.5).difference(mbr).intersection(next(Polyg
 print('stream', [round(q.area) for q in wet2], [round(q.area) for q in VAL])
 # sunken garden of the 國立臺灣美術館 (zones/west/museum.js): u = east, v = south from the south-west corner of the building, which stands square to true north
 MU = (-1921.4, -1386.3); mu = lambda a, b: (MU[0] + C * a - S * b, MU[1] + S * a + C * b); PIT = Polygon([mu(122, -27), mu(177, -27), mu(177, 15), mu(122, 15)]); holes = unary_union(chan + [PIT, KV] + VAL + [Polygon([uat(a, -9), uat(b, -9), uat(b, 16.1), uat(a, 16.1)]) for a, b in ((US[0], US[1]), (US[2], US[3]))]); gnd = {}
-for i in range(28):
+for i in range(-6, 28):
     for j in range(28):
         c = box(-3500 + i * 250, -3500 + j * 250, -3250 + i * 250, -3250 + j * 250); k = f'{i},{j}'
         if c.intersects(holes): gnd[k] = [ring(q) for q in simple((unary_union([Polygon(q).buffer(0) for q in W['riv']['gnd'][k]]) if k in W['riv']['gnd'] else c).difference(holes))]
@@ -235,5 +252,10 @@ for r in pq.read_table(sys.argv[1]).to_pylist():
         if l.geom_type == 'LineString' and l.length > 4: paths.append({'k': r['class'][0], 'p': [[round(x, 1), round(z, 1)] for x, z in l.simplify(.3).coords]})
 art = [[*fr(g.coords[0]), name(r)] for r in pq.read_table(sys.argv[4]).to_pylist() if r['class'] == 'artwork' for g in [wkb.loads(r['geometry'])] if g.geom_type == 'Point' and Point(fr(g.coords[0])).within(GU)]
 print('paths', len(paths), round(sum(LineString(q['p']).length for q in paths)), 'sculptures', len(art))
-f = os.path.join(ROOT, 'public/zones/west_map.json'); json.dump({'roads': roads, 'buildings': out, 'parks': parks, 'camp': camp, 'tracks': tracks, 'courts': courts, 'liu': liu, 'open': grounds, 'lots': lots, 'paths': paths, 'art': art, 'take': [[round(x), round(z)] for x, z in EAST.exterior.coords][:-1], 'nchu': nchu, 'nchs': nchs, 'under': under, 'green': green, 'uni': {'p': [[round(x, 1), round(z, 1)] for x, z in UNI.simplify(.2).exterior.coords][:-1], 'b': uni}}, open(f, 'w'), ensure_ascii=False, separators=(',', ':'))
+# open land of the redevelopment area north of the railway and other wide gaps inside the eighteenth part: rough grass
+FX = unary_union([l.buffer(q['w'] / 2 + 4.5, cap_style=2) for l, q in allr if l.distance(S6) < 20] + [LineString(q['p']).buffer(11) for q in W['rails'] if len(q['p']) > 1] + [Polygon(b['p']).buffer(0).buffer(6) for b in out if S6.distance(Point(b['p'][0])) < 30] + [Polygon(p['p']).buffer(0).buffer(.5) for p in parks + courts + tracks + [{'p': q} for q in lots] if len(p.get('p', [])) > 2] + [g.buffer(1) for g in c6[0] + c6[1]]
+    + [XP, box(-4345, 155, -4070, 250), Polygon([(-4032, 112), (-4034, 150), (-4155, 168), (-4135, 112)]), Polygon([(-3891, -67), (-3942, -40), (-3947, -1), (-3975, -36), (-3993, -36), (-3986, 15), (-4002, 45), (-3988, 136), (-3981, 142), (-3911, 128), (-3780, 108), (-3745, 55), (-3700, -8), (-3705, -60), (-3728, -140), (-3805, -120)])]
+    + [g for r, g in LU if r['class'] in ('industrial', 'commercial', 'retail', 'residential', 'school', 'hospital', 'construction', 'pedestrian') and g.intersects(S6)])
+xi['field'] = [ring(q.simplify(.4)) for g in polys(S6.buffer(-2).difference(FX).buffer(-7).buffer(7)) if g.area > 900 for q in simple(g)]; xi['site'] = [ring(g) for r, g in LU if r['class'] == 'construction' and g.intersects(S6) and g.area > 500]; print('fields', len(xi['field']), round(sum(Polygon(p).area for p in xi['field'])), 'sites', len(xi['site']))
+f = os.path.join(ROOT, 'public/zones/west_map.json'); json.dump({'roads': roads, 'buildings': out, 'parks': parks, 'camp': camp, 'tracks': tracks, 'courts': courts, 'liu': liu, 'open': grounds, 'lots': lots, 'paths': paths, 'art': art, 'take': [[round(x), round(z)] for x, z in EAST.exterior.coords][:-1], 'nchu': nchu, 'nchs': nchs, 'under': under, 'green': green, 'xi': xi, 'uni': {'p': [[round(x, 1), round(z, 1)] for x, z in UNI.simplify(.2).exterior.coords][:-1], 'b': uni}}, open(f, 'w'), ensure_ascii=False, separators=(',', ':'))
 print(len(roads), 'roads', len(out), 'buildings', len(parks), 'parks', os.path.getsize(f))
