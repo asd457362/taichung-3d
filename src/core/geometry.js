@@ -25,7 +25,8 @@ const GPUQ=[],gpuWait=(geo,own)=>{gpuOnly(geo,own);GPUQ.push(geo);const gone=()=
 const gpuFlush=(()=>{const s=new THREE.Scene(),c=new THREE.OrthographicCamera(),mat=new THREE.MeshBasicMaterial(),rt=new THREE.WebGLRenderTarget(1,1),own=g=>[...Object.values(g.attributes),g.index].filter(a=>a&&a.array);
  return mb=>{if(!GPUQ.length)return;const L=[];while(GPUQ.length&&mb>0){const g=GPUQ.pop(),A=own(g);if(!A.length)continue;let b=0;for(const a of A)b+=a.array.byteLength;mb-=b/1e6;L.push([g,g.drawRange.start,g.drawRange.count]);g.setDrawRange(0,0);const m=new THREE.Mesh(g,mat);m.frustumCulled=false;s.add(m)}
   const t=R.getRenderTarget(),sh=R.shadowMap.autoUpdate,nu=R.shadowMap.needsUpdate;R.shadowMap.autoUpdate=R.shadowMap.needsUpdate=false;R.setRenderTarget(rt);R.render(s,c);R.setRenderTarget(t);R.shadowMap.autoUpdate=sh;R.shadowMap.needsUpdate=nu;s.clear();for(const[g,a,n]of L)g.setDrawRange(a,n)}})();
-LOAD.send=()=>{gpuFlush(16);texSend()};
+LOAD.send=()=>{gpuFlush(32);texSend()};
+LOAD.full=()=>GPUQ.length>30||TEXQ.length>5;// much is waiting for the graphics card, and takes memory while it waits: pause sooner
 const G={},TILE={roof:[8,8],fac:[1,1],water:[8,8],lit:[1,1],floor:[2.4,2.4],yard:[6,6],gravel:[2.4,2.4],plaza2:[36,36],pave:[4.8,4.8],fins:[4,3.6],res:[12,3.3],wall:[2,2],office:[4,3.6],brick:[1.5,1.5],plain:[1,1],asph:[8,8],side:[2,2],curb:[2,.5],hedge:[1.2,1.2],plaza:[4,4],grass:[6,6],glass:[3,3],roofgrid:[8,8],shop:[1,1],sign:[1,1]};
 const GT=600;// merged-geometry tile size (m): bigger tiles = fewer draw calls
 const gr=(n,p)=>{const k=n+'|'+(p?Math.floor(p[0]/GT)+','+Math.floor(p[2]/GT):'x');return G[k]||(G[k]=gBufs8(n))};

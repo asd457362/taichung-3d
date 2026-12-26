@@ -1,7 +1,10 @@
 // roads: real widths, junction-aware markings, raised curbs, medians (分隔島), crosswalks, scooter boxes
 const RD=[],MAJOR=new Set(['primary','trunk','secondary','tertiary']);
 // 東區 and 中區 (kit/areas.js) with a 15 m margin: the kit fills in signals, signs, lamps and islands there; elsewhere it keeps the plain rules
-const kitArea=(x,z)=>AREAS.some(p=>inPoly(x,z,p)||[[15,0],[-15,0],[0,15],[0,-15]].some(([a,b])=>inPoly(x+a,z+b,p)));
+const kitTest=(x,z)=>AREAS.some(p=>inPoly(x,z,p)||inPoly(x+15,z,p)||inPoly(x-15,z,p)||inPoly(x,z+15,p)||inPoly(x,z-15,p)),
+ // the same answer for a whole 16 m square when no border of an area comes within 15 m of it: 1 inside, 0 outside, 2 = ask kitTest
+ KCELL=new Map(),kitCell=(x,z)=>{for(const p of AREAS)for(let i=0,j=p.length-1;i<p.length;j=i++){const a=p[j],b=p[i],ex=b[0]-a[0],ez=b[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*ex+(z-a[1])*ez)/(ex*ex+ez*ez||1)));if(Math.hypot(x-a[0]-ex*t,z-a[1]-ez*t)<27)return 2}return kitTest(x,z)?1:0},
+ kitArea=(x,z)=>{const i=Math.floor(x/16),j=Math.floor(z/16),k=i*4096+j;let v=KCELL.get(k);if(v===undefined)KCELL.set(k,v=kitCell(i*16+8,j*16+8));return v===2?kitTest(x,z):v===1};
 const MKTP=(WORLD.buildings.find(b=>b.n==='臺中市公有建國零售市場')||{p:null}).p;
 WORLD.roads.forEach(r=>{if(MKTP&&r.t==='service'&&r.p.filter(p=>inPoly(p[0],p[1],MKTP)).length*2>=r.p.length)return;// 建國市場 interior aisles are built with the market
  if(GREENR&&GREENR.ways.includes(r))return;

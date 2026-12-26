@@ -131,12 +131,12 @@ box(42,153,FASC-.6,FASC,70.6,71.2,WH,'plain');
  const DH=doors.map(([a,b])=>[a,b,0,DOOR]);
  // facades are modelled in Blender (scripts/ns_facade.py → public/models/ns_facades.glb): concrete pilasters, slotted aluminium bands,
  // recessed curtain wall, louvres, shutters, entrance doors. Placed in station coordinates (this block runs inside the station XF).
- {const ox=SDX,oz=SDZ;new GLTFLoader().load('models/ns_facades.glb',gl=>{const put=(name,x,z,ry)=>{const o=gl.scene.getObjectByName(name);if(!o)return;const c=o.clone();c.position.set(x+ox,0,z+oz);c.rotation.set(0,ry,0);
+ {const ox=SDX,oz=SDZ;glb('models/ns_facades.glb').then(gl=>{const put=(name,x,z,ry)=>{const o=gl.scene.getObjectByName(name);if(!o)return;const c=o.clone();c.position.set(x+ox,0,z+oz);c.rotation.set(0,ry,0);
    const hole=(x0,x1,y0,y1,z0,z1)=>[new THREE.Plane(new THREE.Vector3(-1,0,0),x0+ox),new THREE.Plane(new THREE.Vector3(1,0,0),-x1-ox),new THREE.Plane(new THREE.Vector3(0,1,0),-y1),new THREE.Plane(new THREE.Vector3(0,-1,0),y0),new THREE.Plane(new THREE.Vector3(0,0,-1),z0+oz),new THREE.Plane(new THREE.Vector3(0,0,1),-(z1+oz))];
    const cut=name==='ns_back'?hole(89,141.5,L2+.05,12.3,155,161):name==='ns_end_e'?hole(151,156,3.6,12.4,111.6,151):null;if(cut)R.localClippingEnabled=true;
    c.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true;if(cut){m.material=m.material.clone();Object.assign(m.material,{clippingPlanes:cut,clipIntersection:true,clipShadows:true})}const mm=m.material;if(mm.transparent){mm.depthWrite=false;mm.side=THREE.DoubleSide}if(mm.map)mm.map.anisotropy=ANISO}});if(name==='ns_back')drop(c,BAYS.map(b=>[b[0]-.06,b[1]+.06,71,76.5]));if(name==='ns_end_w')drop(c,[[92,96,WBAY[0]-.06,WBAY[1]+.06]]);THREE.Object3D.prototype.add.call(S,c)};
    const drop=(o,bs)=>{o.updateMatrixWorld(true);const v=new THREE.Vector3();o.traverse(m=>{if(!m.isMesh)return;const g=m.geometry.index?m.geometry.toNonIndexed():m.geometry.clone(),p=g.attributes.position,keep=[];for(let i=0;i<p.count;i+=3){let q=bs.map(()=>0);for(let k=0;k<3;k++){v.fromBufferAttribute(p,i+k).applyMatrix4(m.matrixWorld);bs.forEach((b,j)=>{if(v.x>b[0]&&v.x<b[1]&&v.y<6.25&&v.z>b[2]&&v.z<b[3])q[j]++})}if(!q.includes(3))keep.push(i,i+1,i+2)}g.setIndex(keep);m.geometry=g})};// open the entrance bays: their doors are rebuilt in station_mall.js
-   put('ns_back',42,158.7,0);put('ns_end_w',41.4,71.5,-Math.PI/2);put('ns_end_e',153.6,158,Math.PI/2)})}
+   put('ns_back',42,158.7,0);put('ns_end_w',41.4,71.5,-Math.PI/2);put('ns_end_e',153.6,158,Math.PI/2)}).catch(e=>console.warn('station facades',e))}
  // (no facade on the old front line z 70.9: the deck runs in under the roof to the hall front, station_front.js)
  // ends stop under the viaduct deck so trains run straight through the station
  // roof: standing-seam metal on top (seams run down the slope), white truss ceiling with skylights underneath

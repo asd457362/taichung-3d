@@ -32,3 +32,4 @@ const out = path.join(ROOT, 'public/bake/station_hall_lm.jpg')
 execFileSync('python3', ['-I', '-c', `from PIL import Image;Image.frombytes('RGB',(${d.w},${d.h}),open('${TMP}/out.rgb','rb').read()).save('${out}',quality=92,subsampling=0)`])
 fs.writeFileSync(out.replace('.jpg', '.json'), JSON.stringify({key: d.key, w: d.w, h: d.h}))
 console.log(`${rows.length} 面、${em.length} 盞燈，${((Date.now() - t) / 1000).toFixed(0)} 秒，${(fs.statSync(out).size / 1e6).toFixed(1)} MB`)
+execFileSync('python3', [path.join(ROOT, 'scripts/load_pack.py')], {stdio: 'inherit'}) // 手機用的半尺寸版本
