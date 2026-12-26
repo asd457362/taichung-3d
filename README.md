@@ -40,6 +40,7 @@ npm test                            # Playwright 截圖測試（需要 Chrome）
 - 臺中公園：`python3 scripts/zone_park.py`（`data/overture_park.json` → `public/zones/park.json`；模型在 `src/zones/central/taichung_park.js`）。湖、步道、亭子和兩座橋的位置取自 OSM／Overture；湖心亭依 2023 年整修後的新聞照片。推定的部分：亭子和橋的高度、哪一座是白橋、小船、每棵樹的位置、砲台山高度、望月亭和更樓的細部、公園內房屋樓數。
 - 第二市場、柳川水岸、興中停車場：`python3 scripts/zone_market.py`（排在 `zone_rivers.py`、`zone_central.py` 之後 → `public/zones/market.json`；模型在 `src/zones/central/second_market.js`、`liuchuan.js`）。市場外框、六角樓、主要走道、河道、河岸綠地和橋取自 OSM，外觀依 2016–2021 年新聞照片。推定的部分：街屋深度和樓高、橫向走道、每家店在哪一攤、河道深度、石階寬度、樓梯和每棵樹的位置、停車場立面。店名是登記在市場的真實店家，沒有查 2026 年是否還在營業。
 - 學校和操場：`python3 scripts/zone_schools.py`（排在 `zone_infill.py`、`zone_central.py`、`zone_park.py` 之後；`--extract building.parquet` 重抓 Overture → `public/zones/schools.json`；模型在 `src/kit/school_grounds.js`）。跑道、球場、校地範圍和房屋輪廓是真實資料（成功、育英、力行三校的校地是推定）。推定的部分：跑道數、中間的草地、沒標運動種類的球場、司令台、圍牆、校門在地址那條路上的確切位置、沒有資料的樓高。
+- 各區真實房子：`python3 scripts/zone_real.py`（**最後一個跑**，任何腳本重寫 `world.json`、`central.json`、`west.json` 之後都要再跑一次）。外框、建地用途、屋頂顏色來自內政部國土測繪中心的分棟建物框、國土利用現況調查、114 年正射影像圖（資料來源：內政部國土測繪中心，政府資料開放授權條款）；樓層是用影子推算的。
 - 鐵軌、月台、高架：橋面、箱型梁、橋墩在 `src/zones/east/viaduct_jingwu.js`，道碴、枕木、鋼軌、電車線、隔音牆、臺中月台地板和牌子在 `src/kit/track_works.js`。橋面頂 14.2、軌面 14.61。樣子照臺中車站的影片畫面（`docs/quality/refs/SOURCES.md`）；電桿間距、梁的斷面、隔音牆高度、車廂位置牌的號碼順序、道岔位置是推定。
 - 草地貼圖由 `scripts/kit_grasstex.py` 產生；河床卵石（Ganges River Pebbles）和砌石（Stone Wall）來自 [Poly Haven](https://polyhaven.com)（CC0）。
 - 估計的部分：樓層、外牆、停車格排列、沒有店名資料的店面。
