@@ -99,6 +99,8 @@ function TS_species(t){const s=t[3];if(typeof s==='number')return((s|0)%4+4)%4;i
   // a lamp planted beside a street tree slides along the kerb until its post is clear of the trunk and of the dropped kerb
   {const TG=new Map(),k=(x,z)=>Math.floor(x/4)+','+Math.floor(z/4),add=(x,z,d)=>{const q=k(x,z);(TG.get(q)||TG.set(q,[]).get(q)).push([x,z,d])},hit=(x,z)=>{for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)for(const q of TG.get(k(x+a*4,z+b*4))||[])if(Math.hypot(x-q[0],z-q[1])<q[2])return true;return false};
    TREES.forEach(t=>add(t[0],t[1],1.7));TACT.forEach(t=>add(t[0],t[1],2.2));for(const l of LAMPS){if(MEDOK.has(l)||inHand(l[0],l[1])||!hit(l[0],l[1]))continue;const c=Math.cos(l[2]),n=-Math.sin(l[2]);for(const d of[2.6,-2.6,3.8,-3.8,5,-5]){const x=l[0]+c*d,z=l[1]+n*d;if(!hit(x,z)&&!roadsAt(x,z,.2)){l[0]=x;l[1]=z;break}}}}
+  // a post caught in the wall of a real house steps out toward the road
+  for(const l of LAMPS)if(inPlan(l[0],l[1]))for(let d=.3;d<1.6;d+=.3){const x=l[0]+Math.sin(l[2])*d,z=l[1]+Math.cos(l[2])*d;if(!inPlan(x,z)&&!inPlan(x+Math.sin(l[2])*.25,z+Math.cos(l[2])*.25)){l[0]=x;l[1]=z;break}}
   keep(LAMPS,t=>MEDOK.has(t)||inHand(t[0],t[1])||!roadsAt(t[0],t[1],.2));keep(PARK,t=>!roadsAt(t[0],t[1],.2));keep(PCAR,t=>t[3]||roadsAt(t[0],t[1])<2)}
  // crowns stay clear of buildings: a tree beside a wall first moves toward the kerb, then its crown is trimmed on the wall side (as pruned street trees are),
  // then the whole tree gets smaller; where not even a small tree fits, none is planted. Wall clearance covers balconies (1.05 m) and blade signs (1.2 m).
