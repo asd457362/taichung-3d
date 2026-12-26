@@ -19,8 +19,8 @@ const viewLabel=()=>{$('bView').textContent=tp?'第一人稱':'第三人稱'};
 $('bSit').onclick=()=>SIT.s?sitUp():sitDown();addEventListener('keydown',e=>{if(e.code==='KeyF'&&!e.repeat&&mode==='walk'&&!ride)SIT.s?sitUp():sitDown()});
 function sitAt(){const s=SIT.s;if(s.tr){const c=s.tr.cars[s.i],[x,z]=carP(c,s.a,s.o);pos.set(x,TRY+TRIN.F,z);heading=carYaw(c)+s.ph}else{pos.set(s.x,s.y,s.z);heading=s.h}}
 const sitEye=out=>out.set(pos.x-Math.sin(heading)*.14,pos.y+SIT.s.sh+SEYE,pos.z-Math.cos(heading)*.14);
-function sitPose(sh){const v=HERO.v3;HERO.sit({seat:sh+.012,lap:true,hip:[0,sh+.075,-.1],lean:-.05,curve:.02,knee:.02,splay:.08,feet:[[-.055,sh-.15,-.36],[.055,sh-.15,-.345]],toe:0,nod:-.03,look:Math.max(-.9,Math.min(.9,tp?0:wrapA(yaw-heading))),grip:.35,grip2:.45,pole:s=>v(s*.7,-1,.5),
- hands:[-1,1].map(s=>({p:v(s*.085,sh+.172,-.25),f:v(-s*.18,-.12,-1),k:v(-s,.25,0)}))})}
+function sitPose(sh){const v=HERO.v3;HERO.sit({seat:sh+.012,lap:true,hip:[0,sh+.08,-.1],lean:-.05,curve:.02,knee:.02,splay:.08,feet:[[-.055,sh-.13,-.335],[.055,sh-.13,-.32]],toe:0,nod:-.03,look:Math.max(-.9,Math.min(.9,tp?0:wrapA(yaw-heading))),grip:.35,grip2:.45,pole:s=>v(s*.7,-1,.5),
+ hands:[-1,1].map(s=>({p:v(s*.085,sh+.185,-.235),f:v(-s*.18,-.12,-1),k:v(-s,.25,0)}))})}
 // replaces walk() while seated
 function sitStep(dt){const s=SIT.s,inp=sitInput();if(!inp)SIT.arm=true;else if(SIT.arm){sitUp();return}
  if(s.tr)trainTurn();if(keys.ArrowLeft)yaw+=1.6*dt;if(keys.ArrowRight)yaw-=1.6*dt;

@@ -52,7 +52,7 @@ const makeRig=()=>{const g=new THREE.Group(),B={},REST={},CH={},hat=new THREE.Gr
   for(const[s,sd]of legs){const F=p.feet[sd<0?0:1],H=p.hands[sd<0?0:1];reach('thigh'+s,'calf'+s,'foot'+s,v3(F[0],F[1],F[2]),v3(sd*(p.knee??.25),1,-.35));put('foot'+s,q4().setFromEuler(new THREE.Euler(p.toe||0,-sd*(p.splay??.12),0,'YXZ')));rot('ball'+s);
    rot('clavicle'+s,0,sd*(p.sh||0),0);reach('upperarm'+s,'lowerarm'+s,'hand'+s,H.p,p.pole(sd));hand(s,H.f,H.k);curl(s,p.grip??1.15,p.grip2??1.25,.5)}}
  // the part of the skirt that lies over the lap and hangs down in front of the knees; only shown while seated on a bench or a train seat
- const lapSheet=map=>{const C=[[.115,-.035],[.095,-.085],[.075,-.15],[.07,-.225],[.055,-.275],[.0,-.292],[-.075,-.292]],nx=28,P=[],U=[],I=[];C.forEach(([y,z],j)=>{const t=j/(C.length-1),w=.095+.075*Math.min(1,t*1.5);for(let i=0;i<=nx;i++){const s=i/nx*2-1,f=Math.sin(s*17)*.006*t;P.push(s*w,y-.10*Math.abs(s)**3*(1-t*.6)+f,z+(j>4?f:0)+Math.abs(s)**3*.03*t);U.push(.25-s*.13,(.05+.93*t)*.3125);if(i<nx&&j){const a=j*(nx+1)+i,b=a-nx-1;I.push(b,a,b+1,b+1,a,a+1)}}});
+ const lapSheet=map=>{const C=[[.13,-.055],[.105,-.095],[.085,-.14],[.078,-.195],[.06,-.24],[.0,-.262],[-.06,-.262]],nx=28,P=[],U=[],I=[];C.forEach(([y,z],j)=>{const t=j/(C.length-1),w=.105+.07*Math.min(1,t*1.5);for(let i=0;i<=nx;i++){const s=i/nx*2-1,f=Math.sin(s*17)*.006*t;P.push(s*w,y-.10*Math.abs(s)**3*(1-t*.6)+f,z+(j>4?f:0)+Math.abs(s)**3*.03*t);U.push(.25-s*.13,(.05+.93*t)*.3125);if(i<nx&&j){const a=j*(nx+1)+i,b=a-nx-1;I.push(b,a,b+1,b+1,a,a+1)}}});
   const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(P,3));G.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));G.setIndex(I);G.computeVertexNormals();const m=new THREE.Mesh(G,QN==='low'?new THREE.MeshLambertMaterial({map,alphaTest:.45,side:THREE.DoubleSide}):new THREE.MeshStandardMaterial({map,roughness:.82,alphaTest:.45,side:THREE.DoubleSide}));m.visible=false;return m};
  o.gait=gait;o.sit=sit;o.v3=v3;o.reach=reach;o.rot=rot;o.B=B;
  o.headPos=out=>g.localToWorld(out.copy(MP.head||_a.set(0,1.58,0)));
@@ -75,5 +75,5 @@ const makeRig=()=>{const g=new THREE.Group(),B={},REST={},CH={},hat=new THREE.Gr
   {const h=abs('head');hat.position.set(-h.x,-h.y,-h.z)};hat.visible=false;B.head.add(hat);
   g.add(scene);o.ready=true;gait(0,0,0,0)};
  o.build=build;return o};
-const HERO=makeRig();HERO.spread=.2;
+const HERO=makeRig();HERO.spread=.3;
 HERO.load=new Promise(ok=>new GLTFLoader().load('models/hero.glb',gl=>{HERO.build(gl);ok(true)},undefined,e=>{console.warn('hero model',e);ok(false)}));

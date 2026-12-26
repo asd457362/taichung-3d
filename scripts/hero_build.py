@@ -20,20 +20,21 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFilter
 
 D, OUT = sys.argv[1:3]
-BROW, LASH = 'eyebrow001', 'eyelashes01'
-AGE = .3    # 0 = the one-year-old of the assets, 1 = the school child
+AGE = .12    # 0 = the one-year-old of the assets, 1 = the school child
 TARGETS = {}
 for part in ('asian-female-{}', 'universal-female-{}-averagemuscle-averageweight'):
     TARGETS['macrodetails/' + part.format('baby')] = 1 - AGE
     TARGETS['macrodetails/' + part.format('child')] = AGE
-TARGETS.update({'cheek/l-cheek-volume-incr': .1, 'cheek/r-cheek-volume-incr': .1})
-HEAD = 1.15    # head against body: a two-year-old's is large
-HEIGHT = 1.05
+CHUBBY = .8
+TARGETS['macrodetails/universal-female-baby-averagemuscle-averageweight'] -= CHUBBY
+TARGETS['macrodetails/universal-female-baby-averagemuscle-maxweight'] = CHUBBY
+HEAD = 1.17    # head against body: a small child's is large
+HEIGHT = .92
 AW, AH = 2048, 2048
 # atlas tiles: x, y, w, h in pixels
 TILE = {'skirt': (0, 0, 2048, 640), 'hair': (0, 640, 1024, 384), 'shoe': (1024, 640, 512, 384), 'lace': (1536, 640, 512, 128),
         'plain': (1536, 768, 128, 128), 'clip': (1664, 768, 128, 128), 'skin': (0, 1024, 1024, 1024), 'top': (1024, 1024, 1024, 512),
-        'eye': (1024, 1536, 256, 256), 'brow': (1280, 1536, 256, 256), 'lash': (1536, 1536, 256, 256)}
+        'eye': (1024, 1536, 256, 256), 'lash': (1536, 1536, 256, 256)}
 rng = np.random.default_rng(7)
 
 # ---------- base mesh with the morph targets applied
@@ -138,22 +139,89 @@ def warp(c, size, scale, shift=(0, 0, 0), only=1):
     co = co + g * ((co - c) * (np.array(scale) - 1) + shift)
 
 
+front = lambda y: co[bodyv][(np.abs(co[bodyv][:, 1] - y) < .004) & (np.abs(co[bodyv][:, 0]) < .01)][:, 2].max()
 eyec = {m: co[np.unique(base['fvert'][base['group'] == groups.index(f'helper-{m}-eye')])].mean(0) for m in 'lr'}
-eyey, eyez = eyec['l'][1], eyec['l'][2]
-front = lambda y: co[bodyv][np.abs(co[bodyv][:, 1] - y) < .004][:, 2].max()
+eyey, eyez, eyex = eyec['l'][1], eyec['l'][2], abs(eyec['l'][0])
+U = (HEIGHT - eyey) / .12            # size of this head against the one the numbers below were tried on
+bi = base['group'] == groups.index('body')
+vi, ti = base['fvert'][bi].ravel(), base['texco'][base['fuvs'][bi].ravel()]
+mouthin = (ti[:, 0] > .74) & (ti[:, 0] < .94) & (ti[:, 1] < .145)     # inside of the mouth
+skinq = base['fvert'][bi][~mouthin.reshape(-1, 4).all(1)]
+quads = lambda f: np.concatenate([f[:, [0, 1, 2]], f[f[:, 3] != f[:, 0]][:, [0, 2, 3]]])
+STEP = .0003
+
+
+def depth(pos, tris, x0, y0, n):
+    zb = np.full((n, n), -9.)
+    for t in tris:
+        q = pos[t]
+        i0, j0 = np.floor((q[:, :2].min(0) - [x0, y0]) / STEP).astype(int)
+        i1, j1 = np.ceil((q[:, :2].max(0) - [x0, y0]) / STEP).astype(int) + 1
+        i0, j0, i1, j1 = max(i0, 0), max(j0, 0), min(i1, n), min(j1, n)
+        if i0 >= i1 or j0 >= j1:
+            continue
+        gx, gy = np.meshgrid(x0 + np.arange(i0, i1) * STEP, y0 + np.arange(j0, j1) * STEP)
+        a, b = q[1] - q[0], q[2] - q[0]
+        det = a[0] * b[1] - a[1] * b[0]
+        if abs(det) < 1e-12:
+            continue
+        u = ((gx - q[0, 0]) * b[1] - (gy - q[0, 1]) * b[0]) / det
+        v = ((gy - q[0, 1]) * a[0] - (gx - q[0, 0]) * a[1]) / det
+        z = np.where((u >= -.01) & (v >= -.01) & (u + v <= 1.01), q[0, 2] + u * a[2] + v * b[2], -9)
+        zb[j0:j1, i0:i1] = np.maximum(zb[j0:j1, i0:i1], z)
+    return zb
+
+
+def crease():
+    """The line where the lips meet, found as the sharpest fold in front of the jaw: x and y, corner to corner."""
+    n, x0, y0 = 200, -.03 * U, eyey - .0865 * U
+    t = quads(skinq)
+    t = t[(np.abs(co[t][:, :, 1].mean(1) - eyey + .054 * U) < .035 * U) & (co[t][:, :, 2].mean(1) > front(eyey) - .05 * U)]
+    z = np.maximum(depth(co, t, x0, y0, n), .02)
+    z = (z[:-2] + z[1:-1] + z[2:]) / 3
+    fold = z[:-8] + z[8:] - 2 * z[4:-4]
+    lo, hi = int((.0195 * U) / STEP) - 5, int((.0440 * U) / STEP) - 5
+    k = fold[lo:hi].argmax(0)
+    good = fold[lo:hi].max(0) > .0007
+    c = np.arange(n)[good & (np.abs(x0 + np.arange(n) * STEP) < .0265 * U)]
+    return x0 + c * STEP, y0 + (k[c] + lo + 5) * STEP
+
+
+cx_, cy_ = crease()
+ym, xm, yc = np.interp(0, cx_, cy_), np.abs(cx_).max(), (cy_[0] + cy_[-1]) / 2
+print('eye', eyey, eyex, 'mouth', ym, 'corner', xm, yc, 'U', U)
+yn = eyey + (ym - eyey) * .52
+for m in (1, -1):                    # round cheeks, low and full
+    warp([m * .040 * U, (yn + ym) / 2 - .004 * U, front(yn) - .030 * U], .020 * U, (1.10, 1.06, 1.05), (m * .0025 * U, 0, .0045 * U))
 for m in 'lr':
-    warp(eyec[m], .017, (1.17, 1.24, 1.08))
-    warp(eyec[m] + [0, .008, .008], .007, (1, 1, 1), (0, .0026, 0), skinv)    # lids open wider
-warp([0, eyey - .028, front(eyey - .028)], .013, (.80, .86, .82))          # nose
-ym = eyey - .0555
-warp([0, ym, front(ym)], .015, (.76, .72, .90))                            # mouth
-warp([0, eyey - .078, eyez], .03, (.90, 1, 1))                             # jaw
+    warp(eyec[m], .018 * U, (1.26, 1.70, 1.10))
+    warp(eyec[m] + np.array([0, .009, .008]) * U, .0095 * U, (1, 1, 1), (0, .0092 * U, 0), skinv)    # lids open wider
+    warp(eyec[m] + np.array([0, -.009, .008]) * U, .007 * U, (1, 1, 1), (0, -.0022 * U, 0), skinv)
+warp([0, yn, front(yn)], .0125 * U, (.60, .70, .50), (0, .0055 * U, 0))          # a button nose
+warp([0, (eyey + yn) / 2, front((eyey + yn) / 2)], .012 * U, (.9, 1, .75))   # low bridge
+warp([0, ym, front(ym)], .015 * U, (.72, .80, .85), (0, .0062 * U, 0))           # small mouth
+cx_, cy_ = crease()
+ym, xm, yc = np.interp(0, cx_, cy_), np.abs(cx_).max(), (cy_[0] + cy_[-1]) / 2
 for m in (1, -1):
-    warp([m * .0225, ym, front(ym) - .009], .0085, (1, 1, 1), (0, .0098, -.001))   # a small smile
-    warp([m * .013, eyey + .017, eyez], .009, (1, .8, 1), (0, .0045, 0))   # brows: raised towards the middle
+    warp([m * xm, yc, front(ym) - .008 * U], .0095 * U, (1, 1, 1), (0, ym - yc + .0036 * U, -.001 * U))   # a small smile
+
+
+
+# plump arms, legs and belly: push the skin out along its normal
+def normals():
+    n, t = np.zeros_like(co), quads(base['fvert'][bi])
+    c = np.cross(co[t[:, 1]] - co[t[:, 0]], co[t[:, 2]] - co[t[:, 0]])
+    for k in range(3):
+        np.add.at(n, t[:, k], c)
+    return n / (np.linalg.norm(n, axis=1, keepdims=True) + 1e-12)
+
+
+part = lambda *names: W[:, [i for i, b in enumerate(order) if b.startswith(names)]].sum(1)
+fat = .009 * part('upperarm', 'lowerarm') + .0022 * part('hand', 'fing', 'thumb') + .009 * part('thigh') + .011 * part('calf') + .004 * part('foot', 'ball') + .006 * part('pelvis', 'spine')
+fat += .012 * part('pelvis', 'spine') * np.exp(-((co[:, 1] - head['spine_02'][1]) / .06) ** 2) * (co[:, 2] > 0)
+co = co + normals() * (fat * skinv[:, 0])[:, None]
 
 # ---------- collect parts
-quads = lambda f: np.concatenate([f[:, [0, 1, 2]], f[f[:, 3] != f[:, 0]][:, [0, 2, 3]]])
 P, N, UV, J, WT, IDX, count = [], [], [], [], [], [], 0
 
 
@@ -211,7 +279,7 @@ BI = {b: i for i, b in enumerate(order)}
 ARM = [BI[b] for b in order if b.startswith(('upperarm', 'lowerarm', 'hand', 'fing', 'thumb'))]
 LEG = [BI[b] for b in order if b.startswith(('thigh', 'calf', 'foot', 'ball'))]
 torso = bodyv[W[bodyv][:, ARM].sum(1) < .45]
-for tile, f in (('brow', f'eyebrows/{BROW}/{BROW}'), ('lash', f'eyelashes/{LASH}/{LASH}'), ('eye', 'eyes/low-poly/low-poly')):
+for tile, f in (('eye', 'eyes/low-poly/low-poly'),):
     refs, wts, off, _ = read_clo(f'{D}/{f}.mhclo')
     z = np.load(f'{D}/{f}.npz')
     pos = (co[refs] * wts[..., None]).sum(1) + off
@@ -247,6 +315,33 @@ under = (fy < yN - .03) & (fy > yP + .012) & (fa < .3) & (fx < xA * .9 + (fy < y
 keep = isbody & ~under
 keep &= ~((uvq[:, 0] > .74) & (uvq[:, 0] < .94) & (uvq[:, 1] < .145))   # inside of the mouth
 add(co, fv, base['fuvs'], base['texco'], W, 'skin', keep)
+
+# ---------- lashes: a soft dark band along the upper lid, found by looking at the face from the front
+skint = quads(fv[keep])
+near = np.abs(co[skint][:, :, 1].mean(1) - eyey) < .03 * U
+near &= co[skint][:, :, 2].mean(1) > eyez - .02 * U
+eyeq = np.load(f'{D}/eyes/low-poly/low-poly.npz')
+eref, ewt, eoff, _ = read_clo(f'{D}/eyes/low-poly/low-poly.mhclo')
+eyep = (co[eref] * ewt[..., None]).sum(1) + eoff
+for m in (1, -1):
+    n = int(.048 * U / STEP)
+    x0, y0 = m * eyex - n * STEP / 2, eyey - n * STEP / 2
+    zs, ze = depth(co, skint[near], x0, y0, n), depth(eyep, quads(eyeq['fvert']), x0, y0, n)
+    mask = (ze > zs) & (ze > -8)
+    cols = np.where(mask.sum(0) > 2)[0]
+    rim = np.array([np.where(mask[:, c])[0].max() for c in cols])
+    if m > 0:
+        print('eye opening mm', len(cols) * STEP * 1000, mask.sum(0).max() * STEP * 1000)
+    rim = np.convolve(np.pad(rim, 6, 'edge'), np.ones(13) / 13, 'valid')
+    k = np.linspace(0, len(cols) - 1, 25)
+    x = x0 + np.interp(k, np.arange(len(cols)), cols) * STEP
+    y = y0 + np.interp(k, np.arange(len(cols)), rim) * STEP
+    z = np.array([max(zs[int(min(b + 3, n - 1)), int(a)], ze[int(b), int(a)]) for a, b in zip(np.interp(k, np.arange(len(cols)), cols), np.interp(k, np.arange(len(cols)), rim))])
+    z = np.convolve(np.pad(z, 2, 'edge'), np.ones(5) / 5, 'valid')
+    t = np.linspace(0, 1, 25) if m > 0 else np.linspace(1, 0, 25)      # 1 = outer corner
+    h = (.0009 + .0016 * np.sin(np.pi * np.clip(t * .8 + .1, 0, 1)) + .0008 * t) * U * np.clip(np.minimum(t, 1.04 - t) * 9, .15, 1)
+    L = np.array([np.stack([x + m * t ** 3 * e * .0022 * U, y - .0004 + h * e, z + .0006 + .0016 * U * e], 1) for e in (0, .5, 1)])
+    grid(L, np.full(L.shape[:2] + (2,), .5), rigid(75, 'head').reshape(3, 25, -1), 'lash')
 
 # ---------- cloth that follows the body: top of the dress and shorts
 nb = np.zeros_like(co)
@@ -368,29 +463,30 @@ yEnd = yS + .018
 print('head top', yTop, 'eyes', yEye, 'chin', Hd[Hd[:, 2] > hc[2] + .03][:, 1].min())
 nH = 97
 ha = np.linspace(-np.pi, np.pi, nH)      # 0 = the face
-yBrow = yEye + (yTop - yEye) * .17
-for layer, lift in ((0, .010), (1, .0165)):
+yBrow = yEye + (yTop - yEye) * .245
+for layer, lift in ((0, .0065), (1, .0115)):
     # where each path runs: over the skull to the level of the ears, then straight down
     yE = yEye - .01
-    lev = np.r_[yTop + lift - (yTop + lift - yE) * (1 - np.cos(np.linspace(0, np.pi / 2, 16))), np.linspace(yE, yEnd, 11)[1:]]
+    yCr = yTop + lift + .006
+    lev = np.r_[yCr - (yCr - yE) * (1 - np.cos(np.linspace(0, np.pi / 2, 16))), np.linspace(yE, yEnd, 11)[1:]]
     R0 = []
     for y in lev:
         yy = min(max(y - lift * .6, yE), yTop - .003)
         a = np.pi / 2 - ha
         R0.append(section(Hd, 1, yy, .008, a, [0, hc[2]]) if y > yE - 1e-9 else R0[-1])
     R0 = np.array(R0)
-    top = np.sqrt(np.clip(1 - ((lev - yE) / (yTop + lift - yE)) ** 2, 0, 1))
+    top = np.sqrt(np.clip(1 - ((lev - yE) / (yCr - yE)) ** 2, 0, 1))
     full = R0[15] + lift
     cap = np.where(lev[:, None] > yE, np.minimum(np.maximum(R0 + lift, full[None] * top[:, None] ** .8), full[None]), full[None])
-    cap = np.where(lev[:, None] > yTop - .004, full[None] * top[:, None] * .95, cap)
+    cap = np.where(lev[:, None] > yTop - .012, np.minimum(cap, full[None] * top[:, None] ** .8), cap)
     # below the ears the hair hangs, turned in a little, and swings clear of the neck
     fall = np.clip((yE - lev) / (yE - yEnd), 0, 1)[:, None]
-    cap = cap * (1 - .07 * fall ** 2) + (.004 * np.sin(ha * 23 + layer) + .003 * np.sin(ha * 41))[None] * (.25 + fall)
+    cap = cap * (1 - .13 * fall ** 1.6) + (.004 * np.sin(ha * 23 + layer) + .003 * np.sin(ha * 41))[None] * (.25 + fall)
     # a fringe lies on the forehead
     X, Z = np.sin(ha)[None] * cap, hc[2] + np.cos(ha)[None] * cap
     pos = np.stack([X, np.broadcast_to(lev[:, None], X.shape), Z], -1)
     d = np.r_[0, np.cumsum(np.linalg.norm(np.diff(pos[:, nH // 2 + 30]), axis=1))[:0]]
-    vv = (yTop + .02 - lev) / (yTop + .02 - yEnd)
+    vv = (yCr + .005 - lev) / (yCr + .005 - yEnd)
     vv = np.r_[np.linspace(0, vv[8], 9), vv[9:]]
     uv = np.stack(np.broadcast_arrays((ha[None] + np.pi) / (2 * np.pi), vv[:, None] * .5 + layer * .5), -1)
     uv[..., 1] = np.clip(uv[..., 1], layer * .5 + .004, layer * .5 + .496)
@@ -467,43 +563,68 @@ def paste(tile, path, tint=(1, 1, 1), ao=None, alpha=False, gain=1, grey=None):
     atlas.paste(Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), 'RGBA'), (x, y))
 
 
-# ---------- skin: light, with rosy cheeks
-paste('skin', 'skins/textures/young_lightskinned_female_diffuse3.png', tint=(1.03, .985, .92))
+# ---------- skin: even and light; the face is painted by place on the head, not in the picture
+paste('skin', 'skins/textures/young_lightskinned_female_diffuse3.png')
 a = np.asarray(atlas.crop((0, 1024, 1024, 2048))).astype(np.float32).copy()
-gy, gx = np.mgrid[0:1024, 0:1024]
-uvv = {}
-for f, u in zip(base['fvert'][isbody], base['fuvs'][isbody]):
-    for i, j in zip(f, u):
-        uvv.setdefault(int(i), base['texco'][j])
-for m in (1, -1):
-    want = np.array([m * .034, yEye - .024, 0])
-    c = hv[co[hv][:, 2] > hc[2] + .02]
-    i = c[np.argmin(np.hypot(co[c][:, 0] - want[0], co[c][:, 1] - want[1]))]
-    u, v = uvv[int(i)] * 1024
-    b = np.exp(-((gx - u) ** 2 + (gy - (1024 - v)) ** 2) / (2 * 26 ** 2))[..., None] * .5
-    a[..., :3] = a[..., :3] * (1 - b) + np.array([236, 138, 124]) * b
+where = np.full((1024, 1024, 3), 9, np.float32)      # texel -> point of the body
+tri, tuv = quads(base['fvert'][isbody]), quads(base['fuvs'][isbody])
+face = co[tri][:, :, 1].mean(1) > head['neck_01'][1] - .02
+for t, u in zip(tri[face], tuv[face]):
+    q = base['texco'][u] * 1024
+    q[:, 1] = 1024 - q[:, 1]
+    x0, y0 = np.floor(q.min(0)).astype(int) - 1
+    x1, y1 = np.ceil(q.max(0)).astype(int) + 2
+    x0, y0, x1, y1 = max(x0, 0), max(y0, 0), min(x1, 1024), min(y1, 1024)
+    gx, gy = np.meshgrid(np.arange(x0, x1) + .5, np.arange(y0, y1) + .5)
+    e1, e2 = q[1] - q[0], q[2] - q[0]
+    det = e1[0] * e2[1] - e1[1] * e2[0]
+    if abs(det) < 1e-9 or gx.size == 0:
+        continue
+    b1 = ((gx - q[0, 0]) * e2[1] - (gy - q[0, 1]) * e2[0]) / det
+    b2 = ((gy - q[0, 1]) * e1[0] - (gx - q[0, 0]) * e1[1]) / det
+    m = (b1 > -.06) & (b2 > -.06) & (b1 + b2 < 1.06)
+    p = co[t[0]] + b1[..., None] * (co[t[1]] - co[t[0]]) + b2[..., None] * (co[t[2]] - co[t[0]])
+    where[y0:y1, x0:x1][m] = p[m]
+SKIN = np.array([252, 201, 168], np.float32)
+a[..., :3] = SKIN + (a[..., :3] - np.asarray(Image.fromarray(a[..., :3].astype(np.uint8)).filter(ImageFilter.GaussianBlur(40))).astype(np.float32)) * .22
+X, Y, Z = where[..., 0], where[..., 1], where[..., 2]
+fr = np.clip((Z - (front(eyey) - .055 * U)) / (.02 * U), 0, 1)      # front of the head only
+
+
+def tint(mask, col, k):
+    m = (np.clip(mask, 0, 1) * k * (X < 8))[..., None]
+    a[..., :3] = a[..., :3] * (1 - m) + np.array(col, np.float32) * m
+
+
+bell = lambda x, y, sx, sy: np.exp(-((np.abs(X) - x) / sx) ** 2 / 2 - ((Y - y) / sy) ** 2 / 2)
+tint(bell(.040 * U, (yn + ym) / 2 + .003 * U, .013 * U, .010 * U) * fr, (238, 128, 118), .52)     # rosy cheeks
+tint(bell(0, yn + .006 * U, .007 * U, .005 * U) * fr, (240, 150, 132), .30)
+cx_, cy_ = crease()
+print('smile', np.interp(0, cx_, cy_), cy_[0], cy_[-1])
+cy_ = np.convolve(np.pad(cy_, 5, 'edge'), np.ones(11) / 11, 'valid')
+hw_ = np.abs(cx_).max()
+q = np.clip(np.abs(X) / (hw_ * 1.04), 0, 1)
+line = np.interp(X, cx_, cy_)
+soft = .0011 * U
+up = line + (.0068 * (1 - q ** 1.7) - .0011 * np.exp(-(X / (.0022 * U)) ** 2)) * U
+lo = line - .0078 * (1 - q ** 2.2) * U
+lipm = np.clip((up - Y) / soft + .5, 0, 1) * np.clip((Y - lo) / soft + .5, 0, 1) * (np.abs(X) < hw_ * 1.04) * fr
+tint(lipm, (226, 118, 116), .62)
+tint(np.exp(-((Y - line) / (.0008 * U)) ** 2) * (np.abs(X) < hw_ * 1.02) * fr, (150, 62, 62), .5)
+for m in (1, -1):                                       # soft brows, almost straight
+    x = (m * X - eyex) / (.0165 * U)
+    line = eyey + (.0245 + .0018 * (1 - x ** 2)) * U
+    tint(np.clip(1.15 - np.abs(x) ** 4, 0, 1) * np.exp(-((Y - line) / (.0017 * U * (1.15 - .35 * x))) ** 2) * (m * X > 0) * fr, (92, 66, 56), .62)
 atlas.paste(Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), 'RGBA'), (0, 1024))
-legs = Image.new('L', (1024, 1024))                 # the source is browner on the legs
-dl = ImageDraw.Draw(legs)
-for f, u in zip(base['fvert'][isbody], base['fuvs'][isbody]):
-    if co[f][:, 1].max() < yH and np.abs(co[f][:, 0]).max() < .2 and W[f][:, LEG].sum(1).min() > .5:
-        dl.polygon([(p[0] * 1024, (1 - p[1]) * 1024) for p in base['texco'][u]], fill=255)
-g = np.asarray(legs.filter(ImageFilter.GaussianBlur(5))).astype(np.float32)[..., None] / 255
-a[..., :3] *= 1 + g * np.array([.06, .13, .20])
-atlas.paste(Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), 'RGBA'), (0, 1024))
-paste('eye', 'eyes/materials/brown_eye.png', tint=(.8, .7, .64))
-a = np.asarray(atlas.crop((1024, 1536, 1280, 1792))).astype(np.float32).copy()   # keep the white of the eye white
-sat = Image.open(f'{D}/eyes/materials/brown_eye.png').convert('RGB').resize((256, 256), Image.LANCZOS)
-o = np.asarray(sat).astype(np.float32)
-k = np.clip((o.min(-1) - 120) / 50, 0, 1)[..., None]
-a[..., :3] = a[..., :3] * (1 - k) + np.minimum(o * 1.05, 250) * k
-for cx, cy in ((75, 182), (182, 76)):                # a glint beside each pupil
-    q = Image.fromarray(a.astype(np.uint8), 'RGBA')
-    ImageDraw.Draw(q).ellipse([cx + 3, cy - 13, cx + 12, cy - 4], fill=(255, 255, 255, 255))
-    a = np.asarray(q).astype(np.float32)
-atlas.paste(Image.fromarray(a.astype(np.uint8), 'RGBA'), (1024, 1536))
-paste('brow', f'eyebrows/{BROW}/{BROW}.png', alpha=True, tint=(2.0, 1.5, 1.35), gain=.9)
-paste('lash', f'eyelashes/{LASH}/{LASH}.png', alpha=True)
+# eyes: large dark irises with two glints
+im = Image.new('RGBA', (1024, 1024), (250, 247, 243, 255))
+d = ImageDraw.Draw(im)
+for cx, cy in ((300, 728), (728, 304)):
+    for rr, col in ((150, (30, 18, 15)), (138, (62, 36, 26)), (100, (84, 50, 34)), (66, (16, 10, 9))):
+        d.ellipse([cx - rr, cy - rr, cx + rr, cy + rr], fill=col)
+    d.ellipse([cx + 18, cy - 92, cx + 78, cy - 32], fill=(255, 255, 255)), d.ellipse([cx - 66, cy + 40, cx - 36, cy + 70], fill=(214, 200, 192))
+atlas.paste(im.filter(ImageFilter.GaussianBlur(3)).resize((256, 256), Image.LANCZOS), (1024, 1536))
+atlas.paste((44, 28, 24, 255), (1536, 1536, 1792, 1792))
 
 CREAM = (242, 226, 186)
 SS = 2
@@ -647,7 +768,7 @@ for layer in (0, 1):
     vb = HAIRV(yBrow)
     fringe = vb + .035 - lock * .07 - fine * (.05 + .10 * layer)
     long = .985 - lock * .05 - fine * .06
-    lim = np.where(az < .72 - layer * .05 + .03 * fine, fringe, long)
+    lim = np.where(az < .80 - layer * .05 + .03 * fine, fringe, long - .30 * np.exp(-((az - .80) / .10) ** 2) * (1 + layer * .4))
     al = np.where(v < lim[None], 255, 0)
     im = np.dstack([col, al]).astype(np.uint8)
     atlas.paste(Image.fromarray(im, 'RGBA'), (x, y + layer * hh))
