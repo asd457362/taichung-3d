@@ -15,7 +15,6 @@ if(WMEI){const K=landmarkKit(),{AT,bx,put,rod,lathe,ball,face,hx,sign,sub}=K,LO=
  WMEI.ground=(x,z,cy)=>{if(x<BB[0]||x>BB[1]||z<BB[2]||z>BB[3])return null;if(inV(x,z)){if(onB(x,z)&&cy>-.5)return .16;if(inS(x,z))return BED;const a=near(SG,x,z),b=near(VG,x,z);return EDG+(TOP-EDG)*a/(a+b+1e-6)}const f=fan(x,z);return f?TOP+f:null};
  // ==== water, bed, banks
  LMT.cob=LMT.cob||MKSTD({map:ctex(256,256,k=>{k.fillStyle='#4d4a42';k.fillRect(0,0,256,256);for(let j=0;j<7;j++)for(let i=-1;i<8;i++){const v=.7+.45*zh((i+7)%7,j,171),w=17+zh((i+7)%7,j,172)*4,x=(i+(j%2)*.5+.5)*36.6,y=(j+.5)*36.6;k.fillStyle=`rgb(${172*v|0},${163*v|0},${146*v|0})`;k.beginPath();k.ellipse(x,y,w,w*.8,zh(i+9,j,173)*3,0,7);k.fill();k.fillStyle='rgba(255,250,235,.16)';k.beginPath();k.ellipse(x-3,y-5,w*.5,w*.3,0,0,7);k.fill()}}),roughness:.9});
- LMT.lawn=LMT.lawn||MKSTD({map:ctex(128,128,k=>{k.fillStyle='#5f8a3c';k.fillRect(0,0,128,128);for(let i=0;i<900;i++){k.fillStyle=['#4c7430','#73a04a','#567f36'][i%3];k.fillRect(zh(i,1,174)*128,zh(i,2,174)*128,2,3)}}),roughness:1});
  for(const s of S)K.flat('cob',s,BED,1.5,[.5,.52,.44]);pondWater(S.map(p=>[p,WS]),0x3c5648);
  for(const[a,b]of SG){const l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l<.02)continue;const m=[(a[0]+b[0])/2,(a[1]+b[1])/2],n=[-(b[1]-a[1])/l,(b[0]-a[0])/l],s=inS(m[0]+n[0]*.1,m[1]+n[1]*.1)?1:-1;if(!near(VG,...m)||near(VG,...m)<.25)continue;put('cob',[a[0],BED,a[1]],[b[0],BED,b[1]],[b[0],EDG,b[1]],[a[0],EDG,a[1]],[0,0,l/1.3,.5],[1,1,1],[m[0]-n[0]*s*3,0,m[1]-n[1]*s*3])}
  for(const v of V){

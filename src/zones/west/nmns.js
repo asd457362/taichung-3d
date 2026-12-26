@@ -11,7 +11,6 @@ function limb(K,m,pts,rad,col,seg=16,n=8){const cur=new THREE.CatmullRomCurve3(p
 const outEdges=(K,Q)=>{const s=Math.sign(pArea(Q));return Q.map((p,i)=>{const q=Q[(i+1)%Q.length],L=Math.hypot(q[0]-p[0],q[1]-p[1]);if(L<.25)return null;const n=[(q[1]-p[1])/L*s,-(q[0]-p[0])/L*s];return K.face(p,q,[(p[0]+q[0])/2-n[0]*3,(p[1]+q[1])/2-n[1]*3])}).filter(Boolean)};
 // walls with windows for large plain buildings. style: ribbon (bands of glass between concrete spandrels), slit (tall windows), blank (panels with a few openings)
 function hallKit(K){const{AT,bx,put,poly}=K,LO=QN==='low',ST=[.07,.075,.08];
- if(!LMT.agg)LMT.agg=MKSTD({roughness:.95,map:ctex(256,256,k=>{k.fillStyle='#cfccc5';k.fillRect(0,0,256,256);for(let i=0;i<4200;i++){const v=150+zh(i,1,261)*100|0;k.fillStyle=`rgba(${v},${v-4},${v-12},.5)`;k.fillRect(zh(i,2,261)*256,zh(i,3,261)*256,1.6,1.6)}k.fillStyle='rgba(60,58,54,.55)';for(let j=0;j<2;j++)k.fillRect(0,j*128,256,2.4);for(let i=0;i<2;i++)k.fillRect(i*128,0,2.4,256)})});
  const quad=(G,m,a0,a1,y0,y1,d,uv,c)=>put(m,AT(G,a0,d,y0),AT(G,a1,d,y0),AT(G,a1,d,y1),AT(G,a0,d,y1),uv,c,AT(G,(a0+a1)/2,-9,y0)),
  panes=(G,a0,a1,y0,y1,d,w=1.8,c=[.62,.72,.78],lit=-1)=>{const n=Math.max(1,Math.round((a1-a0)/w));for(let i=0;i<n;i++){const k=lit>=0?lit:zh(i+(y0*7|0),G.o[0]*3|0,262)*4|0,p=a0+(a1-a0)*i/n,q=a0+(a1-a0)*(i+1)/n;quad(G,'glass',p,q,y0,y1,d,[k/4+.01,.02,(k+1)/4-.01,.98],c);if(!LO||i%2===0)bx('metal',G,p-.035,p+.035,d,d+.07,y0,y1,ST)}},
  wallOf=(G,y0,y1,st,o={})=>{const L=G.L,C=o.col||[.44,.43,.41],e=Math.min(.24,L*.06),fh=o.fh||4.2,m=o.m||'agg';
@@ -24,7 +23,7 @@ function hallKit(K){const{AT,bx,put,poly}=K,LO=QN==='low',ST=[.07,.075,.08];
  // low dome over an outline: rings shrinking to the middle
  dome=(m,Q,y,h,col,rings=6)=>{const c=Q.reduce((s,p)=>[s[0]+p[0]/Q.length,s[1]+p[1]/Q.length],[0,0]),R=t=>Q.map(p=>[c[0]+(p[0]-c[0])*Math.cos(t),y+h*Math.sin(t),c[1]+(p[1]-c[1])*Math.cos(t)]);for(let i=0;i<rings;i++){const a=R(i/rings*Math.PI/2),b=R((i+1)/rings*Math.PI/2);for(let j=0;j<Q.length;j++){const k=(j+1)%Q.length;put(m,a[j],a[k],b[k],b[j],[0,0,1,1],col,[c[0],y-6,c[1]])}}};
  return{quad,panes,wallOf,roofOf,mass,dome,sub2}}
-if(WNMS&&WNMS.front){const K=landmarkKit(),{AT,bx,put,poly,rod,lathe,ball,face,sub,sign,text,hx}=K,LO=QN==='low',{quad,panes,wallOf,roofOf,mass,dome}=hallKit(K),CC=[.44,.43,.41],TL=[.6,.57,.51],ST=[.07,.075,.08],WH=[.78,.78,.76],GR=[.27,.265,.25],DG=[.14,.138,.134],PT=WMAP.paths.map(q=>q.p).filter(p=>p[0][1]<-2600),
+if(WNMS&&WNMS.front&&AREA.site('zones/west/nmns.js')){const K=landmarkKit(),{AT,bx,put,poly,rod,lathe,ball,face,sub,sign,text,hx}=K,LO=QN==='low',{quad,panes,wallOf,roofOf,mass,dome}=hallKit(K),CC=[.44,.43,.41],TL=[.6,.57,.51],ST=[.07,.075,.08],WH=[.78,.78,.76],GR=[.27,.265,.25],DG=[.14,.138,.134],PT=WMAP.paths.map(q=>q.p).filter(p=>p[0][1]<-2600),
   under=q=>fillPoly(q,.115,'plain',C(0x8a8a86)),pave=(m,q,y,s,c)=>{K.flat(m,q,y,s,c);under(q)},xz=(F,a,b)=>{const p=AT(F,a,b,0);return[p[0],p[2]]},rect=(F,a0,a1,b0,b1)=>[xz(F,a0,b1),xz(F,a1,b1),xz(F,a1,b0),xz(F,a0,b0)],hit=(F,...r)=>ocol(K.wf(F),...r),FL=LMT.floorL?'floorL':'ashlar';
  for(let i=TREES.length;i--;)if(inPoly(TREES[i][0],TREES[i][1],WNMS.park))TREES.splice(i,1);
  // ==== front wing: a runs south along the side facing the plaza

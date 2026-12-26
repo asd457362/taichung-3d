@@ -22,7 +22,7 @@ const NCHK=K=>{const{AT,bx,put,rod,lathe,sign,text,flat,hx,face,sub}=K,SK=SCHK(K
    if(D===F)entry(F,L/2,{w:dw,h:Math.min(3.3,h0-.7),name:s.name,fg:s.fg,col:t})});
   flat('plain',P,H+.3,3,[.34,.34,.32]);crown(P,H+.3,w,k);return{E,D,H}};
  return{...SK,near,entry,crown,block,GL}};
-if(WNCHU){const P0=WNCHU.p;fillPoly(P0,.03,'yard');
+if(WNCHU&&AREA.site('zones/south/nchu.js')){const P0=WNCHU.p;fillPoly(P0,.03,'yard');
  for(let i=TREES.length;i--;)if(inPoly(TREES[i][0],TREES[i][1],P0)&&!roadsAt(TREES[i][0],TREES[i][1],2.6))TREES.splice(i,1);
  const X=c=>MKHX(c),CR=X(0xe6dcc8),WH=X(0xe9e7e0),TN=X(0xcfae8e),PK=X(0xd2a68c),GY=X(0xb9b6ae),BK=X(0xa9583f),YL=X(0xd9c08e),GR=X(0x8f9a8c);
  // [name, storeys, colour, door, extra]; e: storeys and looks estimated

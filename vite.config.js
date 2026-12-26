@@ -4,12 +4,17 @@
 import fs from 'fs'
 import path from 'path'
 import zlib from 'zlib'
+import {parseAst} from 'vite'
 const ROOT=path.dirname(new URL(import.meta.url).pathname),SRC=path.join(ROOT,'src'),MAIN=path.join(ROOT,'main.js')
+// A file in src/zones/ whose names no other file uses is put in `if(AREA.site(file)){…}`: a phone builds only the sites near the visitor (src/core/area.js).
+const names=n=>n.type==='Identifier'?[n.name]:n.type==='ObjectPattern'?n.properties.flatMap(q=>names(q.value||q.argument)):n.type==='ArrayPattern'?n.elements.filter(Boolean).flatMap(names):n.type==='AssignmentPattern'?names(n.left):[]
+export function local(p,code){if(!p.startsWith('zones/'))return false;const own=parseAst(code[p]).body.flatMap(n=>n.type==='VariableDeclaration'?n.declarations.flatMap(d=>names(d.id)):n.type==='FunctionDeclaration'?[n.id.name]:[])
+ return!own.some(n=>{const r=new RegExp('(?<![\\w$.])'+n.replace(/\$/g,'\\$')+'(?![\\w$])');return Object.keys(code).some(q=>q!==p&&r.test(code[q]))})}
 function scene(){
  return {name:'scene-parts',
   resolveId(id){if(id==='/main.js'||id===MAIN||id==='./main.js')return MAIN},
   load(id){if(id!==MAIN)return;const order=JSON.parse(fs.readFileSync(path.join(SRC,'parts.json'),'utf8'));this.addWatchFile(path.join(SRC,'parts.json'));
-   return order.map(p=>{const f=path.join(SRC,p);this.addWatchFile(f);return fs.readFileSync(f,'utf8')}).join('\nawait LOAD.breathe(.002);\n')},
+   const code={};return order.map(p=>{const f=path.join(SRC,p);this.addWatchFile(f);code[p]=fs.readFileSync(f,'utf8');return p}).map(p=>local(p,code)?`if(AREA.site(${JSON.stringify(p)})){\n${code[p]}\n}`:code[p]).join('\nawait LOAD.breathe(.002);\n')},
   handleHotUpdate({file,server}){if(file.startsWith(SRC)){server.ws.send({type:'full-reload'});return[]}}}}
 // gzip copies of the models, read by packed() in src/core/preload.js
 function packModels(){let out;return{name:'pack-models',apply:'build',configResolved(c){out=path.resolve(c.root,c.build.outDir)},
