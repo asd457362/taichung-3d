@@ -17,7 +17,7 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'); D = json.
 key = lambda b: '%s,%s%s,%s' % (b['p'][0][0], b['p'][0][1], ',x' if b.get('x') else '', b['p'][1][0]); poly = lambda p: Polygon(p).buffer(0)
 M = json.load(open(os.path.join(ROOT, 'public/zones/west_map.json')))
 # modelled by hand after the survey: no real outline is added there. Add the sites of new parts here
-HAND = unary_union([poly(p) for p in M['se']['g'].values()] + [poly(b['p']).buffer(6) for b in M['se']['b'] if b['k'] == 'ci'] + [poly(p).buffer(4) for p in M['dz']['river']])
+HAND = unary_union([poly(p) for p in M['se']['g'].values()] + [poly(b['p']).buffer(6) for b in M['se']['b'] if b['k'] in ('ci', 'x9')] + [poly(p).buffer(4) for p in M['dz']['river']])
 DONE = unary_union([poly(p) for p in D['done']])  # surveyed part of west.json: an estimated plot made there later, with no real house on it, is dropped
 free = lambda p: poly(p).intersection(HAND).area < .1 * poly(p).area
 for f, path, name in (('w', 'public/world.json', 'buildings'), ('c', 'public/zones/central.json', 'b'), ('s', 'public/zones/west.json', 'b')):

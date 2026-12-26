@@ -18,7 +18,7 @@ def fr(p):
     E, N = (p[0] - G0) * KE, (p[1] - L0) * KN
     return (round(E * C + N * S, 1), round(E * S - N * C, 1))
 sys.path.insert(0, os.path.join(ROOT, 'scripts'))
-from zone_west_part import PART, PARTN, S5, S6, S7, S8, EAST, TAKE
+from zone_west_part import PART, PARTN, S5, S6, S7, S8, S9, EAST, TAKE
 from school_shapes import court, fence, oval
 WIDTH = {'primary': 20, 'secondary': 14, 'tertiary': 10, 'unclassified': 7, 'residential': 7, 'living_street': 6, 'service': 4.5, 'pedestrian': 5}  # as in osm2world.py
 LANES = {'五權路': '2', '林森路': '4'}  # per way, as world.json has them elsewhere on these roads
@@ -50,7 +50,9 @@ NMNS = next(g for r, g in LU if name(r) == '國立自然科學博物館' and r['
 UNI = next(g for r, g in LU if name(r) == '國立臺中教育大學'); uni = []
 NCHU = max((q for r in pq.read_table(sys.argv[3]).to_pylist() if name(r) == '國立中興大學' for g in [wkb.loads(r['geometry'])] for h in getattr(g, 'geoms', [g]) if h.geom_type == 'Polygon' for q0 in [Polygon([fr(c) for c in h.exterior.coords]).buffer(0).intersection(PARTN)] for q in getattr(q0, 'geoms', [q0])), key=lambda q: q.area); nchu = []; PARKH = next(g for r, g in LU if name(r) == '健康公園' and r['class'] == 'park')  # 國立中興大學 north of 忠明南路, 健康公園 (zones/south/nchu*.js, health_park.js)
 NCHS = max((q for r in pq.read_table(sys.argv[3]).to_pylist() if name(r) == '國立中興大學' for g in [wkb.loads(r['geometry'])] for h in getattr(g, 'geoms', [g]) if h.geom_type == 'Polygon' for q0 in [Polygon([fr(c) for c in h.exterior.coords]).buffer(0).intersection(S5).difference(PARTN)] for q in getattr(q0, 'geoms', [q0]) if q.geom_type == 'Polygon'), key=lambda q: q.area); nchs = []  # the campus south of 忠明南路 (zones/south/nchu_south.js)
-SE = {k: next(g for r, g in LU if name(r) == n and r['class'] in c and g.centroid.within(S7)) for k, n, c in (('guo', '國光國小', ('school',)), ('ming', '明德中學', ('school',)), ('xiao', '明德雙語小學', ('school',)), ('nv', '中興大學女生宿舍', ('residential',)), ('jiao', '中興大學教職員宿舍', ('residential',)), ('er', '興大二村', ('residential',)))}; se = []  # 國光國小, 明德高中 and its primary school, dormitories and staff housing of 國立中興大學 (nineteenth part, zones/south/guoguang_school.js, mingde.js, nchu_dorms.js)
+SE = {k: next(g for r, g in LU if name(r) == n and r['class'] in c and g.centroid.within(S7)) for k, n, c in (('guo', '國光國小', ('school',)), ('ming', '明德中學', ('school',)), ('xiao', '明德雙語小學', ('school',)), ('nv', '中興大學女生宿舍', ('residential',)), ('jiao', '中興大學教職員宿舍', ('residential',)), ('er', '興大二村', ('residential',)))}; SE |= {k: next(g for r, g in LU if name(r) == n and g.centroid.within(S9)) for k, n in (('he', '和平國小'), ('yi', '舊宜寧中學(已遷校)'), ('xc', 'X City 昌佑雲之境'), ('bsmi', '經濟部標準檢驗局台中分局'))}; se = []  # 國光國小, 明德高中 and its primary school, dormitories and staff housing of 國立中興大學 (nineteenth part, zones/south/guoguang_school.js, mingde.js, nchu_dorms.js)
+SE['yi'] = max(getattr(SE['yi'].difference(SE['xc'].buffer(.1)), 'geoms', [SE['yi'].difference(SE['xc'].buffer(.1))]), key=lambda g: g.area)  # 和平國小, the empty campus of 宜寧中學 with the towers of X CITY on its old playing field, 標準檢驗局 (twentieth part, zones/south/heping.js, yining.js, gongxue.js)
+ONE9 = ('中山醫學大學附設醫院中興分院', '工學市場', '南區聯合辦公大樓', '親家未來之翼A棟', '親家未來之翼B棟', '親家未來之翼C棟', '義德祠')
 mid = lambda p: Point(sum(q[0] for q in p) / len(p), sum(q[1] for q in p) / len(p))
 TAKEN = unary_union(TAKE); W['buildings'] = [b for b in W['buildings'] if len(b['p']) > 2 and not mid(b['p']).within(TAKEN)]  # taken over: src/core/west_data.js leaves the same ones out
 ESTATE = unary_union([g for r, g in LU if r['class'] == 'residential' and name(r) and 500 < g.area < 12000 and g.within(TAKEN.buffer(5))])
@@ -64,13 +66,14 @@ for r in pq.read_table(sys.argv[2]).to_pylist():
     if UNI.contains(g.centroid): uni.append({'n': name(r), 'p': [(round(x, 1), round(z, 1)) for x, z in g.simplify(.15).exterior.coords][:-1]}); continue  # campus buildings are modelled by hand
     if NCHU.contains(g.centroid): nchu.append({'n': name(r), 'lv': r['num_floors'] or 0, 'p': [(round(x, 1), round(z, 1)) for x, z in g.simplify(.15).exterior.coords][:-1]}); continue
     if NCHS.contains(g.centroid): nchs.append({'n': name(r), 'lv': r['num_floors'] or 0, 'p': [(round(x, 1), round(z, 1)) for x, z in g.simplify(.15).exterior.coords][:-1]}); continue
-    if any(q.buffer(1).contains(g.centroid) for q in SE.values()) or name(r) == '慈明寺' or math.dist((-734.5, 830.5), g.centroid.coords[0]) < 6: se.append({'k': next((k for k, q in SE.items() if q.buffer(1).contains(g.centroid)), 'ci'), 'n': name(r) or '圓通寶殿', 'lv': r['num_floors'] or 0, 'p': [(round(x, 1), round(z, 1)) for x, z in g.simplify(.15).exterior.coords][:-1]}); continue
+    if any(q.buffer(1).contains(g.centroid) for q in SE.values()) or name(r) == '慈明寺' or math.dist((-734.5, 830.5), g.centroid.coords[0]) < 6: se.append({'k': next((k for k, q in SE.items() if q.buffer(1).contains(g.centroid)), 'ci'), 'n': name(r) or ('圓通寶殿' if math.dist((-734.5, 830.5), g.centroid.coords[0]) < 6 else ''), 'lv': r['num_floors'] or 0, 'p': [(round(x, 1), round(z, 1)) for x, z in g.simplify(.15).exterior.coords][:-1]}); continue
+    if name(r) in ONE9 and g.centroid.within(S9): se.append({'k': 'x9', 'n': name(r), 'lv': r['num_floors'] or 0, 'p': [(round(x, 1), round(z, 1)) for x, z in g.simplify(.15).exterior.coords][:-1]}); continue
     if g.centroid.within(TAKEN) and not name(r) and not r['num_floors'] and g.area > 240 and not ESTATE.buffer(2).contains(g.centroid): print('row of houses', round(g.area)); continue  # drawn as one outline in the map; zone_central.py fills the street fronts with plots
     p = [(round(x, 1), round(z, 1)) for x, z in g.exterior.coords][:-1]
     if sum(p[i][0] * p[i - 1][1] - p[i - 1][0] * p[i][1] for i in range(len(p))) < 0: p = p[::-1]
     n = name(r); tall = g.centroid.within(TAKEN) and not n and g.area > 330 and ESTATE.buffer(2).contains(g.centroid) and not r['num_floors']; lv = 14 if tall else LEVELS.get(n) or next((v for k, v in LEVELP.items() if math.dist(k, g.centroid.coords[0]) < 3), None) or r['num_floors'] or (1 if g.area < 40 else 2 if g.area < 120 else 4); out.append({'p': p, 'lv': int(lv), 'k': 'house', 'n': n}); print('building', n, p[0], round(g.area), lv)
 # ---- school grounds (as in zone_schools.py, whose extract ends at the old town): outline, track, courts, fence; the gate faces the street of the address
-SCH = [('臺中市西區忠信國民小學', '忠信國小', '五廊街'), ('國立臺中教育大學附設實驗國民小學', '中教大實小', '民權路'), ('臺中市立光明國民中學', '光明國中', '自由路'), ('臺中市立向上國民中學', '向上國中', '美村路'), ('國立臺中教育大學英才校區', '中教大英才校區', '民生路'), ('臺中市西區中正國民小學', '中正國小', '公益路'), ('臺中市西區大勇國民小學', '大勇國小', '忠明南路'), ('臺中市立崇倫國民中學', '崇倫國中', '忠明南路'), ('臺中市立四育國民中學', '四育國中', '復興路'), ('臺中市南區信義國民小學', '信義國小', '五權南路'), ('臺中市南區國光國民小學', '國光國小', '國光路'), ('臺中市私立明德高級中學', '明德中學', '明德街')]; KIND = {'basketball', 'volleyball', 'tennis'}
+SCH = [('臺中市西區忠信國民小學', '忠信國小', '五廊街'), ('國立臺中教育大學附設實驗國民小學', '中教大實小', '民權路'), ('臺中市立光明國民中學', '光明國中', '自由路'), ('臺中市立向上國民中學', '向上國中', '美村路'), ('國立臺中教育大學英才校區', '中教大英才校區', '民生路'), ('臺中市西區中正國民小學', '中正國小', '公益路'), ('臺中市西區大勇國民小學', '大勇國小', '忠明南路'), ('臺中市立崇倫國民中學', '崇倫國中', '忠明南路'), ('臺中市立四育國民中學', '四育國中', '復興路'), ('臺中市南區信義國民小學', '信義國小', '五權南路'), ('臺中市南區國光國民小學', '國光國小', '國光路'), ('臺中市私立明德高級中學', '明德中學', '明德街'), ('臺中市南區和平國民小學', '和平國小', '復興路')]; KIND = {'basketball', 'volleyball', 'tennis'}
 # ---- 忠明地下道: 忠明南路 runs under 中興大學 in a tunnel (OSM), the campus and its courts lie on top. Only the ways up to the ramps stay streets; ramps, tunnel and traffic in it: zones/south/zhongming_under.js
 # axis frame: s along the tunnel, o to the south; lanes = the four carriageways [centre, width], ramps from s0 / s3 down to the portals s1 / s2 (width, slope and depth estimated)
 UO, UU = (-1722, 1382), (.908, .4190); uat = lambda s, o: (round(UO[0] + s * UU[0] - o * UU[1], 2), round(UO[1] + s * UU[1] + o * UU[0], 2)); uin = lambda p: ((p[0] - UO[0]) * UU[0] + (p[1] - UO[1]) * UU[1], -(p[0] - UO[0]) * UU[1] + (p[1] - UO[1]) * UU[0])
@@ -92,6 +95,7 @@ for n, k, st in SCH:
             q = (a[0] + (b[0] - a[0]) * t / L, a[1] + (b[1] - a[1]) * t / L); d = R.distance(Point(q)) + abs(t - L / 2) / L * 6 + (30 if any(o.distance(Point(q)) < 3.5 for o in blds if o.distance(g) < 5) else 0)
             if d < best[0]: best = (d, q)
     if k == '明德中學': best = (0, (-908, 1650.8))  # at the corner of 明德街 (estimated)
+    if k == '和平國小': best = (0, (-3015, 587.2))  # beside the round forecourt on 復興路 (aerial view of 2024)
     camp.append({'n': n, 'p': [[round(x, 1), round(z, 1)] for x, z in p], 'gate': [round(v, 1) for v in best[1]]}); grounds.append(g); print('school', n, round(g.area), 'gate', best)
 TS = []; pit = []
 for r, g in LU:
@@ -101,6 +105,7 @@ for r, g in LU:
 for r, g in LU:
     if (r['class'] == 'pitch' or r['class'] == 'stadium' and '籃球' in name(r) and not any(q['class'] == 'pitch' and g.buffer(1).contains(h.centroid) for q, h in LU)) and g.area > 200 and g.centroid.within(S5) and not any(t.contains(g.centroid) for t in TS): courts.append(court(g))
 for c, g in zip(camp, grounds): c['fence'] = fence(c, g, [q.buffer(.6) for q in blds if q.distance(g) < 5] + [Point(c['gate']).buffer(5)], [street.intersection(g.buffer(5))] + [t.buffer(.5) for t in TS] + pit)
+next(c for c in camp if '和平國' in c['n']).update({'own': fence({'p': []}, grounds[-1], [q.buffer(.6) for q in blds if q.distance(grounds[-1]) < 5] + [Point(q).buffer(r) for q, r in (((-3015, 587.2), 9), ((-3079, 625), 6), ((-3041, 498.3), 6.5))], [street.intersection(grounds[-1].buffer(5))]), 'fence': []})  # its own wall with three ways in (zones/south/heping.js)
 P0 = unary_union([Polygon(p).buffer(0) for p in W['parks']]); parks = []
 for r in pq.read_table(sys.argv[3]).to_pylist():
     g = wkb.loads(r['geometry'])
@@ -192,7 +197,9 @@ for r in pq.read_table(sys.argv[3].replace('lu.', 'wa.')).to_pylist():
     if g.geom_type == 'Polygon' and r['class'] == 'stream': g = Polygon([fr(q) for q in g.exterior.coords]).buffer(0); g.centroid.within(S7) and W7.append(g)
     elif g.geom_type == 'LineString' and name(r) in ('大智排水', '舊旱溪'): L7.append(LineString([fr(q) for q in g.coords]).intersection(S7.buffer(6)))
 low7 = unary_union([l.difference(unary_union(W7).buffer(2)) for l in L7 if not l.is_empty]).intersection(box(-1432, 1690, -850, 1905)); R7 = unary_union(W7 + [low7.buffer(8.5, cap_style=2, join_style=1)]).buffer(3).buffer(-3).intersection(S7.buffer(2)); c7 = [p.simplify(.25) for p in polys(R7.difference(b6(R7, 1.6)).buffer(-1).buffer(1)) if p.area > 60]
-chan += c7; dz = {'river': [ring(q) for q in c7]}; print('part 19: river', [(round(p.area), [round(v) for v in p.bounds]) for p in c7], 'campus', [(q['k'], q['n'], q['lv'], q['p'][0]) for q in se])
+W9 = unary_union([g for r in pq.read_table(sys.argv[3].replace('lu.', 'wa.')).to_pylist() if r['class'] == 'river' for h in [wkb.loads(r['geometry'])] if h.geom_type == 'Polygon' for g in [Polygon([fr(q) for q in h.exterior.coords]).buffer(0)] if g.intersection(S9).area > 40]).union(LineString([(-3398, 447), (-3433, 499), (-3450, 530)]).buffer(9.4, cap_style=2)).buffer(1.5).buffer(-1.5).intersection(S9.buffer(2)).difference(unary_union(c6[1]).buffer(1.6)); c9 = [p.simplify(.25) for p in polys(W9.difference(b6(W9, 1.4)).buffer(-1).buffer(1)) if p.area > 60]  # 柳川 down to 文心南路 (twentieth part)
+chan += c9; xi['liu'] += [ring(q) for q in c9]; print('part 20: 柳川', [(round(p.area), [round(v) for v in p.bounds]) for p in c9])
+chan += c7; dz = {'river': [ring(q) for q in c7], 'liu': [ring(q) for q in c9]}; print('part 19: river', [(round(p.area), [round(v) for v in p.bounds]) for p in c7], 'campus', [(q['k'], q['n'], q['lv'], q['p'][0]) for q in se])
 MEI = [(-1524, -1228.3), (-1550.4, -1218.9), (-1562.0, -1217.4), (-1576.8, -1212.5), (-1589.4, -1210.9), (-1604.3, -1211.5), (-1612, -1206.8), (-1623.3, -1202.4), (-1633.5, -1197.4), (-1645, -1190), (-1656.4, -1184.5), (-1671.7, -1184.0), (-1685.9, -1188.5), (-1693.1, -1194.5), (-1707.3, -1204.6), (-1740, -1215.2), (-1762, -1226), (-1779.9, -1235.5)]
 for _ in range(2): MEI = [MEI[0]] + [q for a, b in zip(MEI, MEI[1:]) for q in ((a[0] * .75 + b[0] * .25, a[1] * .75 + b[1] * .25), (a[0] * .25 + b[0] * .75, a[1] * .25 + b[1] * .75))] + [MEI[-1]]
 ml = LineString(MEI); POOL = [(-1779, -1236.5, 6), (-1709, -1202.5, 6.2), (-1703, -1200, 5.6), (-1716, -1204.6, 5.2), (-1571, -1212.5, 5.6), (-1564, -1214.4, 5.4)]  # round pool at the west end, the wide water below the tiled steps, the pond with an island below 大墩文化中心
