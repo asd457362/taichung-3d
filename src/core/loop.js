@@ -23,7 +23,7 @@ await(async()=>{const keep=new Set([PL.g,PV.car.g,PV.scooter.g,skyDome,glowPts,.
   g.applyMatrix4(o.matrixWorld);g.computeBoundingSphere();const c=g.boundingSphere.center,cs=tex?TC:GT;
   const k=(tex?'t'+m.uuid:bake?'b'+sig(m,false)+m.vertexColors:'p'+sig(m,true)+m.vertexColors)+'|'+Math.floor(c.x/cs)+','+Math.floor(c.z/cs)+'|'+(o.castShadow?1:0)+(o.receiveShadow?1:0)+'|'+want.join();
   let b=buckets.get(k);if(!b)buckets.set(k,b={m,bake,tex,want,list:[],cast:o.castShadow,recv:o.receiveShadow});b.list.push(g);drop.push(o)});
- drop.forEach(o=>o.parent.remove(o));
+ const gone=drop.length;drop.forEach(o=>o.parent.remove(o));drop.length=all.length=0;// the originals can go before their merged copies are made
  // indexed merge (no un-indexing): keeps memory close to the originals
  await LOAD.each([...buckets.values()],b=>{let nv=0,ni=0;for(const g of b.list){nv+=g.attributes.position.count;ni+=g.index?g.index.count:g.attributes.position.count}
   const geo=new THREE.BufferGeometry(),I=nv>65535?new Uint32Array(ni):new Uint16Array(ni);
@@ -31,7 +31,7 @@ await(async()=>{const keep=new Set([PL.g,PV.car.g,PV.scooter.g,skyDome,glowPts,.
   {let o=0,j=0;for(const g of b.list){const c=g.attributes.position.count;if(g.index){const src=g.index.array;for(let i=0;i<src.length;i++)I[j++]=src[i]+o}else for(let i=0;i<c;i++)I[j++]=i+o;o+=c}}
   geo.setIndex(new THREE.BufferAttribute(I,1));geo.computeBoundingSphere();let mat=b.m;if(b.bake){mat=b.m.clone();mat.color.setRGB(1,1,1);mat.vertexColors=true}
   const mm=new THREE.Mesh(geo,mat);mm.castShadow=b.cast;mm.receiveShadow=b.recv;S.add(mm);const t={m:mm,c:geo.boundingSphere.center.clone(),r:geo.boundingSphere.radius};(b.tex?TSM:TILES).push(t);gpuWait(geo,1);for(const g of b.list){for(const k in g.attributes)abFree(g.attributes[k].array);if(g.index)abFree(g.index.array)}b.list.length=0});
- window.__merged=[drop.length,buckets.size]})();// a function of its own: what a bare block with an await in it holds (here every mesh before merging, 100 MB) is never let go
+ window.__merged=[gone,buckets.size]})();// a function of its own: what a bare block with an await in it holds (here every mesh before merging, 100 MB) is never let go
 const SMALL=[];function buildSmall(){S.updateMatrixWorld(true);const skip=new Set([...TILES,...TSM].map(t=>t.m));skip.add(skyDome);/* it follows the camera, and is only shown when there is no photographed sky */const keep=[PL.g,PV.car.g,PV.scooter.g,...trains.map(t=>t.g)];S.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||skip.has(o)||o.userData.far)return;for(let p=o;p;p=p.parent)if(keep.includes(p))return;if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();const sp=o.geometry.boundingSphere.clone().applyMatrix4(o.matrixWorld);if(sp.radius>45)return;SMALL.push({o,c:sp.center,r:sp.radius,sign:o.geometry.type==='PlaneGeometry'&&!!o.material.map})})}
 // ---- instanced sets (trees, windows, parked scooters...): two steps, both on the CPU, so that the card only gets what can be seen
 // 1. every 25 m: the instances near the camera are picked (REPICK), into arrays of the set's own (the candidates)
@@ -145,9 +145,9 @@ LOAD.warm=async()=>{const rt=COMP&&TIER.n<2?new THREE.WebGLRenderTarget(64,64,{t
  const see=[],keep=[];S.traverseVisible(o=>{if(drawn(o)){see.push(o);keep.push(o.layers.mask)}});see.forEach(o=>{o.layers.mask=0});let k=0;
  try{await lots(see,b=>{b.forEach((o,i)=>{o.layers.mask=keep[k+i]});if(R.shadowMap.enabled)R.shadowMap.needsUpdate=true;R.render(S,cam);b.forEach(o=>{o.layers.mask=0});k+=b.length})}finally{see.forEach((o,i)=>{o.layers.mask=keep[i]});if(rt)rt.dispose()}};
 LOAD.finish=async()=>{const nap=ms=>new Promise(r=>setTimeout(r,ms)),frame=()=>new Promise(r=>requestAnimationFrame(r)),T0=performance.now(),late=()=>performance.now()-T0>45000;
- while(!late()&&(LOAD.mgr||LOAD.busy||performance.now()-LOAD.idle<400)){LOAD.show(Math.min(.93,LOAD.p+.004),'下載貼圖與模型');await nap(120)}
+ while(!late()&&(LOAD.mgr||LOAD.busy||performance.now()-LOAD.idle<150)){LOAD.show(Math.min(.93,LOAD.p+.004),'下載貼圖與模型');await nap(50)}
  await gpuAll();LOAD.show(.94,'準備畫面');try{await LOAD.warm()}catch(e){console.warn(e)}
  last=performance.now();requestAnimationFrame(loop);if(R.shadowMap.enabled)R.shadowMap.needsUpdate=true;for(let i=0;i<3;i++){LOAD.show(.96+i*.01,'準備畫面');await frame()}
- {const t=performance.now();let n=0;for(let l=await frame();n<3&&performance.now()-t<4000;){const a=await frame();n=a-l<120?n+1:0;l=a}}// the first frames upload textures: lift the cover once they run evenly
- LOAD.show(1,'完成');t0=performance.now();LOAD.done=true;MOVERS.start();if(LOAD.tried)LOAD.tried();window.__t=TESTHOOK;LOAD.el.classList.add('done');setTimeout(()=>LOAD.el.remove(),550);MENU.ready()};
+ {const t=performance.now();let n=0;for(let l=await frame(),p=0;n<3&&performance.now()-t<4000;){const a=await frame(),d=a-l;n=d<120||d<p*1.25&&d>p*.8?n+1:0;p=d;l=a}}// the first frames upload textures: lift the cover once they run evenly, also when that is slowly
+ LOAD.show(1,'完成');t0=performance.now();LOAD.done=true;MOVERS.start();if(LOAD.tried)LOAD.tried();window.__t=TESTHOOK;LOAD.el.classList.add('done');setTimeout(()=>LOAD.el.remove(),550);MENU.ready();skyRest()};
 LOAD.finish();

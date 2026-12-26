@@ -6,7 +6,10 @@ function ribbon(p,w,y,g,col=WHITE,off=0){for(let i=1;i<p.length;i++){const[x0,z0
  const ax=x0-ux*e+nx*(off+w/2),az=z0-uz*e+nz*(off+w/2),bx=x0-ux*e+nx*(off-w/2),bz=z0-uz*e+nz*(off-w/2),cx=x1+ux*e+nx*(off-w/2),cz=z1+uz*e+nz*(off-w/2),dx2=x1+ux*e+nx*(off+w/2),dz2=z1+uz*e+nz*(off+w/2);
  triW(g,[ax,y,az],[bx,y,bz],[cx,y,cz],col);triW(g,[ax,y,az],[cx,y,cz],[dx2,y,dz2],col)}}
 function fillPoly(poly,y,g,col=WHITE){if(poly.length<3)return;const v=poly.map(p=>new THREE.Vector2(p[0],p[1]));let tris;try{tris=THREE.ShapeUtils.triangulateShape(v,[])}catch(e){return}tris.forEach(t=>triW(g,[poly[t[0]][0],y,poly[t[0]][1]],[poly[t[1]][0],y,poly[t[1]][1]],[poly[t[2]][0],y,poly[t[2]][1]],col))}
-const inPoly=(x,z,poly)=>{let c=false;for(let i=0,j=poly.length-1;i<poly.length;j=i++){const[xi,zi]=poly[i],[xj,zj]=poly[j];if((zi>z)!==(zj>z)&&x<(xj-xi)*(z-zi)/(zj-zi)+xi)c=!c}return c};
+const inPoly=(x,z,poly)=>{let c=false;const n=poly.length;if(!n)return c;let q=poly[n-1];for(let i=0;i<n;i++){const p=poly[i],zi=p[1],zj=q[1];if(zi>z!==zj>z&&x<(q[0]-p[0])*(z-zi)/(zj-zi)+p[0])c=!c;q=p}return c};// asked millions of times while the city is built
+// squares of s metres over a list that only grows: ask(x, z, f) = does f hold for any entry whose box [x0, x1, z0, z1] covers the point; entries added since the last question are taken in first
+const growGrid=(L,box,s)=>{const G=new Map(),big=[];let n=0;return(x,z,f)=>{for(;n<L.length;n++){const e=L[n],q=box(e),i0=Math.floor(q[0]/s),i1=Math.floor(q[1]/s),j0=Math.floor(q[2]/s),j1=Math.floor(q[3]/s);if((i1-i0+1)*(j1-j0+1)>2500){big.push(e);continue}for(let i=i0;i<=i1;i++)for(let j=j0;j<=j1;j++){const k=i*8192+j,c=G.get(k);if(c)c.push(e);else G.set(k,[e])}}
+ const c=G.get(Math.floor(x/s)*8192+Math.floor(z/s));return!!c&&c.some(f)||big.some(f)}};
 const cen=p=>[p.reduce((s,q)=>s+q[0],0)/p.length,p.reduce((s,q)=>s+q[1],0)/p.length];
 const pArea=p=>{let a=0;for(let i=0,j=p.length-1;i<p.length;j=i++)a+=(p[j][0]*p[i][1]-p[i][0]*p[j][1]);return a/2};
 // areas skipped because they are modelled by hand (station complex, old station + plaza)

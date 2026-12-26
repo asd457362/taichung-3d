@@ -3,6 +3,7 @@
 // Between two parts the page gets a moment to answer touches (LOAD.breathe, core/setup.js).
 import fs from 'fs'
 import path from 'path'
+import zlib from 'zlib'
 const ROOT=path.dirname(new URL(import.meta.url).pathname),SRC=path.join(ROOT,'src'),MAIN=path.join(ROOT,'main.js')
 function scene(){
  return {name:'scene-parts',
@@ -10,4 +11,7 @@ function scene(){
   load(id){if(id!==MAIN)return;const order=JSON.parse(fs.readFileSync(path.join(SRC,'parts.json'),'utf8'));this.addWatchFile(path.join(SRC,'parts.json'));
    return order.map(p=>{const f=path.join(SRC,p);this.addWatchFile(f);return fs.readFileSync(f,'utf8')}).join('\nawait LOAD.breathe(.002);\n')},
   handleHotUpdate({file,server}){if(file.startsWith(SRC)){server.ws.send({type:'full-reload'});return[]}}}}
-export default {base:'./',plugins:[scene()],build:{target:'es2022'},preview:{allowedHosts:[".preview.chatgpt.site"]}}
+// gzip copies of the models, read by packed() in src/core/preload.js
+function packModels(){let out;return{name:'pack-models',apply:'build',configResolved(c){out=path.resolve(c.root,c.build.outDir)},
+ closeBundle(){const d=path.join(out,'models');for(const f of fs.readdirSync(d))if(/\.(glb|bin)$/.test(f))fs.writeFileSync(path.join(d,f+'.pack'),zlib.gzipSync(fs.readFileSync(path.join(d,f)),{level:9}))}}}
+export default {base:'./',plugins:[scene(),packModels()],build:{target:'es2022'},preview:{allowedHosts:[".preview.chatgpt.site"]}}

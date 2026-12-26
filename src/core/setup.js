@@ -23,7 +23,7 @@ const LOAD={el:document.getElementById('load'),p:0,busy:0,idle:performance.now()
  send:null,// set in core/geometry.js: finished geometry and pictures go to the graphics card and their copies here are dropped
  yield(){if(this.send)this.send();return new Promise(r=>{const go=()=>{this.rest=performance.now();r()};if(!document.hidden)return setTimeout(go,0);const c=new MessageChannel();c.port1.onmessage=()=>{c.port1.close();go()};c.port2.postMessage(0)})},// timers of a tab in the background run once a second
  async step(p,t){this.t=t;this.show(p,t);await this.yield()},
- breathe(d=0){if(performance.now()-this.rest<40)return;if(d)this.show(this.p+d,this.t);return this.yield()},
+ breathe(d=0){if(performance.now()-this.rest<(this.full&&this.full()?12:40))return;if(d)this.show(this.p+d,this.t);return this.yield()},
  // forEach that breathes, for long lists at the top level of a part; run() does it for a generator (function*), at each of its yields
  async each(L,f){const n=L.length;for(let i=0;i<n;i++){f(L[i],i);if(performance.now()-this.rest>40)await this.breathe()}},
  async run(g){for(;;){const r=g.next();if(r.done)return r.value;if(performance.now()-this.rest>40)await this.breathe()}},
@@ -64,10 +64,13 @@ const ANISO=R.capabilities.getMaxAnisotropy();
 // cvTex(canvas) makes the texture of a finished drawing (one that is drawn again later must use THREE.CanvasTexture): once it is on the card the canvas is emptied.
 // A phone (SLIM) also gets large pictures at half the size, and sends them while the city is being built instead of when they are first seen.
 const SLIM=/Android|iPhone|iPad|Mobi/i.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1,TEXQ=[];
+// pictures that also exist at half size (scripts/load_pack.py): a phone fetches those, and does not have to shrink them itself
+const HALF=new Set(['tex/ph/asphalt_02_c.webp','tex/ph/white_plaster_02_c.webp','tex/ph/roof_slates_02_c.webp','tex/ph/red_brick_c.webp','tex/ph/large_grey_tiles_c.webp','bake/station_hall_lm.jpg','tex/tc_conc_n.jpg','tex/tc_pave_n.jpg','tex/zone_win.png','tex/zone_tile_n.jpg','tex/zone_mosaic_n.jpg','models/people.webp']),
+ halfOf=u=>{const[f,q]=u.split('?');return SLIM&&HALF.has(f)?f.replace(/\.\w+$/,'_h.webp')+(q?'?'+q:''):u};
 const texHalf=(t,max)=>{const c=t.image,w=c.width,h=c.height;if(w*h<=max)return;const d=document.createElement('canvas'),k=d.getContext('2d');d.width=Math.max(1,w>>1);d.height=Math.max(1,h>>1);k.imageSmoothingQuality='high';k.drawImage(c,0,0,d.width,d.height);t.image=d;if(c.getContext)c.width=c.height=0},
  texFree=t=>{t.onUpdate=()=>{t.onUpdate=null;const c=t.source.data;if(t.source.shared||!c||!c.getContext||c.width*c.height<6e4)return;t.source.gone=true;c.width=c.height=0}},
  cvTex=c=>{const t=new THREE.CanvasTexture(c);texFree(t);if(SLIM)TEXQ.push(t);return t},
- texSend=()=>{let px=3e6;while(TEXQ.length&&px>0){const t=TEXQ.shift();if(!t.image||!t.image.width||t.source.shared)continue;texHalf(t,6e4);px-=t.image.width*t.image.height;R.initTexture(t)}};
+ texSend=()=>{let px=6e6;while(TEXQ.length&&px>0){const t=TEXQ.shift();if(!t.image||!t.image.width||t.source.shared)continue;texHalf(t,6e4);px-=t.image.width*t.image.height;R.initTexture(t)}};
 {const P=THREE.Texture.prototype,copy=P.copy;P.copy=function(s){if(s.source.gone)console.warn('copy of a texture whose canvas is gone');s.source.shared=true;return copy.call(this,s)};
- if(SLIM){const L=THREE.TextureLoader.prototype,load=L.load;L.load=function(u,ok,...a){return load.call(this,u,t=>{if(!u.startsWith('sky/')){texHalf(t,/_(n|r|h|nor\w*|rough|arm)(_s)?\.\w+$/.test(u)?3e5:1.1e6);texFree(t);if(t.image.getContext)TEXQ.push(t)}if(ok)ok(t)},...a)}}}
+ if(SLIM){const L=THREE.TextureLoader.prototype,load=L.load;L.load=function(u,ok,...a){const h=halfOf(u);return load.call(this,h,t=>{if(h===u&&!u.startsWith('sky/')){texHalf(t,/_(n|r|h|nor\w*|rough|arm)(_s)?\.\w+$/.test(u)?3e5:1.1e6);texFree(t);if(t.image.getContext)TEXQ.push(t)}if(ok)ok(t)},...a)}}}
 
