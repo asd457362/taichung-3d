@@ -24,7 +24,7 @@ const PV=(()=>{const mk=(geo,mat)=>{const m=new THREE.Mesh(geo,mat);m.castShadow
   for(const z of d.AX)for(const s of[-1,1]){const p=new THREE.Group(),w=mk(d.wheel[s<0?0:1],mats[2]);p.position.set(s*d.wx,d.r,z);p.add(w);flip.add(p);cw.push([p,w,z>0])}
   return MODEL[id]={...d,id,flip,bodyG,glass,sWheel,cw,mats}};
  const wheelGeo=VEH.steeringWheel(),cBlob=blob(1,1,.85),cb=beam(6.5,19,0);cg.add(cBlob,cb);
- {const m=mk(VEH.openHelmet(),VEH.material());m.material.color.set(0xeeeeea);m.rotation.y=Math.PI;m.position.set(0,.828,-.006);m.scale.setScalar(.9);HERO.hat.add(m)}
+ {const m=mk(VEH.openHelmet(),VEH.material());m.material.color.set(0xeeeeea);m.rotation.y=Math.PI;m.position.set(0,.826,-.004);m.scale.setScalar(1.03);HERO.hat.add(m)}
  // a cushion lifts the small driver up to the wheel
  const cushion=new THREE.Mesh(new RoundedBoxGeometry(.36,.2,.34,2,.05),new THREE.MeshStandardMaterial({color:0x3a4048,roughness:.9}));cushion.visible=false;HERO.g.add(cushion);
  S.add(sg,cg);sg.visible=cg.visible=false;

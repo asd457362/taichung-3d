@@ -3,6 +3,32 @@
 // 每根骨頭的初始旋轉都是 0，所以姿勢就是繞主角自己的 x/y/z 軸轉；手腳用兩段 IK 對準握把、方向盤、踏板。
 // HERO.pose(kind, t, o)：kind = idle | gait | ride | drive。沒載入完成前 HERO.ready 是 false，畫面上先沒有主角。
 // makeRig 也給路人用（kit/people.js）：同一副骨架、同一套走路動作。
+// A model whose material is called "drawn" brings its light along in the picture. Such a picture is shown as it is: the scene only makes it
+// brighter or darker, and the film curve (ACES) that comes later is taken off beforehand.
+// The head has two pictures, one from the front and one from the side. _side holds where a point lies in the side picture and how far it faces
+// sideways; the more the camera looks at the head from the side, the more that picture takes over.
+const drawnLight=sh=>{sh.vertexShader=sh.vertexShader.replace('void main() {',`varying vec3 vSide;varying vec3 vAcross;
+#ifdef USE_SKINNING
+attribute vec3 _side;
+#endif
+void main() {`).replace('#include <project_vertex>',`#include <project_vertex>
+ vSide=vec3(0.,0.,-9.);vAcross=vec3(0.);
+#ifdef USE_SKINNING
+ vSide=_side;vAcross=(modelViewMatrix*((boneMatX*skinWeight.x+boneMatY*skinWeight.y+boneMatZ*skinWeight.z+boneMatW*skinWeight.w)*vec4(1.,0.,0.,0.))).xyz;
+#endif`);
+ sh.fragmentShader=sh.fragmentShader.replace('void main() {',`varying vec3 vSide;varying vec3 vAcross;
+vec3 unFilm(vec3 c){
+  c=max(mat3(.64304,.05927,.00596,.31119,.93144,.06393,.04578,.00929,.93012)*c,0.);vec3 a=1.-.983729*c,b=.0245786-.432951*c,k=-.000090537-.238081*c;
+  c=(sqrt(b*b-4.*a*k)-b)/(2.*a);return mat3(1.76474,-.14703,-.03634,-.67578,1.16025,-.16244,-.08896,-.01322,1.19877)*c*.6;}
+void main() {`).replace('#include <map_fragment>',`#include <map_fragment>
+ {vec4 s=texture2D(map,.75+clamp(vSide.xy,.004,.996)*.25);
+  float w=s.a*step(-1.,vSide.z)*smoothstep(.83,.93,abs(dot(normalize(vViewPosition),normalize(vAcross+vec3(0.,0.,1e-6))))+.22*(vSide.z-.6));
+  if(vMapUv.y<.5&&vMapUv.x<.5)w*=1.-smoothstep(.60,.64,vSide.y)*smoothstep(.025,.08,s.g);// hair stays hair where the picture shows the neck
+  diffuseColor.rgb=mix(diffuseColor.rgb,s.rgb,w);}`).replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+ normal=normalize(mix(normal,normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz),vMapUv.x<.5&&vMapUv.y>.5?.94:vMapUv.x>.75&&vMapUv.y>.4&&vMapUv.y<.44?.25:.8));`).replace('#include <opaque_fragment>',`{
+  vec3 E=(reflectedLight.directDiffuse+reflectedLight.indirectDiffuse)/max(diffuseColor.rgb,vec3(.004));float e=dot(E,vec3(.3,.5,.2));
+  outgoingLight=unFilm(min(diffuseColor.rgb*min(pow(e,.45),1.)*mix(vec3(1.),E/max(e,.001),.2),vec3(.93)));}
+ #include <opaque_fragment>`)};
 const makeRig=()=>{const g=new THREE.Group(),B={},REST={},CH={},hat=new THREE.Group();let pel=null;
  const o={g,hat,ready:false,H:1.74,K:1,spread:0,seat:{value:-9}};// K: leg length against the adult the walk was made for; spread: arms held off a wide skirt
  const v3=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),q4=()=>new THREE.Quaternion();
@@ -41,7 +67,7 @@ const makeRig=()=>{const g=new THREE.Group(),B={},REST={},CH={},hat=new THREE.Gr
    // arms swing opposite to the leg on the same side
    const a=-c*mix(.38,.62,run)*amt+mix(.04,-.24,run*amt),el=mix(mix(.28,.42,amt)+a*.35,1.72+a*.3,run*amt);rot('clavicle'+s,0,0,0);
    aim('upperarm'+s,'lowerarm'+s,_d.set(sd*(mix(.17,.2,run)+o.spread),-Math.cos(a),-Math.sin(a)).clone());aim('lowerarm'+s,'hand'+s,_d.set(sd*(mix(.06,-.16,run*amt)+o.spread*.9),-Math.cos(a+el),-Math.sin(a+el)).clone());
-   {const F=v3(sd*.02,-Math.cos(a+el),-Math.sin(a+el)),K=v3(-sd*.35,Math.sin(a+el),-Math.cos(a+el));hand(s,F,K)}curl(s,mix(.35,1.1,run*amt),mix(.45,1.35,run*amt),mix(.25,.5,run*amt))}
+   {const F=v3(sd*.02,-Math.cos(a+el),-Math.sin(a+el)),K=v3(-sd*.35,Math.sin(a+el),-Math.cos(a+el));hand(s,F,K)}curl(s,mix(.16,1.1,run*amt),mix(.24,1.35,run*amt),mix(.12,.5,run*amt))}
   // the lower foot stands on the ground; a runner leaves it between steps
   let lo=1e9;for(const[s]of legs){lo=Math.min(lo,MP['foot'+s].y-SOLE.foot,MP['ball'+s].y-SOLE.ball)}
   B.pelvis.position.y=pel.y+Math.max(-lo,(key(RH,ph*2)*o.K-pel.y+lo)*run*amt-lo)}
@@ -57,13 +83,14 @@ const makeRig=()=>{const g=new THREE.Group(),B={},REST={},CH={},hat=new THREE.Gr
  o.gait=gait;o.sit=sit;o.v3=v3;o.reach=reach;o.rot=rot;o.B=B;
  o.headPos=out=>g.localToWorld(out.copy(MP.head||_a.set(0,1.58,0)));
  function build(gl){let m=null;gl.scene.traverse(x=>{if(x.isSkinnedMesh)m=x});const T=m.material,low=QN==='low';T.map.anisotropy=ANISO;
-  const M=low?new THREE.MeshLambertMaterial({map:T.map,alphaTest:.45,side:THREE.DoubleSide}):new THREE.MeshStandardMaterial({map:T.map,roughness:.82,metalness:0,alphaTest:.45,side:THREE.DoubleSide});
+  const M=low?new THREE.MeshLambertMaterial({map:T.map,vertexColors:T.vertexColors,alphaTest:.45,side:THREE.DoubleSide}):new THREE.MeshStandardMaterial({map:T.map,vertexColors:T.vertexColors,roughness:.82,metalness:0,alphaTest:.45,side:THREE.DoubleSide});
   // sitting: cloth behind the knees lies on the seat instead of hanging through it
   const seat=sh=>{sh.uniforms.uSeat=o.seat;sh.vertexShader='uniform float uSeat;\n'+sh.vertexShader.replace('#include <skinning_vertex>','#include <skinning_vertex>\n if(transformed.z>-.27)transformed.y=max(transformed.y,uSeat);')};M.onBeforeCompile=seat;
   if(!low){
    // skin and hair share the material: the atlas tile decides how glossy a texel is
-   M.onBeforeCompile=sh=>{seat(sh);sh.fragmentShader=sh.fragmentShader.replace('#include <roughnessmap_fragment>','float roughnessFactor=roughness;{vec2 q=vMapUv;if(q.x<.5&&q.y>.5||q.y>.75)roughnessFactor=.56;else if(q.y>.3125&&q.y<.5)roughnessFactor=.5;}')}}
-  m.material=M;m.castShadow=true;m.receiveShadow=true;m.frustumCulled=false;o.mesh=m;if(m.name==='hero')g.add(o.lap=lapSheet(T.map));o.rig(m.skeleton.bones[0],gl.scene)}
+   M.onBeforeCompile=sh=>{seat(sh);sh.fragmentShader=sh.fragmentShader.replace('#include <opaque_fragment>','if(vMapUv.x<.5&&vMapUv.y>.5)outgoingLight*=vec3(1.07,1.02,.93);\n#include <opaque_fragment>').replace('#include <roughnessmap_fragment>','float roughnessFactor=roughness;{vec2 q=vMapUv;if(q.x<.5&&q.y>.5)roughnessFactor=.95;else if(q.y>.75)roughnessFactor=.7;else if(q.y>.3125&&q.y<.5)roughnessFactor=.5;}')}}
+  const drawn=T.name==='drawn';if(drawn)M.onBeforeCompile=sh=>{seat(sh);drawnLight(sh)};
+  m.material=M;m.castShadow=true;m.receiveShadow=true;m.frustumCulled=false;o.mesh=m;if(m.name==='hero'){g.add(o.lap=lapSheet(T.map));if(drawn)o.lap.material.onBeforeCompile=drawnLight}o.rig(m.skeleton.bones[0],gl.scene)}
  o.rig=(root,scene)=>{const walkB=b=>{B[b.name]=b;b.children.forEach(walkB)};walkB(root);
   // the root bone only adds an offset: fold it into the pelvis
   B.pelvis.position.add(root.position);root.position.set(0,0,0);
@@ -76,4 +103,4 @@ const makeRig=()=>{const g=new THREE.Group(),B={},REST={},CH={},hat=new THREE.Gr
   g.add(scene);o.ready=true;gait(0,0,0,0)};
  o.build=build;return o};
 const HERO=makeRig();HERO.spread=.3;
-HERO.load=glb('models/hero.glb').then(gl=>{HERO.build(gl);return true}).catch(e=>{console.warn('hero model',e);return false});
+HERO.load=LOAD.track(MYHERO.load()).then(gl=>{HERO.build(gl);return true}).catch(e=>{console.warn('hero model',e);return false});

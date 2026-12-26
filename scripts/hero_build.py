@@ -150,9 +150,30 @@ def normals():
 
 
 part = lambda *names: W[:, [i for i, b in enumerate(order) if b.startswith(names)]].sum(1)
-fat = .0035 * part('upperarm', 'lowerarm') + .0022 * part('hand', 'fing', 'thumb') + .009 * part('thigh') + .007 * part('calf') + .004 * part('foot', 'ball') + .006 * part('pelvis', 'spine')
-fat += .012 * part('pelvis', 'spine') * np.exp(-((co[:, 1] - head['spine_02'][1]) / .06) ** 2) * (co[:, 2] > 0)
+fat = .0025 * part('upperarm', 'lowerarm') + .0022 * part('hand', 'fing', 'thumb') + .009 * part('thigh') + .007 * part('calf') + .004 * part('foot', 'ball') + .006 * part('pelvis', 'spine')
+fat += .003 * part('pelvis', 'spine') * np.exp(-((co[:, 1] - head['spine_02'][1]) / .06) ** 2) * (co[:, 2] > 0)
 co = co + normals() * (fat * skinv[:, 0])[:, None]
+
+# a small child's build: narrow shoulders, flat chest, short arms; bones and skin move together
+xs_, arms = head['upperarm_l'][0], part('upperarm', 'lowerarm', 'hand', 'fing', 'thumb')
+IN, SHORT = .017, .90
+SHy, SHz = head['upperarm_l'][1:]
+
+
+def slim(p, arm):
+    q = p.copy()
+    high = np.clip((p[..., 1] - head['pelvis'][1] + .05) / .08, 0, 1) * (1 - np.clip((p[..., 1] - head['neck_01'][1] + .012) / .03, 0, 1))
+    high = np.maximum(high, arm)
+    q[..., 0] -= np.sign(p[..., 0]) * IN * np.clip(np.abs(p[..., 0]) / .075, 0, 1) * high
+    joint_ = np.stack([np.sign(p[..., 0]) * (abs(xs_) - IN), 0 * p[..., 0] + SHy, 0 * p[..., 0] + SHz], -1)
+    return q + (joint_ - q) * (1 - SHORT) * np.asarray(arm)[..., None]
+
+
+torso_ = np.clip(1 - arms * 1.6, 0, 1) * np.clip((co[:, 1] - head['pelvis'][1] + .03) / .06, 0, 1) * (1 - np.clip((co[:, 1] - SHy - .01) / .04, 0, 1))
+cz_ = head['spine_03'][2]
+co[:, 2] = np.where(co[:, 2] > cz_ + .02, co[:, 2] - (co[:, 2] - cz_ - .02) * .45 * torso_, co[:, 2])      # the chest
+co = slim(co, np.clip(arms, 0, 1))
+head = {b: slim(v[None], np.array([1. if b.startswith(('upperarm', 'lowerarm', 'hand', 'fing', 'thumb')) else 0.]))[0] for b, v in list(head.items())}
 
 # ---------- collect parts
 P, N, UV, J, WT, IDX, count = [], [], [], [], [], [], 0
@@ -245,7 +266,7 @@ add(co, fv, base['fuvs'], base['texco'], W, 'skin', keep)
 
 # ---------- head: rings stacked from the chin to the crown, then the features pushed out of the surface.
 # Everything is measured in E, the distance between the eyes; T = 0 is the line of the eyes.
-E, yEye = .052, .8075
+E, yEye = .060, .810
 
 
 def curve(knots, t):
@@ -259,7 +280,7 @@ def curve(knots, t):
 
 
 #        height, half width, front, back
-RING = [(-1.76, .02, .80, .76), (-1.73, .30, 1.06, .50), (-1.62, .56, 1.21, .10), (-1.38, .86, 1.30, -.40), (-1.05, 1.08, 1.35, -.95), (-.62, 1.22, 1.36, -1.40), (-.2, 1.25, 1.35, -1.70),
+RING = [(-1.57, .02, .84, .80), (-1.545, .28, 1.02, .54), (-1.46, .56, 1.16, .12), (-1.27, .85, 1.26, -.42), (-1.0, 1.07, 1.34, -.95), (-.62, 1.22, 1.36, -1.40), (-.2, 1.25, 1.35, -1.70),
         (.3, 1.27, 1.42, -1.95), (.8, 1.34, 1.50, -2.10), (1.25, 1.45, 1.47, -2.15), (1.66, 1.32, 1.18, -1.95), (2.0, 1.05, .74, -1.68), (2.22, .66, .24, -1.35), (2.38, .02, -.50, -.56)]
 fine = np.linspace(0, len(RING) - 1, 4000)
 Rf = curve(RING, fine)
@@ -308,8 +329,6 @@ def sculpt(x, y):
     d -= .060 * np.exp(-((y - m) / .019) ** 2 / 2) * np.clip(1.25 - (ax / MW) ** 6, 0, 1)
     d -= .035 * bellf(ax, y, MW * 1.12, MY + .03, .055, .07)                                         # corners
     d -= .035 * bellf(x, y, 0, -.80, .040, .085)                                                     # philtrum
-    d -= .060 * bellf(x, y, 0, -1.37, .24, .060)                                                     # under the lower lip
-    d += .045 * bellf(x, y, 0, -1.56, .22, .15)                                                      # chin
     d += .125 * bellf(ax, y, .72, -.84, .30, .30)                                                    # full cheeks
     d -= .060 * bellf(ax, y, .27, -.02, .11, .13) + .030 * bellf(ax, y, .55, .20, .30, .09)
     d += .050 * bellf(ax, y, EX, 0, .27, .17)                                                        # the eyeball under the lids
@@ -343,7 +362,7 @@ for m in (1, -1):                    # ears: shallow cups that stand off the hea
     pz, py = b * np.cos(a), b * np.sin(a)
     q = np.stack([m * (1.235 + .17 * (pz + 1) + .06 * np.sin(b * np.pi * .9) ** 2 - .05 * (b > .95)), -.38 + .49 * py - .03 * pz, -.60 - .30 * pz], -1)
     grid(world(q), np.stack([.5 + .5 * pz, .5 - .5 * py], -1), rigid(q[..., 0].size, 'head').reshape(q.shape[:2] + (-1,)), 'ear')
-print('chin', yEye - 1.76 * E, 'crown', yEye + 2.38 * E)
+print('chin', yEye - 1.57 * E, 'crown', yEye + 2.38 * E)
 
 # ---------- cloth that follows the body: top of the dress and shorts
 nb = np.zeros_like(co)
@@ -381,7 +400,7 @@ prev = None
 for t in rt:
     y = yW + .006 + (yHem - yW) * t
     r = section(cloth[torso], 1, y, .014, ang, [0, cz]) + .004
-    flare = .003 + .085 * t ** 1.15
+    flare = .002 + .092 * t ** 1.3
     r = np.maximum(r, prev if prev is not None else 0) if t > .3 else r
     fold = np.sin(ang * 15 + 1.3 * np.sin(ang * 3)) * (.0025 + .013 * t) + np.sin(ang * 7 + 2) * .006 * t
     rr = r + flare + fold - .006 * np.clip(1 - t * 8, 0, 1)
@@ -415,8 +434,9 @@ def onto(x, y, side):
 
 
 ridge = cloth[topv][np.abs(np.abs(cloth[topv][:, 0]) - (xN + xA) / 2) < .012]
+ridge = ridge[ridge[:, 1] < yS + .034]
 crest = ridge[np.argmax(ridge[:, 1])]
-VX = lambda y: np.interp(y, [yW, yS, crest[1]], [.030, .064, .074])   # the trim that runs in a V
+VX = lambda y: np.interp(y, [yW, yS, crest[1]], [.026, .053, .061])   # the trim that runs in a V
 for m in (1, -1):
     pts, wgt = [], []
     ys = np.linspace(yW + .01, crest[1] - .006, 26)
@@ -443,14 +463,14 @@ for m in (1, -1):
     up /= np.linalg.norm(up, axis=1, keepdims=True)
     out = np.cross(up, tan)
     out *= np.sign(out[:, :1] * m + 1e-9)
-    wide = .052 * smooth(np.minimum(s2 / .05, (dist[-1] - s2) / .05) * .6 + .4)
+    wide = .043 * smooth(np.minimum(s2 / .05, (dist[-1] - s2) / .05) * .6 + .4)
     for layer, scale in ((0, 1.1), (1, .78), (2, .46)):
         rowsL = []
         ph = np.cumsum(1 + .5 * np.sin(s2 * 70 + layer * 2.1 + m)) * (s2[1] - s2[0]) * 2 * np.pi / (.034 + .004 * layer) + layer * 2
         for t in np.linspace(0, 1, 6):
-            wave = np.sin(ph) * .0062 * t ** 1.3
+            wave = np.sin(ph) * .0036 * t ** 1.3
             rowsL.append(line + out * (wide * scale * t * (1 + .10 * np.sin(ph * .37)))[:, None] + tan * (np.cos(ph) * .0045 * t)[:, None]
-                         + up * (.003 + .0045 * layer + wave + .016 * t * (1 - t * .8))[:, None] - np.array([0, 1, 0]) * (.017 * t * t))
+                         + up * (.002 + .003 * layer + wave + .005 * t * (1 - t * .8))[:, None] - np.array([0, 1, 0]) * (.020 * t * t))
         L = np.array(rowsL)
         if m > 0 and layer == 0:
             FLOUNCE = L
@@ -481,7 +501,7 @@ def shell(t, a, lift=0.):
     return (np.stack([x, t + 0 * x, z], -1) + n * np.asarray(lift)[..., None]) * np.stack([sg, 1 + 0 * sg, 1 + 0 * sg], -1)
 
 
-tips = lambda a: -2.25 - .65 * smooth(np.minimum(a, 1 - a) * 3.2)
+tips = lambda a: -2.05 - .62 * smooth(np.minimum(a, 1 - a) * 3.2)
 nH = 65
 ca = np.linspace(0, 1, nH)
 cv = np.linspace(0, 1, 26)
@@ -584,7 +604,7 @@ def paste(tile, path, tint=(1, 1, 1), ao=None, alpha=False, gain=1, grey=None):
     atlas.paste(Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), 'RGBA'), (x, y))
 
 
-# ---------- the two sheets (colours of hair, dress, ears and sandals; the face is drawn below)
+# ---------- the two sheets
 sheet = lambda n: np.asarray(Image.open(f'{REF}/{n}.png').convert('RGB')).astype(np.float32)
 BODY, FACE = sheet('body'), sheet('head')
 
@@ -647,7 +667,7 @@ a = np.where(tot[..., None] > .01, (cf * wf[..., None] + cs * ws_[..., None]) / 
 soft = np.asarray(Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(16))).astype(np.float32)
 k = (smooth((AX - .70) / .2) * smooth((-.35 - Y) / .25) * smooth((Z + .35) / .2))[..., None]
 a = a * (1 - k) + soft * k                       # where the two views meet on the cheek
-k = smooth((-1.60 - Y) / .16)[..., None]
+k = smooth((-1.44 - Y) / .10)[..., None]
 a = a * (1 - k) + SKIN * .90 * k                 # under the chin
 k = smooth((-.95 - Z) / .15)[..., None]
 a = a * (1 - k) + np.where((Y > -.55)[..., None], HAIR, SKIN * .8) * k                       # the back of the head is under the hair
@@ -679,7 +699,7 @@ keep_ = np.maximum(np.where(Z > .35, 0, keep_), full_[..., 0])
 a = SKINF * (1 - keep_[..., None]) + hairy * keep_[..., None]
 back_ = (smooth((-.95 - Z) / .15) * (Y > -.55))[..., None]
 a = a * (1 - back_) + HAIR * back_
-tint(np.clip((-1.45 - Y) / .3, 0, 1), (222, 160, 132), .6)
+tint(np.clip((-1.30 - Y) / .25, 0, 1), (222, 160, 132), .4)
 tint(bellf(X, Y, 0, .60, .9, .16) * fr * (1 - keep_), (222, 164, 136), .30)
 tint(bellf(AX, Y, .80, -.62, .25, .19) * fr, (246, 142, 132), .62)                       # rosy cheeks
 tint(bellf(X, Y, 0, -.47, .10, .07) * fr, (246, 158, 138), .50)
@@ -807,7 +827,7 @@ put_tile('skirt', Image.fromarray(np.clip(out_, 0, 255).astype(np.uint8), 'RGBA'
 w, h = 1024, 512
 out_ = np.zeros((h, w, 4), np.float32)
 yy = TY0 + (1 - (np.arange(h) + .5) / h) * TH
-MM = .00098                          # metres to a pixel of the sheet
+MM = .00082                          # metres to a pixel of the sheet
 for side in (1, -1):
     xx = TX0 + (np.arange(w // 2) + .5) / (w // 2) * TW
     X_, Y_ = np.meshgrid(xx, yy)
@@ -821,7 +841,7 @@ for side in (1, -1):
     c = np.where(bad[..., None], [232, 218, 196], c) * [.99, .95, .88]
     neck = yN if side > 0 else yS - .012
     hole = xA + np.clip((yS - .012 - Y_) / .03, 0, 1) ** 2 * .05
-    al = ~((np.abs(X_) < xN) & (Y_ > neck) | (np.abs(X_) > hole))
+    al = ~((np.abs(X_) < xN) & (Y_ > neck) | (np.abs(X_) > hole) | (Y_ > crest[1] - .001))
     sl = slice(0, w // 2) if side > 0 else slice(w // 2, w)
     out_[:, sl] = np.dstack([c, al * 255.])
 put_tile('top', Image.fromarray(np.clip(out_, 0, 255).astype(np.uint8), 'RGBA'))
