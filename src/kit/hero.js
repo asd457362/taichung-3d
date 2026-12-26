@@ -103,4 +103,4 @@ const makeRig=()=>{const g=new THREE.Group(),B={},REST={},CH={},hat=new THREE.Gr
   g.add(scene);o.ready=true;gait(0,0,0,0)};
  o.build=build;return o};
 const HERO=makeRig();HERO.spread=.3;
-HERO.load=glb('models/hero.glb').then(gl=>{HERO.build(gl);return true}).catch(e=>{console.warn('hero model',e);return false});
+HERO.load=LOAD.track(MYHERO.load()).then(gl=>{HERO.build(gl);return true}).catch(e=>{console.warn('hero model',e);return false});

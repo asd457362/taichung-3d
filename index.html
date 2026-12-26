@@ -45,6 +45,7 @@ button:focus-visible{outline:2px solid #fff}
 @media (hover:hover){.zone:hover{transform:translateY(-4px)}}.zone:focus-visible{outline:4px solid #ffc83d}
 #menu.wait .zone{pointer-events:none}#menu.wait .zone:not(.on){opacity:.45}.zone.on{background:#ffc83d;color:#fff}
 #foot{min-height:44px;display:grid;place-items:center}#mback{background:#10232b;font-size:16px;min-height:44px;padding:0 20px}
+#own{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;font:15px/1.4 "Noto Sans TC",system-ui,sans-serif}#own button{min-height:44px;background:rgba(16,35,43,.72)}#hmsg{padding:8px 12px;border-radius:8px;background:rgba(255,255,255,.9);color:#10232b}
 #load{display:grid;justify-items:center;gap:7px;padding:9px 16px 10px;border-radius:12px;background:rgba(255,255,255,.88);font-size:15px;transition:opacity .4s}#load.done{opacity:0}
 #lbar{width:min(300px,70vw);height:8px;border-radius:4px;background:#c4d3dc;overflow:hidden}#lbar i{display:block;height:100%;width:100%;background:#00684a;transform:scaleX(.02);transform-origin:left;transition:transform .35s}
 @media (max-width:760px) and (orientation:portrait){#zones{grid-template-columns:1fr;gap:10px;max-width:520px}.zone{flex-direction:row}.zone img{width:37%;aspect-ratio:auto;height:auto;min-height:118px;max-height:none;border-radius:10px 0 0 10px}.zone>span{padding:9px 13px 10px;border-radius:0 10px 10px 0}.zone b{font-size:26px}.zone i{margin-bottom:4px;font-size:13px}.zone small{font-size:14px;margin-bottom:7px}.zone em{padding-top:6px;font-size:15px}}
@@ -77,6 +78,7 @@ body.garage :is(#bar,#card,#help,#gbar,#mini,#stick,#note,#ride){visibility:hidd
     <button class="zone" data-d="south"><img src="menu/south.jpg" alt=""><span><b>南區</b><i lang="en">South District</i><small>文資園區、忠孝夜市、國資圖</small><em>開始第一次導覽</em></span></button>
   </div>
   <div id="foot"><div id="load" role="status"><div id="lbar"><i></i></div><span id="ltxt">載入 3D 中…</span></div><button id="mback" hidden>回到剛才的地方</button></div>
+  <div id="own"><button id="hpick" type="button">匯入主角</button><button id="hback" type="button" hidden>換回卡通主角</button><input id="hfile" type="file" hidden><span id="hmsg" role="status" hidden></span></div>
 </main>
 <script>
 // Runs before the city is built, so a district can be picked while it still loads (core/menu.js takes over from window.__pick).
