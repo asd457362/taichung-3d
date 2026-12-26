@@ -22,7 +22,10 @@ const LOAD={el:document.getElementById('load'),p:0,busy:0,idle:performance.now()
  rest:performance.now(),
  send:null,// set in core/geometry.js: finished geometry and pictures go to the graphics card and their copies here are dropped
  yield(){if(this.send)this.send();return new Promise(r=>{const go=()=>{this.rest=performance.now();r()};if(!document.hidden)return setTimeout(go,0);const c=new MessageChannel();c.port1.onmessage=()=>{c.port1.close();go()};c.port2.postMessage(0)})},// timers of a tab in the background run once a second
- async step(p,t){this.t=t;this.show(p,t);await this.yield()},
+ // sweep: building the city leaves hundreds of MB of used-up objects, which Chrome clears late: just when the graphics card needs its share, and on a phone both come out of the same memory.
+ // There is no call for it, but asking for WebAssembly memory (never touched, so it costs nothing) makes Chrome clear up first
+ async sweep(n){if(!performance.memory||!window.WebAssembly)return;const held=[];try{for(let i=0;i<n;i++){held.push(new WebAssembly.Memory({initial:16384,maximum:16384}));await this.yield()}}catch(e){}},
+ async step(p,t){this.t=t;this.show(p,t);if(p>.45&&SLIM)await this.sweep(3);await this.yield()},
  breathe(d=0){if(performance.now()-this.rest<(this.full&&this.full()?12:40))return;if(d)this.show(this.p+d,this.t);return this.yield()},
  // forEach that breathes, for long lists at the top level of a part; run() does it for a generator (function*), at each of its yields
  async each(L,f){const n=L.length;for(let i=0;i<n;i++){f(L[i],i);if(performance.now()-this.rest>40)await this.breathe()}},
@@ -46,9 +49,9 @@ function gpuQuality(n){if(/SwiftShader|llvmpipe|Basic Render|Intel.*HD Graphics|
  return/RTX (?![234]050)|Radeon RX (6[6-9]|7[6-9]|90)\d\d|Apple M\d+ (Pro|Max|Ultra)|Arc.* B\d{3}/i.test(n)?'high':'mid'}
 const QS=['high','mid','low'];let QN=QSTORE.get('tc3dQ');const QAUTO=!QS.includes(QN);
 if(QAUTO){QN=QSTORE.get('tc3dAuto');if(!QS.includes(QN))QN=mobile?((navigator.deviceMemory||4)<=3||(navigator.hardwareConcurrency||8)<=4?'low':'mid'):gpuQuality(GPU.name)}
-// tc3dTry: the quality being loaded on a phone. It is taken away when loading ends or the visitor leaves; when it is still there at the start, the last load crashed the page (too little memory): go one step down.
+// tc3dTry: the quality being loaded on a phone. It is taken away 20 s after loading ends (the first seconds need the most memory) or when the visitor leaves; when it is still there at the start, the last load crashed the page (too little memory): go one step down.
 if(/Android|iPhone|iPad|Mobi/i.test(navigator.userAgent)){const q=QSTORE.get('tc3dTry');if(QS.includes(q)){QN=QS[Math.min(2,Math.max(QS.indexOf(QN),QS.indexOf(q)+1))];if(!QAUTO)QSTORE.set('tc3dQ',QN);else QSTORE.set('tc3dAuto',QN)}
- const mark=()=>QSTORE.set('tc3dTry',LOAD.done||document.hidden?'':QN);mark();document.addEventListener('visibilitychange',mark);addEventListener('pagehide',()=>QSTORE.set('tc3dTry',''));LOAD.tried=()=>QSTORE.set('tc3dTry','')}
+ const mark=()=>QSTORE.set('tc3dTry',LOAD.safe||document.hidden?'':QN);mark();document.addEventListener('visibilitychange',mark);addEventListener('pagehide',()=>QSTORE.set('tc3dTry',''));LOAD.tried=()=>setTimeout(()=>{LOAD.safe=true;mark()},20000)}
 const QP={high:{pr:2,aa:false,log:true,sh:2048,shEvery:.016,cards:true,view:1100,traffic:900,far:3000},mid:{pr:1.25,aa:false,log:false,sh:1024,shEvery:.5,cards:false,view:650,traffic:450,far:1600},low:{pr:1,aa:false,log:false,sh:0,shEvery:0,cards:false,view:420,traffic:300,far:1000}}[QN];
 // far precision on high: reversed depth where the browser has it, because the logarithmic buffer writes gl_FragDepth and so turns off early depth rejection
 const R=new THREE.WebGLRenderer({antialias:QP.aa,logarithmicDepthBuffer:QP.log&&!GPU.clip,reversedDepthBuffer:QP.log&&GPU.clip,powerPreference:'high-performance'});

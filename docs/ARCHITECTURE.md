@@ -11,6 +11,7 @@
   - 新增頂層變數前，先 `grep -rn "名稱" src/`，確認沒有重名，不然會撞名。
   - 新增片段時，把路徑加進 `src/parts.json` 的正確位置。用到誰，就要排在誰後面。
   - 載入時不能一口氣做太久，手機會跳「網頁無回應」。片段之間會自動讓出主執行緒（`LOAD.breathe`，在 `src/core/setup.js`）；片段裡的長迴圈在最外層改用 `await LOAD.each(清單, 函式)`，或在 for 迴圈裡加 `await LOAD.breathe()`（不要放在 `beginXF`／`endXF` 中間）。
+  - 手機載入到最後最吃記憶體：`LOAD.sweep` 會讓 Chrome 先清掉用過的物件再準備畫面。載入完 20 秒內當掉也算載入失敗，下次自動降一級畫質（`tc3dTry`）。
   - 問「這一點是不是在房子裡」用 `inPlan(x,z)`，不要用 `BLD.some(b=>inPoly(...))`，後者會把全市的房子算一遍。
   - 手機給一個網頁的記憶體不多，超過就會「分頁已故障」。模型的座標請用 `gBufs()`／`meshKit()`（每個數字 4 bytes，做完就送進顯示卡），不要自己用一般陣列累積到最後；畫完就不再改的 canvas 貼圖用 `cvTex(canvas)`（在 `src/core/setup.js`），之後還要重畫的才用 `new THREE.CanvasTexture`。
   - 用 `inst()` 或一般 InstancedMesh 放的東西，`core/loop.js` 只把鏡頭看得到的、和影子會落進陰影範圍的幾個送去畫（`VIEW`、`SHB`、`fillSet`）。所以畫面上的 `count` 和順序會一直變，不要拿來當清單；要自己每格改寫的組，請用 `DynamicDrawUsage`。
