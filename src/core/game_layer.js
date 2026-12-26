@@ -79,7 +79,7 @@ let envRT=null;function updEnv(t){const H=SKYH[t],rot=skyRot(t,TODS[t].sun);skyD
  if(QN==='low')return;if(H.env){if(!H.pm)H.pm=pmrem.fromEquirectangular(H.env);S.environment=H.pm.texture;S.environmentRotation.set(0,rot,0)}else{const rt=pmrem.fromScene(envS,0,.1,200);if(envRT)envRT.dispose();envRT=rt;S.environment=rt.texture}S.environmentIntensity=LT[t].env}
 // light balance with the HDRI sky: the environment map carries the sky fill, the hemisphere light only a little bounce
 const LT={day:{bg:1,env:1,hemi:.3,sun:3.6,exp:1},dusk:{bg:1,env:.9,hemi:.45,sun:3.4,exp:1},night:{bg:.6,env:.35,hemi:.5,sun:.35,exp:1}};
-function setTime(t){TOD=t;if(BAKECTL)BAKECTL.set(t==='day');const P=TODS[t],K=SKY[t];night=t==='night';$('bNight').textContent=P.lab;
+function setTime(t){TOD=t;if(LOAD.done)skyNeed(t);if(BAKECTL)BAKECTL.set(t==='day');const P=TODS[t],K=SKY[t];night=t==='night';$('bNight').textContent=P.lab;
  skyU.top.value.set(K.top);skyU.mid.value.set(K.mid);skyU.hor.value.set(K.hor);skyU.gnd.value.set(K.gnd);skyU.sunC.value.set(K.sun);skyU.glow.value=K.glow;skyU.sunD.value.set(...P.sun).normalize();
  S.background=new THREE.Color(K.fog);S.fog.color.set(K.fog);hemi.intensity=SKYH[t].env?LT[t].hemi:P.hi;hemi.color.set(P.hc);hemi.groundColor.set(P.hg);sun.intensity=SKYH[t].env?LT[t].sun:P.si;sun.color.set(P.sc);SUN.set(...(SKYH[t].bg?skySun(t,P.sun):P.sun));R.toneMappingExposure=LT[t].exp;glowPts.visible=P.lamps;
  const on=P.win>0,w=P.win,em=(m,map,c)=>{m.emissive.set(on?c:0x000000).multiplyScalar(w);m.emissiveMap=on?map:null;m.needsUpdate=true};em(MAT.sign,T.sign,0xffffff);em(MAT.shop,PX.shop_e,0xcccccc);em(MAT.res,T.resN,0xffffff);em(MAT.office,PX.office_e,0xcccccc);em(MAT.fac,PX.fac_e,0xffffff);
