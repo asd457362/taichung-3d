@@ -46,7 +46,7 @@ const blink=()=>{flash.classList.remove('go');void flash.offsetWidth;flash.class
 function rideUI(){$('bRide').textContent=ride==='scooter'?'下車':'騎機車';$('bRide').classList.toggle('on',ride==='scooter');$('bCar').textContent=ride==='car'?'下車':'開車';$('bCar').classList.toggle('on',ride==='car');
  $('help').textContent=ride?'W 油門・S 煞車／倒車・A D 轉彎・Shift 加速・E 下車｜手機：左下搖桿控制方向和油門｜車子只能開在馬路上':HELP0}
 const HELP0=$('help').textContent;
-const curb=()=>{nearClip(NEAR);PV[ride].at={x:DV.x,z:DV.z,h:DV.h};PV[ride].pose({st:0,lean:0,roll:DV.roll,pitch:0});ride=null;DV.v=0;HERO.hat.visible=false;HERO.g.rotation.set(0,heading,0)};
+const curb=()=>{nearClip(NEAR);PV[ride].at={x:DV.x,z:DV.z,h:DV.h};PV[ride].pose({st:0,lean:0,roll:DV.roll,pitch:0});ride=null;DV.v=0;HERO.hat.visible=false;PV.cushion.visible=false;HERO.g.rotation.set(0,heading,0)};
 // switch to k (null = on foot). Returns false when there is no road nearby
 function setRide(k,quiet){if(k===ride)return true;if(TRD.tr){say('先下火車才能開車');return false}const from=ride;
  if(!k){const s=kerbSpot(DV.x,DV.z,DV.h);curb();if(!quiet){pos.set(s?s[0]:DV.x+Math.cos(DV.h)*1.6,.05,s?s[1]:DV.z-Math.sin(DV.h)*1.6);heading=DV.h;yaw=DV.h-(s?s[2]:1)*.8;/* seen from the road side; from behind under an arcade, where columns would be in the way */pitch=0;blink();say('下車，走路')}rideUI();return true}

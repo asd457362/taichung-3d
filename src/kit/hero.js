@@ -1,10 +1,10 @@
-// ---------- kit：主角（真人比例、有骨架） ----------
+// ---------- kit：主角（小女孩，有骨架） ----------
 // 模型 public/models/hero.glb 由 scripts/hero_build.py 從 MakeHuman 核心素材（CC0）轉出。面向 -z，腳底 y=0，公尺。
 // 每根骨頭的初始旋轉都是 0，所以姿勢就是繞主角自己的 x/y/z 軸轉；手腳用兩段 IK 對準握把、方向盤、踏板。
 // HERO.pose(kind, t, o)：kind = idle | gait | ride | drive。沒載入完成前 HERO.ready 是 false，畫面上先沒有主角。
 // makeRig 也給路人用（kit/people.js）：同一副骨架、同一套走路動作。
 const makeRig=()=>{const g=new THREE.Group(),B={},REST={},CH={},hat=new THREE.Group();let pel=null;
- const o={g,hat,ready:false,H:1.74};
+ const o={g,hat,ready:false,H:1.74,K:1,spread:0,seat:{value:-9}};// K: leg length against the adult the walk was made for; spread: arms held off a wide skirt
  const v3=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),q4=()=>new THREE.Quaternion();
  const MQ={},MP={},_a=v3(),_b=v3(),_c=v3(),_d=v3(),_q=q4(),_e=new THREE.Euler(),DEG=Math.PI/180;
  // forward kinematics in the hero's own space: MQ/MP = rotation/position of a bone
@@ -32,7 +32,7 @@ const makeRig=()=>{const g=new THREE.Group(),B={},REST={},CH={},hat=new THREE.Gr
   RANK=[3.7,24,32.1,20.8,-15.2,-23.4,-24,-20,-14,-9.8,-6,-2.7,0,1.8,3,3.8,4,3.5,3,1.6],RH=[0.87,0.853,0.844,0.847,0.858,0.882,0.898,0.904,0.902,0.89];
  const key=(K,p)=>{const n=K.length,x=((p%1+1)%1)*n,i=Math.floor(x),t=x-i,g=j=>K[(j+n)%n],a=g(i-1),b=g(i),c=g(i+1),d=g(i+2);return b+.5*t*(c-a+t*(2*a-5*b+4*c-d+t*(3*(b-c)+d-a)))};
  // walk ↔ run cycle. ph = cycle phase 0..1 (left heel strike at 0), run 0..1, amt 0 (standing) .. 1
- function gait(ph,run,amt,t){const br=Math.sin(t*1.7)*.012*(1-amt),sw=Math.sin(ph*6.2832),tr=Math.cos((ph-.1*run)*6.2832);// a runner's arms and trunk reach furthest at toe-off, a walker's at heel strike
+ function gait(ph,run,amt,t){o.seat.value=-9;if(o.lap)o.lap.visible=false;const br=Math.sin(t*1.7)*.012*(1-amt),sw=Math.sin(ph*6.2832),tr=Math.cos((ph-.1*run)*6.2832);// a runner's arms and trunk reach furthest at toe-off, a walker's at heel strike
   B.pelvis.position.copy(pel);rot('pelvis',-mix(.02,.1,run)*amt,-tr*mix(.09,.14,run)*amt,sw*.03*amt+Math.sin(t*.55)*.012*(1-amt));
   const tw=tr*mix(.07,.13,run)*amt;rot('spine_01',-.03*amt-run*.05*amt,tw,-sw*.02*amt);rot('spine_02',br,tw,0);rot('spine_03',br-.02,tw*.6,0);rot('neck_01',.02+run*.06*amt,-tw*.7,0);rot('head',.03+br+run*.05*amt,-tw*.7+Math.sin(t*.37)*.12*(1-amt),0);
   for(const[s,sd,off]of legs){const p=(ph+off)%1,c=Math.cos((p-.1*run)*6.2832);
@@ -40,35 +40,40 @@ const makeRig=()=>{const g=new THREE.Group(),B={},REST={},CH={},hat=new THREE.Gr
    rot('thigh'+s,(hip*amt+1*(1-amt))*DEG,sd*-.05,-sd*mix(.055,.1,amt));rot('calf'+s,-(kn*amt+3*(1-amt))*DEG,0,-sd*.02);rot('foot'+s,(an*amt+2*(1-amt))*DEG,0,sd*mix(.075,.1,amt));rot('ball'+s,mix(22*bump(p,.58,.06),42*bump(p,.19,.05),run)*amt*DEG,0,0);
    // arms swing opposite to the leg on the same side
    const a=-c*mix(.38,.62,run)*amt+mix(.04,-.24,run*amt),el=mix(mix(.28,.42,amt)+a*.35,1.72+a*.3,run*amt);rot('clavicle'+s,0,0,0);
-   aim('upperarm'+s,'lowerarm'+s,_d.set(sd*mix(.17,.2,run),-Math.cos(a),-Math.sin(a)).clone());aim('lowerarm'+s,'hand'+s,_d.set(sd*mix(.06,-.16,run*amt),-Math.cos(a+el),-Math.sin(a+el)).clone());
+   aim('upperarm'+s,'lowerarm'+s,_d.set(sd*(mix(.17,.2,run)+o.spread),-Math.cos(a),-Math.sin(a)).clone());aim('lowerarm'+s,'hand'+s,_d.set(sd*(mix(.06,-.16,run*amt)+o.spread*.9),-Math.cos(a+el),-Math.sin(a+el)).clone());
    {const F=v3(sd*.02,-Math.cos(a+el),-Math.sin(a+el)),K=v3(-sd*.35,Math.sin(a+el),-Math.cos(a+el));hand(s,F,K)}curl(s,mix(.35,1.1,run*amt),mix(.45,1.35,run*amt),mix(.25,.5,run*amt))}
   // the lower foot stands on the ground; a runner leaves it between steps
   let lo=1e9;for(const[s]of legs){lo=Math.min(lo,MP['foot'+s].y-SOLE.foot,MP['ball'+s].y-SOLE.ball)}
-  B.pelvis.position.y=pel.y+Math.max(-lo,(key(RH,ph*2)-pel.y+lo)*run*amt-lo)}
+  B.pelvis.position.y=pel.y+Math.max(-lo,(key(RH,ph*2)*o.K-pel.y+lo)*run*amt-lo)}
  const SOLE={foot:0,ball:0};
  // seated: hips, lean, feet and hands are given in hero space (metres, facing -z)
- function sit(p){B.pelvis.position.set(p.hip[0],p.hip[1],p.hip[2]);rot('pelvis',-(p.lean||0)*.7+(p.tilt||0),0,p.roll||0);const l=-(p.lean||0)*.3/3+(p.curve||0);rot('spine_01',l,0,0);rot('spine_02',l,(p.turn||0)*.2,0);rot('spine_03',l,(p.turn||0)*.2,0);
+ function sit(p){o.seat.value=p.seat??-9;if(o.lap){o.lap.visible=!!p.lap;o.lap.position.set(...p.hip)}B.pelvis.position.set(p.hip[0],p.hip[1],p.hip[2]);rot('pelvis',-(p.lean||0)*.7+(p.tilt||0),0,p.roll||0);const l=-(p.lean||0)*.3/3+(p.curve||0);rot('spine_01',l,0,0);rot('spine_02',l,(p.turn||0)*.2,0);rot('spine_03',l,(p.turn||0)*.2,0);
   const up=(p.lean||0)-(p.tilt||0)-(p.curve||0)*3;rot('neck_01',up*.4,(p.look||0)*.4,-(p.roll||0)*.5);rot('head',up*.5+(p.nod||0),(p.look||0)*.6,-(p.roll||0)*.4);
   for(const[s,sd]of legs){const F=p.feet[sd<0?0:1],H=p.hands[sd<0?0:1];reach('thigh'+s,'calf'+s,'foot'+s,v3(F[0],F[1],F[2]),v3(sd*(p.knee??.25),1,-.35));put('foot'+s,q4().setFromEuler(new THREE.Euler(p.toe||0,-sd*(p.splay??.12),0,'YXZ')));rot('ball'+s);
    rot('clavicle'+s,0,sd*(p.sh||0),0);reach('upperarm'+s,'lowerarm'+s,'hand'+s,H.p,p.pole(sd));hand(s,H.f,H.k);curl(s,p.grip??1.15,p.grip2??1.25,.5)}}
+ // the part of the skirt that lies over the lap and hangs down in front of the knees; only shown while seated on a bench or a train seat
+ const lapSheet=map=>{const C=[[.115,-.035],[.095,-.085],[.075,-.15],[.07,-.225],[.055,-.275],[.0,-.292],[-.075,-.292]],nx=28,P=[],U=[],I=[];C.forEach(([y,z],j)=>{const t=j/(C.length-1),w=.095+.075*Math.min(1,t*1.5);for(let i=0;i<=nx;i++){const s=i/nx*2-1,f=Math.sin(s*17)*.006*t;P.push(s*w,y-.10*Math.abs(s)**3*(1-t*.6)+f,z+(j>4?f:0)+Math.abs(s)**3*.03*t);U.push(.25-s*.13,(.05+.93*t)*.3125);if(i<nx&&j){const a=j*(nx+1)+i,b=a-nx-1;I.push(b,a,b+1,b+1,a,a+1)}}});
+  const G=new THREE.BufferGeometry();G.setAttribute('position',new THREE.Float32BufferAttribute(P,3));G.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));G.setIndex(I);G.computeVertexNormals();const m=new THREE.Mesh(G,QN==='low'?new THREE.MeshLambertMaterial({map,alphaTest:.45,side:THREE.DoubleSide}):new THREE.MeshStandardMaterial({map,roughness:.82,alphaTest:.45,side:THREE.DoubleSide}));m.visible=false;return m};
  o.gait=gait;o.sit=sit;o.v3=v3;o.reach=reach;o.rot=rot;o.B=B;
  o.headPos=out=>g.localToWorld(out.copy(MP.head||_a.set(0,1.58,0)));
  function build(gl){let m=null;gl.scene.traverse(x=>{if(x.isSkinnedMesh)m=x});const T=m.material,low=QN==='low';T.map.anisotropy=ANISO;
-  const M=low?new THREE.MeshLambertMaterial({map:T.map,alphaTest:.45,side:THREE.DoubleSide}):new THREE.MeshStandardMaterial({map:T.map,normalMap:T.normalMap,roughness:.82,metalness:0,alphaTest:.45,side:THREE.DoubleSide});
-  if(!low){T.normalMap.repeat.set(2,2);T.normalMap.wrapS=T.normalMap.wrapT=THREE.ClampToEdgeWrapping;T.normalMap.needsUpdate=true;
+  const M=low?new THREE.MeshLambertMaterial({map:T.map,alphaTest:.45,side:THREE.DoubleSide}):new THREE.MeshStandardMaterial({map:T.map,roughness:.82,metalness:0,alphaTest:.45,side:THREE.DoubleSide});
+  // sitting: cloth behind the knees lies on the seat instead of hanging through it
+  const seat=sh=>{sh.uniforms.uSeat=o.seat;sh.vertexShader='uniform float uSeat;\n'+sh.vertexShader.replace('#include <skinning_vertex>','#include <skinning_vertex>\n if(transformed.z>-.27)transformed.y=max(transformed.y,uSeat);')};M.onBeforeCompile=seat;
+  if(!low){
    // skin, eyes and hair share the material: the atlas tile decides how glossy a texel is
-   M.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <roughnessmap_fragment>','float roughnessFactor=roughness;{vec2 q=vMapUv;if(q.x>.75&&q.y>.5&&q.y<.625&&q.x<.875)roughnessFactor=.12;else if(q.x<.5&&q.y>.5)roughnessFactor=.56;else if(q.x>.5&&q.y<.5)roughnessFactor=.5;}')}}
-  m.material=M;m.castShadow=true;m.receiveShadow=true;m.frustumCulled=false;o.mesh=m;o.rig(m.skeleton.bones[0],gl.scene)}
+   M.onBeforeCompile=sh=>{seat(sh);sh.fragmentShader=sh.fragmentShader.replace('#include <roughnessmap_fragment>','float roughnessFactor=roughness;{vec2 q=vMapUv;if(q.x>.5&&q.y>.75&&q.y<.875&&q.x<.625)roughnessFactor=.12;else if(q.x<.5&&q.y>.5)roughnessFactor=.56;else if(q.y>.3125&&q.y<.5)roughnessFactor=.5;}')}}
+  m.material=M;m.castShadow=true;m.receiveShadow=true;m.frustumCulled=false;o.mesh=m;if(m.name==='hero')g.add(o.lap=lapSheet(T.map));o.rig(m.skeleton.bones[0],gl.scene)}
  o.rig=(root,scene)=>{const walkB=b=>{B[b.name]=b;b.children.forEach(walkB)};walkB(root);
   // the root bone only adds an offset: fold it into the pelvis
   B.pelvis.position.add(root.position);root.position.set(0,0,0);
   for(const n in B){const b=B[n];MQ[n]=q4();MP[n]=v3();REST[n]=b.position.clone();if(b!==root&&b.parent!==root)PAR[n]=b.parent.name}
-  pel=REST.pelvis.clone();
+  pel=REST.pelvis.clone();o.K=pel.y/.912;
   const abs=n=>{const p=v3();for(let b=B[n];b&&b.isBone;b=b.parent)p.add(b===B.pelvis?pel:REST[b.name]);return p};
   SOLE.foot=abs('foot_l').y;SOLE.ball=abs('ball_l').y;
   for(const[s,sd]of legs){const f=REST['fing1'+s].clone().normalize(),k=REST['thumb_01'+s].clone();HB[s]=basis(f,k).invert();const K=k.addScaledVector(f,-k.dot(f)).normalize(),palm=v3().crossVectors(f,K).multiplyScalar(-sd);CURL[s]=v3().crossVectors(f,palm).normalize()}
   {const h=abs('head');hat.position.set(-h.x,-h.y,-h.z)};hat.visible=false;B.head.add(hat);
   g.add(scene);o.ready=true;gait(0,0,0,0)};
  o.build=build;return o};
-const HERO=makeRig();
+const HERO=makeRig();HERO.spread=.2;
 HERO.load=new Promise(ok=>new GLTFLoader().load('models/hero.glb',gl=>{HERO.build(gl);ok(true)},undefined,e=>{console.warn('hero model',e);ok(false)}));
