@@ -960,5 +960,15 @@
  {"name": "司法新廈 走上正門階梯", "start": [-1935, 0, 270, 1.571], "frames": 130, "yMin": 1.2, "yMax": 1.8, "minMove": 8, "maxMove": 20, "owner": "南區"},
  {"name": "司法新廈 前庭車道", "start": [-1935, 0, 230, 3.142], "frames": 450, "yMin": -0.1, "yMax": 0.5, "minMove": 40, "maxMove": 75, "owner": "南區"},
  {"name": "復興園道 沿步道走", "start": [-1708, 0, 250, 3.142], "frames": 220, "yMin": -0.1, "yMax": 0.5, "minMove": 25, "maxMove": 75, "owner": "南區"},
- {"name": "復興園路公園 步道", "start": [-1662, 0, 362, -1.155], "frames": 300, "yMin": -0.1, "yMax": 0.5, "minMove": 15, "maxMove": 60, "owner": "南區"}
+ {"name": "復興園路公園 步道", "start": [-1662, 0, 362, -1.155], "frames": 300, "yMin": -0.1, "yMax": 0.5, "minMove": 15, "maxMove": 60, "owner": "南區"},
+ {"name": "文資園區 文化資產大道", "start": [-563.5, 0, 172, 3.142], "frames": 450, "yMin": -0.1, "yMax": 0.5, "minMove": 40, "maxMove": 75, "owner": "南區"},
+ {"name": "文資園區 中央廣場往西", "start": [-572, 0, 360, 1.571], "frames": 300, "yMin": -0.1, "yMax": 0.5, "minMove": 30, "maxMove": 60, "owner": "南區"},
+ {"name": "文資園區 衡道堂前", "start": [-572, 0, 293.6, 1.571], "frames": 400, "yMin": -0.1, "yMax": 0.5, "minMove": 40, "maxMove": 75, "owner": "南區"},
+ {"name": "文資園區 酒桶旁車道", "start": [-512.8, 0, 165, 3.142], "frames": 450, "yMin": -0.1, "yMax": 0.5, "minMove": 40, "maxMove": 75, "owner": "南區"},
+ {"name": "林氏宗祠 進門到天井", "start": [-965.6, 0, 246, 0], "frames": 320, "yMin": -0.1, "yMax": 1, "minMove": 30, "maxMove": 45, "owner": "南區"},
+ {"name": "醒修宮 上階梯進廟", "start": [-1101.4, 0, 351, 0], "frames": 260, "yMin": -0.1, "yMax": 1.8, "minMove": 14, "maxMove": 30, "owner": "南區"},
+ {"name": "城隍廟 進中門", "start": [-764.8, 0, 672.2, 0], "frames": 200, "yMin": -0.1, "yMax": 1, "minMove": 9, "maxMove": 20, "owner": "南區"},
+ {"name": "忠孝夜市 沿路走", "start": [-960, 0, 598.4, -1.571], "frames": 300, "yMin": -0.1, "yMax": 0.5, "minMove": 25, "maxMove": 60, "owner": "南區"},
+ {"name": "長春公園 步道", "start": [-792, 0, 312.5, -2.44], "frames": 200, "yMin": -0.1, "yMax": 0.5, "minMove": 15, "maxMove": 40, "owner": "南區"},
+ {"name": "長春運動中心 門前", "start": [-739.5, 0, 436, 0], "frames": 260, "yMin": -0.1, "yMax": 0.5, "minMove": 20, "maxMove": 45, "owner": "南區"}
 ]
