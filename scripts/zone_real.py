@@ -11,14 +11,27 @@ It replaces the estimated plots ("x") by the real houses, drops plots that stand
   3-5     its colour, one hex digit each for red, green, blue
 """
 import gzip, json, os
+from shapely import STRtree, unary_union
+from shapely.geometry import Polygon
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'); D = json.load(gzip.open(os.path.join(ROOT, 'data/real_houses.json.gz'), 'rt'))
-key = lambda b: '%s,%s%s,%s' % (b['p'][0][0], b['p'][0][1], ',x' if b.get('x') else '', b['p'][1][0])
+key = lambda b: '%s,%s%s,%s' % (b['p'][0][0], b['p'][0][1], ',x' if b.get('x') else '', b['p'][1][0]); poly = lambda p: Polygon(p).buffer(0)
+M = json.load(open(os.path.join(ROOT, 'public/zones/west_map.json')))
+# modelled by hand after the survey: no real outline is added there. Add the sites of new parts here
+HAND = unary_union([poly(p) for p in M['se']['g'].values()] + [poly(b['p']).buffer(6) for b in M['se']['b'] if b['k'] == 'ci'] + [poly(p).buffer(4) for p in M['dz']['river']])
+DONE = unary_union([poly(p) for p in D['done']])  # surveyed part of west.json: an estimated plot made there later, with no real house on it, is dropped
+free = lambda p: poly(p).intersection(HAND).area < .1 * poly(p).area
 for f, path, name in (('w', 'public/world.json', 'buildings'), ('c', 'public/zones/central.json', 'b'), ('s', 'public/zones/west.json', 'b')):
     path = os.path.join(ROOT, path); W = json.load(open(path)); n = len(W[name]); gone = set(D['drop'][f]); tag = D['tag'][f]
-    L = [b for b in W[name] if b.get('x') != 4 and key(b) not in gone]
-    for b in L:
-        if key(b) in tag: b['r'] = tag[key(b)]
     # x: 4 = real outline (any other x = estimated plot)
-    W[name] = L + [{'p': p, 'lv': lv, 'k': 'house', 'n': '', 'x': 4, 'r': r} for p, lv, r in D['add'][f]]
-    W['lots'] = [l for l in W['lots'] if not l.get('r')] + [{'t': t, 'p': p, 'r': 1} for t, p in D['lots'][f]]
+    new = [{'p': p, 'lv': lv, 'k': 'house', 'n': '', 'x': 4, 'r': r} for p, lv, r in D['add'][f] if free(p)]; G = [poly(b['p']) for b in new]; T = STRtree(G); L = []
+    for b in W[name]:
+        k = key(b)
+        if b.get('x') == 4 or k in gone: continue
+        if k in tag: b['r'] = tag[k]
+        elif b.get('x') and f == 's':
+            q = poly(b['p'])
+            if q.centroid.within(DONE) or sum(G[j].intersection(q).area for j in T.query(q)) > .2 * q.area: continue
+        L.append(b)
+    W[name] = L + new
+    W['lots'] = [l for l in W['lots'] if not l.get('r')] + [{'t': t, 'p': p, 'r': 1} for t, p in D['lots'][f] if free(p)]
     json.dump(W, open(path, 'w'), ensure_ascii=False, separators=(',', ':')); print(f, n, '->', len(W[name]), 'houses,', len(W['lots']), 'lots', os.path.getsize(path) // 1000, 'K')
