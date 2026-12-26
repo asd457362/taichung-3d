@@ -25,13 +25,16 @@ stick.addEventListener('touchstart',js,{passive:false});stick.addEventListener('
 stick.addEventListener('touchend',()=>{joy={x:0,y:0};knob.style.left=knob.style.top='40px'});
 let COMP=null;if(QN==='high'){COMP=new EffectComposer(R,new THREE.WebGLRenderTarget(1,1,{type:THREE.HalfFloatType}));const AO=new N8AOPass(S,cam,innerWidth,innerHeight);AO.configuration.aoRadius=2.2;AO.configuration.distanceFalloff=1;AO.configuration.intensity=2.4;AO.configuration.gammaCorrection=false;AO.setQualityMode('Medium');AO.configuration.halfRes=true;COMP.addPass(AO);/* GTAO removed: it reads the logarithmic depth buffer as linear and blackens large surfaces; baked AO covers the transfer hall */COMP.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),.22,.4,1.05));COMP.addPass(new OutputPass());COMP.setPixelRatio(PR);COMP.setSize(innerWidth,innerHeight)}
 // mid, and high once it has dropped AO (TIER in loop.js): edge smoothing as one full-screen pass over the finished picture (4× MSAA cost 5–7 ms on a GT 1030, this about 1 ms). Off again if the frame rate drops, see loop.js.
+// smoothed(t,u,px): the picture t at u with its edges smoothed, px = one pixel. Also used by core/sharp.js
+const FXAA_GLSL=`float L(vec3 c){return dot(c,vec3(.299,.587,.114));}
+vec3 smoothed(sampler2D t,vec2 u,vec2 px){vec3 m=texture2D(t,u).rgb;float M=L(m),a=L(texture2D(t,u+px*vec2(-.5,-.5)).rgb),b=L(texture2D(t,u+px*vec2(.5,-.5)).rgb),c=L(texture2D(t,u+px*vec2(-.5,.5)).rgb),d=L(texture2D(t,u+px*vec2(.5,.5)).rgb);
+float lo=min(M,min(min(a,b),min(c,d))),hi=max(M,max(max(a,b),max(c,d)));if(hi-lo<max(.03,hi*.09))return m;
+vec2 g=vec2(-((a+b)-(c+d)),(a+c)-(b+d));float r=max((a+b+c+d)*.03125,.0078);g=clamp(g/(min(abs(g.x),abs(g.y))+r),-8.,8.)*px;
+vec3 A=.5*(texture2D(t,u-g/6.).rgb+texture2D(t,u+g/6.).rgb),B=A*.5+.25*(texture2D(t,u-g*.5).rgb+texture2D(t,u+g*.5).rgb);float l=L(B);return l<lo||l>hi?A:B;}
+`;
 let FXAA=null;if(QN!=='low'){const q=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMaterial({uniforms:{t:{value:null},px:{value:new THREE.Vector2()}},depthTest:false,depthWrite:false,toneMapped:false,
  vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',
- fragmentShader:`uniform sampler2D t;uniform vec2 px;varying vec2 u;float L(vec3 c){return dot(c,vec3(.299,.587,.114));}
-void main(){vec3 m=texture2D(t,u).rgb;float M=L(m),a=L(texture2D(t,u+px*vec2(-.5,-.5)).rgb),b=L(texture2D(t,u+px*vec2(.5,-.5)).rgb),c=L(texture2D(t,u+px*vec2(-.5,.5)).rgb),d=L(texture2D(t,u+px*vec2(.5,.5)).rgb);
-float lo=min(M,min(min(a,b),min(c,d))),hi=max(M,max(max(a,b),max(c,d)));if(hi-lo<max(.03,hi*.09)){gl_FragColor=vec4(m,1.);return;}
-vec2 g=vec2(-((a+b)-(c+d)),(a+c)-(b+d));float r=max((a+b+c+d)*.03125,.0078);g=clamp(g/(min(abs(g.x),abs(g.y))+r),-8.,8.)*px;
-vec3 A=.5*(texture2D(t,u-g/6.).rgb+texture2D(t,u+g/6.).rgb),B=A*.5+.25*(texture2D(t,u-g*.5).rgb+texture2D(t,u+g*.5).rgb);float l=L(B);gl_FragColor=vec4(l<lo||l>hi?A:B,1.);}`})),
+ fragmentShader:`uniform sampler2D t;uniform vec2 px;varying vec2 u;${FXAA_GLSL}void main(){gl_FragColor=vec4(smoothed(t,u,px),1.);}`})),
  sc=new THREE.Scene(),oc=new THREE.OrthographicCamera(-1,1,1,-1,0,1),sz=new THREE.Vector2(),O=new THREE.Vector2();q.frustumCulled=false;sc.add(q);let tx=null;
  FXAA={on:true,run(){R.getDrawingBufferSize(sz);if(!tx||tx.image.width!==sz.x||tx.image.height!==sz.y){if(tx)tx.dispose();tx=new THREE.FramebufferTexture(sz.x,sz.y);tx.minFilter=tx.magFilter=THREE.LinearFilter;q.material.uniforms.t.value=tx;q.material.uniforms.px.value.set(1/sz.x,1/sz.y)}
   R.copyFramebufferToTexture(tx,O);const c=R.info.autoReset;R.info.autoReset=false;R.autoClear=false;R.render(sc,oc);R.autoClear=true;R.info.autoReset=c}}}

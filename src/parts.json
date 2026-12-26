@@ -92,6 +92,7 @@
  "core/input.js",
  "core/sky_hdri.js",
  "core/game_layer.js",  "core/garage.js",
+ "core/sharp.js",
  "core/pbr_upgrade.js",
  "core/loop.js"
 ]
