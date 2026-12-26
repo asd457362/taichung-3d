@@ -52,3 +52,8 @@ YouTube 影片畫面，用在 `src/kit/track_works.js`：水泥枕木、道碴�
 - https://www.youtube.com/watch?v=dDtxNtOkYt8 、 https://www.youtube.com/watch?v=phkbv1lqSYA （啟用後的二樓走道）
 - 推定：尺寸和高度、第二片屋頂的斜度、植物種類、店內擺設、南京路側和新民街到八德街之間的草地形狀、大智北路側的窄草地
 - 快閃店的聯名角色和鐵鹿大街吉祥物沒有做（有版權，而且檔期到 2027-01-03）
+
+## 一般大樓和透天厝的外觀（2026-12-26，只看不存）
+- https://www.youtube.com/watch?v=2CjYtw5xXZg （中清路、五權路騎車街景）、 https://www.youtube.com/watch?v=Wnf3lwZixj0 （市政路、文心路）、 https://www.youtube.com/watch?v=WrvCEp-dlG0 （臺灣大道一段，2023 夜景）：只看影片縮圖
+- 用在 `src/gen/streethouse.js` 的 zTower、zDress（大樓五種樣式）和 slat、box 兩種透天門面
+- 推定：各樣式的年代、比例、顏色，以及哪一棟用哪一種樣式

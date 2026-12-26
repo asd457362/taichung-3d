@@ -66,15 +66,34 @@ save('zone_metal', col, h, 5, .45 + .4 * rs)
 # --- window atlas (RGBA PNG). 2048 x 1024: 4 bays wide x 4 style rows; one row = one storey (3.2 m), one bay = ~3.6 m
 W, Hh = 2048, 1024; bw, rh = W // 4, Hh // 4
 atlas = np.zeros((Hh, W, 4), np.float32); GL = []   # glass rects for the night (emissive) atlas
-def glass(h, w, k, lit):
-    g = np.zeros((h, w, 3), np.float32); y = np.linspace(0, 1, h)[:, None]
-    g[:] = np.array([.16, .2, .23]) + .18 * (1 - y)[..., None] * np.array([.6, .75, .9])   # sky reflection gradient
-    cur = [(.78, .72, .6), (.85, .85, .82), (.55, .62, .7), (.72, .55, .45), (.9, .86, .72), (.3, .3, .32)][k % 6]
-    if k % 3 != 2:                                                                          # curtains drawn to one side
-        cw = int(w * (.25 + .5 * ((k * 7) % 5) / 5)); xs = slice(0, cw) if k % 2 else slice(w - cw, w)
-        fold = .85 + .15 * np.sin(np.arange(cw) / 5.)[None, :, None]
-        g[:, xs] = g[:, xs] * .35 + np.array(cur) * .62 * fold
-    if lit: g = g * .6 + np.array([1, .86, .6]) * .35
+grng = np.random.default_rng(23)   # own sequence, so the wall textures above keep their looks
+def glass(h, w, k, lit, panes=1, mir=.55):
+    # what a window shows by day: a dim room low down, the pale sky mirrored higher up behind the roofline of the houses across the street, slightly different in every sliding pane
+    g = np.zeros((h, w, 3), np.float32); y = np.linspace(0, 1, h)[:, None]; yy, xx = np.mgrid[0:h, 0:w].astype(np.float32)
+    room = np.array([.13, .15, .16]) + .05 * (1 - y)[..., None] * np.array([.9, 1, 1.05])
+    sky = np.array([.50, .60, .68]) - .12 * y[..., None]
+    roof = np.zeros(w, np.float32); x = 0; lvl = .34 + .2 * grng.random()
+    while x < w:
+        d = int(w * (.08 + .16 * grng.random())) + 1; roof[x:x + d] = np.clip(lvl + (grng.random() - .5) * .3, .16, .72); x += d
+    m = cv2.GaussianBlur((roof[None] * h > yy).astype(np.float32), (0, 0), h * .055)       # soft: old float glass, and it is mirrored out of focus
+    g[:] = room; g += (sky - g) * (m * mir)[..., None]
+    cur = [(.80, .76, .66), (.86, .86, .83), (.60, .66, .71), (.70, .56, .47), (.88, .84, .72), (.42, .44, .46)][k % 6]
+    t = k % 5
+    if t in (0, 2):                                                                          # curtains drawn to one side, folds of uneven width
+        cw = int(w * (.22 + .4 * ((k * 7) % 5) / 5)); xs = slice(0, cw) if k % 2 else slice(w - cw, w); u = np.arange(cw)
+        fold = (.80 + .13 * np.sin(u / 6. + 1.7 * np.sin(u / 23.)) + .07 * np.sin(u / 2.6))[None, :, None]
+        g[:, xs] = g[:, xs] * .5 + np.array(cur) * .5 * fold
+    elif t == 1:                                                                             # venetian blind let down part of the way
+        bh = int(h * (.35 + .4 * ((k * 3) % 4) / 4)); sl = .72 + .28 * (np.arange(bh) % 7 > 1)[:, None, None]; g[:bh] = g[:bh] * .35 + np.array((.80, .80, .76)) * .55 * sl; g[bh:bh + 3] = .5
+    elif t == 3:                                                                             # frosted lower panes / sheer curtain
+        g = g * .55 + np.array(cur) * .33
+    for i in range(panes):                                                                   # sliding panes sit in two planes: one a little lighter, with the shadow of the other at its edge
+        a, b = w * i // panes, w * (i + 1) // panes
+        g[:, a:b] *= 1.08 if i % 2 else .94
+        if i % 2: g[:, a:a + 4] *= .7
+    dg = np.clip(1 - np.abs((xx + yy * .55) / w - (.3 + .4 * grng.random())) / .07, 0, 1); g += dg[..., None] * .045   # one oblique glare streak
+    g[:max(3, h // 22)] *= .6; g[:, :3] *= .75                                              # shadow of the head and the jamb
+    if lit: g = g * .7 + np.array([1, .86, .6]) * .22
     return g
 def frame(img, a, x0, y0, x1, y1, t, c, mull=()):
     img[y0:y1, x0:x1, :3] = c; a[y0:y1, x0:x1] = 1
@@ -84,7 +103,7 @@ def put(r, b, x0, y0, x1, y1, panes, fc, t, k):
     al = img[..., 3]; rgb = img[..., :3]
     frame(rgb, al, x0, y0, x1, y1, t, fc)
     gx0, gy0, gx1, gy1 = x0 + t, y0 + t, x1 - t, y1 - t
-    rgb[gy0:gy1, gx0:gx1] = glass(gy1 - gy0, gx1 - gx0, k, (k * 5) % 7 == 3); GL.append((oy + gy0, ox + gx0, oy + gy1, ox + gx1, k))
+    rgb[gy0:gy1, gx0:gx1] = glass(gy1 - gy0, gx1 - gx0, k, (k * 5) % 7 == 3, panes); GL.append((oy + gy0, ox + gx0, oy + gy1, ox + gx1, k))
     for i in range(1, panes):
         m = gx0 + (gx1 - gx0) * i // panes; rgb[gy0:gy1, m - t // 3:m + t // 3] = fc
     rgb[y1 - 2:y1 + int(.02 * rh), x0 - 4:x1 + 4] = np.array(fc) * .8; al[y1 - 2:y1 + int(.02 * rh), x0 - 4:x1 + 4] = 1  # sill lip
@@ -99,7 +118,7 @@ for b in range(4):
     put(2, b, int(bw * .04), int(rh - 2.45 * fl), int(bw * .96), int(rh - .95 * fl), 3, (.7, .72, .74), 6, k + 8)
     # 3: office curtain wall: full storey glass, mullions every 1.2 m, spandrel at floor line
     oy, ox = 3 * rh, b * bw; img = atlas[oy:oy + rh, ox:ox + bw]
-    img[..., 3] = 1; g = glass(rh, bw, 2, False) * .8 + np.array([.1, .14, .17]); img[..., :3] = g
+    img[..., 3] = 1; g = glass(rh, bw, b * 5 + 4, False, 3, .3) * .85 + np.array([.09, .13, .155]); img[..., :3] = g
     img[int(rh - .7 * fl):, :, :3] = np.array([.38, .42, .45]); img[int(rh - .72 * fl):int(rh - .68 * fl), :, :3] = .7
     for m in range(0, bw, bw // 3): img[:, m:m + 5, :3] = .72
     GL.append((oy, ox, oy + int(rh - .7 * fl), ox + bw, b + 20))
