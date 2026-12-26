@@ -54,6 +54,12 @@ const WNAN=WMAP&&WMAP.buildings.some(b=>b.n==='國立公共資訊圖書館')?(()
  W.lawn.n='國資圖綠地';W.strip.n=W.strip2.n='復興園道';W.north.n='建國南路綠地';
  WMAP.lots.push([[-1863.8,264.4],[-1863.6,279],[-1777.6,279.4],[-1745.2,279.4],[-1745,264.4]]);
  WMAP.courts.push({p:[[-1713.1,89.8],[-1713.5,121.2],[-1698,121.5],[-1697.8,90]],k:0,c:[[-1705.6,105.6,27,14.2,0,1]]});return W})():null;
+// 南區, third part (學府路 to 台中路, railway to 建成路): most blocks were mapped as one outline each. The plots and buildings of west.json and west_map.json take their place; gen/buildings.js still makes the shared draws for the old ones
+if(WMAP&&WMAP.take){const T=WMAP.take;for(const b of WORLD.buildings){const x=b.p.reduce((s,q)=>s+q[0],0)/b.p.length,z=b.p.reduce((s,q)=>s+q[1],0)/b.p.length;let c=false;for(let i=0,j=T.length-1;i<T.length;j=i++)if(T[i][1]>z!==T[j][1]>z&&x<(T[j][0]-T[i][0])*(z-T[i][1])/(T[j][1]-T[i][1])+T[i][0])c=!c;if(c)b.lmk='open'}}
+// 文化部文化資產園區, the former winery (zones/south/winery.js), 林氏宗祠 (lin_shrine.js), 醒修宮 and 城隍廟 (south_temples.js), 長春公園 (changchun.js)
+const WWIN=WMAP&&WMAP.buildings.some(b=>b.n==='雅堂館')?(()=>{const t=n=>{const i=WMAP.buildings.findIndex(b=>b.n===n);return i<0?null:WMAP.buildings.splice(i,1)[0].p},W={};
+ for(const[k,n]of Object.entries({gate:'設計館',wei:'渭水樓',green:'綠建築',ya:'雅堂館',expo:'國際展演館',truth:'求是書院',dept:'臺中市文化資產處',life:'生活設計館',craft:'文資傳匠工坊',wine:'創意設計館',boiler:'拾藝製所',shop:'藝點點文創美學',heng:'衡道堂',dance:'舞蹈排練室',wood:'山時作',studio:'台中文創園區發展推廣中心',pack:'聚知堂',art:'拾藝術',si:'思源樓',ark:'TADA方舟',du:'杜康草堂',admin:'文化資產行政暨育成中心',lin:'林氏宗祠',xing:'醒修宮',xing2:'醒修宮宣講堂',city:'台中市城隍廟',sport:'長春國民暨兒童運動中心'}))W[k]=t(n);
+ const inR=(q,a,b,c,d)=>q[0]>a&&q[0]<b&&q[1]>c&&q[1]<d;W.shops=WEST.shops.filter(s=>inR(s,-684,-452,160,445));WEST.shops=WEST.shops.filter(s=>!W.shops.includes(s)&&!inR(s,-736,-699,380,440)&&!inR(s,-999,-948,190,250));return W})():null;
 // nine storeys and more: zones/west/towers.js
 const WTWR=WMAP&&WMAP.buildings.filter(b=>b.lv>=9);if(WTWR)WMAP.buildings=WMAP.buildings.filter(b=>b.lv<9);
 if(WMAP){WORLD.roads.push(...WMAP.roads.filter(r=>!(WCAM&&r.p.every(q=>q[0]<-940&&q[0]>-994&&q[1]<-1080&&q[1]>-1126))/* the round drive of the campus */).map(r=>({...r,...r.n==='公舘路82巷'?{w:4.5}:{}/* squeezed between the garden wall and a block */,late:1})));

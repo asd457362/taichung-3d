@@ -18,11 +18,11 @@ def fr(p):
     E, N = (p[0] - G0) * KE, (p[1] - L0) * KN
     return (round(E * C + N * S, 1), round(E * S - N * C, 1))
 sys.path.insert(0, os.path.join(ROOT, 'scripts'))
-from zone_west_part import PART
+from zone_west_part import PART, EAST
 from school_shapes import court, fence, oval
 WIDTH = {'primary': 20, 'secondary': 14, 'tertiary': 10, 'unclassified': 7, 'residential': 7, 'living_street': 6, 'service': 4.5, 'pedestrian': 5}  # as in osm2world.py
 LANES = {'五權路': '2', '林森路': '4'}  # per way, as world.json has them elsewhere on these roads
-LEVELS = {'聖明宮三官廟': 1, '亞泰經華大樓': 12, '長億實業大樓': 12, '西區區公所': 4, '師院美術大廈': 12, 'CHI Coffee': 1, '7-Eleven': 1, '光明福德祠': 1, '英才福德廟': 1, '中正國小英才門': 1, '中正國小舊大門': 1, '伯爵': 12, '巴塞隆納大樓': 12, '華太企業大樓': 9, '全國大飯店': 13, '台中市第二信用合作社': 5, '忠明福德祠': 1, '消防局第七大隊': 5, '集玄宮': 3, '新光產物保險大樓': 12, '企業家大廈': 14, '鄉林科學大樓': 12, '興富發百達艷麗': 34, '台中貿易中心': 14, '龐德羅莎': 3, '基督教台中錫安堂': 5, '御博苑': 20, '科博園邸': 14, '科博綠園': 12, '科博行館': 14, '應天宮': 3}
+LEVELS = {'彰化商業銀行': 4, '臺中臺中路郵局': 3, '臺灣中小企業銀行': 7, '信義分隊': 4, '台中商業銀行': 5, '臺中警察局第三分局': 5, '長春里/城隍里聯合活動中心': 4, '萬安聯合集會所': 2, '帝一碳燒薑母鴨': 2, '貴族世家': 2, '東王金宮': 3, '藝術哈佛': 14, '挪威森林文創休閒旅館': 5, '臺灣菸酒臺中營業處南區營業所': 3, '京都特區': 14, '京邑特區': 14, '京城特區': 14, '台中市召會復興大樓': 5, '鳳邑大廈': 14, '聖明宮三官廟': 1, '亞泰經華大樓': 12, '長億實業大樓': 12, '西區區公所': 4, '師院美術大廈': 12, 'CHI Coffee': 1, '7-Eleven': 1, '光明福德祠': 1, '英才福德廟': 1, '中正國小英才門': 1, '中正國小舊大門': 1, '伯爵': 12, '巴塞隆納大樓': 12, '華太企業大樓': 9, '全國大飯店': 13, '台中市第二信用合作社': 5, '忠明福德祠': 1, '消防局第七大隊': 5, '集玄宮': 3, '新光產物保險大樓': 12, '企業家大廈': 14, '鄉林科學大樓': 12, '興富發百達艷麗': 34, '台中貿易中心': 14, '龐德羅莎': 3, '基督教台中錫安堂': 5, '御博苑': 20, '科博園邸': 14, '科博綠園': 12, '科博行館': 14, '應天宮': 3}
 # storeys of mapped blocks without a name or a number: 龍寶品臻邸, 黃金新象 (estate agents' pages); the rest are estimates
 LEVELP = {(-1784, 88): 3, (-2229, -1451): 19, (-2219, -1521): 12, (-2039, -1360): 13, (-2085, -1371): 14, (-2115, -1385): 14, (-2022, -1392): 14, (-2140, -1406): 12, (-2579, -1487): 7, (-2610, -1484): 12, (-2594, -1520): 7, (-2573, -1599): 14, (-2651, -1500): 12, (-2630, -1546): 12, (-2492, -1564): 3, (-2523, -1501): 7}
 W = json.load(open(os.path.join(ROOT, 'public/world.json')))
@@ -48,7 +48,10 @@ LU = [(r, Polygon([fr(q) for q in g.exterior.coords]).buffer(0)) for r in pq.rea
 XS = next(g for r, g in LU if name(r) == '向上國中'); roads = [r for r in roads if not (r['t'] == 'service' and LineString(r['p']).intersection(XS).length > .75 * LineString(r['p']).length)]  # drives inside the school would cut its ground in two
 NMNS = next(g for r, g in LU if name(r) == '國立自然科學博物館' and r['class'] == 'park'); roads = [r for r in roads if not (r['t'] in ('service', 'pedestrian') and LineString(r['p']).intersection(NMNS).length > .5 * LineString(r['p']).length)]  # laid by hand in zones/west/nmns.js
 UNI = next(g for r, g in LU if name(r) == '國立臺中教育大學'); uni = []
-B0 = [Polygon(b['p']).buffer(0) for b in W['buildings'] if len(b['p']) > 2]; BT = STRtree(B0); out = []
+mid = lambda p: Point(sum(q[0] for q in p) / len(p), sum(q[1] for q in p) / len(p))
+W['buildings'] = [b for b in W['buildings'] if len(b['p']) > 2 and not mid(b['p']).within(EAST)]  # taken over: src/core/west_data.js leaves the same ones out
+ESTATE = unary_union([g for r, g in LU if r['class'] == 'residential' and name(r) and 500 < g.area < 12000 and g.within(EAST.buffer(5))])
+B0 = [Polygon(b['p']).buffer(0) for b in W['buildings']]; BT = STRtree(B0); out = []
 for r in pq.read_table(sys.argv[2]).to_pylist():
     g = wkb.loads(r['geometry'])
     if not osm(r) or g.geom_type != 'Polygon' or r['class'] == 'roof': continue  # open canopies are not houses
@@ -56,9 +59,10 @@ for r in pq.read_table(sys.argv[2]).to_pylist():
     if g.geom_type != 'Polygon' or not g.centroid.within(PART) or g.area < 12: continue
     if sum(B0[i].intersection(g).area for i in BT.query(g)) > .3 * g.area: continue
     if UNI.contains(g.centroid): uni.append({'n': name(r), 'p': [(round(x, 1), round(z, 1)) for x, z in g.simplify(.15).exterior.coords][:-1]}); continue  # campus buildings are modelled by hand
+    if g.centroid.within(EAST) and not name(r) and g.area > 240 and not ESTATE.buffer(2).contains(g.centroid): print('row of houses', round(g.area)); continue  # drawn as one outline in the map; zone_central.py fills the street fronts with plots
     p = [(round(x, 1), round(z, 1)) for x, z in g.exterior.coords][:-1]
     if sum(p[i][0] * p[i - 1][1] - p[i - 1][0] * p[i][1] for i in range(len(p))) < 0: p = p[::-1]
-    n = name(r); lv = LEVELS.get(n) or next((v for k, v in LEVELP.items() if math.dist(k, g.centroid.coords[0]) < 3), None) or r['num_floors'] or (1 if g.area < 40 else 2 if g.area < 120 else 4); out.append({'p': p, 'lv': int(lv), 'k': 'house', 'n': n}); print('building', n, p[0], round(g.area), lv)
+    n = name(r); tall = g.centroid.within(EAST) and not n and g.area > 330 and ESTATE.buffer(2).contains(g.centroid) and not r['num_floors']; lv = 14 if tall else LEVELS.get(n) or next((v for k, v in LEVELP.items() if math.dist(k, g.centroid.coords[0]) < 3), None) or r['num_floors'] or (1 if g.area < 40 else 2 if g.area < 120 else 4); out.append({'p': p, 'lv': int(lv), 'k': 'house', 'n': n}); print('building', n, p[0], round(g.area), lv)
 # ---- school grounds (as in zone_schools.py, whose extract ends at the old town): outline, track, courts, fence; the gate faces the street of the address
 SCH = [('臺中市西區忠信國民小學', '忠信國小', '五廊街'), ('國立臺中教育大學附設實驗國民小學', '中教大實小', '民權路'), ('臺中市立光明國民中學', '光明國中', '自由路'), ('臺中市立向上國民中學', '向上國中', '美村路'), ('國立臺中教育大學英才校區', '中教大英才校區', '民生路'), ('臺中市西區中正國民小學', '中正國小', '公益路'), ('臺中市西區大勇國民小學', '大勇國小', '忠明南路'), ('臺中市立崇倫國民中學', '崇倫國中', '忠明南路'), ('臺中市立四育國民中學', '四育國中', '復興路')]; KIND = {'basketball', 'volleyball', 'tennis'}
 allr = [(LineString(q['p']), q) for q in W['roads'] + roads if len(q['p']) > 1 and q['t'] in WIDTH]; blds = B0 + [Polygon(b['p']).buffer(0) for b in out]; camp = []; tracks = []; courts = []; grounds = []
@@ -166,5 +170,5 @@ for r in pq.read_table(sys.argv[1]).to_pylist():
         if l.geom_type == 'LineString' and l.length > 4: paths.append({'k': r['class'][0], 'p': [[round(x, 1), round(z, 1)] for x, z in l.simplify(.3).coords]})
 art = [[*fr(g.coords[0]), name(r)] for r in pq.read_table(sys.argv[4]).to_pylist() if r['class'] == 'artwork' for g in [wkb.loads(r['geometry'])] if g.geom_type == 'Point' and Point(fr(g.coords[0])).within(GU)]
 print('paths', len(paths), round(sum(LineString(q['p']).length for q in paths)), 'sculptures', len(art))
-f = os.path.join(ROOT, 'public/zones/west_map.json'); json.dump({'roads': roads, 'buildings': out, 'parks': parks, 'camp': camp, 'tracks': tracks, 'courts': courts, 'liu': liu, 'open': grounds, 'lots': lots, 'paths': paths, 'art': art, 'uni': {'p': [[round(x, 1), round(z, 1)] for x, z in UNI.simplify(.2).exterior.coords][:-1], 'b': uni}}, open(f, 'w'), ensure_ascii=False, separators=(',', ':'))
+f = os.path.join(ROOT, 'public/zones/west_map.json'); json.dump({'roads': roads, 'buildings': out, 'parks': parks, 'camp': camp, 'tracks': tracks, 'courts': courts, 'liu': liu, 'open': grounds, 'lots': lots, 'paths': paths, 'art': art, 'take': [[round(x), round(z)] for x, z in EAST.exterior.coords][:-1], 'uni': {'p': [[round(x, 1), round(z, 1)] for x, z in UNI.simplify(.2).exterior.coords][:-1], 'b': uni}}, open(f, 'w'), ensure_ascii=False, separators=(',', ':'))
 print(len(roads), 'roads', len(out), 'buildings', len(parks), 'parks', os.path.getsize(f))

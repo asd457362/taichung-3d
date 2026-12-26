@@ -25,7 +25,7 @@ def h01(x, z, k=0):
     s = math.sin(x * 12.9898 + z * 78.233 + k * 37.719) * 43758.5453
     return s - math.floor(s)
 poly = lambda p: Polygon(p).buffer(0)
-from zone_west_part import PART, SOUTH, NORTH  # built part of 西區 so far
+from zone_west_part import PART, SOUTH, NORTH, EAST  # built part of 西區 so far
 
 if '--extract' in sys.argv:
     import pyarrow.parquet as pq
@@ -39,7 +39,7 @@ if '--extract' in sys.argv:
 
 X = json.load(gzip.open(EXT, 'rt')); W = json.load(open(os.path.join(ROOT, 'public/world.json'))); OSM = json.load(gzip.open(os.path.join(ROOT, 'data/osm.json.gz')))['elements']
 if WEST:  # side streets, parks and mapped buildings that world.json lacks (scripts/zone_west_map.py)
-    M = json.load(open(os.path.join(ROOT, 'public/zones/west_map.json'))); W['roads'] += M['roads']; W['buildings'] += M['buildings']; W['parks'] += [p['p'] for p in M['parks']]
+    M = json.load(open(os.path.join(ROOT, 'public/zones/west_map.json'))); W['roads'] += M['roads']; W['buildings'] = [b for b in W['buildings'] if not Point(sum(q[0] for q in b['p']) / len(b['p']), sum(q[1] for q in b['p']) / len(b['p'])).within(EAST)] + M['buildings']; W['parks'] += [p['p'] for p in M['parks']]
 D = poly(X['district']); st = collections.Counter()
 
 # ---- ground that stays clear
@@ -65,6 +65,7 @@ if WEST:
     openg += [Polygon([(-1147.8, -727.6), (-1120, -659), (-1078.5, -676), (-1074.5, -685), (-1097.1, -741.2), (-1105.8, -744.4)])]  # 第五市場
     openg += [Polygon([(-2453, -768), (-2471, -777), (-2475, -775), (-2481, -778), (-2484, -770), (-2534, -793), (-2550, -760), (-2551, -755), (-2547, -751), (-2495, -673), (-2467, -736), (-2406, -708), (-2396, -731), (-2410, -728), (-2417, -736), (-2421, -746), (-2430, -754), (-2445, -762), (-2447, -769), (-2452, -772)])]  # forecourt and garden of 靜和醫院
     openg += [Polygon([(-2536.5, -428), (-2527, -424), (-2471, -409), (-2469, -434), (-2476, -437), (-2526, -443), (-2532, -444), (-2568, -451.5), (-2568, -432.5)]), Polygon([(-2520, -455), (-2470, -448.5), (-2470, -453), (-2521, -465.5), (-2528, -467), (-2566, -475), (-2568, -464)])]  # lawns of 柳川 at both ends of 西川景觀人行橋
+    openg += [box(-684, 158, -452, 447), box(-998.5, 189.5, -948, 251), box(-1118.5, 322, -1077, 350), box(-1118.5, 352, -1080, 368.5), box(-776, 634, -753, 684)]  # 文化部文化資產園區, 林氏宗祠, 醒修宮 and its square, 城隍廟: modelled by hand (zones/south)
     GROUNDS = ('hospital', 'school', 'university', 'courthouse', 'police', 'place_of_worship', 'townhall')
 BT = STRtree(B0)
 for e in OSM:
