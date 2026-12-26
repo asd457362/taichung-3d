@@ -36,4 +36,4 @@ function*signParts(SHOPS,BLDS){const MESH=[],CW=8,CH=32,PER=CW*CH,W=2048,H=2048,
     for(const Q of[[a,b,c2,d],[b,a,d,c2]]){const o=pos.length/3,nm=nrm(Q[0],Q[1],Q[3]);for(const p of Q){pos.push(...p);nor.push(...nm)}uv.push(u0,v0,u1,v0,u1,v1,u0,v1);idx.push(o,o+1,o+2,o,o+2,o+3)}}
    const t=cvTex(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=ANISO;const m=new THREE.MeshLambertMaterial({map:t});TXTM.push(m);const bg=new THREE.BufferGeometry();bg.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));bg.setAttribute('normal',new THREE.Float32BufferAttribute(nor,3));bg.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));bg.setIndex(idx);MESH.push(new THREE.Mesh(bg,m))}}
  (window.__shops=window.__shops||[]).push(...put.map(([n,c,r,k])=>[n,r.e.mx,r.e.mz,r.e.nx,r.e.nz]));return MESH}
-S.add(...await LOAD.run(signParts(WORLD.shops||[],WORLD.buildings)));
+{const L=await LOAD.run(signParts(WORLD.shops||[],WORLD.buildings));if(L.length)S.add(...L)};

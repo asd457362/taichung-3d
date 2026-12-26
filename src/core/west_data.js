@@ -94,6 +94,7 @@ const WXI=WMAP&&WMAP.xi||null,WCSM=WXI?(()=>{const b=(x,z)=>{const i=WMAP.buildi
  return{dorm:b(-4097.3,65.7),east:b(-3966.1,6.6),north:b(-3975.2,-28.6),main:b(-3930,3.6),ruchuan:b(-3986.7,128.2),zhengxin:b(-3921.5,-32.1),chengai:b(-3910,69.8),lab:b(-3829.1,11.9),research:b(-3718.3,-38.4),zhang:b(-3814.5,-24.2)}})():null;
 // nine storeys and more: zones/west/towers.js
 const WTWR=WMAP&&WMAP.buildings.filter(b=>b.lv>=9);if(WTWR)WMAP.buildings=WMAP.buildings.filter(b=>b.lv<9);
+if(WMAP&&AREA.on){for(const k of['buildings','camp','courts','tracks'])WMAP[k]=WMAP[k].filter(q=>q.n==='五權'||AREA.near(q.p||[q.c]));WMAP.roads=WMAP.roads.filter(r=>AREA.near(r.p));if(WTWR)WTWR.splice(0,1e9,...WTWR.filter(b=>AREA.near(b.p)))}// what lies far away is not built on a phone (core/area.js)
 if(WMAP){WORLD.roads.push(...WMAP.roads.filter(r=>!(WCAM&&r.p.every(q=>q[0]<-940&&q[0]>-994&&q[1]<-1080&&q[1]>-1126))/* the round drive of the campus */).map(r=>({...r,...r.n==='公舘路82巷'?{w:4.5}:{}/* squeezed between the garden wall and a block */,late:1})));
  if(SCHOOLG)for(const k of['camp','tracks','courts'])SCHOOLG[k].push(...WMAP[k]);// drawn by kit/school_grounds.js
  // 柳川 from 林森路 up to 五權路: open channel, lawns and ground cut around it (river.js, core/materials.js)
@@ -128,3 +129,8 @@ for(const[x,z,lv]of[[-681.2,-487.3,4],[-709.4,-464.6,2],[-724.3,-493.2,1],[-665.
 WORLD.plazas=WORLD.plazas.filter(p=>Math.hypot(p[0][0]+771,p[0][1]+394.8)>.3);
 const WCOMIC=WORLD.buildings.some(b=>b.n==='臺中刑務所典獄官舍')?{lawn:[[-1216,-180],[-1195,-203],[-1149,-188],[-1141,-222],[-1123.5,-179],[-1111,-148.5],[-1104.5,-132],[-1090,-94],[-1089.5,-84.5],[-1129.5,-66.5],[-1156,-55],[-1164,-57],[-1179,-86],[-1195.5,-130.5],[-1213.5,-172]],b:[]}:null;
 if(WCOMIC){WORLD.parks.push(WCOMIC.lawn);WORLD.water=WORLD.water.filter(p=>Math.hypot(p[0][0]+1102.1,p[0][1]+125.9)>.3);for(const b of WORLD.buildings){const x=b.p[0][0],z=b.p[0][1];if(x>-1214&&x<-1080&&z>-240&&z<-68&&(b.n&&/^(\d\d|[NSi])$|刑務所/.test(b.n)||[[-1155.2,-187],[-1165.8,-162.4],[-1210.3,-182.3]].some(p=>Math.hypot(p[0]-x,p[1]-z)<.3))){b.lmk='open';WCOMIC.b.push(b)}}}
+// a phone builds one part of the city (core/area.js): lists without what lies far from it. Houses of the first data set stay, marked as open ground, because they feed the shared random numbers.
+// Beside the railway the houses stay as well: they are seen from the train
+if(AREA.on){const rail=p=>p[1]>-260&&p[1]<360&&p[0]<1500||AREA.has(...p),keep=k=>{if(WORLD[k])WORLD[k]=WORLD[k].filter(q=>AREA.near(q.p||[q]))};
+ for(const b of WORLD.buildings)if(!b.lmk&&!rail(b.p[0]))b.lmk='open';if(CENTRAL){CENTRAL.b=CENTRAL.b.filter(b=>rail(b.p[0]));CENTRAL.shops=CENTRAL.shops.filter(s=>rail(s))}
+ for(const k of['roads','lots','bays','shops','trees','signals'])keep(k);if(SCHOOLG)for(const k of['camp','tracks','courts'])SCHOOLG[k]=SCHOOLG[k].filter(q=>AREA.near(q.p||[q.c]))}

@@ -20,6 +20,11 @@
   - 載入後，不會動的物件不再每格重算位置（`MOVERS`）。會移動、但不常動的物件，請設 `userData.dynamic=true`，或移動後自己呼叫 `updateMatrixWorld(true)`。
   - 碰撞框用 8 公尺的格子查（`core/walking.js`），一樣用 `col()`、`ocol()` 加；加進去以後不要再改它的水平位置。
   - 遊玩途中不要讓材質重新編譯（例如切換 `shadowMap.enabled` 再設 `needsUpdate`），手機會停 1～2 秒。
+  - **手機一次只蓋一塊**（`src/core/area.js`）：先出選單，選了才蓋那一站附近約 900 公尺；導覽到別塊、或走出這一塊時，網頁會重新載入到下一塊。電腦仍然整座城市一起蓋。
+    - 新增或搬動 `src/zones/` 的檔案、或新增導覽站後，要跑 `node scripts/areas.mjs`（約 1 分鐘），它會更新 `src/core/areas.json`（每個檔案佔的範圍、每一站的位置）。沒跑的話，新檔案在手機上每一塊都會蓋，新站在手機上會找不到。
+    - `vite.config.js` 會把沒有和別的檔案共用名字的 zones 檔案包進 `if(AREA.site(檔名)){…}`。有共用名字的檔案（工具函式）不會被包，請把工具放在外面，建築本體自己加 `if(AREA.site('zones/…')&&…)`。
+    - 多個檔案共用的材質（`LMT.名稱`）寫在 `src/gen/shared_looks.js`，不要寫在某一個地標檔裡，因為那個檔案在手機上可能不會執行。
+    - 網址加 `?area=one` 讓電腦也分塊載入，`?area=all` 讓手機載入全部。測試：`node tests/qa.mjs areas 區名`。
 - 資料檔（非片段）放在 `zones/*.js`，例如站牌、YouBike、店名，由 `setup.js` import。
 - 主選單「偉爸爸city」：畫面在 `index.html`（`#menu`），行為在 `src/core/menu.js`。各區的導覽站和順序在 `src/core/districts.js` 的 `DISTRICTS`，用站名對應 `POIS`。
   - 新增一區：在 `DISTRICTS` 加一筆、`index.html` 加一張卡片、`public/menu/` 放一張 640×640 的圖。改了選單文字要重做字型子集（見 `public/menu/SOURCES.md`）。

@@ -3,9 +3,7 @@
 // Outlines are mapped (OSM, Microsoft footprints), storeys are from the school's list of buildings. Estimated: 莊敬苑 (place and look), the pool, sides the photos do not show, window counts, paths, tree spots, fence.
 if(WCAM&&WCAM.b.length>9){const K=landmarkKit(),{AT,put,bx,face,open,rod,ball,lathe,sign,text,hx,poly,rim,ext,sub,flat,steps}=K,LO=QN==='low',B=n=>WCAM.b.find(b=>b.n.includes(n)).p,xz=(F,a,b)=>{const p=AT(F,a,b,0);return[p[0],p[2]]};
  // small wall tiles, coloured per wall: 1 repeat = 2 m
- LMT.tile||(LMT.tile=MKSTD({map:ctex(256,256,k=>{k.fillStyle='#b9b2a6';k.fillRect(0,0,256,256);for(let j=0;j<32;j++)for(let i=-1;i<11;i++){const v=226+zh((i+11)%11,j,31)*29|0;k.fillStyle=`rgb(${v},${v-2},${v-5})`;k.fillRect(i*23.3+(j%2?11.6:0)+1,j*8+1,21.4,6.6)}for(let i=0;i<14;i++){const x=zh(i,1,32)*256,g=k.createLinearGradient(0,0,0,150);g.addColorStop(0,'rgba(60,50,38,.1)');g.addColorStop(1,'rgba(60,50,38,0)');k.fillStyle=g;k.fillRect(x,0,5,150)}}),roughness:.75}));
  // paving: basket weave of clay pavers, coloured per area; 1 repeat = 1.6 m
- LMT.pavr||(LMT.pavr=MKSTD({map:ctex(256,256,k=>{k.fillStyle='#8d8882';k.fillRect(0,0,256,256);for(let i=0;i<4;i++)for(let j=0;j<4;j++)for(let q=0;q<3;q++){const v=205+zh(i*4+q,j,33)*50|0;k.fillStyle=`rgb(${v},${v-3},${v-4})`;(i+j)%2?k.fillRect(i*64+q*21.3+1,j*64+1,19.5,62):k.fillRect(i*64+1,j*64+q*21.3+1,62,19.5)}}),roughness:.95}));
  const ST=hx(0xa8a299),ST2=hx(0x8f8a82),TAN=hx(0xb58d6e),CO=hx(0xb9b4aa),WH=hx(0xe4e2dc),WF=[.8,.8,.77],GOLD=hx(0xd0a850),DK=[.03,.032,.035],RED=hx(0xc2302c),AL=[.42,.43,.44];
  // ---- frames and plain pieces
  const edge=(P,i)=>{const a=P[i],b=P[(i+1)%P.length],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,s=Math.sign(pArea(P)),n=[(b[1]-a[1])/l*s,-(b[0]-a[0])/l*s];return face(a,b,[(a[0]+b[0])/2-n[0],(a[1]+b[1])/2-n[1]])};

@@ -17,7 +17,7 @@ const SHRK=K=>{const{AT,bx,put,rod,lathe,ball,sign,text,hx}=K,LO=QN==='low',GS=[
 // ---------- 臺中林氏宗祠 (國光路, rebuilt here 1930, city monument): two halls round a court, side wings, stone forecourt with a brick furnace ----------
 // Known: outline (OpenStreetMap); from photos the front with its raised middle roof, stone dragon columns, painted door gods, pink brick bays with octagonal lattice windows, brick wings with swallowtail gables, the court with a round moon door in the hall behind, the furnace.
 // Estimated: heights, depth of the halls, inside of the rear hall, wings along the sides and the wall round the forecourt.
-if(WWIN&&WWIN.lin){const K=landmarkKit(),{AT,bx,put,rod,lathe,ball,face,sub,sign,text,rim,wall,poly,open,temple,flat,hx}=K,Z=SHRK(K),{LO,GS,GD,RD}=Z,{under,xz}=SCHK(K),
+if(WWIN&&WWIN.lin&&AREA.site('zones/south/lin_shrine.js')){const K=landmarkKit(),{AT,bx,put,rod,lathe,ball,face,sub,sign,text,rim,wall,poly,open,temple,flat,hx}=K,Z=SHRK(K),{LO,GS,GD,RD}=Z,{under,xz}=SCHK(K),
  F=face([-991.2,227.4],[-950,227.4],[-970,210]),L=F.L,D=33.9,m=L/2,PK=[.95,.46,.42],BR=[1.35,1.45,1.3],FL=.55,H=4.3,wf=K.wf(F),R=(a0,a1,b0,b1)=>[xz(F,a0,b0),xz(F,a1,b0),xz(F,a1,b1),xz(F,a0,b1)];
  for(let i=TREES.length;i--;)if(TREES[i][0]>-999&&TREES[i][0]<-947&&TREES[i][1]>189&&TREES[i][1]<251.5)TREES.splice(i,1);
  // paving: forecourt, plinth, court

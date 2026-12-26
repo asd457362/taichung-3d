@@ -1,6 +1,6 @@
 // 旱溪觀光夜市 (旱溪東路一段 × 振興路 lot; Tue/Thu/Fri/Sat 16:00–24:00, ~220 stalls): stall rows with stainless carts, coloured tarps on poles, glowing signboards,
 // warm bulbs, a dining area with tables and stools, aisles 4–5 m wide (ChatGPT survey: layout is a game-design arrangement, not the official stall plan)
-const NMPATHS=[],NMLOT=[[1462,955],[1554,999],[1550,1041],[1456,1000]];{const O=[1468,960],U=[86,41],V=[-6,37],LU=Math.hypot(...U),LV=Math.hypot(...V),u=[U[0]/LU,U[1]/LU],v=[V[0]/LV,V[1]/LV],P=(a,b)=>[O[0]+u[0]*a+v[0]*b,O[1]+u[1]*a+v[1]*b],ry=Math.atan2(u[0],u[1]);
+{const O=[1468,960],U=[86,41],V=[-6,37],LU=Math.hypot(...U),LV=Math.hypot(...V),u=[U[0]/LU,U[1]/LU],v=[V[0]/LV,V[1]/LV],P=(a,b)=>[O[0]+u[0]*a+v[0]*b,O[1]+u[1]*a+v[1]*b],ry=Math.atan2(u[0],u[1]);
  const hsh=(i,j,s)=>{const x=Math.sin(i*127.1+j*311.7+s*74.7)*43758.5453;return x-Math.floor(x)};
  // lot surface
  {const c=[P(0,0),P(LU,0),P(LU,LV),P(0,LV)];const t=ctex(512,512,k=>{k.fillStyle='#55565a';k.fillRect(0,0,512,512);for(let i=0;i<9000;i++){const v=hsh(i,3,1);k.fillStyle=v<.5?'rgba(30,30,32,.4)':'rgba(150,148,142,.3)';k.fillRect(hsh(i,1,1)*512,hsh(i,2,1)*512,2,2)}for(let i=0;i<16;i++){const x=hsh(i,4,1)*512,y=hsh(i,5,1)*512,r=14+hsh(i,6,1)*50,g=k.createRadialGradient(x,y,2,x,y,r);g.addColorStop(0,'rgba(22,20,18,.4)');g.addColorStop(1,'rgba(22,20,18,0)');k.fillStyle=g;k.fillRect(0,0,512,512)}}),g=new THREE.BufferGeometry(),q=[0,2,1,0,3,2].map(i=>c[i]);
