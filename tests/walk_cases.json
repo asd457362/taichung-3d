@@ -970,5 +970,9 @@
  {"name": "城隍廟 進中門", "start": [-764.8, 0, 672.2, 0], "frames": 200, "yMin": -0.1, "yMax": 1, "minMove": 9, "maxMove": 20, "owner": "南區"},
  {"name": "忠孝夜市 沿路走", "start": [-960, 0, 598.4, -1.571], "frames": 300, "yMin": -0.1, "yMax": 0.5, "minMove": 25, "maxMove": 60, "owner": "南區"},
  {"name": "長春公園 步道", "start": [-792, 0, 312.5, -2.44], "frames": 200, "yMin": -0.1, "yMax": 0.5, "minMove": 15, "maxMove": 40, "owner": "南區"},
- {"name": "長春運動中心 門前", "start": [-739.5, 0, 436, 0], "frames": 260, "yMin": -0.1, "yMax": 0.5, "minMove": 20, "maxMove": 45, "owner": "南區"}
+ {"name": "長春運動中心 門前", "start": [-739.5, 0, 436, 0], "frames": 260, "yMin": -0.1, "yMax": 0.5, "minMove": 20, "maxMove": 45, "owner": "南區"},
+ {"name": "千越大樓 騎樓直走", "start": [-119.6, 0, -222.4, -1.178], "frames": 260, "yMin": -0.1, "yMax": 0.5, "minMove": 18, "maxMove": 60, "owner": "中區地標"},
+ {"name": "千越大樓 店面擋人", "start": [-94.4, 0, -229.1, 0.393], "frames": 150, "yMin": -0.1, "yMax": 0.5, "maxMove": 5.2, "owner": "中區地標"},
+ {"name": "前遠東百貨 騎樓直走", "start": [-114.7, 0, -436.9, -2.743], "frames": 260, "yMin": -0.1, "yMax": 0.5, "minMove": 18, "maxMove": 60, "owner": "中區地標"},
+ {"name": "前遠東百貨 轉角門口擋人", "start": [-118.9, 0, -446.5, -1.963], "frames": 150, "yMin": -0.1, "yMax": 0.5, "maxMove": 5.5, "owner": "中區地標"}
 ]
