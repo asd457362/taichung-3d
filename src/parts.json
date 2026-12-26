@@ -15,7 +15,7 @@
  "gen/central_plots.js",
  "gen/buildings.js",
  "gen/central_solid.js",
-  "zones/central/old_banks.js",
+  "zones/central/old_banks.js", "gen/street_seal.js",
  "zones/station/old_station.js",
  "zones/station/plaza.js",
  "zones/station/plaza_art.js",

@@ -9,10 +9,9 @@ float zwN(vec2 p){vec2 i=floor(p),f=fract(p);f*=f*(3.-2.*f);return mix(mix(zwH(i
 {vec2 w=vMapUv*${s.toFixed(2)};float q=zwN(vec2(w.x*3.1,w.y*.22)),b=zwN(w*vec2(.23,.31)+7.);
 diffuseColor.rgb*=1.-.2*smoothstep(.52,.95,q)*(.35+b)-.12*(b-.5)-.16*(1.-smoothstep(.0,.9,w.y));}`)};m.customProgramCacheKey=()=>'zw'+s}
 // one batch of generated geometry → mesh (not added to the scene: the caller places or disposes it). key as in ZG: 'zpaint|0,1' = base shell, 'zpaint#3,4' = near detail
-function zMesh(key,g){const geo=new THREE.BufferGeometry(),nv=g.p.length/3;geo.setAttribute('position',gAttr(g.p,3));geo.setAttribute('normal',g.n.attr());geo.setAttribute('uv',gAttr(g.u,2));geo.setAttribute('color',g.c.attr());geo.setIndex(gIndex(g.i,nv));geo.computeBoundingSphere();gpuWait(geo,1);
- const m=new THREE.Mesh(geo,ZMAT[g.nm]);m.castShadow=g.nm!=='zwin';m.receiveShadow=true;m.userData.dynamic=key.includes('#');return m}
+function zMesh(key,g,geo=zGeo(g)){const m=new THREE.Mesh(geo,ZMAT[g.nm]);m.castShadow=g.nm!=='zwin';m.receiveShadow=true;m.userData.dynamic=key.includes('#');return m}
 // boxes of one detail cell (ZBOX) → one instanced draw. Texture runs in metres like the merged walls: faces by length/height, tops by length/depth; ends and undersides a little darker
-const ZBG0=(()=>{const g=new THREE.BoxGeometry(1,1,1);g.translate(0,.5,0);return g})(),ZBM={};
+const ZBM={};
 function zBoxMat(nm){if(ZBM[nm])return ZBM[nm];const s=(ZTS[nm]||1).toFixed(2);
  const head='attribute vec4 iP;attribute vec4 iS;attribute vec3 iC;\n',pos='vec3 bq=position*iS.xyz;transformed=vec3(iP.x+bq.x*cos(iP.w)-bq.z*sin(iP.w),iP.y+bq.y,iP.z+bq.x*sin(iP.w)+bq.z*cos(iP.w));';
  const m=ZMAT[nm].clone();m.vertexColors=true;m.onBeforeCompile=sh=>{sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\n'+head)
@@ -33,15 +32,9 @@ vRoughnessMapUv=w;
  return ZBM[nm]={m,d}}
 // a cell is up to 300 m wide and holds thousands of boxes: they are put in order of size, and a cell that begins further away draws only the first ones
 // (what is left out is thinner than about two pixels there). Size = height or width of the box as seen from the street, whichever is less; what lies almost flat on the wall counts half
-const ZLOD=[[60,.17],[150,.4]];
 function zBoxLOD(m,cnt,b){const near=c=>Math.hypot(Math.max(b.min.x-c.x,0,c.x-b.max.x),Math.max(b.min.z-c.z,0,c.z-b.max.z),Math.max(0,c.y-b.max.y)),set=(r,s,c)=>{const d=near(c.position);m.geometry.instanceCount=d>ZLOD[1][0]?cnt[2]:d>ZLOD[0][0]?cnt[1]:cnt[0]};
  m.onBeforeRender=(r,s,c)=>set(r,s,c);m.onBeforeShadow=(r,o,c)=>set(r,o,c)}
-function zBoxMesh(key,L0){const n=L0.length/11,sz=new Float32Array(n),ord=new Uint32Array(n),L=new Float32Array(n*11);for(let i=0;i<n;i++){const a=L0[i*11+5],h=L0[i*11+6],d=L0[i*11+7];sz[i]=Math.min(h,Math.max(a,d))*(d<.06?.5:1);ord[i]=i}
- ord.sort((a,b)=>sz[b]-sz[a]);const cnt=[n,0,0];for(let i=0;i<n;i++){const o=ord[i]*11;for(let k=0;k<11;k++)L[i*11+k]=L0[o+k];if(sz[ord[i]]>=ZLOD[0][1])cnt[1]=i+1;if(sz[ord[i]]>=ZLOD[1][1])cnt[2]=i+1}
- const P=new Float32Array(n*4),Z=new Float32Array(n*4),K=new Uint8Array(n*4),g=new THREE.InstancedBufferGeometry(),b=new THREE.Box3(),v=new THREE.Vector3();g.index=ZBG0.index;g.setAttribute('position',ZBG0.attributes.position);g.setAttribute('normal',ZBG0.attributes.normal);g.setAttribute('uv',ZBG0.attributes.uv);
- for(let i=0;i<n;i++){const o=i*11,r=(L[o+5]+L[o+7])/2;P.set([L[o],L[o+1],L[o+2],Math.atan2(L[o+4],L[o+3])],i*4);Z.set([L[o+5],L[o+6],L[o+7],0],i*4);for(let c=0;c<3;c++)K[i*4+c]=Math.max(0,Math.min(255,Math.round(L[o+8+c]*255)));b.expandByPoint(v.set(L[o]-r,L[o+1],L[o+2]-r));b.expandByPoint(v.set(L[o]+r,L[o+1]+L[o+6],L[o+2]+r))}
- g.setAttribute('iP',new THREE.InstancedBufferAttribute(P,4));g.setAttribute('iS',new THREE.InstancedBufferAttribute(Z,4));g.setAttribute('iC',new THREE.InstancedBufferAttribute(K,4,true));g.instanceCount=n;g.boundingBox=b;g.boundingSphere=b.getBoundingSphere(new THREE.Sphere());
- const M=zBoxMat(key.split('#')[0]),m=new THREE.Mesh(g,M.m);m.customDepthMaterial=M.d;m.castShadow=m.receiveShadow=true;m.userData.dynamic=true;zBoxLOD(m,cnt,b);gpuWait(g);return m}
+function zBoxMesh(key,L0,{g,cnt,b}=zBoxGeo(L0)){const M=zBoxMat(key.split('#')[0]),m=new THREE.Mesh(g,M.m);m.customDepthMaterial=M.d;m.castShadow=m.receiveShadow=true;m.userData.dynamic=true;zBoxLOD(m,cnt,b);return m}
 {const ld=(n,srgb,ext='jpg')=>new Promise(res=>TLD.load('tex/'+n+'.'+ext,t=>{t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=ANISO;if(srgb)t.colorSpace=THREE.SRGBColorSpace;res(t)},undefined,()=>res(null)));
  const hi=QN!=='low',names={ztile:'zone_tile',zmos:'zone_mosaic',zpaint:'zone_paint',zmetal:'zone_metal'},ZX={};
  await Promise.all([...Object.entries(names).map(async([k,n])=>{ZX[k]=await Promise.all([ld(n+'_c',1),hi?ld(n+'_n'):null,hi?ld(n+'_r'):null])}),ld('zone_win',1,'png').then(t=>ZX.win=t),ld('zone_win_e',1).then(t=>ZX.wine=t),ld('zone_front',1,'webp').then(t=>ZX.front=t),ld('zone_front_e',1,'webp').then(t=>ZX.fronte=t),ld('zone_cage',1,'png').then(t=>ZX.cage=t)]);
@@ -58,8 +51,8 @@ function zBoxMesh(key,L0){const n=L0.length/11,sz=new Float32Array(n),ord=new Ui
  ZMAT.zfrontx=ZMAT.zfront;// fronts that stay a picture at every distance
  if(hi)ZMAT.zfront=sfPicture(ZMAT.zfront.clone());
  const ZDM=[],st={};
- for(const key in ZG){await LOAD.breathe();const g=ZG[key],m=zMesh(key,g),det=key.includes('#'),geo=m.geometry;S.add(m);const rec={m,c:geo.boundingSphere.center.clone(),r:geo.boundingSphere.radius};(det?ZDM:TILES).push(rec);st[key[0]+(det?'#':'')]=(st[key[0]+(det?'#':'')]||0)+g.i.length/3;delete ZG[key]}
- for(const key in ZBOX){await LOAD.breathe();const m=zBoxMesh(key,ZBOX[key].end()),s=m.geometry.boundingSphere;S.add(m);ZDM.push({m,c:s.center.clone(),r:s.radius});st.box=(st.box||0)+ZBOX[key].length/11;delete ZBOX[key]}
+ await zSeal();
+ for(const q of ZDONE.splice(0)){await LOAD.breathe();const{key,n}=q,m=q.box?zBoxMesh(key,null,q.box):zMesh(key,q,q.geo),det=q.box||key.includes('#'),geo=m.geometry;S.add(m);const rec={m,c:geo.boundingSphere.center.clone(),r:geo.boundingSphere.radius},t=q.box?'box':key[0]+(det?'#':'');(det?ZDM:TILES).push(rec);st[t]=(st[t]||0)+n}
  // detail cells: drawn only near the camera (TILES keep the base shell visible out to the view distance)
  {const DD=QN==='high'?420:QN==='mid'?260:150,prev=S.onBeforeRender;let tod=null;S.onBeforeRender=function(r,s,cam,...a){if(prev)prev.call(this,r,s,cam,...a);
   try{if(tod!==TOD&&ZX.wine){tod=TOD;for(const m of[ZMAT.zfront,ZMAT.zfrontx])m.emissive.setScalar(TODS[TOD].win>0?Math.min(1.1,TODS[TOD].win*1.8):.12);ZMAT.zwin.emissive.setScalar(TODS[TOD].win>0?Math.min(1,TODS[TOD].win*1.6):0)}}catch(e){}// TOD lives in core/game_layer.js, not yet initialised during load-time renders
