@@ -4,7 +4,7 @@
 if(WNCHU&&WNCHU.of('行政大樓')){const X=c=>MKHX(c),WH=[.82,.82,.8],GOLD=X(0xd8a93a),BLK=[.045,.047,.05],BRN=X(0x5a3a2a),GY=X(0xb5b2aa);
  const P=n=>{const b=WNCHU.of(n);WNCHU.used.add(b);return b.p},U=[.914,.4068],V=[-.4068,.914];// U: along 大學路 to the east, V: to the south
  // ==== main gate on 中興路: four tapering frames, wide middle span with the name, side spans, slatted ceiling
- {const K=landmarkKit(),N=NCHK(K),{AT,bx,sign,text}=K,C0=[-1553.5,903.5],F={o:C0,u:[.915,.403],n:[.403,-.915],L:1},D=2.6;
+ {const K=landmarkKit(),N=NCHK(K),{AT,bx,sign,text}=K,C0=[-1553.5,903.5],F={o:C0,u:[-.915,-.403],n:[.403,-.915],L:1},D=2.6;
   const pier=(a,w,H,cap)=>{for(const s of[-1,1]){bx('ashlar',F,a-w/2-.35,a+w/2+.35,s*D-.95,s*D+.95,0,1.25,BLK,[[a-w/2-.2,s*D-.8],[a+w/2+.2,s*D-.8],[a+w/2+.2,s*D+.8],[a-w/2-.2,s*D+.8]]);for(const q of[-1,1]){const c=a+q*(w/2-.38);bx('plain',F,c-.36,c+.36,s*D-.5,s*D+.5,1.25,H,WH,[[c-.3,s*D-.42],[c+.3,s*D-.42],[c+.3,s*D+.42],[c-.3,s*D+.42]])}bx('plain',F,a-w/2,a+w/2,s*D-.3,s*D+.3,H*.42,H*.42+.35,WH)}
    bx('plain',F,a-w/2-.12,a+w/2+.12,-D-.62,D+.62,H,H+.5,WH);bx('plain',F,a-w/2-cap,a+w/2+cap,-D-.75,D+.75,H+.5,H+1.15,WH,[[a-w/2-.1,-D-.6],[a+w/2+.1,-D-.6],[a+w/2+.1,D+.6],[a-w/2-.1,D+.6]]);ocol(K.wf(F),a-w/2-.35,a+w/2+.35,-D-.95,D+.95,0,6)};
   for(const s of[-1,1]){pier(s*7.1,2.3,7.4,.3);pier(s*14.4,2.1,5.5,.25);const a0=Math.min(s*8.3,s*13.3),a1=Math.max(s*8.3,s*13.3);for(const b of[-D,D])bx('plain',F,a0,a1,b-.28,b+.28,4.8,5.75,WH);for(let i=0;i<5;i++){const a=a0+(a1-a0)*(i+.5)/5;bx('plain',F,a-.09,a+.09,-D,D,4.95,5.25,WH)}}
@@ -13,7 +13,7 @@ if(WNCHU&&WNCHU.of('行政大樓')){const X=c=>MKHX(c),WH=[.82,.82,.8],GOLD=X(0x
   [...'國立中興大學'].forEach((c,i)=>{const a=-4.4+i*1.76;sign(F,a-.72,a+.72,8.3,9.74,D-.05,text(c,{fg:'#c8962e',f:K.SERIF,sz:.98}),56);sign({...F,o:[AT(F,2*a,0,0)[0],AT(F,2*a,0,0)[2]],u:[-F.u[0],-F.u[1]],n:[-F.n[0],-F.n[1]]},a-.72,a+.72,8.3,9.74,-D+.08,text(c,{fg:'#a87c22',f:K.SERIF,sz:.98}),30);for(const q of[-.4,.4])K.rod('metal',AT(F,a+q,D-.1,8.1),AT(F,a+q,D-.1,9.2),.025,BLK,4)});
   {const R={o:F.o,u:[-F.u[0],-F.u[1]],n:[-F.n[0],-F.n[1]]};sign(R,-4.6,4.6,6.6,7.75,D+.36,text('誠樸　精勤',{fg:'#c8962e',f:K.SERIF,sz:.86}),56)}
   // guard house at the west side
-  {const G={o:[AT(F,-17.5,-3.4,0)[0],AT(F,-17.5,-3.4,0)[2]],u:F.u,n:F.n,L:4},q=N.rect(G,-2.2,1.2,-3,3);bx('plain',G,-2.2,1.2,-3,3,0,2.9,WH);bx('plain',G,-2.7,1.8,-3.6,3.6,2.9,3.2,X(0xd8d8d4));N.quad('glass',G,-1.9,.9,1,2.5,3.03,N.GL);const E=K.face(q[1],q[2],AT(G,-.5,0,0).filter((_,i)=>i!==1));N.quad('glass',E,.4,5.6,1,2.5,.03,N.GL);solidBlock(q,3);N.under(q)}
+  {const G={o:[AT(F,17.5,-3.4,0)[0],AT(F,17.5,-3.4,0)[2]],u:F.u,n:F.n,L:4},q=N.rect(G,-2.2,1.2,-3,3);bx('plain',G,-2.2,1.2,-3,3,0,2.9,WH);bx('plain',G,-2.7,1.8,-3.6,3.6,2.9,3.2,X(0xd8d8d4));N.quad('glass',G,-1.9,.9,1,2.5,3.03,N.GL);const E=K.face(q[1],q[2],AT(G,-.5,0,0).filter((_,i)=>i!==1));N.quad('glass',E,.4,5.6,1,2.5,.03,N.GL);solidBlock(q,3);N.under(q)}
   K.done(.3);HZP.push(['中興大學','國立中興大學的北側大門：白色的四座立柱撐起橫樑，樑上立著金色校名。往裡走右手邊是黑森林，再往前就是中興湖。',[C0[0],4,C0[1]],[14,14,-42],70])}
  const KA=landmarkKit(),A=NCHK(KA),KB=landmarkKit(),B=NCHK(KB);
  // ==== 行政大樓: white, columns before deep-set windows, wide flat eaves; five-storey middle under two red hipped roofs
@@ -23,7 +23,7 @@ if(WNCHU&&WNCHU.of('行政大樓')){const X=c=>MKHX(c),WH=[.82,.82,.8],GOLD=X(0x
   // roofs: lower skirt, upper hip
   const hip=(o,y0,y1,k)=>{const a=[[-o,o],[L+o,o],[L+o,-DD-o],[-o,-DD-o]],b=[[k,-k],[L-k,-k],[L-k,-DD+k],[k,-DD+k]];for(let i=0;i<4;i++){const j=(i+1)%4;KA.put('barrel',AT(F,...a[i],y0),AT(F,...a[j],y0),AT(F,...b[j],y1),AT(F,...b[i],y1),[0,0,(i%2?DD:L)/2,3],[.62,.42,.42],AT(F,L/2,-DD/2,y0-6))}return b};
   hip(1.7,T+1.1,T+2.3,1.6);bx('plain',F,1.6,L-1.6,-DD+1.6,-1.6,T+2,T+4.4,WH);const b=hip(-.3,T+4.4,T+6,4);KA.poly&&KA.flat('barrel',b.map(q=>xz(F,...q)),T+6,2,[.62,.42,.42]);
-  sign(F,L/2-4,L/2+4,T-3.6,T-2.2,.95,text('行政大樓',{fg:'#4a3a2c',f:KA.SERIF}),40);A.entry(F,L/2,{w:7,h:3.2,d:3.4,col:WH});
+  bx('plain',F,L/2-3.4,L/2+3.4,.9,1.05,h-.42,h+.72,WH);sign(F,L/2-3.2,L/2+3.2,h-.35,h+.65,1.07,text('行政大樓',{fg:'#4a3a2c',f:KA.SERIF}),64);A.entry(F,L/2,{w:7,h:3.2,d:3.4,col:WH});
   const G=A.near(edges(Q),[-1681,998]);A.entry(G,G.L/2,{w:8,h:3.3,d:4.2,name:'國立中興大學行政大樓',fg:'#7a5a24',col:WH});HZP.push(['中興大學行政大樓','白色建築、深簷和紅瓦頂，前後都有草坪。從圖書館隔著中興湖望過來，就是它。',[-1690,8,1015],[-30,40,85],80])}
  // ==== library: seven storeys, brown tiles with slanting steel fins, grey stone tower, louvred glass over the door, dark eaves
  {const{AT,bx,sign,text}=KA,{LO,quad,edges,under,xz,rect,GL,AL}=A,Q=P('國立中興大學圖書館'),h=4.1,n=7,H=n*h,TN=X(0xb98f74),SL=X(0x8d8f8e),LV=X(0xa9b2b3),E=edges(Q),N0=A.near(E,[-1793,1238]);solidBlock(Q,H);treeBlock(Q);under(Q);

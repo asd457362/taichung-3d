@@ -162,6 +162,22 @@ print('car parks', [round(q.area) for q in PARKING]); holes = holes.union(PU)
 cut = {i: [ring(q) for q in simple(Polygon(p['p']).buffer(0).difference(holes))] for i, p in enumerate(parks) if Polygon(p['p']).buffer(0).intersection(holes).area > 5}
 print('channel', [round(q.area) for q in chan], 'cells', list(gnd), 'parks', list(cut))
 liu = {'p': LINE, 'mei': {'p': LINE2, 'l': [[round(x, 1), round(z, 1)] for x, z in ml.simplify(.1).coords], 's': [ring(q) for q in wet2], 'v': [ring(q) for q in VAL]}, 'may': [ring(q) for q in chan3], 'mid': [q for q in midl if q], 'walk': [ring(q) for q in prom], 'old': [ring(q) for q in promo], 'chan': [ring(q) for q in chan], 'gnd': gnd, 'parks': cut}
+# ---- 綠川 from 忠孝路 to 忠明南路 is one open piece in world.json, cut before the streets of 南區 were read: open it at every bridge (mapped bridge outlines, footbridges, streets)
+i9, LONG = max(enumerate(W['riv']['chan']), key=lambda q: Polygon(q[1]).buffer(0).area if min(x for x, z in q[1]) < -1500 else 0); LP = Polygon(LONG).buffer(0); BR = []
+for r in pq.read_table(sys.argv[4]).to_pylist():
+    if r['class'] != 'bridge': continue
+    g = wkb.loads(r['geometry'])
+    if g.geom_type == 'Polygon': BR.append(Polygon([fr(q) for q in g.exterior.coords]).buffer(0))
+    elif g.geom_type == 'LineString' and LineString([fr(q) for q in g.coords]).distance(Point(-2008, 1063)) < 8: BR.append(LineString([fr(q) for q in g.coords]).buffer(1.8, cap_style=2))
+DECK = unary_union([g.buffer(.2) for g in BR if g.intersects(LP)] + [l.buffer(q['w'] / 2 + 1.7, cap_style=2) for l, q in allr if l.intersection(LP).length > 6]).buffer(.6).buffer(-.6)
+green = {'key': LONG[0], 'n': len(LONG), 'chan': [ring(q.simplify(.1)) for p in polys(LP.difference(DECK).buffer(-.6).buffer(.6, join_style=2)) if p.area > 25 for q in simple(p)], 'deck': [ring(q.simplify(.1)) for p in polys(LP.buffer(.4).intersection(DECK.buffer(.3))) if p.area > 5 for q in simple(p)]}; print('綠川', [round(Polygon(q).area) for q in green['chan']], 'decks', len(green['deck']))
+BANK = Polygon([(-1868, 770), (-1838, 790), (-1806, 804), (-1836, 830), (-2022, 1232), (-2050, 1240), (-2116, 1216), (-1905, 775)]); keep4 = BANK.difference(unary_union([l.buffer(q['w'] / 2 + .5, cap_style=2) for l, q in allr if l.distance(BANK) < 5] + [Polygon(q) for q in green['chan']])); rpath = []
+for r in pq.read_table(sys.argv[1]).to_pylist():
+    if r['subtype'] != 'road' or r['class'] not in ('footway', 'path', 'cycleway') or r['subclass'] == 'crosswalk': continue
+    g = LineString([fr(q) for q in wkb.loads(r['geometry']).coords]).intersection(keep4)
+    for l in getattr(g, 'geoms', [g]):
+        if l.geom_type == 'LineString' and l.length > 3: rpath.append({'k': r['class'][0], 'p': [[round(x, 1), round(z, 1)] for x, z in l.simplify(.2).coords]})
+green['paths'] = rpath; green['lawn'] = [ring(q.simplify(.15)) for p in polys(BANK.difference(unary_union([l.buffer(q['w'] / 2 + 2.6, cap_style=2) for l, q in allr if l.distance(BANK) < 6] + [LP.buffer(.5), DECK.buffer(2)])).buffer(-.8).buffer(.8)) if p.area > 30 for q in simple(p)]
 # ---- 中興大學 and 健康公園: mapped lawns, water and footpaths
 G2 = NCHU.union(PARKH).buffer(1.5); keep2 = G2.difference(unary_union([Polygon(b['p']).buffer(.3) for b in nchu] + [q.buffer(.5) for q in B1 if q.distance(G2) == 0])); npath = []
 for r in pq.read_table(sys.argv[1]).to_pylist():
@@ -186,5 +202,5 @@ for r in pq.read_table(sys.argv[1]).to_pylist():
         if l.geom_type == 'LineString' and l.length > 4: paths.append({'k': r['class'][0], 'p': [[round(x, 1), round(z, 1)] for x, z in l.simplify(.3).coords]})
 art = [[*fr(g.coords[0]), name(r)] for r in pq.read_table(sys.argv[4]).to_pylist() if r['class'] == 'artwork' for g in [wkb.loads(r['geometry'])] if g.geom_type == 'Point' and Point(fr(g.coords[0])).within(GU)]
 print('paths', len(paths), round(sum(LineString(q['p']).length for q in paths)), 'sculptures', len(art))
-f = os.path.join(ROOT, 'public/zones/west_map.json'); json.dump({'roads': roads, 'buildings': out, 'parks': parks, 'camp': camp, 'tracks': tracks, 'courts': courts, 'liu': liu, 'open': grounds, 'lots': lots, 'paths': paths, 'art': art, 'take': [[round(x), round(z)] for x, z in EAST.exterior.coords][:-1], 'nchu': nchu, 'uni': {'p': [[round(x, 1), round(z, 1)] for x, z in UNI.simplify(.2).exterior.coords][:-1], 'b': uni}}, open(f, 'w'), ensure_ascii=False, separators=(',', ':'))
+f = os.path.join(ROOT, 'public/zones/west_map.json'); json.dump({'roads': roads, 'buildings': out, 'parks': parks, 'camp': camp, 'tracks': tracks, 'courts': courts, 'liu': liu, 'open': grounds, 'lots': lots, 'paths': paths, 'art': art, 'take': [[round(x), round(z)] for x, z in EAST.exterior.coords][:-1], 'nchu': nchu, 'green': green, 'uni': {'p': [[round(x, 1), round(z, 1)] for x, z in UNI.simplify(.2).exterior.coords][:-1], 'b': uni}}, open(f, 'w'), ensure_ascii=False, separators=(',', ':'))
 print(len(roads), 'roads', len(out), 'buildings', len(parks), 'parks', os.path.getsize(f))
