@@ -1,0 +1,18 @@
+// ---------- women's dormitories 誠軒 勤軒 樸軒 華軒 怡軒, staff housing and 興大二村 of 國立中興大學, east of 國光路 ----------
+// Known: outlines and names, 誠軒 thirteen storeys (OpenStreetMap); from the house rules of 2026: guarded gate, service centre, a room on the tenth floor of 樸軒, reading room under 怡軒, drying yard behind 勤軒.
+// Estimated: all other storeys, colours, windows, balconies, the place of the gate, planting.
+if(WSE&&WSE.of('nv','誠軒')){const KS=[landmarkKit(),landmarkKit()].map(K=>[K,NCHK(K)]),X=c=>MKHX(c),CR=X(0xe4dac6),PK=X(0xc99a86),TN=X(0xcbb091),WH=X(0xe6e4dc),BK=X(0xa65f48),GY=X(0xb5b2a9),G=WSE.g,B=(k,n)=>WSE.of(k,n);
+ for(const k of['nv','jiao','er'])fillPoly(G[k],.03,'yard');for(let i=TREES.length;i--;){const t=TREES[i];if(['nv','jiao','er'].some(k=>inPoly(t[0],t[1],G[k]))&&!roadsAt(t[0],t[1],2.6))TREES.splice(i,1)}
+ // balconies with rails and washing on the long fronts
+ const wash=(K,N,E,h0,h,n,k,c)=>{for(const F of E.filter(F=>F.L>22)){const m=Math.round((F.L-1)/3.6),v=(F.L-1)/m;for(let f=1;f<n;f++){const y=h0+(f-1)*h;if(y>70)break;K.bx('plain',F,.4,F.L-.4,0,1.15,y-.14,y,c);if(N.LO){N.quad('plain',F,.4,F.L-.4,y,y+1,1.12,c);continue}K.bx('plain',F,.4,F.L-.4,1.05,1.15,y,y+.35,c);K.bx('metal',F,.4,F.L-.4,1.08,1.12,y+.98,y+1.04,N.DK);for(let i=0;i<m;i++){const a=.5+v*i;K.bx('plain',F,a-.06,a+.06,0,1.1,y,y+h-.14,c);const q=zh(k+i,f,623);if(q<.4)N.quad('plain',F,a+.5,a+1.1+q,y+1.45,y+2.3,.75,[X(0x9ab0c8),X(0xd8d4cc),X(0xc07a88),X(0x5a6a8a),X(0xe2d6b8)][(i*3+f)%5])}}}};
+ const LIST=[['nv','誠軒',13,PK,[-1118,1105],{h:3.2,h0:4.2,pier:.3,pc:CR}],['nv','勤軒',5,CR,[-1105,1135],{h:3.2,h0:3.6}],['nv','樸軒',11,TN,[-1035,1172],{h:3.2,h0:3.8}],['nv','華軒',7,CR,[-1050,1170],{h:3.2,h0:3.8}],['nv','怡軒',7,PK,[-1062,1205],{h:3.2,h0:3.8}],['nv','學人宿舍',4,WH,[-1090,1235],{h:3.2,h0:3.4}],['jiao','A棟',7,TN,[-1160,1190],{h:3.1,h0:3.4}],['jiao','B棟',7,TN,[-1125,1215],{h:3.1,h0:3.4}]];
+ LIST.forEach(([k,n,s,c,door,o],i)=>{const[K,N]=KS[i%2],p=B(k,n);if(!p)return;const{E}=N.block(p,{n:s,w:c,b:[.36,.31,.27],bay:3.6,ww:1.2,ac:.3,door,name:/棟/.test(n)?null:n,fg:'#5a2a1a',...o},21000+i*97);wash(K,N,E.filter(F=>F!==N.near(E,door)),o.h0,o.h,s,i*50,c.map(v=>v*.93))});
+ {const[K,N]=KS[0],p=B('nv','女生宿舍服務中心');if(p)N.block(p,{n:2,h:3.4,w:WH,t:BK,door:[-1066,1122],name:'女生宿舍服務中心',fg:'#5a2a1a',eave:.4},21900)}
+ WSE.b.filter(b=>b.k==='er').forEach((b,i)=>{const[K,N]=KS[1],{E}=N.block(b.p,{n:4,h:3.2,h0:3.3,w:[CR,GY,TN][i%3],b:[.4,.36,.32],bay:3.6,ww:1.15,ac:.4},22000+i*70);wash(K,N,E,3.3,3.2,4,i*31+9,WH)});
+ // ==== gate towards 興大路 with a guard house; bicycle shelter; trees inside the fence
+ {const[K,N]=KS[0],{bx,rod,sign,text}=K,P=G.nv,F=N.near(N.edges(P),[-1100,1100]);if(F){const a=F.L*.62;for(const s of[-1,1]){bx('ashlar',F,a+s*4.4-.5,a+s*4.4+.5,-.9,-.1,0,2.6,BK);ocol(K.wf(F),a+s*4.4-.5,a+s*4.4+.5,-.9,-.1,0,3)}const q=N.rect(F,a+5.4,a+8.6,-3.6,-.6);if(q.every(p=>!inPlan(...p))){bx('plain',F,a+5.4,a+8.6,-3.6,-.6,0,2.7,CR);bx('plain',F,a+5,a+9,-4,-.2,2.7,2.95,BK);N.win(F,a+5.8,a+8.2,1,2.2,3,-.6);ocol(K.wf(F),a+5.4,a+8.6,-3.6,-.6,0,3)}
+   bx('ashlar',F,a-10.5,a-4.9,-.75,-.25,0,1.7,GY);sign(F,a-10.2,a-5.2,.45,1.45,-.24,text('中興大學女生宿舍',{fg:'#3a2418',f:K.SERIF,sz:.6}),60);ocol(K.wf(F),a-10.5,a-4.9,-.8,-.2,0,2);
+   for(let e=.6;e<F.L;e+=2.6){if(e>a-11.5&&e<a+9.4)continue;const p=N.xz(F,e+1.3,-.4);if(roadsAt(...p,.3)||inPlan(...p))continue;bx('plain',F,e,e+2.6,-.5,-.3,0,.6,GY);N.bars(F,e,e+2.6,-.4,.6,1.2);ocol(K.wf(F),e,e+2.6,-.5,-.3,0,2)}}
+  let k=0;for(const q of['nv','jiao','er'])N.fence(G[q],[],F&&q==='nv'?[N.rect(F,F.L*.62-5,F.L*.62+5,-14,4)]:[],7.6,['banyan','camphor','luan','camphor'])}
+ HZP.push(['中興大學女生宿舍','國光路東側的女生宿舍區：誠軒、勤軒、樸軒、華軒和怡軒。大樓外觀依平面圖推估。',[-1105,22,1118],[30,24,-62],60]);
+ for(const[K]of KS)K.done(.3)}
