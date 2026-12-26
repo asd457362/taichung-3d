@@ -131,12 +131,23 @@ function zTower(R,lv,wc){const r=R(52),k=Math.floor(R(53)*4),P=(w,t,b,o)=>({wall
  if(r<.6)return P([0xb0806a,0xa67a66,0xbd9070,0x9c7c6a],[0xe8dcc6,0xd9cfbd],[0x8b8178,0x6f665f],{st:'brick',m:'ztile'});
  if(r<(lv>=12?.8:.76))return P([0x6d7175,0x7c746b,0x8c8f90,0x5f666c],[0xf2f1ec,0xe9e5dc,0xd9dcde],[0x5a5d5f,0x6b655e],{st:'grid',m:'zpaint'});
  return P([0xe7e2d8,0xdcdcd9,0xd3cabd,0xeceae5],[0xf4f3ef,0xc9c2b6,0x5e6265],[0x74706a,0x8d857a,0x55585a],{st:'glass',m:'zpaint'})}
+// offices: six in ten have stone piers and bands with ribbon windows between, the rest are glass from pavement to roof
+function zOffice(R){const k=Math.floor(R(53)*4),g=R(54)<.6;return{of:1,st:g?'grid':'band',m:g?'zpaint':'zmos',wall:C([0x6d7175,0x7f7a72,0x8d9396,0x6a625a][k]),trim:C([0xd9d5cb,0xe9e7e1,0xc4b8a6,0xb9bfc3][k]),base:C([0x5d5f61,0x7b7268,0x6a6d6f,0x83786b][k])}}
+const ZGLASS=[0xffffff,0xd8f2ea,0xf2ddc2,0xc9d6ea];
+// glass offices: stone base with piers, posts at the corners and a closed band at the top, so the curtain wall has an edge
+function zGlassDress(f,L,y0,FF,H,cx,cz){const st=C([0x8b8780,0x6c6f72,0xa89c8c][Math.floor(zh(cx,cz,55)*3)]),al=C(0xc9ced2),n=Math.max(1,Math.round(L/7.2)),y1=y0+FF;for(let w=0;w<=n;w++){const t=Math.min(L-.35,Math.max(.35,w*L/n));ebox('zpaint',f,t-.35,t+.35,0,.55,0,y1,st,'')}
+ ebox('zpaint',f,0,L,0,.7,y1-.15,y1+.55,st,'');for(const t of[.25,L-.25])ebox('zpaint',f,t-.25,t+.25,0,.45,y1,H+1.3,al,'');ebox('zpaint',f,0,L,0,.34,H-.5,H+1.35,al,'');for(let y=y1+FF*4;y<H-FF*2;y+=FF*4)ebox('zpaint',f,0,L,0,.3,y-.35,y+.1,al,'')}
+// things on big flat roofs: solar panels on a steel frame, plant with ducts, pipes. fr = edge frame, all tests against the outline
+function zRoof(f,L,p,H,A,ty,cx,cz){const ins=(a,b,c,d)=>[[a,c],[b,c],[b,d],[a,d]].every(([t,s])=>{const q=EP(f,t,-s,0);return inPoly(q[0],q[2],p)}),R=k=>zh(cx+k*3.1,cz,61);
+ for(let k=0;k<Math.min(3,Math.floor(A/260)+1);k++){const w=Math.min(9,L*.4),t=1+(L-w-2)*R(k),s=1.6+R(k+9)*Math.min(12,A/L*.45);if(ty!=='office'&&R(k+4)<.4&&ins(t,t+w,s,s+3.6)){const c=C(0x26364d);for(let r=0;r<2;r++)ebox('zpaint',f,t,t+w,-s-r*1.85-1.75,-s-r*1.85,H+2.2+r*.22,H+2.28+r*.22,c,'');for(const a of[t+.3,t+w/2,t+w-.3])for(const o of[s+.2,s+3.3])ebox('zpaint',f,a-.05,a+.05,-o-.1,-o,H,H+2.3,C(0xb4b8ba),'')}
+  else if((ty==='office'||ty==='tower'||ty==='inst')&&ins(t,t+5,s,s+3)){const c=C([0xbfc4c6,0xa9aeb0,0xd3d2cb][Math.floor(R(k+20)*3)]);ebox('zpaint',f,t,t+2.2,-s-1.8,-s,H+.25,H+1.9,c,'');ebox('zpaint',f,t+2.6,t+4.8,-s-1.8,-s,H+.25,H+1.7,c,'');ebox('zmetal',f,t+.6,t+4.9,-s-2.8,-s-2.2,H+.5,H+1.05,C(0xc6cbcd),'')}
+  else if(ins(t,t+w,s,s+.4)){for(const o of[0,.22])ebox('zpaint',f,t,t+w,-s-o-.1,-s-o,H+.12,H+.22,C(0xc9cbc8),'')}}}
 // wall colour of a plot seen from far away (core/chunks.js), so that a tower does not change colour when its real walls appear
 function zFarCol(b,cx,cz){if(b.lv<6)return null;const R=k=>zh(cx,cz,k),T=zTower(R,b.lv,zcol(R(5)<.75?'ztile':'zmos',R(6)));return T.wall.lerp(T.trim,T.st==='tile'?.05:T.st==='brick'?.15:.42)}
 // the parts of a tower that stand out from one street wall. y0 = floor of the second storey
 function zDress(T,b,f,L,y0,FF,H,lv,wm,cx,cz,i){const n=Math.max(1,Math.round(L/3.4)),bw=L/n,h=(a,k)=>zh(cx+a,cz+i,k),D=T.trim.clone().multiplyScalar(.9),ry=Math.atan2(f.nx,f.nz),st=T.st,put=(m,t0,t1,o,a,c,d=0)=>ebox(m,f,t0,t1,d,o,a[0],a[1],c,''),
   cage=(t0,t1,y,dp,k)=>{const q=EP(f,(t0+t1)/2,.02,0);ZCAGE.push([q[0],q[2],y+1.1+(FF-1.28)/2,ry,t1-t0,FF-1.28,dp,ZCAGEC[Math.floor(k*300)%6]])};
- const fr=[];for(let w=0;w<n;){const m=h(w,17)<.6?Math.min(n-w,h(w,56)<.5?2:3):0;if(m)fr.push([w,w+m]);w+=m+1}// runs of bays with balconies
+ const fr=[];/* offices have none */for(let w=T.of?n:0;w<n;){const m=h(w,17)<.6?Math.min(n-w,h(w,56)<.5?2:3):0;if(m)fr.push([w,w+m]);w+=m+1}// runs of bays with balconies
  put(wm==='ztile'?'zpaint':wm,0,L,.22,[y0-.25,y0+.12],T.trim);// moulding between the base and the shaft
  if(st==='band'){for(let fl=1;fl<lv;fl++){const y=y0+(fl-1)*FF;put('zpaint',0,L,.3,[y-.12,y+.82],T.trim)}for(const[a,c]of fr)for(let fl=1;fl<lv;fl++){const y=y0+(fl-1)*FF,k=h(a*7+fl,50);put('zpaint',a*bw+.1,c*bw-.1,1.15,[y-.12,y+.95],T.trim,.3);if(k<.2)cage(a*bw+.12,c*bw-.12,y,1.05,k)}}
  else if(st==='brick'){const bay=w=>fr.some(q=>w===q[0]);for(let w=0;w<=n;w++){const t=Math.min(L-.24,Math.max(.24,w*bw));put(wm,t-.24,t+.24,.42,[y0,H+.9],T.wall)}
@@ -162,14 +173,15 @@ function streetHouse(b,p0,A){b.fu=null;
  let ty;if(lv<=2||A<45)ty='low';else if(ZINST.has(tag))ty='inst';else if((tag==='office'&&lv>=5)||(ZOFF.has(tag)&&lv>=10&&R(3)<.4)||(lv>=16&&A>1500&&R(3)<.3))ty='office';
  else if(lv<=5)ty=nFront&&!(tag==='apartments'&&R(4)<.6)?'shop':'apt';else ty='tower';
  const FH0=ty==='shop'||ty==='tower'||ty==='office'?3.6:3.3,FF=b.h&&lv>1?Math.max(2.8,(b.h-FH0)/(lv-1)):ty==='office'||ty==='inst'?3.6:ty==='tower'?3.05:3.1,H=lv>1?FH0+(lv-1)*FF:Math.max(3.2,b.h||3.4);
- let wm=ty==='office'?'zpaint':ty==='inst'||ty==='low'?'zpaint':ty==='apt'?(R(5)<.55?'zmos':'ztile'):ty==='tower'?(R(5)<.75?'ztile':'zmos'):(R(5)<.5?'ztile':R(5)<.8?'zmos':'zpaint');
- const wc=ty==='office'?C(pick([0xcfd3d6,0xb8bec2,0xe4e2dc])):zcol(wm,R(6)),sideC=zcol('zpaint',R(7)).multiplyScalar(.95);
- const TS=ty==='tower'?zTower(R,lv,wc):null;/* how the tower is dressed */if(TS){wc.copy(TS.wall);wm=TS.m||wm}
+ let wm=ty==='office'||ty==='low'?'zpaint':ty==='inst'?(R(5)<.4?'ztile':R(5)<.6?'zmos':'zpaint'):ty==='apt'?(R(5)<.55?'zmos':'ztile'):ty==='tower'?(R(5)<.75?'ztile':'zmos'):(R(5)<.5?'ztile':R(5)<.8?'zmos':'zpaint');
+ const wc=ty==='office'?C(pick([0xcfd3d6,0xb8bec2,0xe4e2dc])):ty==='inst'?C(pick(wm==='ztile'?[0xc99a80,0xd8b496,0xdcc6a6,0xb98d78]:[0xf0ede4,0xe6e4de,0xe9dcc4,0xd6ddda])):zcol(wm,R(6)),sideC=zcol('zpaint',R(7)).multiplyScalar(.95);
+ const TS=ty==='tower'?zTower(R,lv,wc):ty==='office'&&R(52)<.6?zOffice(R):null,OG=ty==='office'&&!TS;/* how the tower is dressed */if(TS){wc.copy(TS.wall);wm=TS.m||wm}
+ const GC=OG?C(ZGLASS[Math.floor(R(56)*4)]):WHITE;
  let arc=(ty==='shop'||(ty==='apt'&&R(8)<.6)||(ty==='tower'&&R(8)<.75))&&nFront>0&&A<5000,D=ty==='tower'?3:2.6;
  // the arcade must leave a real ground floor behind it
  let IV=p0;if(arc)for(const d of[D,1.9,0]){if(!d){arc=false;IV=p0;break}IV=zInset(p0,E,d);const a=pArea(IV);if(a*pArea(p0)>0&&Math.abs(a)>A*.35&&E.every((e,i)=>{if(!e||!e.front)return true;const q=IV[i],r=IV[(i+1)%p0.length];return(r[0]-q[0])*e.f.ux+(r[1]-q[1])*e.f.uz>.8})){D=d;break}}
  b.arc=arc;const work=ty==='low'&&A>220,wmC=C(pick([0xc9ccc9,0xb7bab7,0xd2cfc4,0xa3aaa8,0xafb3a2,0xd8d5cb,0x9fb0b4]));let cum=0;
- const winStyle=e=>ty==='office'?3:ty==='low'&&!work&&e.front?1:ty==='inst'?2:ty==='tower'?(e.front?2:0):ty==='shop'?(e.front?1:0):0;
+ const winStyle=e=>ty==='office'?(TS?2:3):ty==='low'&&!work&&e.front?1:ty==='inst'?2:ty==='tower'?(e.front?2:0):ty==='shop'?(e.front?1:0):0;
  const cnr=(i,s)=>{const q=E[(i+s+E.length)%E.length];return!!q&&q.front};
  // street-level units without an arcade: doors, shutters and shop windows, a step, piers between units, a sheet-metal canopy over most of them
  const zUnits=(f,L,h,i,home)=>{const n=Math.max(1,Math.round(L/4.3)),w=L/n;for(let k=0;k<n;k++){const t0=k*w,t1=t0+w,hr=zh(cx+k,cz+i,9),hm=zh(cx+k,cz+i,8)<home,g=zh(cx+k,cz+i,26);
@@ -197,7 +209,7 @@ function streetHouse(b,p0,A){b.fu=null;
    for(let k=cv(pv)?1:0;k<=nu;k++){const t=Math.min(L-.3,Math.max(.3,k*uw)),q=EP(f,t,-.3,0),cc=wc.clone().multiplyScalar(.93);ebox(wm,f,t-.27,t+.27,-.57,-.03,0,FH0-.5,cc,'tb',!!b.x);ebox(wm,{...f,ax:f.ax-f.nx*.6,az:f.az-f.nz*.6,nx:-f.nx,nz:-f.nz},t-.27,t+.27,-.06,-.03,0,FH0-.5,cc,'tbe',!!b.x);col(q[0]-.29,q[0]+.29,q[2]-.29,q[2]+.29,0,FH0)}
    for(const[t,ti,s,nb]of[[0,0,1,pv],[L,iL,-1,nx]])if(!(nb&&nb.front)){const a=EP(f,t,0,0),d=EP(inF,ti,0,0);zq('zpaint',a,d,[d[0],FH0,d[2]],[a[0],FH0,a[2]],[0,0,D/4,FH0/4],sideC,[(a[0]+d[0])/2-f.ux*s,FH0/2,(a[2]+d[2])/2-f.uz*s])}}
   else if(e.front&&ty!=='inst'&&ty!=='low'){const r=Math.floor(zh(cx,cz+i,9)*8)/8;
-   if(ty==='office')zface('zwin',f,0,L,.02,0,FH0,WHITE,0,[0,0,L/3.6*.25,.25]);else zUnits(f,L,FH0,i,.35)}
+   if(ty==='office')zface('zwin',f,0,L,.02,0,FH0,GC,0,[0,0,L/3.6*.25,.25]);else zUnits(f,L,FH0,i,.35)}
   else if(e.front&&ty==='low'&&!work)zUnits(f,L,FH0,i,.88);
   else{const sd=ty==='low'||ty==='inst'?0:e.party||(ty==='shop'&&zh(cx+i*2.7,cz,47)<.24)?1:2;/* 1 = render under sheet cladding or against a neighbour */zface(sd===2?wm:sd?'zpaint':wl,f,0,L,0,0,FH0,sd===2?(TS?TS.base:wc):sd?sideC:wlc,u0);
    if(work&&e.front){const n=Math.max(1,Math.round(L/11));for(let k=0;k<n;k++){const tc=(k+.5)*L/n,w=Math.min(4,L/n-.6);zFront(b,{...f,ax:f.ax+f.nx*.03,az:f.az+f.nz*.03},tc-w/2,tc+w/2,FH0,22,WHITE,p0,true);ebox('zmetal',f,tc-w/2-.3,tc+w/2+.3,0,1.1,FH0,FH0+.07,wmC.clone().multiplyScalar(.9))}}
@@ -210,12 +222,14 @@ function streetHouse(b,p0,A){b.fu=null;
    zface(work?'zmetal':m,f,t0,t1,0,FH0,H,c,u0);
    // bare side walls show the concrete frame: a beam at every floor, posts at the ends
    if(e.party&&!clad&&!work&&L>4&&lv>2&&zh(cx,cz+i,49)<.6){const bc=sideC.clone().multiplyScalar(.88);for(let fl=1;fl<lv;fl++)ebox('zpaint',f,0,L,0,.025,FH0+(fl-1)*FF-.32,FH0+(fl-1)*FF,bc,'');for(const t of[.2,L-.2])ebox('zpaint',f,t-.2,t+.2,0,.03,FH0,H,bc,'')}
+   // tall walls that stand over lower neighbours: a column or two of small bathroom windows above the fifth storey
+   if(e.party&&lv>=8&&L>7)for(const q of L>14?[.3,.7]:[.5]){const t=L*(q+(zh(cx+i,cz+q,62)-.5)*.2);for(let fl=5;fl<lv;fl++)zwinQ(f,t-.5,t+.5,FH0+(fl-1)*FF+1.2,FH0+(fl-1)*FF+2.3,Math.floor(zh(cx+fl,cz+q,63)*8),true)}
    if(e.party||(!e.front&&ty==='shop'&&L<3))continue;
    const sty=winStyle(e),bayW=sty===3?3.6:sty===1?uw:3.4,nb=Math.max(1,Math.round((t1-t0)/bayW)),bw=(t1-t0)/nb,back=!e.front&&ty==='shop';
    for(let fl=1;fl<lv;fl++){const y=FH0+(fl-1)*FF;
     if(back&&zh(cx+fl,cz+k,13)<.5)continue;
     if(fs&&fs!=='wide'&&(fs!=='balc'||fl>1||lowU)){zUpper(fs,f,t0,t1,y,FF,H,fl,lv,c,m,cx,cz);continue}
-    zface('zwin',f,t0,t1,.02,y,y+FF,WHITE,0,[Math.floor(zh(cx+fl*7.3,cz+k+i,14)*4)/4,.75-sty*.25,Math.floor(zh(cx+fl*7.3,cz+k+i,14)*4)/4+nb*.25,1-sty*.25]);
+    zface('zwin',f,t0,t1,.02,y,y+FF,GC,0,[Math.floor(zh(cx+fl*7.3,cz+k+i,14)*4)/4,.75-sty*.25,Math.floor(zh(cx+fl*7.3,cz+k+i,14)*4)/4+nb*.25,1-sty*.25]);
     // ledge at the floor line (cast shadow + edge for the eye)
     if(sty!==3&&(e.front||ty==='apt'||ty==='inst'))ebox(m,f,t0,t1,0,sty===2?.12:.08,y-.1,y+.05,c.clone().multiplyScalar(.97),'eb');
     if(sty===3){ebox('zpaint',f,t0,t1,0,.06,y-.08,y+.04,C(0xa7adb2),'eb');continue}
@@ -235,14 +249,17 @@ function streetHouse(b,p0,A){b.fu=null;
    else if(!e.front&&!work&&L>5){const t=L*(.2+.6*zh(cx,cz+i,28));ebox('zpaint',f,t-.05,t+.05,0,.11,.3,H,C(zh(cx,cz,29)<.5?0x8d9296:0xbfb9ab),'tb')}}
   // tower: stacked balconies on the street sides; inst: open corridor on the long sides
   if(TS&&TS.st!=='tile'&&!e.party&&L>5)zDress(TS,b,f,L,FH0,FF,H,lv,wm,cx,cz,i);
-  if((ty==='tower'&&TS.st==='tile'&&!e.party&&(e.front?L>6:L>14))||(ty==='inst'&&L>12&&(e.front||L>25))){const nb=Math.max(1,Math.round(L/3.4)),bw=L/nb,dep=ty==='inst'?1.9:1.05;let s=-1;
+  if((ty==='tower'&&TS.st==='tile'&&!e.party&&(e.front?L>6:L>14))||(ty==='apt'&&e.front&&L>5)||(ty==='inst'&&L>12&&(e.front||L>25))){const nb=Math.max(1,Math.round(L/3.4)),bw=L/nb,dep=ty==='inst'?1.9:1.05;let s=-1;
    const on=w=>ty==='inst'||zh(cx+w,cz+i,17)<.6;
    for(let w=0;w<=nb;w++){if(w<nb&&on(w)){if(s<0)s=w;continue}if(s<0)continue;const s0=s,t0=s*bw+.05,t1=w*bw-.05;s=-1;
-    for(let fl=1;fl<lv;fl++){const y=FH0+(fl-1)*FF;ebox(wm,f,t0,t1,0,dep,y-.16,y,wc.clone().multiplyScalar(.95),'e');ebox(wm,f,t0,t1,dep-.12,dep,y,y+1.05,wc,'eb');if(ty==='tower'){ebox('zpaint',f,t0-.04,t1+.04,dep-.17,dep+.04,y+1.05,y+1.12,C(0xe0dcd0),'');const hc=zh(t0+cx,fl+cz,50),q=EP(f,(t0+t1)/2,.02,0);if(hc<.16)ZCAGE.push([q[0],q[2],y+1.1+(FF-1.28)/2,Math.atan2(f.nx,f.nz),t1-t0,FF-1.28,dep-.05,ZCAGEC[Math.floor(hc*300)%6]]);else if(hc<.5){const w=EP(f,t0+.6+(t1-t0-1.2)*hc*2,.2,0);ACU.push([w[0],w[2],y+.1,Math.atan2(f.nx,f.nz)])}for(let v=s0+1;v<w;v++)ebox(wm,f,v*bw-.06,v*bw+.06,0,dep-.12,y,y+FF-.16,wc.clone().multiplyScalar(.93),'')}ZDET=true;for(const[t,sg]of[[t0,-1],[t1,1]])zq(wm,EP(f,t,0,y),EP(f,t,dep,y),EP(f,t,dep,y+1.05),EP(f,t,0,y+1.05),[0,y/2.4,dep/2.4,(y+1.05)/2.4],wc.clone().multiplyScalar(.9),EP(f,t-sg,dep/2,y+.5));ZDET=false}
+    for(let fl=1;fl<lv;fl++){const y=FH0+(fl-1)*FF;ebox(wm,f,t0,t1,0,dep,y-.16,y,wc.clone().multiplyScalar(.95),'e');ebox(wm,f,t0,t1,dep-.12,dep,y,y+1.05,wc,'eb');if(ty!=='inst'){ebox('zpaint',f,t0-.04,t1+.04,dep-.17,dep+.04,y+1.05,y+1.12,C(0xe0dcd0),'');const hc=zh(t0+cx,fl+cz,50),q=EP(f,(t0+t1)/2,.02,0);if(hc<.16)ZCAGE.push([q[0],q[2],y+1.1+(FF-1.28)/2,Math.atan2(f.nx,f.nz),t1-t0,FF-1.28,dep-.05,ZCAGEC[Math.floor(hc*300)%6]]);else if(hc<.5){const w=EP(f,t0+.6+(t1-t0-1.2)*hc*2,.2,0);ACU.push([w[0],w[2],y+.1,Math.atan2(f.nx,f.nz)])}for(let v=s0+1;v<w;v++)ebox(wm,f,v*bw-.06,v*bw+.06,0,dep-.12,y,y+FF-.16,wc.clone().multiplyScalar(.93),'')}for(const t of[t0,t1-.1])ebox(wm,f,t,t+.1,0,dep-.12,y,y+1.05,wc.clone().multiplyScalar(.9),'')}
+    if(ty==='inst'){const ac=C([0xf2efe6,0xb5654a,0x7fa3a8,0xd8b26a,0xe9e3d3][Math.floor(zh(cx,cz,57)*5)]),n=Math.max(1,Math.round((t1-t0)/4));for(let k=0;k<=n;k++){const t=Math.min(t1-.2,Math.max(t0+.2,t0+k*(t1-t0)/n));ebox('zpaint',f,t-.2,t+.2,dep-.4,dep+.06,FH0-.16,H+.2,ac,'')}
+     ebox('zpaint',f,t0,t1,0,dep+.35,H-.12,H+.12,ac,'');if(L>25){const a=zh(cx,cz+i,58)<.5?t0+.1:t1-3.7;ebox(wm,f,a,a+3.6,0,dep+.5,FH0,H+2.6,wc.clone().multiplyScalar(.9),'');ebox('zpaint',f,a+1.2,a+2.4,dep+.5,dep+.56,FH0+.6,H+1.6,C(0x4d5a62),'')}}
     if(ty==='inst')for(let t=t0;t<=t1+.01;t+=Math.max(3,(t1-t0)/Math.max(1,Math.round((t1-t0)/4)))){const q=EP(f,Math.min(t,t1-.2),dep-.2,0);box(q[0]-.2,q[0]+.2,0,FH0,q[2]-.2,q[2]+.2,wc,'plain')}}}
   if(ty==='tower'&&TS.st==='tile'&&e.front&&L>6){const n=Math.max(1,Math.round(L/3.4));for(let w=0;w<=n;w++){const t=Math.min(L-.16,Math.max(.16,w*L/n));if(w%2===0||w===n)ebox(wm,f,t-.16,t+.16,0,.16,FH0,H+.5,wc.clone().multiplyScalar(zh(cx,cz,51)<.5?.82:1.06),'')}}
   // office: vertical aluminium fins
-  if(ty==='office'&&e.front){const n=Math.max(1,Math.round(L/7.2));for(let w=0;w<=n;w++){const t=Math.min(L-.1,Math.max(.1,w*L/n));ebox('zpaint',f,t-.1,t+.1,0,.4,FH0,H,C(0xc9ced2),'b')}}
+  if(OG&&!e.party&&L>4)zGlassDress(f,L,FH0,FF,H,cx,cz);
+  if(OG&&e.front){const n=Math.max(1,Math.round(L/7.2));for(let w=0;w<=n;w++){const t=Math.min(L-.1,Math.max(.1,w*L/n));ebox('zpaint',f,t-.1,t+.1,0,.4,FH0+FF,H,C(0xc9ced2),'b')}}
   // horizontal signs on the arcade beam, vertical blade signs on shop units
   if(e.front&&(ty==='shop'||ty==='apt'||(ty==='tower'&&arc))){const nu2=Math.max(1,Math.round(L/4.2)),uw2=L/nu2;for(let k=0;k<nu2;k++){const r=zh(cx+k*1.7,cz-i,18);if(r<.15)continue;const ii=Math.floor(r*997)%16,cc=ii%2,rr=Math.floor(ii/2),v1=1-(512+rr*64)/1024;
     if(!east)quadOut('sign',[EP(f,k*uw2+.15,.26,FH0+.12),EP(f,(k+1)*uw2-.15,.26,FH0+.12),EP(f,(k+1)*uw2-.15,.26,FH0+1.25),EP(f,k*uw2+.15,.26,FH0+1.25)],EP(f,k*uw2+uw2/2,-1,FH0),[cc*.5,v1-.0625,cc*.5+.5,v1],WHITE);
@@ -254,8 +271,8 @@ function streetHouse(b,p0,A){b.fu=null;
   if(q.length===4&&Math.abs(Math.abs(pArea(q))-A)<A*.03){const ln=k=>Math.hypot(q[(k+1)%4][0]-q[k][0],q[(k+1)%4][1]-q[k][1]),o=ln(0)+ln(2)>=ln(1)+ln(3)?0:1,Q=[0,1,2,3].map(k=>q[(k+o)%4]),wd=(Math.hypot(Q[2][0]-Q[1][0],Q[2][1]-Q[1][1])+Math.hypot(Q[0][0]-Q[3][0],Q[0][1]-Q[3][1]))/2,hR=H+Math.min(4,wd*.13),md=(a,c)=>[(a[0]+c[0])/2,hR,(a[1]+c[1])/2],P3=v=>[v[0],H,v[1]],r0=md(Q[0],Q[3]),r1=md(Q[1],Q[2]),lo=[cx,H-9,cz],rc=C(pick([0x7fa3bb,0x8fa99a,0xd5d8d6,0x9c6f5e,0x6f8fae])),l=Math.hypot(r1[0]-r0[0],r1[2]-r0[2]);
    if(wd<45){gab=true;zq('zmetal',P3(Q[0]),P3(Q[1]),r1,r0,[0,0,l/2,wd/4],rc,lo);zq('zmetal',P3(Q[2]),P3(Q[3]),r0,r1,[0,0,l/2,wd/4],rc.clone().multiplyScalar(.96),lo);
     for(const[a,c,r]of[[Q[1],Q[2],r1],[Q[3],Q[0],r0]]){const t=r;zq('zmetal',P3(a),P3(c),t,t,[0,0,wd/2,1],wmC,[cx,H,cz])}}}}
- ZDET=!!b.x;const pc=ty==='office'?C(0xb8bcbf):wc.clone().multiplyScalar(.93),ph=ty==='office'?1.3:1.05;
- if(!gab)E.forEach(e=>{if(!e)return;zface(ty==='office'?'zpaint':wm,e.f,0,e.L,0,H,H+ph,pc);ebox(ty==='office'?'zpaint':wm,e.f,-.05,e.L+.05,-.18,.06,H+ph,H+ph+.08,pc.clone().multiplyScalar(1.04),'eb');
+ const pm=work?'zmetal':ty==='office'?'zpaint':wm,pc=OG?C(0xb8bcbf):work?wmC.clone().multiplyScalar(.94):wc.clone().multiplyScalar(.93),ph=ty==='office'?1.3:work?.55:1.05;
+ if(!gab)E.forEach(e=>{if(!e)return;zface(pm,e.f,0,e.L,0,H,H+ph,pc);ebox(work?'zpaint':pm,e.f,-.05,e.L+.05,-.18,.06,H+ph,H+ph+.08,pc.clone().multiplyScalar(1.04),'eb');
   // inner face of the parapet
   if(e.L>.6)zq('zpaint',EP(e.f,.1,-.17,H),EP(e.f,e.L-.1,-.17,H),EP(e.f,e.L-.1,-.17,H+ph),EP(e.f,.1,-.17,H+ph),[0,0,e.L/4,ph/4],pc.clone().multiplyScalar(.85),EP(e.f,e.L/2,0,H+ph/2))});
  if(TS)zCrown(TS,E,p0,H,wm,cx,cz);
@@ -270,6 +287,7 @@ function streetHouse(b,p0,A){b.fu=null;
   else if(ty==='apt'||ty==='low'){if(A>60){const n=A>300?2:1;for(let k=0;k<n;k++){const r=zh(cx,cz,20+k);if(r<.35)continue;const t0=eL.L*(k/n)+.6,t1=eL.L*((k+1)/n)-.6;if(t1-t0>2.5)zShed(f,p0,t0,t1,.8,.8+Math.min(8,dep*.5),H,2.5,C(pick([0xc9ced1,0x8fa6b6,0x5b84a8,0xd2d4cf])))}}}
   else{// machine room / stair housing, set back from the longest edge
    const t0=eL.L*.3,t1=eL.L*.7;if(t1-t0>3)zBlock(ty==='office'?'zpaint':wm,f,p0,t0,t1,dep*.25,dep*.55,H,3.3,pc)}}
+ if(A>150&&!gab&&!work&&eL&&ty!=='shop')zRoof(eL.f,eL.L,p0,H,A,ty,cx,cz);
  if(A>40&&!gab){const n=A>300?2:1;for(let k=0;k<n;k++){const x=cx+(zh(cx,cz,30+k)-.5)*Math.min(6,Math.sqrt(A)*.4),z=cz+(zh(cx,cz,40+k)-.5)*Math.min(6,Math.sqrt(A)*.4);if(inPoly(x,z,p0))WTANK.push([x,z,H,zh(x,z,1)<.3?1:0])}}
  const p=arc?IV:p0;
  return{p,H,ty,lv}}
