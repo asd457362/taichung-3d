@@ -1438,5 +1438,18 @@
 {"name": "永興里福德祠 走到神桌前", "start": [-3175.4, 0, 1562, -3.1016], "frames": 260, "yMin": -0.3, "yMax": 0.4, "minMove": 7.9, "maxMove": 12.2, "owner": "南區"},
 {"name": "坤悅語文心 工地圍籬擋人", "start": [-3640, 0, 1222, -0.5764], "frames": 300, "yMin": -0.3, "yMax": 0.4, "minMove": 9.5, "maxMove": 14.6, "owner": "南區"},
 {"name": "和瑞文心樂章 工地圍籬擋人", "start": [-3622, 0, 1352, -1.5084], "frames": 400, "yMin": -0.3, "yMax": 0.4, "minMove": 17.4, "maxMove": 26.3, "owner": "南區"},
-{"name": "綠川下游 欄杆擋人", "start": [-3225, 0, 1585, -2.9829], "frames": 300, "yMin": -0.3, "yMax": 0.4, "minMove": 8.3, "maxMove": 12.8, "owner": "南區"}
+{"name": "綠川下游 欄杆擋人", "start": [-3225, 0, 1585, -2.9829], "frames": 300, "yMin": -0.3, "yMax": 0.4, "minMove": 8.3, "maxMove": 12.8, "owner": "南區"},
+{"name": "南和園道 沿自行車道走", "start": [-2395, 0, 1125, 2.678], "frames": 500, "yMin": -0.3, "yMax": 0.4, "minMove": 55.4, "maxMove": 83.2, "owner": "南區"},
+{"name": "健康黃昏市場 從路口走進攤位走道", "start": [-2467, 0, 1096, 2.753], "frames": 520, "yMin": -0.3, "yMax": 0.4, "minMove": 56.7, "maxMove": 85.1, "owner": "南區"},
+{"name": "永和公園 走進公園", "start": [-2382, 0, 1360, 2.488], "frames": 350, "yMin": -0.3, "yMax": 0.4, "minMove": 38.4, "maxMove": 57.6, "owner": "南區"},
+{"name": "積善公園 走到廣場", "start": [-2262, 0, 1618, 0.481], "frames": 280, "yMin": -0.3, "yMax": 0.4, "minMove": 28.0, "maxMove": 42.0, "owner": "南區"},
+{"name": "藍花楹公園 走過圓形廣場", "start": [-2296, 0, 1742, 2.439], "frames": 400, "yMin": -0.3, "yMax": 0.4, "minMove": 40.2, "maxMove": 60.2, "owner": "南區"},
+{"name": "雲橋 從西岸走到東岸", "start": [-2384, 0, 2058.8, -1.196], "frames": 900, "yMin": -0.3, "yMax": 0.4, "minMove": 100.1, "maxMove": 150.1, "owner": "南區"},
+{"name": "雲橋 欄杆擋人", "start": [-2352, 0, 2046.2, -0.194], "frames": 300, "yMin": 0, "yMax": 1, "minMove": 18.3, "maxMove": 27.5, "owner": "南區"},
+{"name": "旱溪排水 西岸欄杆擋人", "start": [-2410, 0, 1770, -1.571], "frames": 400, "yMin": -0.3, "yMax": 0.4, "minMove": 9.3, "maxMove": 13.9, "owner": "南區"},
+{"name": "旱溪排水 東岸欄杆擋人", "start": [-2325, 0, 1790, 1.571], "frames": 500, "yMin": -0.3, "yMax": 0.4, "minMove": 19.6, "maxMove": 29.4, "owner": "南區"},
+{"name": "僑泰高中 從巷子走進校門", "start": [-2892, 0, 1731.6, -2.182], "frames": 400, "yMin": -0.3, "yMax": 0.4, "minMove": 39.4, "maxMove": 59.2, "owner": "南區"},
+{"name": "僑泰高中 教學大樓牆面擋人", "start": [-2872, 0, 1772, -2.07], "frames": 350, "yMin": -0.3, "yMax": 0.4, "minMove": 9.1, "maxMove": 13.7, "owner": "南區"},
+{"name": "新衛斯理幼兒園 走進大門", "start": [-2571.5, 0, 1766, 2.778], "frames": 380, "yMin": -0.3, "yMax": 0.4, "minMove": 33.1, "maxMove": 49.7, "owner": "南區"},
+{"name": "新衛斯理幼兒園 圍籬擋人", "start": [-2590, 0, 1761, 2.82], "frames": 300, "yMin": -0.3, "yMax": 0.4, "minMove": 10.1, "maxMove": 15.1, "owner": "南區"}
 ]
