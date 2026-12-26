@@ -1423,5 +1423,20 @@
 {"name": "工學園道 沿步道走", "start": [-3090, 0, 797.2, 1.8592], "frames": 500, "yMin": -0.3, "yMax": 0.4, "minMove": 55.4, "maxMove": 83.5, "owner": "南區"},
 {"name": "義德祠 牆面擋人", "start": [-3729, 0, 697, 0.2709], "frames": 160, "yMin": -0.3, "yMax": 0.4, "minMove": 6.6, "maxMove": 10.1, "owner": "南區"},
 {"name": "親家未來之翼 圓形大樓擋人", "start": [-3386, 0, 733, 0.0303], "frames": 260, "yMin": -0.3, "yMax": 0.4, "minMove": 9.2, "maxMove": 14.1, "owner": "南區"},
-{"name": "南區聯合辦公大樓 牆面擋人", "start": [-2893, 0, 1114, 0.2368], "frames": 260, "yMin": -0.3, "yMax": 0.4, "minMove": 19.7, "maxMove": 29.8, "owner": "南區"}
+{"name": "南區聯合辦公大樓 牆面擋人", "start": [-2893, 0, 1114, 0.2368], "frames": 260, "yMin": -0.3, "yMax": 0.4, "minMove": 19.7, "maxMove": 29.8, "owner": "南區"},
+{"name": "臺中高工 校門走進校園", "start": [-3291, 0, 1368, -0.4636], "frames": 300, "yMin": -0.3, "yMax": 0.4, "minMove": 33.6, "maxMove": 50.7, "owner": "南區"},
+{"name": "臺中高工 直路走到圓環", "start": [-3283, 0, 1350, -0.422], "frames": 520, "yMin": -0.3, "yMax": 0.4, "minMove": 49.9, "maxMove": 75.2, "owner": "南區"},
+{"name": "臺中高工 中工大樓門廊走到大門", "start": [-3245.5, 0, 1297, -0.4069], "frames": 420, "yMin": -0.3, "yMax": 0.4, "minMove": 19.0, "maxMove": 28.9, "owner": "南區"},
+{"name": "臺中高工 林蔭大道", "start": [-3174, 0, 1311, -0.4128], "frames": 1100, "yMin": -0.3, "yMax": 0.4, "minMove": 122.6, "maxMove": 184.3, "owner": "南區"},
+{"name": "臺中高工 誠樸樓斜柱後面牆面擋人", "start": [-3140, 0, 1112, 0.4214], "frames": 460, "yMin": -0.3, "yMax": 0.4, "minMove": 45.4, "maxMove": 68.5, "owner": "南區"},
+{"name": "臺中高工 集賢堂牆面擋人", "start": [-3150, 0, 1116, 1.1584], "frames": 300, "yMin": -0.3, "yMax": 0.4, "minMove": 13.0, "maxMove": 19.7, "owner": "南區"},
+{"name": "臺中高工 紅土網球場從缺口走進去", "start": [-3334, 0, 1339.5, -0.3556], "frames": 160, "yMin": -0.3, "yMax": 0.4, "minMove": 3.3, "maxMove": 5.2, "owner": "南區"},
+{"name": "臺中高工 體育館牆面擋人", "start": [-3022, 0, 1130, -1.8737], "frames": 460, "yMin": -0.3, "yMax": 0.4, "minMove": 13.9, "maxMove": 21.2, "owner": "南區"},
+{"name": "永興宮 上樓梯走進正殿，供桌擋人", "start": [-3173.2735000000002, 0, 1526.2009999999998, 1.0355], "frames": 420, "yMin": 3.1, "yMax": 3.8, "minMove": 17.0, "maxMove": 25.9, "owner": "南區"},
+{"name": "永興宮 街上走進拜亭", "start": [-3163, 0, 1535.5, 1.0247], "frames": 220, "yMin": 3.1, "yMax": 3.8, "minMove": 23.5, "maxMove": 35.6, "owner": "南區"},
+{"name": "永興宮 二樓欄杆擋人", "start": [-3180.783, 3.42, 1523.0845, -0.5353], "frames": 300, "yMin": 3.1, "yMax": 3.8, "minMove": 1.4, "maxMove": 2.3, "owner": "南區"},
+{"name": "永興里福德祠 走到神桌前", "start": [-3175.4, 0, 1562, -3.1016], "frames": 260, "yMin": -0.3, "yMax": 0.4, "minMove": 7.9, "maxMove": 12.2, "owner": "南區"},
+{"name": "坤悅語文心 工地圍籬擋人", "start": [-3640, 0, 1222, -0.5764], "frames": 300, "yMin": -0.3, "yMax": 0.4, "minMove": 9.5, "maxMove": 14.6, "owner": "南區"},
+{"name": "和瑞文心樂章 工地圍籬擋人", "start": [-3622, 0, 1352, -1.5084], "frames": 400, "yMin": -0.3, "yMax": 0.4, "minMove": 17.4, "maxMove": 26.3, "owner": "南區"},
+{"name": "綠川下游 欄杆擋人", "start": [-3225, 0, 1585, -2.9829], "frames": 300, "yMin": -0.3, "yMax": 0.4, "minMove": 8.3, "maxMove": 12.8, "owner": "南區"}
 ]
