@@ -89,6 +89,7 @@ const WHAN=WMAP&&WMAP.dz&&WMAP.dz.han?(()=>{// 旱溪排水 below 積善橋 (twe
  const isIn=(x,z)=>x>B[0]&&x<B[1]&&z>B[2]&&z<B[3]&&inPoly(x,z,V),br={o,u,n,L,W:4.5,y:a=>.14+.8*Math.sin(Math.PI*Math.max(0,Math.min(1,a/L))),at:(x,z)=>{const p=x-o[0],q=z-o[1];return[p*u[0]+q*u[1],p*n[0]+q*n[1]]}};
  return{...H,V,B,isIn,br,ground(x,z,cy){if(x<B[0]-6||x>B[1]+6||z<2020||z>2075)return null;const[a,b]=br.at(x,z);if(a>0&&a<L&&Math.abs(b)<br.W/2+.3){const y=br.y(a);if(cy>y-1.4)return y}return null}}})():null;
 const WSE=WMAP&&WMAP.se?{b:WMAP.se.b,g:WMAP.se.g,river:WMAP.dz.river,liu:WMAP.dz.liu,of:(k,n)=>{const b=WMAP.se.b.find(b=>b.k===k&&b.n===n);return b?b.p:null}}:null;
+if(WSE&&WSE.g.syi)WMAP.camp=WMAP.camp.filter(c=>c.n!=='樹義國小');// gate and fence of its own: zones/south/shuyi.js
 // 南區, sixth part: the two stations 大慶 (zones/south/daqing.js, daqing_mrt.js), 中山醫學大學 and its hospital (csmu.js), 西川公園, the lower 麻園頭溪 and their bridges (xichuan.js). Footprints are found by a corner
 const WXI=WMAP&&WMAP.xi||null,WCSM=WXI?(()=>{const b=(x,z)=>{const i=WMAP.buildings.findIndex(b=>Math.hypot(b.p[0][0]-x,b.p[0][1]-z)<.6);return i<0?null:WMAP.buildings.splice(i,1)[0].p};
  for(const q of[[-4264,224.8],[-4096.6,212.7],[-4296.7,226.4],[-4339.1,202],[-4298.8,165.9],[-4300.7,185]])b(...q);
