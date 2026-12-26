@@ -1,5 +1,5 @@
 // ---------- 國光國小 (國光路, founded 1953): classroom wing 楓香樓 along the street, 書香樓 and the hall 國光堂 towards 興大路, running track ----------
-// Known: outlines and names, 楓香樓 four storeys, 書香樓 three (OpenStreetMap); library, earthquake bracing and playground renewed 2020 to 2023 (city news), the wall along 正義街 stays and gets new paint (news of January 2026).
+// Known: outlines and names, 楓香樓 four storeys, 書香樓 three (OpenStreetMap); library, earthquake bracing and playground renewed 2020 to 2023 (city news), the wall along 正義街 stays and gets new paint (news and photo of January 2026, colours of the wall after it).
 // Estimated: colours, windows, corridors, the roof of the hall, the gate, planting.
 if(WSE&&WSE.of('guo','楓香樓')){const K=landmarkKit(),N=NCHK(K),{AT,bx,put,rod,lathe,sign,text,flat,hx}=K,{LO,quad,edges,under,win,gallery,xz,rect,fence,roof}=N,P=n=>WSE.of('guo',n),CR=hx(0xe9e0cb),MA=hx(0xb4583c),GY=[.47,.46,.43],GR=hx(0x4f7f5a),YD=[-960,960],camp=WMAP.camp.find(c=>c.n.includes('國光國')),T=WMAP.tracks.find(t=>Math.hypot(t.c[0]+983.3,t.c[1]-933.8)<3);
  // classroom wing: open corridors on the side of the yard, windows with sun shades on the other, maple-red piers

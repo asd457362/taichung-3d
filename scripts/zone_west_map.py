@@ -64,7 +64,7 @@ for r in pq.read_table(sys.argv[2]).to_pylist():
     if UNI.contains(g.centroid): uni.append({'n': name(r), 'p': [(round(x, 1), round(z, 1)) for x, z in g.simplify(.15).exterior.coords][:-1]}); continue  # campus buildings are modelled by hand
     if NCHU.contains(g.centroid): nchu.append({'n': name(r), 'lv': r['num_floors'] or 0, 'p': [(round(x, 1), round(z, 1)) for x, z in g.simplify(.15).exterior.coords][:-1]}); continue
     if NCHS.contains(g.centroid): nchs.append({'n': name(r), 'lv': r['num_floors'] or 0, 'p': [(round(x, 1), round(z, 1)) for x, z in g.simplify(.15).exterior.coords][:-1]}); continue
-    if any(q.buffer(1).contains(g.centroid) for q in SE.values()) or name(r) == '慈明寺': se.append({'k': next((k for k, q in SE.items() if q.buffer(1).contains(g.centroid)), 'ci'), 'n': name(r), 'lv': r['num_floors'] or 0, 'p': [(round(x, 1), round(z, 1)) for x, z in g.simplify(.15).exterior.coords][:-1]}); continue
+    if any(q.buffer(1).contains(g.centroid) for q in SE.values()) or name(r) == '慈明寺' or math.dist((-734.5, 830.5), g.centroid.coords[0]) < 6: se.append({'k': next((k for k, q in SE.items() if q.buffer(1).contains(g.centroid)), 'ci'), 'n': name(r) or '圓通寶殿', 'lv': r['num_floors'] or 0, 'p': [(round(x, 1), round(z, 1)) for x, z in g.simplify(.15).exterior.coords][:-1]}); continue
     if g.centroid.within(TAKEN) and not name(r) and not r['num_floors'] and g.area > 240 and not ESTATE.buffer(2).contains(g.centroid): print('row of houses', round(g.area)); continue  # drawn as one outline in the map; zone_central.py fills the street fronts with plots
     p = [(round(x, 1), round(z, 1)) for x, z in g.exterior.coords][:-1]
     if sum(p[i][0] * p[i - 1][1] - p[i - 1][0] * p[i][1] for i in range(len(p))) < 0: p = p[::-1]

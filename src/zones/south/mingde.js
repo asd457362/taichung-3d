@@ -20,4 +20,5 @@ if(WSE&&WSE.of('ming','明樓')){const K=landmarkKit(),N=NCHK(K),{AT,bx,put,rod,
  // ==== trees along the fence (the gate and its name come from kit/school_grounds.js)
  if(camp){const g=camp.gate,F={...N.near(edges(camp.p),g),o:g};for(let i=TREES.length;i--;){const p=[TREES[i][0]-g[0],TREES[i][1]-g[1]],e=p[0]*F.u[0]+p[1]*F.u[1],d=p[0]*F.n[0]+p[1]*F.n[1];if(Math.abs(e)<7&&Math.abs(d)<4)TREES.splice(i,1)}
   const add=fence(camp.p,[],[rect(F,-7,7,-12,6)],7.2);let k=40;for(const[x,z]of[[-900,1572],[-915,1574],[-948,1586],[-960,1580],[-1022,1556],[-1040,1566],[-1030,1575],[-1012,1580],[-1062,1625],[-1045,1625],[-1050,1640]])add(x,z,k++)}
+ for(let i=TREES.length;i--;)if(Math.hypot(TREES[i][0]+907.5,TREES[i][1]-1654)<4.5)TREES.splice(i,1);// clear view into the gate
  HZP.push(['明德高中','明德街上的明德高級中學，民國 47 年搬到這裡，原本是女校，103 年起也收男生。校舍外觀依平面圖和樓層推估。',[-945,10,1600],[46,40,40],80]);K.done(.25)}
