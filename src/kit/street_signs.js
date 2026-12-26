@@ -28,7 +28,7 @@
   const nm=(t,x,y,m)=>{fit(k,t,x,y,30,m,'#fff');const e=en(t);if(e)fit(k,e,x,y+26,16,m,'#fff','')};if(s)nm(s,cx,30,230);if(l)nm(l,72,128,112);if(r)nm(r,w-72,128,112)});
  // ---- collect quads per 120 m cell ----
  const CE=new Map(),STK=[],BACK=new THREE.Color(0x9a9fa2);
- const board=(uv,x,y,z,ry,w,h,both=false,shape='r')=>{if(!uv)return;const key=Math.floor(x/120)+','+Math.floor(z/120);let g=CE.get(key);if(!g)CE.set(key,g={p:[],n:[],u:[],bp:[],bn:[]});const c=Math.cos(ry),s=Math.sin(ry),P=(ox,oy,oz)=>[x+c*ox+s*oz,y+oy,z-s*ox+c*oz];
+ const board=(uv,x,y,z,ry,w,h,both=false,shape='r')=>{if(!uv)return;const key=Math.floor(x/120)+','+Math.floor(z/120);let g=CE.get(key);if(!g)CE.set(key,g={p:new GBuf(),n:new GBuf(),u:new GBuf(),bp:new GBuf(),bn:new GBuf()});const c=Math.cos(ry),s=Math.sin(ry),P=(ox,oy,oz)=>[x+c*ox+s*oz,y+oy,z-s*ox+c*oz];
   // outline of the plate in unit coordinates
   const O=shape==='c'?Array.from({length:16},(_,i)=>[Math.cos(i*Math.PI/8)*.5,Math.sin(i*Math.PI/8)*.5]):shape==='o'?Array.from({length:8},(_,i)=>[Math.cos((i+.5)*Math.PI/4)*.54,Math.sin((i+.5)*Math.PI/4)*.54]):shape==='t'?[[-.5,-.42],[.5,-.42],[0,.48]]:shape==='v'?[[-.5,.43],[0,-.48],[.5,.43]]:[[-.5,-.5],[.5,-.5],[.5,.5],[-.5,.5]];
   const put=(o,nx,f)=>{for(let i=1;i<O.length-1;i++){const T=nx>0?[O[0],O[i],O[i+1]]:[O[0],O[i+1],O[i]];T.forEach(([a,b])=>{const q=P(a*w,b*h,o);if(f){g.p.push(...q);g.n.push(s*nx,0,c*nx);const uu=nx>0?a+.5:.5-a;g.u.push(uv[0]+(uv[2]-uv[0])*uu,uv[1]+(uv[3]-uv[1])*(b+.5))}else{g.bp.push(...q);g.bn.push(s*nx,0,c*nx)}})}};
@@ -78,7 +78,7 @@
  const tex=cvTex(cv);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=ANISO;
  // retro-reflective sheeting: a little self-light after dark
  const sm=QN==='low'?new THREE.MeshLambertMaterial({map:tex}):new THREE.MeshStandardMaterial({map:tex,roughness:.5});TXTM.push(sm);const bm=new THREE.MeshLambertMaterial({color:BACK});
- for(const g of CE.values())for(const[p,n,u,m]of[[g.p,g.n,g.u,sm],[g.bp,g.bn,null,bm]]){if(!p.length)continue;const q=new THREE.BufferGeometry();q.setAttribute('position',new THREE.Float32BufferAttribute(p,3));q.setAttribute('normal',new THREE.Float32BufferAttribute(n,3));if(u)q.setAttribute('uv',new THREE.Float32BufferAttribute(u,2));const o=new THREE.Mesh(q,m);o.receiveShadow=true;S.add(o)}
+ for(const g of CE.values())for(const[p,n,u,m]of[[g.p,g.n,g.u,sm],[g.bp,g.bn,null,bm]]){if(!p.length)continue;const q=new THREE.BufferGeometry();q.setAttribute('position',gAttr(p,3));q.setAttribute('normal',gAttr(n,3));if(u)q.setAttribute('uv',gAttr(u,2));const o=new THREE.Mesh(q,m);o.receiveShadow=true;S.add(o)}
  const pg=mergeG(poleRun([[0,0,0,.032],[0,1,0,.032]],0xc9cdcf,7),['position','normal','color']);inst(pg,lampM,STK,(p,i,m)=>{M4.compose(V.set(p[0],.1,p[1]),Q.identity(),SC.set(1,p[2],1));m.setMatrixAt(i,M4)},true,{r1:QN==='high'?300:160});
  const gg=mergeG([...poleBase(),...poleRun([[0,.16,0,.17],[0,7.3,0,.12]],POLEC,8),...poleRun([[0,6.9,0,.08],[0,6.9,5,.06]],POLEC,8),...poleRun([[0,6.0,0,.07],[0,6.0,5,.05]],POLEC,8)],['position','normal','color']);if(GP.length){const m=new THREE.InstancedMesh(gg,lampM,GP.length);GP.forEach((p,i)=>{Q.setFromAxisAngle(UP,p.ry);m.setMatrixAt(i,M4.compose(V.set(p.x,0,p.z),Q,SC.set(1,1,1)))});m.castShadow=true;S.add(m)}
  window.__signs={used:USED,names:NAMES.size,stakes:STK.length,guides:GP,atlas:ay+ah,cv,STK}}

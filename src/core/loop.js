@@ -17,7 +17,7 @@ await(async()=>{const keep=new Set([PL.g,PV.car.g,PV.scooter.g,skyDome,glowPts,.
   if(m.clippingPlanes)return;// a merged copy would lose the cut-out
   if(tex&&(named||!o.visible||o.onBeforeRender!==baseHook||o.renderOrder||m.clippingPlanes||m.lightMap||m.aoMap||m.alphaMap||m.displacementMap||G0.attributes.position.count>4000||(m.map&&!G0.attributes.uv)))return;
   const bake=!tex&&!live.has(m),want=['position','normal',...(tex&&G0.attributes.uv?['uv']:[]),...(m.vertexColors||bake?['color']:[])];
-  const g=G0.clone();for(const a of Object.keys(g.attributes))if(!want.includes(a))g.deleteAttribute(a);g.morphAttributes={};
+  const g=G0.userData.solo?G0:G0.clone();for(const a of Object.keys(g.attributes))if(!want.includes(a))g.deleteAttribute(a);g.morphAttributes={};
   const n=g.attributes.position.count;if((m.vertexColors||bake)&&!g.attributes.color)g.setAttribute('color',new THREE.Float32BufferAttribute(new Float32Array(n*3).fill(1),3));
   if(bake){LIT.copy(m.color);const ca=g.attributes.color;for(let i=0;i<n;i++)ca.setXYZ(i,ca.getX(i)*LIT.r,ca.getY(i)*LIT.g,ca.getZ(i)*LIT.b)}
   g.applyMatrix4(o.matrixWorld);g.computeBoundingSphere();const c=g.boundingSphere.center,cs=tex?TC:GT;
@@ -27,7 +27,9 @@ await(async()=>{const keep=new Set([PL.g,PV.car.g,PV.scooter.g,skyDome,glowPts,.
  // indexed merge (no un-indexing): keeps memory close to the originals
  await LOAD.each([...buckets.values()],b=>{let nv=0,ni=0;for(const g of b.list){nv+=g.attributes.position.count;ni+=g.index?g.index.count:g.attributes.position.count}
   const geo=new THREE.BufferGeometry(),I=nv>65535?new Uint32Array(ni):new Uint16Array(ni);
-  for(const a of b.want){const w=b.list[0].attributes[a].itemSize,A=new Float32Array(nv*w);let o=0;b.list.forEach(g=>{A.set(g.attributes[a].array,o*w);o+=g.attributes.position.count});geo.setAttribute(a,a==='normal'?pack8(A,Int8Array,127):a==='color'&&w===3?pack8(A,Uint8Array,255):new THREE.BufferAttribute(A,w))}// normals and colours in 4 bytes each instead of 12
+  for(const a of b.want){const by=a==='normal'?[Int8Array,127]:a==='color'&&b.list.every(g=>g.attributes[a].itemSize===3||g.attributes[a].normalized)?[Uint8Array,255]:0;
+   if(by){const A=new by[0](nv*4).fill(by[1]);let o=0;for(const g of b.list){const q=g.attributes[a],s=q.array,n=q.count;if(q.normalized&&s instanceof by[0]&&q.itemSize===4)A.set(s,o*4);else for(let i=0;i<n;i++){A[(o+i)*4]=Math.round(Math.max(-1,Math.min(1,q.getX(i)))*by[1]);A[(o+i)*4+1]=Math.round(Math.max(-1,Math.min(1,q.getY(i)))*by[1]);A[(o+i)*4+2]=Math.round(Math.max(-1,Math.min(1,q.getZ(i)))*by[1])}o+=n}geo.setAttribute(a,new THREE.BufferAttribute(A,4,true));continue}
+   const w=b.list[0].attributes[a].itemSize,A=new Float32Array(nv*w);let o=0;b.list.forEach(g=>{A.set(g.attributes[a].array,o*w);o+=g.attributes.position.count});geo.setAttribute(a,new THREE.BufferAttribute(A,w))}// normals and colours in 4 bytes each instead of 12
   {let o=0,j=0;for(const g of b.list){const c=g.attributes.position.count;if(g.index){const src=g.index.array;for(let i=0;i<src.length;i++)I[j++]=src[i]+o}else for(let i=0;i<c;i++)I[j++]=i+o;o+=c}}
   geo.setIndex(new THREE.BufferAttribute(I,1));geo.computeBoundingSphere();let mat=b.m;if(b.bake){mat=b.m.clone();mat.color.setRGB(1,1,1);mat.vertexColors=true}
   const mm=new THREE.Mesh(geo,mat);mm.castShadow=b.cast;mm.receiveShadow=b.recv;S.add(mm);const t={m:mm,c:geo.boundingSphere.center.clone(),r:geo.boundingSphere.radius};(b.tex?TSM:TILES).push(t);gpuWait(geo,1);for(const g of b.list){for(const k in g.attributes)abFree(g.attributes[k].array);if(g.index)abFree(g.index.array)}b.list.length=0});
