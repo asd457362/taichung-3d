@@ -67,7 +67,7 @@ const makeRig=()=>{const g=new THREE.Group(),B={},REST={},CH={},hat=new THREE.Gr
    // arms swing opposite to the leg on the same side
    const a=-c*mix(.38,.62,run)*amt+mix(.04,-.24,run*amt),el=mix(mix(.28,.42,amt)+a*.35,1.72+a*.3,run*amt);rot('clavicle'+s,0,0,0);
    aim('upperarm'+s,'lowerarm'+s,_d.set(sd*(mix(.17,.2,run)+o.spread),-Math.cos(a),-Math.sin(a)).clone());aim('lowerarm'+s,'hand'+s,_d.set(sd*(mix(.06,-.16,run*amt)+o.spread*.9),-Math.cos(a+el),-Math.sin(a+el)).clone());
-   {const F=v3(sd*.02,-Math.cos(a+el),-Math.sin(a+el)),K=v3(-sd*.35,Math.sin(a+el),-Math.cos(a+el));hand(s,F,K)}curl(s,mix(.35,1.1,run*amt),mix(.45,1.35,run*amt),mix(.25,.5,run*amt))}
+   {const F=v3(sd*.02,-Math.cos(a+el),-Math.sin(a+el)),K=v3(-sd*.35,Math.sin(a+el),-Math.cos(a+el));hand(s,F,K)}curl(s,mix(.16,1.1,run*amt),mix(.24,1.35,run*amt),mix(.12,.5,run*amt))}
   // the lower foot stands on the ground; a runner leaves it between steps
   let lo=1e9;for(const[s]of legs){lo=Math.min(lo,MP['foot'+s].y-SOLE.foot,MP['ball'+s].y-SOLE.ball)}
   B.pelvis.position.y=pel.y+Math.max(-lo,(key(RH,ph*2)*o.K-pel.y+lo)*run*amt-lo)}
