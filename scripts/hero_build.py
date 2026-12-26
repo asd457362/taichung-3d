@@ -194,16 +194,17 @@ yn = eyey + (ym - eyey) * .52
 for m in (1, -1):                    # round cheeks, low and full
     warp([m * .040 * U, (yn + ym) / 2 - .004 * U, front(yn) - .030 * U], .020 * U, (1.10, 1.06, 1.05), (m * .0025 * U, 0, .0045 * U))
 for m in 'lr':
-    warp(eyec[m], .018 * U, (1.26, 1.70, 1.10))
+    warp(eyec[m], .021 * U, (1.40, 1.90, 1.12), (-.0022 * U * np.sign(eyec[m][0]), 0, 0))
     warp(eyec[m] + np.array([0, .009, .008]) * U, .0095 * U, (1, 1, 1), (0, .0092 * U, 0), skinv)    # lids open wider
     warp(eyec[m] + np.array([0, -.009, .008]) * U, .007 * U, (1, 1, 1), (0, -.0022 * U, 0), skinv)
-warp([0, yn, front(yn)], .0125 * U, (.60, .70, .50), (0, .0055 * U, 0))          # a button nose
+warp([0, yn, front(yn)], .0125 * U, (.50, .52, .52), (0, .0030 * U, 0))
+warp([0, yn - .003 * U, front(yn) - .004 * U], .007 * U, (.8, .45, .9), (0, .0012 * U, 0))   # nostrils: hardly seen from the front          # a button nose
 warp([0, (eyey + yn) / 2, front((eyey + yn) / 2)], .012 * U, (.9, 1, .75))   # low bridge
 warp([0, ym, front(ym)], .015 * U, (.72, .80, .85), (0, .0062 * U, 0))           # small mouth
 cx_, cy_ = crease()
 ym, xm, yc = np.interp(0, cx_, cy_), np.abs(cx_).max(), (cy_[0] + cy_[-1]) / 2
 for m in (1, -1):
-    warp([m * xm, yc, front(ym) - .008 * U], .0095 * U, (1, 1, 1), (0, ym - yc + .0036 * U, -.001 * U))   # a small smile
+    warp([m * xm, yc, front(ym) - .008 * U], .0095 * U, (1, 1, 1), (0, ym - yc + .0029 * U, -.001 * U))   # a small smile
 
 
 
@@ -318,13 +319,13 @@ add(co, fv, base['fuvs'], base['texco'], W, 'skin', keep)
 
 # ---------- lashes: a soft dark band along the upper lid, found by looking at the face from the front
 skint = quads(fv[keep])
-near = np.abs(co[skint][:, :, 1].mean(1) - eyey) < .03 * U
+near = np.abs(co[skint][:, :, 1].mean(1) - eyey) < .036 * U
 near &= co[skint][:, :, 2].mean(1) > eyez - .02 * U
 eyeq = np.load(f'{D}/eyes/low-poly/low-poly.npz')
 eref, ewt, eoff, _ = read_clo(f'{D}/eyes/low-poly/low-poly.mhclo')
 eyep = (co[eref] * ewt[..., None]).sum(1) + eoff
 for m in (1, -1):
-    n = int(.048 * U / STEP)
+    n = int(.058 * U / STEP)
     x0, y0 = m * eyex - n * STEP / 2, eyey - n * STEP / 2
     zs, ze = depth(co, skint[near], x0, y0, n), depth(eyep, quads(eyeq['fvert']), x0, y0, n)
     mask = (ze > zs) & (ze > -8)
