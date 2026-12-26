@@ -35,9 +35,9 @@ vTi=aP<.5?vec3(iB.w):aP<1.5?iT.rgb*1.75:aP<2.5?iB.rgb*1.75:vec3(1.);}vec3 object
   R0.rig(B[0],B[0]);const M0=new THREE.Matrix4(),T0=new THREE.Matrix4(),H=p.h/1.74;
   for(let r=0;r<ROWS;r++){if(r<=PF)R0.gait(r/PF%1,0,.92,0);else{R0.gait(.02,0,0,0);if(r===o.PHONE){R0.reach('upperarm_r','lowerarm_r','hand_r',R0.v3(.07*H,1.2*H,-.27*H),R0.v3(.6,-1,.2));R0.rot('neck_01',-.28,0,0);R0.rot('head',-.3,0,0)}}
    R0.g.updateMatrixWorld(true);B.forEach((b,i)=>{M0.multiplyMatrices(b.matrixWorld,T0.makeTranslation(-bind[i].x,-bind[i].y,-bind[i].z));const e=M0.elements,w=((k*ROWS+r)*TW+i*3)*4;for(let c=0;c<3;c++)for(let q=0;q<4;q++)data[w+c*4+q]=e[q*4+c]})}};
- o.load=new Promise(ok=>{const L=new THREE.FileLoader();L.setResponseType('arraybuffer');TLD.load('models/people.webp',t=>{t.flipY=false;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=Math.min(4,ANISO);
-   L.load('models/people.bin',buf=>{const n=new DataView(buf).getUint32(0,true),J=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,4,n)));M.forEach(m=>{m.map=t;m.needsUpdate=true});
-    J.forEach((p,k)=>{bake(k,p);o.h[k]=p.h;near.push(im(geo(buf,4+n,p.lod[0]),M[0],16));far.push(im(geo(buf,4+n,p.lod[1]),M[1],CAP))});tex.needsUpdate=true;o.ims.push(...near,...far);o.ready=true;ok(true)},undefined,()=>ok(false))},undefined,()=>ok(false))});
+ o.load=new Promise(ok=>{const bin=LOAD.track(packed('models/people.bin'));bin.catch(()=>{});TLD.load('models/people.webp',t=>{t.flipY=false;t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=Math.min(4,ANISO);
+   bin.then(buf=>{const n=new DataView(buf).getUint32(0,true),J=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,4,n)));M.forEach(m=>{m.map=t;m.needsUpdate=true});
+    J.forEach((p,k)=>{bake(k,p);o.h[k]=p.h;near.push(im(geo(buf,4+n,p.lod[0]),M[0],16));far.push(im(geo(buf,4+n,p.lod[1]),M[1],CAP))});tex.needsUpdate=true;o.ims.push(...near,...far);o.ready=true;ok(true)}).catch(e=>{console.warn('people model',e);ok(false)})},undefined,()=>ok(false))});
  o.ims.push(blob,bag);
  const M1=new THREE.Matrix4(),M2=new THREE.Matrix4(),q=new THREE.Quaternion(),v=new THREE.Vector3(),s=new THREE.Vector3(),fw=new THREE.Vector3();let cx=0,cz=0,cy=0;
  o.begin=()=>{for(const m of o.ims)m.count=0;cx=cam.position.x;cy=cam.position.y;cz=cam.position.z;cam.getWorldDirection(fw)};

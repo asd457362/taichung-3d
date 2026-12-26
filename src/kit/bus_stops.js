@@ -6,7 +6,7 @@ const BSTOP=[],KERBOX=[];// BSTOP: [x,z,heading of the side facing the road,name
  const kerb=(px,pz,ok)=>{let m=null;for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)for(const s of RSEG.get((Math.floor(px/30)+a)+','+(Math.floor(pz/30)+b))||[]){if(!ok(s.r))continue;const ex=s.b[0]-s.a[0],ez=s.b[1]-s.a[1],l=Math.hypot(ex,ez);if(l<.1)continue;const t=Math.max(0,Math.min(1,((px-s.a[0])*ex+(pz-s.a[1])*ez)/l/l)),qx=s.a[0]+ex*t,qz=s.a[1]+ez*t,d=Math.hypot(px-qx,pz-qz)-s.w/2;
    if(!m||d<m.d){let nx=-ez/l,nz=ex/l;if((px-qx)*nx+(pz-qz)*nz<0){nx=-nx;nz=-nz}m={d,x:qx+nx*s.w/2,z:qz+nz*s.w/2,nx,nz,tx:ex/l,tz:ez/l}}}return m},
   bld=(x,z,m)=>{const L=BGRID.get(gkey(x,z));return!!L&&L.some(b=>x>b.bb[0]-m&&x<b.bb[1]+m&&z>b.bb[2]-m&&z<b.bb[3]+m&&[[0,0],[m,0],[-m,0],[0,m],[0,-m]].some(([a,c])=>inPoly(x+a,z+c,b.poly)))},
-  thing=(x,z,d)=>[TREES,LAMPS,PARK].some(L=>L.some(p=>Math.abs(p[0]-x)<d&&Math.abs(p[1]-z)<d&&Math.hypot(p[0]-x,p[1]-z)<d)),
+  TG=[TREES,LAMPS,PARK].map(L=>growGrid(L,p=>[p[0]-1,p[0]+1,p[1]-1,p[1]+1],10)),thing=(x,z,d)=>TG.some(g=>g(x,z,p=>Math.hypot(p[0]-x,p[1]-z)<d)),// d ≤ 1
   free=(x,z,m)=>!roadsAt(x,z,.1)&&!onGap(x,z,.2)&&!bld(x,z,m)&&!inHand(x,z);
  const SH=[];
  STOPS.forEach(([px,pz,name,sh])=>{const c=kerb(px,pz,r=>CARROAD.has(r.t));if(!c||c.d>25)return;
@@ -15,7 +15,7 @@ const BSTOP=[],KERBOX=[];// BSTOP: [x,z,heading of the side facing the road,name
    const pole=at(kind?-3.4:0,.55);if(!free(...pole,.25)||thing(...pole,.7)||SIGNALS.some(q=>Math.hypot(q[0]-pole[0],q[1]-pole[1])<9)||!P.every(q=>free(...q,.1)&&!thing(...q,.9)))continue;
    const ry=Math.atan2(-c.nx,-c.nz);BSTOP.push([...pole,ry,name]);if(kind){const[x,z]=at(0,1.25);SH.push([x,z,ry]);OCOL.push({cx:x,cz:z,ax:Math.cos(ry),az:-Math.sin(ry),t0:-2.6,t1:2.6,o0:-.8,o1:-.6,y0:0,y1:2.6});KERBOX.push(...P)}else KERBOX.push(pole);return}});
  // 東區：先試大候車亭，放不下換小的，再不行只立站牌
- const solid=(x,z,m)=>COL.some(q=>x>q.x0-m&&x<q.x1+m&&z>q.z0-m&&z<q.z1+m&&q.y0<2&&q.y1>.3)||ZPARK.some(p=>Math.abs(p[0]-x)<1.1&&Math.abs(p[1]-z)<1.1),row=(a,b)=>{const o=[];for(let t=a;t<b+.4;t+=.8)o.push(Math.min(t,b));return o};
+ const CG=growGrid(COL,q=>[q.x0-1,q.x1+1,q.z0-1,q.z1+1],10),solid=(x,z,m)=>CG(x,z,q=>x>q.x0-m&&x<q.x1+m&&z>q.z0-m&&z<q.z1+m&&q.y0<2&&q.y1>.3)||ZPARK.some(p=>Math.abs(p[0]-x)<1.1&&Math.abs(p[1]-z)<1.1),row=(a,b)=>{const o=[];for(let t=a;t<b+.4;t+=.8)o.push(Math.min(t,b));return o};
  let kinds=[0,0,0];ZB.stopE.forEach(({s:st,build})=>{const c=kerb(...st.near,()=>true);if(!c)return;const S=[0];for(let i=2;i<=26;i+=2)S.push(i,-i);
   const put=(kind,s,P)=>{const o=[.55,1.25,1.4][kind],x=c.x+c.tx*s+c.nx*o,z=c.z+c.tz*s+c.nz*o,ry=Math.atan2(-c.nx,-c.nz),w=[.3,2.7,3.3][kind];build(x,z,ry,kind);if(kind===1)SH.push([x,z,ry]);if(kind)OCOL.push({cx:x,cz:z,ax:Math.cos(ry),az:-Math.sin(ry),t0:-w,t1:w,o0:kind===2?-1.3:-.8,o1:kind===2?-1.1:-.6,y0:0,y1:2.6});KERBOX.push(...(P||[[x,z]]));kinds[kind]++};
   for(const kind of[2,1,0])for(const s of S){const W=kind===2?row(-4,3.3):kind?row(-3.5,2.7):[0],P=W.flatMap(t=>(kind===2?[.4,1.5,2.7]:kind?[.35,1.1,1.95]:[.55]).map(o=>[c.x+c.tx*(s+t)+c.nx*o,c.z+c.tz*(s+t)+c.nz*o]));

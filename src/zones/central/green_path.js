@@ -10,7 +10,7 @@ if(GREENR){const LO=QN==='low',hx=MKHX,W=[1,1,1],DK=hx(0x23272a),WHT=hx(0xeef0ef
  const CG=new Map(),ck=(x,z)=>Math.floor(x/12)+','+Math.floor(z/12),B0=[480,1860,-940,60];
  for(const c of COL)if((c.y0||0)<2.2&&c.y1>.4&&c.x1>B0[0]&&c.x0<B0[1]&&c.z1>B0[2]&&c.z0<B0[3])for(let x=Math.floor(c.x0/12);x<=Math.floor(c.x1/12);x++)for(let z=Math.floor(c.z0/12);z<=Math.floor(c.z1/12);z++){const k=x+','+z;(CG.get(k)||CG.set(k,[]).get(k)).push(c)}
  const BB=WORLD.buildings.map(b=>{const x=b.p.map(q=>q[0]),z=b.p.map(q=>q[1]);return[Math.min(...x),Math.max(...x),Math.min(...z),Math.max(...z),b.p]}).filter(b=>b[1]>B0[0]&&b[0]<B0[1]&&b[3]>B0[2]&&b[2]<B0[3]);
- const busy=(x,z,m=.35)=>(CG.get(ck(x,z))||[]).some(c=>x>c.x0-m&&x<c.x1+m&&z>c.z0-m&&z<c.z1+m)||BB.some(b=>x>b[0]-m&&x<b[1]+m&&z>b[2]-m&&z<b[3]+m&&[[0,0],[m,0],[-m,0],[0,m],[0,-m]].some(o=>inPoly(x+o[0],z+o[1],b[4])));
+ const BG=growGrid(BB,b=>[b[0]-6,b[1]+6,b[2]-6,b[3]+6],25),busy=(x,z,m=.35)=>(CG.get(ck(x,z))||[]).some(c=>x>c.x0-m&&x<c.x1+m&&z>c.z0-m&&z<c.z1+m)||BG(x,z,b=>x>b[0]-m&&x<b[1]+m&&z>b[2]-m&&z<b[3]+m&&[[0,0],[m,0],[-m,0],[0,m],[0,-m]].some(o=>inPoly(x+o[0],z+o[1],b[4])));
  // go round the viaduct piers and whatever else stands on the line: nearest clear offset, spread over the neighbours and smoothed
  let JW=[0,0];
  {const clr=(i,o)=>[-1.7,-.85,0,.85,1.7].every(k=>{const q=at(i,o+k);return!busy(q[0],q[1],.3)}),O=P.map((p,i)=>{if(roadsAt(p[0],p[1],.3))return 0;for(let o=0;o<=6;o+=.4)for(const s of[1,-1])if(clr(i,s*o))return s*o;return 0});
