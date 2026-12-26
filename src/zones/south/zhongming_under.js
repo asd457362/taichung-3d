@@ -22,10 +22,10 @@ if(WUND){const K=landmarkKit(),{AT,bx,sign,text}=K,{LO,quad,lid,rect}=SCHK(K),F=
  for(const[o0,o1,out]of walls){if(o0>e0-.4)K.put('plain',P(s1,o0-.01,yb+1.1),P(s2,o0-.01,yb+1.1),P(s2,o0-.01,yb+1.5),P(s1,o0-.01,yb+1.5),MKUV,[.08,.25,.36],P(0,o0+3,yb+1));if(o1<e1+.4)K.put('plain',P(s1,o1+.01,yb+1.1),P(s2,o1+.01,yb+1.1),P(s2,o1+.01,yb+1.5),P(s1,o1+.01,yb+1.5),MKUV,[.08,.25,.36],P(0,o1-3,yb+1))}
  for(const[c,w]of L)for(let s=s1+2;s<s2-2;s+=LO?12:6)quadOut('lit',[P(s,c-w*.3-.1,yb+H-.03),P(s+2.6,c-w*.3-.1,yb+H-.03),P(s+2.6,c-w*.3+.12,yb+H-.03),P(s,c-w*.3+.12,yb+H-.03)],P(s,c,yb+20),[0,0,1,1],WHITE);
  // the two mouths: beam with the name and the clearance, parapet above
- for(const[s,d]of[[s1,-1],[s2,1]]){const G={o:[P(s,0,0)[0],P(s,0,0)[2]],u:d<0?[-F.n[0],-F.n[1]]:F.n,n:[F.u[0]*d,F.u[1]*d]},a0=d<0?-e1-.45:e0-.45,a1=d<0?-e0+.45:e1+.45;
+ for(const[s,d]of[[s1,-1],[s2,1]]){const G={o:[P(s,0,0)[0],P(s,0,0)[2]],u:d<0?F.n:[-F.n[0],-F.n[1]],n:[F.u[0]*d,F.u[1]*d]},a0=d<0?e0-.45:-e1-.45,a1=d<0?e1+.45:-e0+.45;
   bx('ashlar',G,a0,a1,-.5,.06,yb+H,1.05,CC);bx('plain',G,a0-.05,a1+.05,-.56,.12,1.05,1.15,WT);ocol(K.wf(G),a0,a1,-.5,.06,-1,1.1);
-  const c=(a0+a1)/2;sign(G,c-4.2,c+4.2,-.1,.86,.08,text('忠明地下道',{fg:'#f4f4ee',bg:'#1f6b3a',sz:.72}),56);for(const[l,w]of L){const m=d<0?-l:l;sign(G,m-.5,m+.5,-.86,-.2,.09,(k,w,h)=>{k.fillStyle='#f3c623';k.fillRect(0,0,w,h);k.fillStyle='#111';k.font=`bold ${h*.52}px sans-serif`;k.textAlign='center';k.textBaseline='middle';k.fillText('4.2M',w/2,h*.54,w*.9)},70)}
+  const c=(a0+a1)/2;sign(G,c-4.2,c+4.2,-.1,.86,.08,text('忠明地下道',{fg:'#f4f4ee',bg:'#1f6b3a',sz:.72}),56);for(const[l,w]of L){const m=d<0?l:-l;sign(G,m-.5,m+.5,-.86,-.2,.09,(k,w,h)=>{k.fillStyle='#f3c623';k.fillRect(0,0,w,h);k.fillStyle='#111';k.font=`bold ${h*.52}px sans-serif`;k.textAlign='center';k.textBaseline='middle';k.fillText('4.2M',w/2,h*.54,w*.9)},70)}
   bx('plain',G,a0,a1,.07,.075,yb+H,yb+H+.22,[.75,.6,.08])}
  // noses at the top of the ramps: striped ends of the dividing walls
  for(const[o0,o1,out]of walls)for(const[s,d]of[[s0,-1],[s3,1]])bx('plain',F,s-(d<0?.3:0),s+(d>0?.3:0),o0-.04,o1+.04,0,out?1:.95,[.72,.56,.05]);
- K.done(.3)}
+ K.done(.3);{const q=AT(F,s1,3,-2);HZP.push(['忠明地下道','忠明南路在這裡鑽進中興大學校園底下，四股車道走地下，上面是籃球場、溜冰場和學生停車場。',[q[0],-1,q[2]],[-44,13,-20],60])}}
