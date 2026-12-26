@@ -1,6 +1,6 @@
 await LOAD.step(.5,'蓋東區');
 // ---------- 後站: 20號倉庫群 (臺中驛第二貨物倉庫群, 1917–19)・綠空鐵道・舊臺中後站 (refs/houzhan_gpt_warehouse.png, 臺中市文化資產處 survey via ChatGPT) ----------
-const HZP=[];{const NB=name=>WORLD.buildings.find(b=>b.n===name),bbx=p=>[Math.min(...p.map(q=>q[0])),Math.max(...p.map(q=>q[0])),Math.min(...p.map(q=>q[1])),Math.max(...p.map(q=>q[1]))];
+{const NB=name=>WORLD.buildings.find(b=>b.n===name),bbx=p=>[Math.min(...p.map(q=>q[0])),Math.max(...p.map(q=>q[0])),Math.min(...p.map(q=>q[1])),Math.max(...p.map(q=>q[1]))];
  // textures: one 4 m brick bay (old red brick, mortar, pilaster, barred high window, whitewash patches), dark grey tiles, steel sliding door, cream plaster for the back station
  const hs=(a,c)=>{const v=Math.sin(a*127.1+c*311.7)*43758.5453;return v-Math.floor(v)},
   brickT=ctex(512,512,(k)=>{k.fillStyle='#8a7a6c';k.fillRect(0,0,512,512);for(let r=0;r<64;r++)for(let q=-1;q<17;q++){const v=hs(q+(r%2)*.5,r),c=112+v*54|0;k.fillStyle=`rgb(${c+34},${c*.55|0},${c*.4|0})`;k.fillRect(q*32+(r%2)*16+1,r*8+1,30,6)}

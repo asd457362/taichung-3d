@@ -8,7 +8,7 @@ function parkPath(K,p,w,m,col,y=.135){const s=1.6,under=q=>fillPoly(q,.115,'plai
 const lineDist=(x,z,p)=>{let d=1e9;for(let i=1;i<p.length;i++){const[a,b]=[p[i-1],p[i]],dx=b[0]-a[0],dz=b[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz||1)));d=Math.min(d,Math.hypot(a[0]+dx*t-x,a[1]+dz*t-z))}return d};
 const parkBench=(K,x,z,r)=>{const F={o:[x,z],u:[Math.cos(r),Math.sin(r)],n:[-Math.sin(r),Math.cos(r)],L:1.8};PBENCH.push([x,z,-r,.13]);/* drawn by kit/street_dressing_instances.js */ocol(K.wf(F),-.9,.9,-.24,.24,0,.5)},
  parkLamp=(K,x,z)=>{const G=[.12,.14,.15],F={o:[x,z],u:[1,0],n:[0,1]};K.rod('metal',[x,0,z],[x,3.8,z],.05,G,6);K.lathe('metal',F,0,0,[[.09,3.7],[.3,3.95],[.05,4.15]],10,G);K.ball('lamp',F,0,0,3.82,.17,[1,.88,.64],.8,8);ocol(K.wf(F),-.08,.08,-.08,.08,0,4)};
-if(WMUS){const K=landmarkKit(),{AT,bx,put,poly,open,lathe,rod,ball,face,sub,sign,hx,ext,text}=K,LO=QN==='low',F=MUF,W=[1,1,1],CC=[.25,.25,.24],CD=[.16,.16,.16],ST=[.05,.055,.06],SS=[.86,.88,.9],BZ=hx(0x4a3524),
+if(WMUS&&AREA.site('zones/west/museum_park.js')){const K=landmarkKit(),{AT,bx,put,poly,open,lathe,rod,ball,face,sub,sign,hx,ext,text}=K,LO=QN==='low',F=MUF,W=[1,1,1],CC=[.25,.25,.24],CD=[.16,.16,.16],ST=[.05,.055,.06],SS=[.86,.88,.9],BZ=hx(0x4a3524),
  xz=(a,b)=>{const p=AT(F,a,b,0);return[p[0],p[2]]},under=q=>fillPoly(q,.115,'plain',C(0x8a8a86)),disc=(x,z,r,n=28)=>Array.from({length:n},(_,i)=>[x+Math.cos(i/n*6.2832)*r,z+Math.sin(i/n*6.2832)*r]),pave=(m,q,y,s,c)=>{K.flat(m,q,y,s,c);under(q)};
  for(let i=TREES.length;i--;)if(inPoly(TREES[i][0],TREES[i][1],WMUS.park))TREES.splice(i,1);
  // ==== plaza in front of the museum: granite in two greys with diagonal bands, approach to the canopy, flag poles

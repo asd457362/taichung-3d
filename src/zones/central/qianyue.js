@@ -2,7 +2,7 @@
 // Signs of this file and fareast.js share two canvases, one lit at night (CSGN) and one dull (CDUL); fareast.js finishes both.
 const CSGN=landmarkKit(),CDUL=landmarkKit();
 // After news and aerial photos of 2021–2024 (docs/quality/refs/SOURCES.md). Outline from OSM. Estimated: storey heights, exact window places, depth of the arcade; the graffiti is made up, no artwork is copied.
-if(LMSITE.qyb){const P=LMSITE.qyb,K=landmarkKit(),U=CDUL,sign=CSGN.sign,{AT,bx,wall,text,lathe,face,poly,rim,rod,put,flat,ext,buf,hx,wf}=K,lo=QN==='low',Z=(a,b,c=0)=>zh(a+7,b+3,c+511);
+if(LMSITE.qyb&&(AREA.site('zones/central/qianyue.js')||AREA.site('zones/central/fareast.js'))){const P=LMSITE.qyb,K=landmarkKit(),U=CDUL,sign=CSGN.sign,{AT,bx,wall,text,lathe,face,poly,rim,rod,put,flat,ext,buf,hx,wf}=K,lo=QN==='low',Z=(a,b,c=0)=>zh(a+7,b+3,c+511);
  // small square tiles, dirty; one repeat = 2 m
  LMT.gtile=MKSTD({map:ctex(256,256,k=>{k.fillStyle='#b9b2a8';k.fillRect(0,0,256,256);for(let j=0;j<16;j++)for(let i=0;i<8;i++){const v=.82+.26*Z(i,j);k.fillStyle=`rgb(${212*v|0},${206*v|0},${198*v|0})`;k.fillRect(i*32+1,j*16+1,30,14)}for(let i=0;i<14;i++){const x=Z(i,1,1)*256,g=k.createLinearGradient(0,0,0,256);g.addColorStop(0,'rgba(30,25,20,0)');g.addColorStop(.5,`rgba(30,25,20,${.1+.14*Z(i,2,1)})`);g.addColorStop(1,'rgba(30,25,20,0)');k.fillStyle=g;k.fillRect(x,0,3+Z(i,3,1)*12,256)}}),roughness:.75});
  if(!LMT.dull)LMT.dull=LMT.glass.clone();// windows of empty floors: never lit; U: boards, shutters and paint that do not glow at night

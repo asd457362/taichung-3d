@@ -1,12 +1,14 @@
 // QA 自動檢查：頁面錯誤、載入時間、各畫質效能、走路測試、破圖偵測。
 // 用法（先 `npx vite build && npx vite preview --port 3000 &`）：
 //   node tests/qa.mjs              全部
-//   node tests/qa.mjs perf walk    只跑指定項目（trees / errors / perf / drive / train / street / walk / zfight）
+//   node tests/qa.mjs perf walk    只跑指定項目（trees / errors / perf / drive / train / street / walk / zfight / areas）
+//   node tests/qa.mjs areas west   手機分區載入：每一塊都載一次（約 15 分鐘，要指名才會跑；可再加區名只跑一區）
 // 結果寫到 docs/quality/checks/latest.json；最後印出 ok 或失敗清單（exit code 1）。
 // 門檻在 tests/budgets.json，走路案例在 tests/walk_cases.json。
 import fs from 'node:fs'
 import path from 'node:path'
 import {execFileSync} from 'node:child_process'
+import {devices} from 'playwright'
 import {ROOT, launch, openScene, hideUI, view, stats, fps, setTime, readCameras, slug} from '../scripts/qa/lib.mjs'
 
 const want = process.argv.slice(2), on = k => !want.length || want.includes(k)
@@ -42,9 +44,34 @@ try {
     for (const [n, js] of [['tour', '__t.tour(0)'], ['walk', '__t.walk(2)'], ['night', '__t.night(true)']]) { await page.evaluate(js); await page.waitForTimeout(2500) }
     out.errors = {loadMs, errors}
     console.log(`載入 ${(loadMs / 1000).toFixed(1)} 秒，錯誤 ${errors.length}`)
+    // src/core/areas.json 要和實際的導覽站一致（手機靠它決定蓋哪裡）
+    const known = new Set(JSON.parse(fs.readFileSync(path.join(ROOT, 'src/core/areas.json'), 'utf8')).stops.map(s => s.n)), miss = (await page.evaluate(() => __t.POIS.map(p => p.n))).filter(n => !known.has(n))
+    if (miss.length) fail(`areas.json 少了 ${miss.join('、')}，請跑 node scripts/areas.mjs`)
     if (errors.length) fail('頁面錯誤：' + errors.join(' | '))
     if (loadMs > BUD.loadMs) fail(`載入 ${loadMs}ms 超過 ${BUD.loadMs}ms`)
     await page.close()
+  }
+
+  // ---------- 手機分區載入：每一塊（src/core/areas.json 的 g）用手機開一次，不可有錯誤，要停在那一站 ----------
+  if (want.includes('areas')) {
+    const {stops} = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/core/areas.json'), 'utf8')), first = new Map()
+    for (const s of stops) if (s.g && !first.has(s.g)) first.set(s.g, s)
+    const only = want.filter(w => ['station', 'central', 'east', 'west', 'south'].includes(w))
+    out.areas = {}
+    for (const [g, s] of first) {
+      const d = g.replace(/\d+$/, ''); if (only.length && !only.includes(d)) continue
+      const c = await b.newContext({...devices['Galaxy S9+']}), page = await c.newPage(), errors = []
+      page.on('pageerror', e => errors.push(String(e)))
+      page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errors.push(m.text()) })
+      await page.addInitScript(at => { localStorage.setItem('tc3dQ', 'low'); if (!sessionStorage.getItem('qa')) { sessionStorage.setItem('qa', 1); sessionStorage.setItem('tc3dAt', at) } }, JSON.stringify({d, n: s.n}))
+      const t0 = Date.now(); await page.goto(process.env.URL || 'http://localhost:3000')
+      const ok = await page.waitForFunction(() => window.__t && document.getElementById('menu').hidden, null, {timeout: 120000, polling: 500}).then(() => page.$eval('#ct', e => e.textContent), () => null)
+      out.areas[g] = Date.now() - t0
+      console.log(`${g} ${s.n} ${((Date.now() - t0) / 1000).toFixed(0)} 秒，錯誤 ${errors.length}`)
+      if (errors.length) fail(`${g}：${errors.slice(0, 3).join(' | ')}`)
+      if (ok !== s.n) fail(`${g} 沒有停在 ${s.n}：${ok}`)
+      await c.close()
+    }
   }
 
   // ---------- 2. 各畫質效能：固定鏡頭量 draw call、三角形、記憶體、FPS ----------

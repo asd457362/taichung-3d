@@ -2,8 +2,8 @@
 // Known: outlines of both lots (OpenStreetMap); founded 1959, statue of 1964, 圓通寶殿 of 1969 (240 坪, no inner columns), main building of seven storeys finished in October 1991 (cihming.org.tw).
 // After photos (cihming.org.tw, spectralcodex.com): gate, galleries, plaque between two eaves, green stairs, statue, canopy, twin towers, dragon pillars with lotus lanterns, round windows, red lettering.
 // Estimated: all sizes, sides and back of both buildings, the front of the main building below the plaque, depth of the terraces. The gate in the fence before the statue is drawn open so that one can go up.
-const TILE9=()=>LMT.tile9||(LMT.tile9=MKSTD({map:ctex(256,256,k=>{k.fillStyle='#b9b2a6';k.fillRect(0,0,256,256);for(let j=0;j<20;j++)for(let i=-1;i<8;i++){const v=222+zh((i+8)%8,j,631)*33|0;k.fillStyle=`rgb(${v},${v-2},${v-8})`;k.fillRect(i*32+(j%2?16:0)+1,j*12.8+1,30,10.8)}}),roughness:.5}));// glazed facing bricks, tinted
-if(WSE&&WSE.of('ci','慈明寺')){const K=landmarkKit(),N=NCHK(K),Z=SHRK(K),{AT,bx,put,rod,lathe,ball,buf,poly,wall,rim,shape,open,ext,sub,face,sign,text,flat,hx}=K,{LO,quad,edges,under,win,xz,rect}=N,{GD,RD}=Z,
+const TILE9=()=>LMT.tile9;// glazed facing bricks, tinted
+if(WSE&&WSE.of('ci','慈明寺')&&AREA.site('zones/south/ciming.js')){const K=landmarkKit(),N=NCHK(K),Z=SHRK(K),{AT,bx,put,rod,lathe,ball,buf,poly,wall,rim,shape,open,ext,sub,face,sign,text,flat,hx}=K,{LO,quad,edges,under,win,xz,rect}=N,{GD,RD}=Z,
   YB=hx(0xe8a234),YC=hx(0xe3a63a),YD=hx(0xc98a28),WS=hx(0xe4e1d8),ST=[.55,.54,.5],WD=hx(0x5a2c18),TR=hx(0xb5402a),PK=hx(0xe0a0a8),GN=hx(0x2f7a55),BL=hx(0x3f8fb0),RL=hx(0x7c2a22),BK=hx(0x17120f),CW=hx(0x8fb0c4);
  TILE9();
  // tiled hip roof: eaves a0…a1, b0…b1 at ye (turned up at the corners by lift), ridge at yr set back by `inset`

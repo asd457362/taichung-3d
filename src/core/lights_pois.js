@@ -33,6 +33,8 @@ const POIS=[];{
  HZP.forEach(a=>POIS.push(poi(...a)));POIS.push(poi('精武車站','2018 年啟用的高架車站，在東區南京東路與富貴路口。兩座側式月台夾著雙線軌道，列車從臺中車站往東出發，沿高架橋向東北轉彎後在這裡停靠。',[ELINE.JC[0],16,ELINE.JC[1]],[-95,42,55],40));
  POIS.push(poi('樂成宮（旱溪媽祖）','清乾隆 18 年（1753）創建的旱溪媽祖廟：三川殿是名匠陳應彬的「升庵假四垂」，正殿重簷歇山、八角石雕龍柱、剪黏雙龍搶珠；以遶境十八庄和月老聞名。',[1360,7,154.5],[-40,12,-12],34));
  for(const p of POIS)Object.assign(p,DFIX[p.n]);POIS.push(...DSTOPS);
+ // a phone builds one part of the city (core/area.js): the stops of the other parts are still on the tours
+ if(AREA.on)for(const s of STOPINFO.stops)if(!POIS.some(p=>p.n===s.n))POIS.push({...s});
  // the tours of the menu: names → places in POIS; a stop whose building is missing from the map is skipped
  for(const d of DISTRICTS){const at=n=>POIS.findIndex(p=>p.n===n);d.list=d.stops.map(at).filter(i=>i>=0);if(d.list.length<d.stops.length)console.warn('districts: no such stop',d.stops.filter(n=>at(n)<0))}
  POIS.forEach((p,i)=>{if(!DISTRICTS.some(d=>d.list.includes(i)))console.warn('districts: stop belongs to no tour:',p.n)})

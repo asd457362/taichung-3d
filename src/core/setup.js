@@ -12,6 +12,7 @@ import {mergeGeometries,mergeVertices} from 'three/examples/jsm/utils/BufferGeom
 import ZONE from './zones/station.js'
 import EAST from './zones/east.js'
 import SHOPS from './zones/shops.js'
+import STOPINFO from './src/core/areas.json'
 // ---------- loading screen ----------
 // It stays up until every file has arrived, every material is compiled and a few finished frames have been drawn (LOAD.finish, called at the end of loop.js).
 // step() also hands the main thread back for a moment, so the bar really moves while the city is being built.
