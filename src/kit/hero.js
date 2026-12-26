@@ -5,14 +5,30 @@
 // makeRig 也給路人用（kit/people.js）：同一副骨架、同一套走路動作。
 // A model whose material is called "drawn" brings its light along in the picture. Such a picture is shown as it is: the scene only makes it
 // brighter or darker, and the film curve (ACES) that comes later is taken off beforehand.
-const drawnLight=sh=>{sh.fragmentShader=sh.fragmentShader.replace('void main() {',`vec3 unFilm(vec3 c){
+// The head has two pictures, one from the front and one from the side. _side holds where a point lies in the side picture and how far it faces
+// sideways; the more the camera looks at the head from the side, the more that picture takes over.
+const drawnLight=sh=>{sh.vertexShader=sh.vertexShader.replace('void main() {',`varying vec3 vSide;varying vec3 vAcross;
+#ifdef USE_SKINNING
+attribute vec3 _side;
+#endif
+void main() {`).replace('#include <project_vertex>',`#include <project_vertex>
+ vSide=vec3(0.,0.,-9.);vAcross=vec3(0.);
+#ifdef USE_SKINNING
+ vSide=_side;vAcross=(modelViewMatrix*((boneMatX*skinWeight.x+boneMatY*skinWeight.y+boneMatZ*skinWeight.z+boneMatW*skinWeight.w)*vec4(1.,0.,0.,0.))).xyz;
+#endif`);
+ sh.fragmentShader=sh.fragmentShader.replace('void main() {',`varying vec3 vSide;varying vec3 vAcross;
+vec3 unFilm(vec3 c){
   c=max(mat3(.64304,.05927,.00596,.31119,.93144,.06393,.04578,.00929,.93012)*c,0.);vec3 a=1.-.983729*c,b=.0245786-.432951*c,k=-.000090537-.238081*c;
   c=(sqrt(b*b-4.*a*k)-b)/(2.*a);return mat3(1.76474,-.14703,-.03634,-.67578,1.16025,-.16244,-.08896,-.01322,1.19877)*c*.6;}
-void main() {`).replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
- normal=normalize(mix(normal,normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz),vMapUv.x<.5&&vMapUv.y>.5?.94:vMapUv.x>.5&&(vMapUv.y>.75||vMapUv.x>.75&&vMapUv.y>.4&&vMapUv.y<.44)?.25:.75));`).replace('#include <opaque_fragment>',`{
+void main() {`).replace('#include <map_fragment>',`#include <map_fragment>
+ {vec4 s=texture2D(map,.75+clamp(vSide.xy,.004,.996)*.25);
+  float w=s.a*step(-1.,vSide.z)*smoothstep(.83,.93,abs(dot(normalize(vViewPosition),normalize(vAcross+vec3(0.,0.,1e-6))))+.22*(vSide.z-.6));
+  if(vMapUv.y<.5&&vMapUv.x<.5)w*=1.-smoothstep(.60,.64,vSide.y)*smoothstep(.025,.08,s.g);// hair stays hair where the picture shows the neck
+  diffuseColor.rgb=mix(diffuseColor.rgb,s.rgb,w);}`).replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+ normal=normalize(mix(normal,normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz),vMapUv.x<.5&&vMapUv.y>.5?.94:vMapUv.x>.75&&vMapUv.y>.4&&vMapUv.y<.44?.25:.8));`).replace('#include <opaque_fragment>',`{
   vec3 E=(reflectedLight.directDiffuse+reflectedLight.indirectDiffuse)/max(diffuseColor.rgb,vec3(.004));float e=dot(E,vec3(.3,.5,.2));
-  outgoingLight=unFilm(min(diffuseColor.rgb*min(pow(e/DRAWN_DAY,.45),1.06)*mix(vec3(1.),E/max(e,.001),.2),vec3(.93)));}
- #include <opaque_fragment>`).replaceAll('DRAWN_DAY','1.0')};
+  outgoingLight=unFilm(min(diffuseColor.rgb*min(pow(e,.45),1.)*mix(vec3(1.),E/max(e,.001),.2),vec3(.93)));}
+ #include <opaque_fragment>`)};
 const makeRig=()=>{const g=new THREE.Group(),B={},REST={},CH={},hat=new THREE.Group();let pel=null;
  const o={g,hat,ready:false,H:1.74,K:1,spread:0,seat:{value:-9}};// K: leg length against the adult the walk was made for; spread: arms held off a wide skirt
  const v3=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),q4=()=>new THREE.Quaternion();
