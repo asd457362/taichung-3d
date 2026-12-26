@@ -48,6 +48,7 @@ LU = [(r, Polygon([fr(q) for q in g.exterior.coords]).buffer(0)) for r in pq.rea
 XS = next(g for r, g in LU if name(r) == '向上國中'); roads = [r for r in roads if not (r['t'] == 'service' and LineString(r['p']).intersection(XS).length > .75 * LineString(r['p']).length)]  # drives inside the school would cut its ground in two
 NMNS = next(g for r, g in LU if name(r) == '國立自然科學博物館' and r['class'] == 'park'); roads = [r for r in roads if not (r['t'] in ('service', 'pedestrian') and LineString(r['p']).intersection(NMNS).length > .5 * LineString(r['p']).length)]  # laid by hand in zones/west/nmns.js
 UNI = next(g for r, g in LU if name(r) == '國立臺中教育大學'); uni = []
+NCHU = max((q for r in pq.read_table(sys.argv[3]).to_pylist() if name(r) == '國立中興大學' for g in [wkb.loads(r['geometry'])] for h in getattr(g, 'geoms', [g]) if h.geom_type == 'Polygon' for q0 in [Polygon([fr(c) for c in h.exterior.coords]).buffer(0).intersection(PART)] for q in getattr(q0, 'geoms', [q0])), key=lambda q: q.area); nchu = []; PARKH = next(g for r, g in LU if name(r) == '健康公園' and r['class'] == 'park')  # 國立中興大學 north of 忠明南路, 健康公園 (zones/south/nchu*.js, health_park.js)
 mid = lambda p: Point(sum(q[0] for q in p) / len(p), sum(q[1] for q in p) / len(p))
 W['buildings'] = [b for b in W['buildings'] if len(b['p']) > 2 and not mid(b['p']).within(EAST)]  # taken over: src/core/west_data.js leaves the same ones out
 ESTATE = unary_union([g for r, g in LU if r['class'] == 'residential' and name(r) and 500 < g.area < 12000 and g.within(EAST.buffer(5))])
@@ -59,12 +60,13 @@ for r in pq.read_table(sys.argv[2]).to_pylist():
     if g.geom_type != 'Polygon' or not g.centroid.within(PART) or g.area < 12: continue
     if sum(B0[i].intersection(g).area for i in BT.query(g)) > .3 * g.area: continue
     if UNI.contains(g.centroid): uni.append({'n': name(r), 'p': [(round(x, 1), round(z, 1)) for x, z in g.simplify(.15).exterior.coords][:-1]}); continue  # campus buildings are modelled by hand
+    if NCHU.contains(g.centroid): nchu.append({'n': name(r), 'lv': r['num_floors'] or 0, 'p': [(round(x, 1), round(z, 1)) for x, z in g.simplify(.15).exterior.coords][:-1]}); continue
     if g.centroid.within(EAST) and not name(r) and g.area > 240 and not ESTATE.buffer(2).contains(g.centroid): print('row of houses', round(g.area)); continue  # drawn as one outline in the map; zone_central.py fills the street fronts with plots
     p = [(round(x, 1), round(z, 1)) for x, z in g.exterior.coords][:-1]
     if sum(p[i][0] * p[i - 1][1] - p[i - 1][0] * p[i][1] for i in range(len(p))) < 0: p = p[::-1]
     n = name(r); tall = g.centroid.within(EAST) and not n and g.area > 330 and ESTATE.buffer(2).contains(g.centroid) and not r['num_floors']; lv = 14 if tall else LEVELS.get(n) or next((v for k, v in LEVELP.items() if math.dist(k, g.centroid.coords[0]) < 3), None) or r['num_floors'] or (1 if g.area < 40 else 2 if g.area < 120 else 4); out.append({'p': p, 'lv': int(lv), 'k': 'house', 'n': n}); print('building', n, p[0], round(g.area), lv)
 # ---- school grounds (as in zone_schools.py, whose extract ends at the old town): outline, track, courts, fence; the gate faces the street of the address
-SCH = [('臺中市西區忠信國民小學', '忠信國小', '五廊街'), ('國立臺中教育大學附設實驗國民小學', '中教大實小', '民權路'), ('臺中市立光明國民中學', '光明國中', '自由路'), ('臺中市立向上國民中學', '向上國中', '美村路'), ('國立臺中教育大學英才校區', '中教大英才校區', '民生路'), ('臺中市西區中正國民小學', '中正國小', '公益路'), ('臺中市西區大勇國民小學', '大勇國小', '忠明南路'), ('臺中市立崇倫國民中學', '崇倫國中', '忠明南路'), ('臺中市立四育國民中學', '四育國中', '復興路')]; KIND = {'basketball', 'volleyball', 'tennis'}
+SCH = [('臺中市西區忠信國民小學', '忠信國小', '五廊街'), ('國立臺中教育大學附設實驗國民小學', '中教大實小', '民權路'), ('臺中市立光明國民中學', '光明國中', '自由路'), ('臺中市立向上國民中學', '向上國中', '美村路'), ('國立臺中教育大學英才校區', '中教大英才校區', '民生路'), ('臺中市西區中正國民小學', '中正國小', '公益路'), ('臺中市西區大勇國民小學', '大勇國小', '忠明南路'), ('臺中市立崇倫國民中學', '崇倫國中', '忠明南路'), ('臺中市立四育國民中學', '四育國中', '復興路'), ('臺中市南區信義國民小學', '信義國小', '五權南路')]; KIND = {'basketball', 'volleyball', 'tennis'}
 allr = [(LineString(q['p']), q) for q in W['roads'] + roads if len(q['p']) > 1 and q['t'] in WIDTH]; blds = B0 + [Polygon(b['p']).buffer(0) for b in out]; camp = []; tracks = []; courts = []; grounds = []
 near45 = [q for q in allr if q[0].distance(PART) < 60]; street = unary_union([l.buffer(q['w'] / 2 + .4, cap_style=2) for l, q in near45])
 for n, k, st in SCH:
@@ -78,7 +80,7 @@ for n, k, st in SCH:
     camp.append({'n': n, 'p': [[round(x, 1), round(z, 1)] for x, z in p], 'gate': [round(v, 1) for v in best[1]]}); grounds.append(g); print('school', n, round(g.area), 'gate', best)
 TS = []; pit = []
 for r, g in LU:
-    if r['class'] == 'track' and any(q.contains(g.centroid) for q in grounds + [UNI]): o, st = oval(g); o in tracks or tracks.append(o); TS.append(st); print('track', o)
+    if r['class'] == 'track' and any(q.contains(g.centroid) for q in grounds + [UNI, PARKH]): o, st = oval(g); o in tracks or tracks.append(o); TS.append(st); print('track', o)
 for r, g in LU:
     if r['class'] == 'pitch' and any(q.buffer(6).contains(g.centroid) for q in grounds) and g.area > 90 and not any(t.contains(g.centroid) for t in TS): pit.append(g); courts.append(court(g))
 for c, g in zip(camp, grounds): c['fence'] = fence(c, g, [q.buffer(.6) for q in blds if q.distance(g) < 5] + [Point(c['gate']).buffer(5)], [street.intersection(g.buffer(5))] + [t.buffer(.5) for t in TS] + pit)
@@ -87,7 +89,7 @@ for r in pq.read_table(sys.argv[3]).to_pylist():
     g = wkb.loads(r['geometry'])
     if r['class'] != 'park' or g.geom_type != 'Polygon': continue
     p = [fr(q) for q in g.exterior.coords][:-1]; g = Polygon(p).buffer(0)
-    if g.intersection(PART).area > .4 * g.area and not UNI.contains(g.centroid) and g.intersection(P0).area < .3 * g.area: parks.append({'n': name(r), 'p': p}); print('park', name(r), round(g.area), p[0])
+    if g.intersection(PART).area > .4 * g.area and not UNI.contains(g.centroid) and not (NCHU.contains(g.centroid) and name(r) != '興大廣場') and g.intersection(P0).area < .3 * g.area: parks.append({'n': name(r), 'p': p}); print('park', name(r), round(g.area), p[0])
 # ---- walled grounds without shop rows: building sites, vacant lots, religious houses, and housing estates whose blocks are mapped
 B1 = B0 + [Polygon(b['p']).buffer(0) for b in out]; grounds = []
 for r, g in LU:
@@ -160,6 +162,36 @@ print('car parks', [round(q.area) for q in PARKING]); holes = holes.union(PU)
 cut = {i: [ring(q) for q in simple(Polygon(p['p']).buffer(0).difference(holes))] for i, p in enumerate(parks) if Polygon(p['p']).buffer(0).intersection(holes).area > 5}
 print('channel', [round(q.area) for q in chan], 'cells', list(gnd), 'parks', list(cut))
 liu = {'p': LINE, 'mei': {'p': LINE2, 'l': [[round(x, 1), round(z, 1)] for x, z in ml.simplify(.1).coords], 's': [ring(q) for q in wet2], 'v': [ring(q) for q in VAL]}, 'may': [ring(q) for q in chan3], 'mid': [q for q in midl if q], 'walk': [ring(q) for q in prom], 'old': [ring(q) for q in promo], 'chan': [ring(q) for q in chan], 'gnd': gnd, 'parks': cut}
+# ---- 綠川 from 忠孝路 to 忠明南路 is one open piece in world.json, cut before the streets of 南區 were read: open it at every bridge (mapped bridge outlines, footbridges, streets)
+i9, LONG = max(enumerate(W['riv']['chan']), key=lambda q: Polygon(q[1]).buffer(0).area if min(x for x, z in q[1]) < -1500 else 0); LP = Polygon(LONG).buffer(0); BR = []
+for r in pq.read_table(sys.argv[4]).to_pylist():
+    if r['class'] != 'bridge': continue
+    g = wkb.loads(r['geometry'])
+    if g.geom_type == 'Polygon': BR.append(Polygon([fr(q) for q in g.exterior.coords]).buffer(0))
+    elif g.geom_type == 'LineString' and LineString([fr(q) for q in g.coords]).distance(Point(-2008, 1063)) < 8: BR.append(LineString([fr(q) for q in g.coords]).buffer(1.8, cap_style=2))
+DECK = unary_union([g.buffer(.2) for g in BR if g.intersects(LP)] + [l.buffer(q['w'] / 2 + 1.7, cap_style=2) for l, q in allr if l.intersection(LP).length > 6]).buffer(.6).buffer(-.6)
+green = {'key': LONG[0], 'n': len(LONG), 'chan': [ring(q.simplify(.1)) for p in polys(LP.difference(DECK).buffer(-.6).buffer(.6, join_style=2)) if p.area > 25 for q in simple(p)], 'deck': [ring(q.simplify(.1)) for p in polys(LP.buffer(.4).intersection(DECK.buffer(.3))) if p.area > 5 for q in simple(p)]}; print('綠川', [round(Polygon(q).area) for q in green['chan']], 'decks', len(green['deck']))
+BANK = Polygon([(-1868, 770), (-1838, 790), (-1806, 804), (-1836, 830), (-2022, 1232), (-2050, 1240), (-2116, 1216), (-1905, 775)]); keep4 = BANK.difference(unary_union([l.buffer(q['w'] / 2 + .5, cap_style=2) for l, q in allr if l.distance(BANK) < 5] + [Polygon(q) for q in green['chan']])); rpath = []
+for r in pq.read_table(sys.argv[1]).to_pylist():
+    if r['subtype'] != 'road' or r['class'] not in ('footway', 'path', 'cycleway') or r['subclass'] == 'crosswalk': continue
+    g = LineString([fr(q) for q in wkb.loads(r['geometry']).coords]).intersection(keep4)
+    for l in getattr(g, 'geoms', [g]):
+        if l.geom_type == 'LineString' and l.length > 3: rpath.append({'k': r['class'][0], 'p': [[round(x, 1), round(z, 1)] for x, z in l.simplify(.2).coords]})
+green['paths'] = rpath; green['lawn'] = [ring(q.simplify(.15)) for p in polys(BANK.difference(unary_union([l.buffer(q['w'] / 2 + 2.6, cap_style=2) for l, q in allr if l.distance(BANK) < 6] + [LP.buffer(.5), DECK.buffer(2)])).buffer(-.8).buffer(.8)) if p.area > 30 for q in simple(p)]
+# ---- 中興大學 and 健康公園: mapped lawns, water and footpaths
+G2 = NCHU.union(PARKH).buffer(1.5); keep2 = G2.difference(unary_union([Polygon(b['p']).buffer(.3) for b in nchu] + [q.buffer(.5) for q in B1 if q.distance(G2) == 0])); npath = []
+for r in pq.read_table(sys.argv[1]).to_pylist():
+    if r['subtype'] != 'road' or r['class'] not in ('footway', 'path', 'cycleway', 'steps') or r['subclass'] in ('sidewalk', 'crosswalk'): continue
+    g = LineString([fr(q) for q in wkb.loads(r['geometry']).coords]).intersection(keep2)
+    for l in getattr(g, 'geoms', [g]):
+        if l.geom_type == 'LineString' and l.length > 4: npath.append({'k': r['class'][0], 'p': [[round(x, 1), round(z, 1)] for x, z in l.simplify(.3).coords]})
+WA = [(name(r), Polygon([fr(q) for q in g.exterior.coords]).buffer(0)) for r in pq.read_table(sys.argv[3].replace('lu.', 'wa.')).to_pylist() for g in [wkb.loads(r['geometry'])] if g.geom_type == 'Polygon']
+nchu = {'p': ring(NCHU.simplify(.2)), 'b': nchu, 'water': [{'n': n, 'p': ring(g.simplify(.1))} for n, g in WA if NCHU.contains(g)], 'lawn': [{'n': name(r), 'p': ring(g.simplify(.2))} for r, g in LU if r['class'] in ('park', 'grass') and NCHU.contains(g.centroid) and g.area > 200 and name(r) != '興大廣場'],
+        'pave': [ring(g.simplify(.2)) for r, g in LU if r['class'] == 'pedestrian' and NCHU.contains(g.centroid)], 'paths': npath, 'park': ring(PARKH), 'area': [{'k': r['class'], 'p': ring(g.simplify(.15))} for r, g in LU if r['class'] in ('meadow', 'dog_park', 'plaza', 'pitch', 'track') and PARKH.contains(g.centroid)]}
+GH = unary_union([g for r, g in LU if r['class'] == 'greenhouse_horticulture' and NCHU.buffer(5).contains(g)]); rn = unary_union([l.buffer(q['w'] / 2 + (2.6 if q['w'] > 5 else .8), cap_style=2) for l, q in allr if l.distance(NCHU) < 5])
+turf = NCHU.buffer(-2.2).difference(unary_union([rn, GH] + [Polygon(b['p']).buffer(3.4, join_style=2) for b in nchu['b']] + [Polygon(q['p']).buffer(.25) for q in nchu['water']])).buffer(-1.4).buffer(1.4, join_style=2)
+nchu['house'] = [ring(q.simplify(.2)) for q in polys(GH)]; nchu['turf'] = [ring(q) for p in polys(turf) if p.area > 70 for q in simple(p.simplify(.2))]; parks += [{'n': '中興大學', 'p': q} for q in nchu.pop('turf')]; print('lawns of the campus', sum(p['n'] == '中興大學' for p in parks), round(turf.area))
+print('campus', len(nchu['b']), 'buildings', [(b['n'], b['lv']) for b in nchu['b']], len(npath), 'paths', [q['n'] for q in nchu['water']], [q['n'] for q in nchu['lawn']], [q['k'] for q in nchu['area']])
 # ---- footpaths and sculptures in the parks round the museum and along 美術園道
 GREEN = [Polygon(p['p']).buffer(0) for p in parks if (p['p'][0][0] < -1550 or p['n'] in ('草悟道', '市民廣場', '國立自然科學博物館', '中美公園')) and p['p'][0][1] < -560 and p['n'] not in ('上公館公園', '樂群公園') and Polygon(p['p']).area != 0 and not Polygon(p['p']).buffer(0).intersects(LineString(LINE))]
 GU = unary_union(GREEN).buffer(1.5); keep = GU.difference(unary_union([PIT.buffer(1), PU, unary_union(VAL).buffer(.9)] + [q.buffer(.5) for q in B1 if q.distance(GU) == 0])); paths = []
@@ -170,5 +202,5 @@ for r in pq.read_table(sys.argv[1]).to_pylist():
         if l.geom_type == 'LineString' and l.length > 4: paths.append({'k': r['class'][0], 'p': [[round(x, 1), round(z, 1)] for x, z in l.simplify(.3).coords]})
 art = [[*fr(g.coords[0]), name(r)] for r in pq.read_table(sys.argv[4]).to_pylist() if r['class'] == 'artwork' for g in [wkb.loads(r['geometry'])] if g.geom_type == 'Point' and Point(fr(g.coords[0])).within(GU)]
 print('paths', len(paths), round(sum(LineString(q['p']).length for q in paths)), 'sculptures', len(art))
-f = os.path.join(ROOT, 'public/zones/west_map.json'); json.dump({'roads': roads, 'buildings': out, 'parks': parks, 'camp': camp, 'tracks': tracks, 'courts': courts, 'liu': liu, 'open': grounds, 'lots': lots, 'paths': paths, 'art': art, 'take': [[round(x), round(z)] for x, z in EAST.exterior.coords][:-1], 'uni': {'p': [[round(x, 1), round(z, 1)] for x, z in UNI.simplify(.2).exterior.coords][:-1], 'b': uni}}, open(f, 'w'), ensure_ascii=False, separators=(',', ':'))
+f = os.path.join(ROOT, 'public/zones/west_map.json'); json.dump({'roads': roads, 'buildings': out, 'parks': parks, 'camp': camp, 'tracks': tracks, 'courts': courts, 'liu': liu, 'open': grounds, 'lots': lots, 'paths': paths, 'art': art, 'take': [[round(x), round(z)] for x, z in EAST.exterior.coords][:-1], 'nchu': nchu, 'green': green, 'uni': {'p': [[round(x, 1), round(z, 1)] for x, z in UNI.simplify(.2).exterior.coords][:-1], 'b': uni}}, open(f, 'w'), ensure_ascii=False, separators=(',', ':'))
 print(len(roads), 'roads', len(out), 'buildings', len(parks), 'parks', os.path.getsize(f))
