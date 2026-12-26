@@ -57,3 +57,11 @@ YouTube 影片畫面，用在 `src/kit/track_works.js`：水泥枕木、道碴�
 - https://www.youtube.com/watch?v=2CjYtw5xXZg （中清路、五權路騎車街景）、 https://www.youtube.com/watch?v=Wnf3lwZixj0 （市政路、文心路）、 https://www.youtube.com/watch?v=WrvCEp-dlG0 （臺灣大道一段，2023 夜景）：只看影片縮圖
 - 用在 `src/gen/streethouse.js` 的 zTower、zDress（大樓五種樣式）和 slat、box 兩種透天門面
 - 推定：各樣式的年代、比例、顏色，以及哪一棟用哪一種樣式
+
+## 千越大樓、前遠東百貨、綜合大樓（2026-12-26，只看不存）
+- 千越大樓：https://house.ettoday.net/news/2126475 （中山綠橋看過去的外觀、綠川西街正面）、 https://www.youtube.com/watch?v=wz51wZEI5uc （空拍：背面彩繪、兩座露天樓梯、屋頂鋼架和水塔）、 https://www.youtube.com/watch?v=gSYvmPe4tGk 、 https://www.youtube.com/watch?v=9CgZOMbxbFE （屋頂圓形餐廳）
+- 千越大樓 2026 年狀況（大多封閉，一樓少數店家營業）：https://vocus.cc/article/69ff1035fd89780001fad570 （2026-06-11，文字）
+- 前遠東百貨：https://house.ettoday.net/news/2743878 （2024 年外觀）、 https://news.ltn.com.tw/news/life/breakingnews/1943139 （2017 年外觀）
+- 用在 `src/zones/central/qianyue.js`、`src/zones/central/fareast.js`；輪廓來自 OSM
+- 推定：樓高、窗戶的確切位置、騎樓深度、拉下鐵門的店面、遠百背街兩面牆、綜合大樓的大部分外觀。外觀照片最新到 2024 年，2026 年只查到文字；「電競客棧」「九個太陽」「寶島眼鏡」等招牌 2026 年是否還在，沒有照片可以確認
+- 塗鴉、廣告看板和轉角的圖都是自己畫的抽象圖，沒有照抄原作
