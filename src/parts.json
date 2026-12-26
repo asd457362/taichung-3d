@@ -50,7 +50,7 @@
  "zones/west/daan_towers.js",
 "zones/south/library.js",
 "zones/south/jiancheng_park.js",
-"zones/south/court.js", "zones/central/green_rail.js", "zones/central/green_path.js", "kit/school_grounds.js",
+"zones/south/court.js", "zones/south/winery.js", "zones/central/green_rail.js", "zones/central/green_path.js", "kit/school_grounds.js",
  "zones/east/shop_signs.js",
  "zones/station/front_platform.js",
  "zones/east/transfer.js", "zones/east/transfer_hall.js", "zones/east/transfer_deck.js",
