@@ -84,7 +84,7 @@ const WKANG=WMAP&&WMAP.nchs?(()=>{const W=WMAP.nchs,R=p=>[...p,p[0]],S=R(W.s),V=
  return{...W,huts:[hut(-2043.7,1546.7),hut(-1726.6,1622.8)].filter(Boolean),S,V,TER,WD,TOP,ds,dv,slope,isIn,wet,h,br,ground(x,z,cy){if(x<B[0]||x>B[1]||z<B[2]-3||z>B[3])return null;const[a,b]=br.at(x,z);if(a>0&&a<br.L&&Math.abs(b)<br.W/2+.2){const y=br.y(a);if(cy>y-1.3)return y}return isIn(x,z)?wet(x,z)?null:h(x,z):null}}})():null;
 if(WKANG){WMAP.roads=WMAP.roads.filter(r=>r.n!=='興大康橋');WNCHU.turf.push(...WMAP.parks.filter(p=>p.n==='中興大學南').map(p=>p.p))}
 // 南區, seventh part (國光路 to the old 旱溪): 國光國小, 明德高中, the dormitories of 中興大學, 慈明寺, 大智排水 (zones/south/guoguang_school.js, mingde.js, nchu_dorms.js, ciming.js, dazhi.js). west_map.json keeps their footprints apart
-const WSE=WMAP&&WMAP.se?{b:WMAP.se.b,g:WMAP.se.g,river:WMAP.dz.river,of:(k,n)=>{const b=WMAP.se.b.find(b=>b.k===k&&b.n===n);return b?b.p:null}}:null;
+const WSE=WMAP&&WMAP.se?{b:WMAP.se.b,g:WMAP.se.g,river:WMAP.dz.river,liu:WMAP.dz.liu,of:(k,n)=>{const b=WMAP.se.b.find(b=>b.k===k&&b.n===n);return b?b.p:null}}:null;
 // 南區, sixth part: the two stations 大慶 (zones/south/daqing.js, daqing_mrt.js), 中山醫學大學 and its hospital (csmu.js), 西川公園, the lower 麻園頭溪 and their bridges (xichuan.js). Footprints are found by a corner
 const WXI=WMAP&&WMAP.xi||null,WCSM=WXI?(()=>{const b=(x,z)=>{const i=WMAP.buildings.findIndex(b=>Math.hypot(b.p[0][0]-x,b.p[0][1]-z)<.6);return i<0?null:WMAP.buildings.splice(i,1)[0].p};
  for(const q of[[-4264,224.8],[-4096.6,212.7],[-4296.7,226.4],[-4339.1,202],[-4298.8,165.9],[-4300.7,185]])b(...q);
