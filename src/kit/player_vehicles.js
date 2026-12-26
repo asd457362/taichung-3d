@@ -24,7 +24,7 @@ const PV=(()=>{const mk=(geo,mat)=>{const m=new THREE.Mesh(geo,mat);m.castShadow
   for(const z of d.AX)for(const s of[-1,1]){const p=new THREE.Group(),w=mk(d.wheel[s<0?0:1],mats[2]);p.position.set(s*d.wx,d.r,z);p.add(w);flip.add(p);cw.push([p,w,z>0])}
   return MODEL[id]={...d,id,flip,bodyG,glass,sWheel,cw,mats}};
  const wheelGeo=VEH.steeringWheel(),cBlob=blob(1,1,.85),cb=beam(6.5,19,0);cg.add(cBlob,cb);
- {const m=mk(VEH.openHelmet(),VEH.material());m.material.color.set(0xeeeeea);m.rotation.y=Math.PI;m.position.set(0,.955,-.004);m.scale.setScalar(.86);HERO.hat.add(m)}
+ {const m=mk(VEH.openHelmet(),VEH.material());m.material.color.set(0xeeeeea);m.rotation.y=Math.PI;m.position.set(0,.828,-.006);m.scale.setScalar(.9);HERO.hat.add(m)}
  // a cushion lifts the small driver up to the wheel
  const cushion=new THREE.Mesh(new RoundedBoxGeometry(.36,.2,.34,2,.05),new THREE.MeshStandardMaterial({color:0x3a4048,roughness:.9}));cushion.visible=false;HERO.g.add(cushion);
  S.add(sg,cg);sg.visible=cg.visible=false;
@@ -40,13 +40,13 @@ const PV=(()=>{const mk=(geo,mat)=>{const m=new THREE.Mesh(geo,mat);m.castShadow
    pose(v){lean.rotation.z=v.lean||0;steer.quaternion.setFromAxisAngle(ax,v.st);sw[0].rotation.x=v.roll/H.r;sw[1].rotation.x=v.roll/H.r},
    seat(v){const st=v.st,q=new THREE.Quaternion().setFromAxisAngle(ax,st),h=s=>{const g=v3(s*.34,1.112-H.y,.36-H.z).applyQuaternion(q).add(v3(0,H.y,H.z));return v3(-g.x,g.y,-g.z)};
     const stop=v.v<.6?1:0;v.ft=(v.ft||0)+(stop-(v.ft||0))*.15;const f=v.ft;
-    cushion.visible=false;HERO.sit({hip:[0,.93,.02],lean:.22,curve:-.03,knee:.5,splay:.1,feet:[[-.12-f*.06,.53-f*.03,-.14],[.12,.53,-.14]],toe:-.1,nod:-.06,look:st*.5,pole:s=>v3(s*.75,-1,.35),
+    cushion.visible=false;HERO.sit({hip:[0,.895,-.035],lean:.2,curve:-.03,knee:.5,splay:.1,feet:[[-.1-f*.05,.525-f*.02,-.17],[.1,.525,-.17]],toe:-.1,nod:-.06,look:st*.5,pole:s=>v3(s*.75,-1,.35),
      hands:[-1,1].map(s=>grip(h(-s),v3(s*-.12+Math.sin(st)*-.6,-.3,-1),v3(-s,.05,0)))});HERO.g.rotation.z=v.lean||0;HERO.hat.visible=true}},
   car:{g:cg,L:2.7,rear:1.34,hw:.89,hl:2.31,name:'汽車',
    pose(v){for(const[p,w,f]of M.cw){if(f)p.rotation.y=v.st;w.rotation.x=v.roll/M.r}M.bodyG.rotation.set(v.pitch||0,0,v.lean||0);M.sWheel.rotation.z=-v.st*4.2},
    seat(v){const{WC,dy,dz}=M,a=Math.max(-1.5,Math.min(1.5,v.st*4.2)),up=v3(0,Math.cos(WT),Math.sin(WT));
-    const hy=WC[1]-.17,hz=-WC[2]+.27;cushion.visible=true;cushion.position.set(-WC[0],hy-.15,hz+.02);
-    HERO.sit({hip:[-WC[0],hy,hz],lean:-.04,curve:.0,tilt:.04,knee:.3,splay:.2,feet:[[-WC[0]-.09,hy-.22,hz-.32],[-WC[0]+.09,hy-.22,hz-.33]],toe:.3,look:v.st*.5,nod:.02,grip:1.2,grip2:1.3,pole:s=>v3(s*.7,-1,.15),
+    const hy=WC[1]-.15,hz=-WC[2]+.235;cushion.visible=true;cushion.position.set(-WC[0],hy-.15,hz+.02);
+    HERO.sit({hip:[-WC[0],hy,hz],lean:-.04,curve:.0,tilt:.04,knee:.3,splay:.2,feet:[[-WC[0]-.08,hy-.2,hz-.27],[-WC[0]+.08,hy-.2,hz-.28]],toe:.3,look:v.st*.5,nod:.02,grip:1.2,grip2:1.3,pole:s=>v3(s*.7,-1,.15),
      hands:[-1,1].map(s=>{// s: hero's left / right hand; on the rim at nine and three o'clock, turned by a
       const c=Math.cos(a)*.18*s,d=Math.sin(a)*.18*s,g=v3(-WC[0]+c,WC[1]+up.y*d,-WC[2]-up.z*d);return grip(g,v3(-s*.45,.25,-1),v3(0,1,-.2))})})}}};
  // which car the player has. The choice is kept for the next visit
