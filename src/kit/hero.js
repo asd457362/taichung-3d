@@ -67,7 +67,7 @@ const makeRig=()=>{const g=new THREE.Group(),B={},REST={},CH={},hat=new THREE.Gr
  o.gait=gait;o.sit=sit;o.v3=v3;o.reach=reach;o.rot=rot;o.B=B;
  o.headPos=out=>g.localToWorld(out.copy(MP.head||_a.set(0,1.58,0)));
  function build(gl){let m=null;gl.scene.traverse(x=>{if(x.isSkinnedMesh)m=x});const T=m.material,low=QN==='low';T.map.anisotropy=ANISO;
-  const M=low?new THREE.MeshLambertMaterial({map:T.map,alphaTest:.45,side:THREE.DoubleSide}):new THREE.MeshStandardMaterial({map:T.map,roughness:.82,metalness:0,alphaTest:.45,side:THREE.DoubleSide});
+  const M=low?new THREE.MeshLambertMaterial({map:T.map,vertexColors:T.vertexColors,alphaTest:.45,side:THREE.DoubleSide}):new THREE.MeshStandardMaterial({map:T.map,vertexColors:T.vertexColors,roughness:.82,metalness:0,alphaTest:.45,side:THREE.DoubleSide});
   // sitting: cloth behind the knees lies on the seat instead of hanging through it
   const seat=sh=>{sh.uniforms.uSeat=o.seat;sh.vertexShader='uniform float uSeat;\n'+sh.vertexShader.replace('#include <skinning_vertex>','#include <skinning_vertex>\n if(transformed.z>-.27)transformed.y=max(transformed.y,uSeat);')};M.onBeforeCompile=seat;
   if(!low){
