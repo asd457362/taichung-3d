@@ -45,7 +45,7 @@ function moveNPC(dt){PEOPLE.begin();if(!PEOPLE.ready)return;const cx=cam.positio
  PEOPLE.end()}
 
 // minimap (pre-rendered, north = up)
-const MM={x0:-3050,z0:-3170,s:.25},mapC=document.createElement('canvas');mapC.width=Math.round(4850*MM.s);mapC.height=Math.round(4720*MM.s);
+const MM={x0:-3050,z0:-3170,s:.25},mapC=document.createElement('canvas');mapC.width=Math.round(4850*MM.s);mapC.height=Math.round(5080*MM.s);
 {const k=mapC.getContext('2d'),X=x=>(x-MM.x0)*MM.s,Z=z=>(z-MM.z0)*MM.s,path=(p,close)=>{k.beginPath();p.forEach(([x,z],i)=>k[i?'lineTo':'moveTo'](X(x),Z(z)));if(close)k.closePath()};
  k.fillStyle='#e9e6dc';k.fillRect(0,0,mapC.width,mapC.height);k.fillStyle='#bfe0a8';WORLD.parks.forEach(p=>{path(p,1);k.fill()});
  k.strokeStyle='#8ec5e8';k.lineCap='round';WORLD.waterways.forEach(w=>{k.lineWidth=Math.max(2,w.w*MM.s);path(w.p);k.stroke()});k.fillStyle='#8ec5e8';WORLD.water.forEach(p=>{path(p,1);k.fill()});

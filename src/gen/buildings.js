@@ -44,7 +44,7 @@ const LSB=lateSeed();await LOAD.each(RD,r=>{LSB.at(r);const big=['primary','trun
   if(!big&&rnd()<.5)for(let k=0;k<3;k++){const q=[x+nx*(r.w/2+.6)+(x1-x0)/L*k*.9,z+nz*(r.w/2+.6)+(z1-z0)/L*k*.9,Math.atan2(nx,nz)];if(!BUSY(q[0],q[1]))PARK.push(q)}}}});LSB.end();
 MEDTREE.forEach(t=>TREES.push(t));
 // collision with real building footprints
-function collideBld(pos,y,r){if(y>8)return;const k=gkey(pos.x,pos.z),L=BGRID.get(k);if(!L)return;for(const b of L){if(pos.x<b.bb[0]-r||pos.x>b.bb[1]+r||pos.z<b.bb[2]-r||pos.z>b.bb[3]+r)continue;const p=b.poly;let best=1e9,bx=0,bz=0;
+function collideBld(pos,y,r){if(y>8||y<-3.4)return;const k=gkey(pos.x,pos.z),L=BGRID.get(k);if(!L)return;for(const b of L){if(pos.x<b.bb[0]-r||pos.x>b.bb[1]+r||pos.z<b.bb[2]-r||pos.z>b.bb[3]+r)continue;const p=b.poly;let best=1e9,bx=0,bz=0;
  for(let i=0;i<p.length;i++){const a=p[i],c=p[(i+1)%p.length],dx=c[0]-a[0],dz=c[1]-a[1],L2=dx*dx+dz*dz||1;let t=((pos.x-a[0])*dx+(pos.z-a[1])*dz)/L2;t=Math.max(0,Math.min(1,t));const qx=a[0]+dx*t,qz=a[1]+dz*t,d=Math.hypot(pos.x-qx,pos.z-qz);if(d<best){best=d;bx=qx;bz=qz}}
  const ins=inPoly(pos.x,pos.z,p);if(ins||best<r){let nx=pos.x-bx,nz=pos.z-bz,l=Math.hypot(nx,nz)||1;nx/=l;nz/=l;if(ins){nx=-nx;nz=-nz}pos.x=bx+nx*r;pos.z=bz+nz*r}}}
 // fit a hand-made model into a real footprint (oriented bounding box)

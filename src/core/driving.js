@@ -4,7 +4,7 @@
 let ride=null;// null | 'scooter' | 'car'
 const DV={v:0,st:0,lean:0,pitch:0,roll:0,h:0,x:0,z:0,y:.09,look:0,last:null,hit:0};
 // carriageway test. m = clearance to the edge. Returns null when (x,z) is allowed, otherwise the shortest way back [dx,dz]
-function offRoad(x,z,m){const cx=Math.floor(x/30),cz=Math.floor(z/30);
+function offRoad(x,z,m){if(WUND){const r=WUND.off(x,z,m,DV.y);if(r!==undefined)return r}/* 忠明地下道 */const cx=Math.floor(x/30),cz=Math.floor(z/30);
  const inR2=(q,e)=>{const dx=x-q.a[0],dz=z-q.a[1],t=dx*q.ux+dz*q.uz,o=-dx*q.uz+dz*q.ux;return t>-e&&t<q.L+e&&o>q.o0-e&&o<q.o1+e?[t,o]:null};
  for(const q of DRV.isl.get(cx+','+cz)||[]){const r=inR2(q,m);if(!r)continue;const[t,o]=r,a=o-(q.o0-m),b=q.o1+m-o,c=t+m,d=q.L+m-t,k=Math.min(a,b,c,d);return k===a?[a*q.uz,-a*q.ux]:k===b?[-b*q.uz,b*q.ux]:k===c?[-c*q.ux,-c*q.uz]:[d*q.ux,d*q.uz]}
  let best=1e9,px=0,pz=0;for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++)for(const s of RSEG.get((cx+a)+','+(cz+b))||[]){if(s.r.t==='service'&&inHand(x,z))continue;const dx=s.b[0]-s.a[0],dz=s.b[1]-s.a[1],l2=dx*dx+dz*dz||1,t=Math.max(0,Math.min(1,((x-s.a[0])*dx+(z-s.a[1])*dz)/l2)),qx=s.a[0]+dx*t,qz=s.a[1]+dz*t,d=Math.hypot(x-qx,z-qz),e=d-Math.max(.3,s.w/2-m);
@@ -18,14 +18,14 @@ const poseOK=(P,x,z,h)=>outline(P,x,z,h).every(p=>!offRoad(p[0],p[1],EDGE));
 // parked and moving vehicles as circles along their length: [x,z,r]
 function others(x,z,R){const out=[],add=(px,pz,ry,len,w)=>{const n=Math.max(1,Math.round(len/1.9)),s=Math.sin(ry),c=Math.cos(ry);for(let i=0;i<n;i++){const a=(i-(n-1)/2)*(len-w)/Math.max(1,n-1);out.push([px+s*a,pz+c*a,w/2])}};
  for(const K of PKP)for(const c of K.cells){if(Math.abs(c.x-x)>R+20||Math.abs(c.z-z)>R+20)continue;for(const p of c.L)if(Math.hypot(p.x-x,p.z-z)<R+6)add(p.x,p.z,p.ry,K.len,K.wid)}
- for(const f of[...FLEET,SCF])for(const m of f.act)if(m.px!==undefined&&Math.hypot(m.px-x,m.pz-z)<R+6)add(m.px,m.pz,Math.atan2(m.hx,m.hz),m.len,m.sc?.7:m.len>9?2.5:1.8);
+ for(const f of[...FLEET,SCF])for(const m of f.act)if(m.px!==undefined&&!(Math.abs((m.py||0)-DV.y)>2.5)&&Math.hypot(m.px-x,m.pz-z)<R+6)add(m.px,m.pz,Math.atan2(m.hx,m.hz),m.len,m.sc?.7:m.len>9?2.5:1.8);
  const V2=ride==='car'?'scooter':'car';for(const k of['car','scooter'])if(k!==ride&&PV[k].at)add(PV[k].at.x,PV[k].at.z,PV[k].at.h,PV[k].hl*2,PV[k].hw*2);return out}
 const hits=(P,x,z,h,L,m=0)=>{const fx=-Math.sin(h),fz=-Math.cos(h),n=P.hl>1.5?3:2;for(let i=0;i<n;i++){const a=(i/(n-1)*2-1)*(P.hl-P.hw),px=x+fx*a,pz=z+fz*a;for(const o of L)if(Math.hypot(px-o[0],pz-o[1])<P.hw+o[2]+m)return[o[0]-x,o[1]-z]}return null};
 // walls, columns and hedges: reuse the walker's collision at points along the vehicle. Returns the push [dx,dz]
 // (the lists hold thousands of boxes: keep the ones within reach, renewed every few metres)
 const NS={x:1e9,z:1e9,O:[],C:[]};
 function nearSolids(x,z){if(Math.hypot(x-NS.x,z-NS.z)<6)return;NS.x=x;NS.z=z;const R=14;NS.C=solidsIn(COL,colAt,x,z,R).filter(c=>c.y0<1.8&&x>c.x0-R&&x<c.x1+R&&z>c.z0-R&&z<c.z1+R);NS.O=solidsIn(OCOL,ocolAt,x,z,R*1.5).filter(c=>{if(c.y0>1.8)return false;const[t,o]=fLoc(c,x,z);return t>c.t0-R&&t<c.t1+R&&o>c.o0-R&&o<c.o1+R})}
-function solidPush(P,x,z,h){nearSolids(x,z);const sx=pos.x,sy=pos.y,sz=pos.z,fx=-Math.sin(h),fz=-Math.cos(h);let dx=0,dz=0;for(const a of[P.hl-P.hw,0,P.hw-P.hl]){pos.set(x+fx*a,.1,z+fz*a);const ox=pos.x,oz=pos.z;collide(.1,NS.O,NS.C);collideBld(pos,.1,P.hw);const ax=pos.x-ox,az=pos.z-oz;if(Math.hypot(ax,az)>Math.hypot(dx,dz)){dx=ax;dz=az}}pos.set(sx,sy,sz);return[dx,dz]}
+function solidPush(P,x,z,h){nearSolids(x,z);const sx=pos.x,sy=pos.y,sz=pos.z,fx=-Math.sin(h),fz=-Math.cos(h);let dx=0,dz=0;for(const a of[P.hl-P.hw,0,P.hw-P.hl]){pos.set(x+fx*a,.1,z+fz*a);const ox=pos.x,oz=pos.z,y=DV.y<-.2?DV.y+.02:.1;collide(y,NS.O,NS.C);collideBld(pos,y,P.hw);const ax=pos.x-ox,az=pos.z-oz;if(Math.hypot(ax,az)>Math.hypot(dx,dz)){dx=ax;dz=az}}pos.set(sx,sy,sz);return[dx,dz]}
 // nearest place in a lane to put the vehicle: kerb lane, right direction, clear of other vehicles, with room ahead
 function nearLane(kind,x,z,yw){const P=PV[kind],sc=kind==='scooter',C=[],fx=-Math.sin(yw),fz=-Math.cos(yw);
  for(const r of RD){if(!CARROAD.has(r.t)||r.w<(sc?4:5.5))continue;for(let i=1;i<r.p.length;i++){const a=r.p[i-1],b=r.p[i],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<1)continue;const ux=(b[0]-a[0])/L,uz=(b[1]-a[1])/L,t0=Math.max(0,Math.min(L,(x-a[0])*ux+(z-a[1])*uz)),d0=Math.hypot(x-a[0]-ux*t0,z-a[1]-uz*t0);if(d0>700)continue;
@@ -54,7 +54,7 @@ function setRide(k,quiet){if(k===ride)return true;if(TRD.tr){say('先下火車�
  const q=near||nearLane(k,from?DV.x:pos.x,from?DV.z:pos.z,from?DV.h:tp?heading:yaw);
  if(!q){P.at=keep;say('附近沒有可以開車的馬路');return false}
  if(from)curb();if(from)PV[from].at=null;// one vehicle at a time when swapping
- ride=k;Object.assign(DV,{v:0,st:0,lean:0,pitch:0,h:q.h,x:q.x,z:q.z,look:0});heading=yaw=q.h;pitch=0;pos.set(q.x,.09,q.z);blink();
+ ride=k;Object.assign(DV,{v:0,st:0,lean:0,pitch:0,y:.09,h:q.h,x:q.x,z:q.z,look:0});heading=yaw=q.h;pitch=0;pos.set(q.x,.09,q.z);blink();
  const n=streetAt(q.x,q.z);say((k==='car'?'開'+(/^\w/.test(P.name)?' ':'')+P.name:'騎機車')+(n?'：'+n:''));rideUI();return true}
 const DSPEC={car:{max:16.7,fast:22.5,acc:5.2,brk:11,rev:3.2,steer:.6},scooter:{max:13.9,fast:18,acc:5.6,brk:10,rev:1.6,steer:.62}};
 let camD=8,lastYaw=0;
@@ -72,6 +72,7 @@ function drive(dt){const P=PV[ride],K=ride==='car'?{...DSPEC.car,...P.drive}:DSP
   if(!q){DV.v*=-.05;if(Math.abs(DV.v)<.3)DV.v=0;DV.hit=.3;break}DV.x=q.x;DV.z=q.z;DV.h=q.h;if(q.rub){DV.v*=Math.max(0,1-q.rub*sd);DV.hit=.15}}
  DV.roll+=DV.v*dt;DV.hit=Math.max(0,DV.hit-dt);
  const ay=DV.v*yr/9.8;DV.lean+=((car?-ay*.07:Math.max(-.62,Math.min(.62,Math.atan(ay))))-DV.lean)*Math.min(1,dt*6);DV.pitch+=((car?Math.max(-.03,Math.min(.03,(DV.v-v0)/dt*.0032)):0)-DV.pitch)*Math.min(1,dt*6);
+ if(WUND){const f=d=>WUND.road(DV.x-Math.sin(DV.h)*d,DV.z-Math.cos(DV.h)*d,DV.y),y=f(0);DV.y=y===null?.09:y+.005;if(y!==null)DV.pitch+=((f(1)??y)-(f(-1)??y))/2*Math.min(1,dt*6)}
  let dh=DV.h-heading;dh=Math.atan2(Math.sin(dh),Math.cos(dh));heading=DV.h;pos.set(DV.x,DV.y,DV.z);spd=Math.abs(DV.v);
  // the view follows the vehicle; looking around with the mouse or a finger holds for a moment, then it swings back
  if(Math.abs(yaw-lastYaw)>1e-6)DV.look=1.4;yaw+=dh;if((DV.look-=dt)<0&&spd>.5){let e=heading-yaw;e=Math.atan2(Math.sin(e),Math.cos(e));yaw+=e*Math.min(1,dt*2.6);pitch+=(0-pitch)*Math.min(1,dt*1.5)}lastYaw=yaw;

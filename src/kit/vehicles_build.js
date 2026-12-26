@@ -46,7 +46,7 @@ function moveTraffic(dt){const t=performance.now()/1000,grp=new Map();vmV.userDa
  // keep the distance to the vehicle ahead in the same lane
  grp.forEach(g=>{g.sort((a,b)=>b.s-a.s);const last=new Map();g.forEach(m=>{const ah=last.get(m.lane);m.lim=ah&&ah.s>m.s?ah.s-m.s-(ah.len+m.len)/2-(m.sc?.8:1.8):1e9;last.set(m.lane,m)})});
  const step=m=>{let tv=m.v;for(const st of m.stops){const d=st.s-m.len/2-m.s;if(d<-.5)continue;if(d<55){const c=sigState(st.j,st.g,t);if(c==='R'||(c==='Y'&&d>9))tv=Math.min(tv,Math.max(0,d-.3)*.7)}break}
-  tv=Math.min(tv,Math.max(0,m.lim)*.9,Math.max(0,yieldGap(m))*.9);m.cv+=(tv-m.cv)*Math.min(1,dt*(tv<m.cv?3.5:1.1));m.s+=m.cv*dt;if(m.s>m.L)m.s-=m.L;movePos(m);m.px=V.x;m.pz=V.z;m.hx=2*(Q.y*Q.w);m.hz=1-2*Q.y*Q.y};
+  tv=Math.min(tv,Math.max(0,m.lim)*.9,Math.max(0,yieldGap(m))*.9);m.cv+=(tv-m.cv)*Math.min(1,dt*(tv<m.cv?3.5:1.1));m.s+=m.cv*dt;if(m.s>m.L)m.s-=m.L;movePos(m);m.px=V.x;m.pz=V.z;m.py=V.y;m.hx=2*(Q.y*Q.w);m.hz=1-2*Q.y*Q.y};
  const cx=cam.position.x,cz=cam.position.z;[...FLEET,SCF].forEach(f=>{const nr=f===SCF?LODR[2]:LODR[0],all=[...f.near,...f.far];all.forEach(([m])=>m.count=0);
   f.act.forEach(m=>{step(m);const P=Math.hypot(V.x-cx,V.z-cz)<nr?f.near:f.far;if(P===f.far&&!VIEW.sees(V.x,V.z,8))return;M4.compose(V,Q,SC.set(1,1,1));for(const[ms,c]of P)vpush(ms,m[c])});all.forEach(([m])=>vflush(m))})}
 // where a path runs [x0,x1,z0,z1], lane offset included: vehicles on streets out of reach need no look

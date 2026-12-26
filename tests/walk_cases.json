@@ -994,5 +994,13 @@
  {"name": "千越大樓 騎樓直走", "start": [-119.6, 0, -222.4, -1.178], "frames": 260, "yMin": -0.1, "yMax": 0.5, "minMove": 18, "maxMove": 60, "owner": "中區地標"},
  {"name": "千越大樓 店面擋人", "start": [-94.4, 0, -229.1, 0.393], "frames": 150, "yMin": -0.1, "yMax": 0.5, "maxMove": 5.2, "owner": "中區地標"},
  {"name": "前遠東百貨 騎樓直走", "start": [-114.7, 0, -436.9, -2.743], "frames": 260, "yMin": -0.1, "yMax": 0.5, "minMove": 18, "maxMove": 60, "owner": "中區地標"},
- {"name": "前遠東百貨 轉角門口擋人", "start": [-118.9, 0, -446.5, -1.963], "frames": 150, "yMin": -0.1, "yMax": 0.5, "maxMove": 5.5, "owner": "中區地標"}
+ {"name": "前遠東百貨 轉角門口擋人", "start": [-118.9, 0, -446.5, -1.963], "frames": 150, "yMin": -0.1, "yMax": 0.5, "maxMove": 5.5, "owner": "中區地標"},
+ {"name": "興大康橋 由北走到南", "start": [-1944.7, 0.14, 1533.5, 3.054], "frames": 480, "yMin": -0.1, "yMax": 1.4, "minMove": 45, "maxMove": 70, "owner": "南區"},
+ {"name": "興大康橋 岸邊下到水邊步道 被水擋住", "start": [-1905, 0, 1537, 3.1416], "frames": 420, "yMin": -2.7, "yMax": 0.4, "minMove": 5, "maxMove": 28, "owner": "南區"},
+ {"name": "興大康橋 水邊步道走回草坡上", "start": [-1905, -2.55, 1561, 0], "frames": 200, "yMin": -2.7, "yMax": 0.4, "minMove": 12, "maxMove": 40, "owner": "南區"},
+ {"name": "國光公園 二二八紀念碑前", "start": [-1613.8, 0, 1697, 0], "frames": 300, "yMin": -0.1, "yMax": 0.8, "minMove": 8, "maxMove": 16, "owner": "南區"},
+ {"name": "忠明地下道 西側引道走下去", "start": [-1997.3, 0, 1262.7, -2.0031], "frames": 800, "yMin": -5.6, "yMax": 0.3, "minMove": 95, "maxMove": 125, "owner": "南區"},
+ {"name": "忠明地下道 上方校園走在平地", "start": [-1905.5, 0, 1300.6, -2.0031], "frames": 150, "yMin": -0.1, "yMax": 0.4, "minMove": 14, "maxMove": 25, "owner": "南區"},
+ {"name": "忠明地下道 洞口女兒牆擋人", "start": [-1905.5, 0, 1300.6, 1.1385], "frames": 260, "yMin": -0.1, "yMax": 0.4, "maxMove": 6, "owner": "南區"},
+ {"name": "中興大學體育館 牆面擋人", "start": [-1700, 0, 1414, 2.71], "frames": 700, "yMin": -0.1, "yMax": 0.6, "minMove": 15, "maxMove": 32, "owner": "南區"}
 ]
