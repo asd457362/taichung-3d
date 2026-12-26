@@ -1,0 +1,28 @@
+// ---------- 慈明寺 (合作街 109 號): gate at the street corner, court, 圓通寶殿 with the statue of Guanyin on its roof, seven-storey residence ----------
+// Known: outline (OpenStreetMap); statue of 1964 on a base of two storeys, 圓通寶殿 of 1970 without inner columns, main shrine of 1962, residence of seven storeys finished in October 1991 (spectralcodex.com).
+// Estimated: which part of the outline is which building, all heights but the storeys, colours, roofs, the look of the statue and of the gate. I could not open a photo.
+if(WSE&&WSE.of('ci','慈明寺')){const K=landmarkKit(),N=NCHK(K),Z=SHRK(K),{AT,bx,put,rod,lathe,ball,sign,text,flat,hx}=K,{LO,quad,edges,under,win,xz,rect}=N,{GD,RD}=Z,CR=hx(0xe6d9bd),YT=hx(0xd79a35),WH=[.82,.82,.79],ST=[.55,.54,.5],BN=hx(0x7a3a26),mid=[-656,858];
+ const W=[[-676.7,843.3],[-642,843.6],[-642.2,865.9],[-647.9,876.6],[-675.2,864.8],[-667.9,848.7],[-672.6,847.9]],E7=[[-642,843.6],[-622.5,843.8],[-622.7,861.6],[-628,872.8],[-642.2,865.9]],COURT=[[-684.9,860.3],[-682.2,854],[-672.6,847.9],[-667.9,848.7],[-675.2,864.8]];
+ for(let i=TREES.length;i--;)if(inPoly(TREES[i][0],TREES[i][1],WSE.of('ci','慈明寺'))||inPoly(TREES[i][0],TREES[i][1],COURT))TREES.splice(i,1);
+ // residence behind, seven storeys
+ {const{E}=N.block(E7,{n:7,h:3.3,h0:4,w:CR,t:BN,bay:3.5,ww:1.2,shade:.5,ac:.2,door:[-620,852]},27000);E.forEach(F=>{if(F.L<8)return;const m=Math.round(F.L/3.5);for(let i=0;i<=m;i++){const a=Math.min(F.L-.2,Math.max(.2,F.L*i/m));bx('plain',F,a-.2,a+.2,0,.3,0,24.2,BN)}bx('plain',F,-.3,F.L+.3,-.3,.9,23.6,23.9,YT)})}
+ // hall: two storeys, red columns in front, sloping yellow tiles round the flat roof
+ const H=10.4,E=edges(W),F=N.near(E,[-680,857]);solidBlock(W,H);treeBlock(W);under(W);
+ E.forEach((G,j)=>{const L=G.L,m=Math.max(1,Math.round(L/4)),w=L/m;quad('plain',G,0,L,0,H,0,CR);quad('ashlar',G,0,L,0,1,.03,ST);bx('plain',G,-.1,L+.1,-.2,.22,4.7,5.1,BN);bx('plain',G,-.1,L+.1,-.2,.22,H-.9,H-.3,BN);bx('gold',G,0,L,.22,.25,H-.75,H-.45,GD);if(L>3&&G!==F)for(let i=0;i<m;i++)for(const f of[0,1])win(G,w*i+.8,w*(i+1)-.8,f*5+1.5,f*5+3.9,i+f*9+j*30,0,BN);if(L>3)for(const e of G===F?[0,.35,.65,1]:Array.from({length:m+1},(_,i)=>i/m)){const a=Math.min(L-.25,Math.max(.25,L*e));bx('plain',G,a-.22,a+.22,0,.3,0,H-.9,RD)}
+  // eaves: tiles sloping down and out, turned up at the corners
+  const n=LO?2:Math.max(2,Math.round(L/2)),p=(t,b,y)=>AT(G,-b*.9+(L+b*1.8)*t,b,y+(b>1?(L>8?.7:.35)*Math.pow(Math.abs(2*t-1),6):0));for(let i=0;i<n;i++){const a=i/n,c=(i+1)/n;put('barrel',p(a,1.9,H-.35),p(c,1.9,H-.35),p(c,.0,H+1.05),p(a,0,H+1.05),[L*a/2.4,0,L*c/2.4,1],YT,AT(G,L/2,-5,-20));put('plain',p(a,1.9,H-.45),p(c,1.9,H-.45),p(c,0,H-.3),p(a,0,H-.3),MKUV,BN,AT(G,L/2,0,40))}});
+ flat('plain',W,H+.5,2.4,[.5,.47,.42]);E.forEach(G=>N.bars(G,.2,G.L-.2,-.3,H+.95,.85,WH));
+ // front: three pairs of lattice doors, name board, couplets, steps, burner in the court
+ {const c=F.L/2;for(const k of[-1,0,1]){const a=c+k*F.L*.3;bx('plain',F,a-1.65,a+1.65,0,.12,.3,3.9,BN);for(let i=0;i<4;i++){const q=a-1.5+i*.75;quad('plain',F,q+.03,q+.72,.4,3.8,.14,RD);if(!LO)for(let x=0;x<3;x++)for(let y=0;y<4;y++)quad('gold',F,q+.12+x*.2,q+.26+x*.2,1.7+y*.48,2.05+y*.48,.16,GD,MKUV)}win(F,a-1.5,a+1.5,6.3,8.9,k+60,0,BN)}
+  Z.plaque(F,c,4.2,4.75,5.95,.55,'圓通寶殿');K.steps('ashlar',F,c-6,c+6,0,1.2,.12,.42,2,ST);for(const s of[-1,1])Z.lantern(F,c+s*F.L*.15,.9,3.6,.3)}
+ flat('ashlar',COURT,.13,1.4,[.5,.46,.4]);under(COURT);{const p=[-676,856.4];if(!inPlan(...p))Z.burner({o:p,u:F.u,n:F.n,L:1},0,0,.13,1.2)}
+ // statue: Guanyin in a white robe on a lotus, on a round base above the hall
+ {const S={o:[-657,858.5],u:F.u,n:F.n,L:1},y=H+.5,n=LO?10:24;lathe('ashlar',S,0,0,[[3.6,y],[3.6,y+.5],[3.1,y+.6],[3.1,y+2.6],[3.4,y+2.75],[3.4,y+3],[0,y+3.02]],n,WH);const b=y+3;for(let r=0;r<2;r++)for(let i=0;i<12;i++){const t=(i+r*.5)*.5236,q=2.1-r*.45;ball('plain',S,Math.cos(t)*q,Math.sin(t)*q,b+.45+r*.35,.5,[.86,.84,.8],.85,LO?5:8)}
+  lathe('plain',S,0,0,[[1.65,b+.6],[1.5,b+1],[1.1,b+1.6],[1.02,b+3],[1.12,b+4.4],[1.28,b+5.4],[1.16,b+6.2],[.7,b+6.75],[.4,b+6.95],[.36,b+7.15]],n,[.88,.88,.85]);ball('plain',S,0,.02,b+7.65,.56,[.9,.89,.86],1.2,LO?8:16);lathe('plain',S,0,-.12,[[.86,b+6.6],[.8,b+7.2],[.72,b+7.9],[.5,b+8.45],[.22,b+8.85],[0,b+8.95]],n,[.84,.84,.82]);
+  for(const s of[-1,1]){rod('plain',AT(S,s*1.05,.1,b+5.8),AT(S,s*.75,1.05,b+4.7),.3,[.88,.88,.85],8);rod('plain',AT(S,s*.75,1.05,b+4.7),AT(S,s*.12,1.35,b+5.1),.22,[.88,.88,.85],8);rod('plain',AT(S,s*.78,1,b+4.6),AT(S,s*.95,.95,b+2.4),.2,[.85,.85,.82],6)}for(let i=0;!LO&&i<9;i++){const t=.35+i*.3;rod('plain',AT(S,Math.cos(t)*1.06,Math.sin(t)*1.06,b+4.1),AT(S,Math.cos(t)*1.42,Math.sin(t)*1.42,b+.95),.06,[.78,.78,.75],4)}
+  lathe('gold',S,0,1.42,[[.12,b+4.85],[.2,b+5.05],[.17,b+5.3],[.07,b+5.45],[.1,b+5.6]],10,GD)}
+ // gate across the corner: three openings under a tiled roof
+ {const G=K.face([-689,857],[-684.4,848.6],[-660,858]),L=G.L,h=5,op=[.5];for(const a of[0,L*.33,L*.67,L]){bx('plain',G,a-.35,a+.35,-.8,.1,0,h,RD);bx('ashlar',G,a-.45,a+.45,-.9,.2,0,.7,ST);ocol(K.wf(G),a-.4,a+.4,-.85,.15,0,4)}bx('plain',G,-.4,L+.4,-.7,0,h-.9,h,BN);Z.plaque(G,L/2,2.4,h-.85,h-.1,.1,'慈明寺');K.temple(G,-1,L+1,-1.8,1.1,h,h+1.7,.6);
+  const w=[[-684.4,848.6],[-677,843.4]],V=K.face(w[0],w[1],[-660,858]);bx('ashlar',V,.4,V.L,-.35,0,0,.8,ST);bx('plain',V,.4,V.L,-.3,-.05,.8,2.6,CR);bx('barrel',V,.3,V.L+.1,-.5,.15,2.6,2.85,YT);ocol(K.wf(V),.3,V.L,-.4,.05,0,3)}
+ {const p=[-684.8,860.4],q=[-675.6,864.6],V=K.face(p,q,[-672,850]);bx('ashlar',V,0,V.L,-.35,0,0,.8,ST);bx('plain',V,0,V.L,-.3,-.05,.8,2.6,CR);ocol(K.wf(V),0,V.L,-.4,.05,0,3)}
+ HZP.push(['慈明寺','合作街上的佛寺，圓通寶殿屋頂上立著民國 53 年塑的觀音像，後方是七層樓的寮房。外觀細節依文字資料推估。',[-660,12,858],[-46,18,-14],30]);K.done(.25)}

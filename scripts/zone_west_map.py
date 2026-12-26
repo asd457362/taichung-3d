@@ -91,6 +91,7 @@ for n, k, st in SCH:
         for t in range(8, int(L) - 7, 2):
             q = (a[0] + (b[0] - a[0]) * t / L, a[1] + (b[1] - a[1]) * t / L); d = R.distance(Point(q)) + abs(t - L / 2) / L * 6 + (30 if any(o.distance(Point(q)) < 3.5 for o in blds if o.distance(g) < 5) else 0)
             if d < best[0]: best = (d, q)
+    if k == '明德中學': best = (0, (-908, 1650.8))  # at the corner of 明德街 (estimated)
     camp.append({'n': n, 'p': [[round(x, 1), round(z, 1)] for x, z in p], 'gate': [round(v, 1) for v in best[1]]}); grounds.append(g); print('school', n, round(g.area), 'gate', best)
 TS = []; pit = []
 for r, g in LU:

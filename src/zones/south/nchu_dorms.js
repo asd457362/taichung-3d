@@ -10,9 +10,9 @@ if(WSE&&WSE.of('nv','誠軒')){const KS=[landmarkKit(),landmarkKit()].map(K=>[K,
  {const[K,N]=KS[0],p=B('nv','女生宿舍服務中心');if(p)N.block(p,{n:2,h:3.4,w:WH,t:BK,door:[-1066,1122],name:'女生宿舍服務中心',fg:'#5a2a1a',eave:.4},21900)}
  WSE.b.filter(b=>b.k==='er').forEach((b,i)=>{const[K,N]=KS[1],{E}=N.block(b.p,{n:4,h:3.2,h0:3.3,w:[CR,GY,TN][i%3],b:[.4,.36,.32],bay:3.6,ww:1.15,ac:.4},22000+i*70);wash(K,N,E,3.3,3.2,4,i*31+9,WH)});
  // ==== gate towards 興大路 with a guard house; bicycle shelter; trees inside the fence
- {const[K,N]=KS[0],{bx,rod,sign,text}=K,P=G.nv,F=N.near(N.edges(P),[-1100,1100]);if(F){const a=F.L*.62;for(const s of[-1,1]){bx('ashlar',F,a+s*4.4-.5,a+s*4.4+.5,-.9,-.1,0,2.6,BK);ocol(K.wf(F),a+s*4.4-.5,a+s*4.4+.5,-.9,-.1,0,3)}const q=N.rect(F,a+5.4,a+8.6,-3.6,-.6);if(q.every(p=>!inPlan(...p))){bx('plain',F,a+5.4,a+8.6,-3.6,-.6,0,2.7,CR);bx('plain',F,a+5,a+9,-4,-.2,2.7,2.95,BK);N.win(F,a+5.8,a+8.2,1,2.2,3,-.6);ocol(K.wf(F),a+5.4,a+8.6,-3.6,-.6,0,3)}
+ {const[K,N]=KS[0],{bx,rod,sign,text}=K,P=G.nv,F=N.near(N.edges(P),[-1100,1100]);if(F){const a=F.L*.42;for(const s of[-1,1]){bx('ashlar',F,a+s*4.4-.5,a+s*4.4+.5,-.9,-.1,0,2.6,BK);ocol(K.wf(F),a+s*4.4-.5,a+s*4.4+.5,-.9,-.1,0,3)}const q=N.rect(F,a+5.4,a+8.6,-3.6,-.6);if(q.every(p=>!inPlan(...p))){bx('plain',F,a+5.4,a+8.6,-3.6,-.6,0,2.7,CR);bx('plain',F,a+5,a+9,-4,-.2,2.7,2.95,BK);N.win(F,a+5.8,a+8.2,1,2.2,3,-.6);ocol(K.wf(F),a+5.4,a+8.6,-3.6,-.6,0,3)}
    bx('ashlar',F,a-10.5,a-4.9,-.75,-.25,0,1.7,GY);sign(F,a-10.2,a-5.2,.45,1.45,-.24,text('中興大學女生宿舍',{fg:'#3a2418',f:K.SERIF,sz:.6}),60);ocol(K.wf(F),a-10.5,a-4.9,-.8,-.2,0,2);
    for(let e=.6;e<F.L;e+=2.6){if(e>a-11.5&&e<a+9.4)continue;const p=N.xz(F,e+1.3,-.4);if(roadsAt(...p,.3)||inPlan(...p))continue;bx('plain',F,e,e+2.6,-.5,-.3,0,.6,GY);N.bars(F,e,e+2.6,-.4,.6,1.2);ocol(K.wf(F),e,e+2.6,-.5,-.3,0,2)}}
-  let k=0;for(const q of['nv','jiao','er'])N.fence(G[q],[],F&&q==='nv'?[N.rect(F,F.L*.62-5,F.L*.62+5,-14,4)]:[],7.6,['banyan','camphor','luan','camphor'])}
+  let k=0;for(const q of['nv','jiao','er'])N.fence(G[q],[],F&&q==='nv'?[N.rect(F,F.L*.42-5,F.L*.42+5,-14,4)]:[],7.6,['banyan','camphor','luan','camphor'])}
  HZP.push(['中興大學女生宿舍','國光路東側的女生宿舍區：誠軒、勤軒、樸軒、華軒和怡軒。大樓外觀依平面圖推估。',[-1105,22,1118],[30,24,-62],60]);
  for(const[K]of KS)K.done(.3)}
