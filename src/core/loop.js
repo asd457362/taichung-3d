@@ -148,7 +148,7 @@ LOAD.warm=async()=>{const rt=COMP&&TIER.n<2?new THREE.WebGLRenderTarget(64,64,{t
  try{await lots(see,b=>{b.forEach((o,i)=>{o.layers.mask=keep[k+i]});if(R.shadowMap.enabled)R.shadowMap.needsUpdate=true;R.render(S,cam);b.forEach(o=>{o.layers.mask=0});k+=b.length})}finally{see.forEach((o,i)=>{o.layers.mask=keep[i]});if(rt)rt.dispose()}};
 LOAD.finish=async()=>{const nap=ms=>new Promise(r=>setTimeout(r,ms)),frame=()=>new Promise(r=>requestAnimationFrame(r)),T0=performance.now(),late=()=>performance.now()-T0>45000;
  while(!late()&&(LOAD.mgr||LOAD.busy||performance.now()-LOAD.idle<150)){LOAD.show(Math.min(.93,LOAD.p+.004),'下載貼圖與模型');await nap(50)}
- await gpuAll();LOAD.show(.94,'準備畫面');try{await LOAD.warm()}catch(e){console.warn(e)}
+ await gpuAll();if(SLIM)await LOAD.sweep(8);LOAD.show(.94,'準備畫面');try{await LOAD.warm()}catch(e){console.warn(e)}
  last=performance.now();requestAnimationFrame(loop);if(R.shadowMap.enabled)R.shadowMap.needsUpdate=true;for(let i=0;i<3;i++){LOAD.show(.96+i*.01,'準備畫面');await frame()}
  {const t=performance.now();let n=0;for(let l=await frame(),p=0;n<3&&performance.now()-t<4000;){const a=await frame(),d=a-l;n=d<120||d<p*1.25&&d>p*.8?n+1:0;p=d;l=a}}// the first frames upload textures: lift the cover once they run evenly, also when that is slowly
  LOAD.show(1,'完成');t0=performance.now();LOAD.done=true;MOVERS.start();if(LOAD.tried)LOAD.tried();window.__t=TESTHOOK;LOAD.el.classList.add('done');setTimeout(()=>LOAD.el.remove(),550);MENU.ready();skyRest()};
