@@ -26,7 +26,7 @@ const AREA={on:SLIM,pts:[],at:null,
 {const q=new URLSearchParams(location.search).get('area');if(q)try{sessionStorage.setItem('tc3dArea',q)}catch(e){}let v=q;try{v=v||sessionStorage.getItem('tc3dArea')}catch(e){}if(v)AREA.on=v!=='all'}
 if(AREA.on){let at=null;try{at=JSON.parse(sessionStorage.getItem('tc3dAt'))}catch(e){}
  // nothing to do until a district is picked; the pictures of the kits are being fetched meanwhile (core/preload.js)
- if(!at){LOAD.show(.04,'');LOAD.el.classList.add('idle');if(!window.__pick)await new Promise(r=>{window.__wait=r});LOAD.el.classList.remove('idle');at={d:window.__pick}}
+ if(!at){LOAD.show(.04,'');LOAD.el.classList.add('idle');QSTORE.set('tc3dTry','');/* closing the page at the menu is not a crash */if(!window.__pick)await new Promise(r=>{window.__wait=r});if(LOAD.tried)QSTORE.set('tc3dTry',QN);LOAD.el.classList.remove('idle');at={d:window.__pick}}
  AREA.aim(at);LOAD.show(.06,'讀取地圖資料')}
 // lists that the zones share: stops (name, text, look, camera offset, distance), lit footpaths; car park where the night market stands
 const HZP=[],NMPATHS=[],NMLOT=[[1462,955],[1554,999],[1550,1041],[1456,1000]];
