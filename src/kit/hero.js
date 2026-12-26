@@ -3,6 +3,16 @@
 // 每根骨頭的初始旋轉都是 0，所以姿勢就是繞主角自己的 x/y/z 軸轉；手腳用兩段 IK 對準握把、方向盤、踏板。
 // HERO.pose(kind, t, o)：kind = idle | gait | ride | drive。沒載入完成前 HERO.ready 是 false，畫面上先沒有主角。
 // makeRig 也給路人用（kit/people.js）：同一副骨架、同一套走路動作。
+// A model whose material is called "drawn" brings its light along in the picture. Such a picture is shown as it is: the scene only makes it
+// brighter or darker, and the film curve (ACES) that comes later is taken off beforehand.
+const drawnLight=sh=>{sh.fragmentShader=sh.fragmentShader.replace('void main() {',`vec3 unFilm(vec3 c){
+  c=max(mat3(.64304,.05927,.00596,.31119,.93144,.06393,.04578,.00929,.93012)*c,0.);vec3 a=1.-.983729*c,b=.0245786-.432951*c,k=-.000090537-.238081*c;
+  c=(sqrt(b*b-4.*a*k)-b)/(2.*a);return mat3(1.76474,-.14703,-.03634,-.67578,1.16025,-.16244,-.08896,-.01322,1.19877)*c*.6;}
+void main() {`).replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+ normal=normalize(mix(normal,normalize((viewMatrix*vec4(0.,1.,0.,0.)).xyz),vMapUv.x<.5&&vMapUv.y>.5?.94:vMapUv.x>.5&&(vMapUv.y>.75||vMapUv.x>.75&&vMapUv.y>.4&&vMapUv.y<.44)?.25:.75));`).replace('#include <opaque_fragment>',`{
+  vec3 E=(reflectedLight.directDiffuse+reflectedLight.indirectDiffuse)/max(diffuseColor.rgb,vec3(.004));float e=dot(E,vec3(.3,.5,.2));
+  outgoingLight=unFilm(min(diffuseColor.rgb*min(pow(e/DRAWN_DAY,.45),1.06)*mix(vec3(1.),E/max(e,.001),.2),vec3(.93)));}
+ #include <opaque_fragment>`).replaceAll('DRAWN_DAY','1.0')};
 const makeRig=()=>{const g=new THREE.Group(),B={},REST={},CH={},hat=new THREE.Group();let pel=null;
  const o={g,hat,ready:false,H:1.74,K:1,spread:0,seat:{value:-9}};// K: leg length against the adult the walk was made for; spread: arms held off a wide skirt
  const v3=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),q4=()=>new THREE.Quaternion();
@@ -63,7 +73,8 @@ const makeRig=()=>{const g=new THREE.Group(),B={},REST={},CH={},hat=new THREE.Gr
   if(!low){
    // skin and hair share the material: the atlas tile decides how glossy a texel is
    M.onBeforeCompile=sh=>{seat(sh);sh.fragmentShader=sh.fragmentShader.replace('#include <opaque_fragment>','if(vMapUv.x<.5&&vMapUv.y>.5)outgoingLight*=vec3(1.07,1.02,.93);\n#include <opaque_fragment>').replace('#include <roughnessmap_fragment>','float roughnessFactor=roughness;{vec2 q=vMapUv;if(q.x<.5&&q.y>.5)roughnessFactor=.95;else if(q.y>.75)roughnessFactor=.7;else if(q.y>.3125&&q.y<.5)roughnessFactor=.5;}')}}
-  m.material=M;m.castShadow=true;m.receiveShadow=true;m.frustumCulled=false;o.mesh=m;if(m.name==='hero')g.add(o.lap=lapSheet(T.map));o.rig(m.skeleton.bones[0],gl.scene)}
+  const drawn=T.name==='drawn';if(drawn)M.onBeforeCompile=sh=>{seat(sh);drawnLight(sh)};
+  m.material=M;m.castShadow=true;m.receiveShadow=true;m.frustumCulled=false;o.mesh=m;if(m.name==='hero'){g.add(o.lap=lapSheet(T.map));if(drawn)o.lap.material.onBeforeCompile=drawnLight}o.rig(m.skeleton.bones[0],gl.scene)}
  o.rig=(root,scene)=>{const walkB=b=>{B[b.name]=b;b.children.forEach(walkB)};walkB(root);
   // the root bone only adds an offset: fold it into the pelvis
   B.pelvis.position.add(root.position);root.position.set(0,0,0);
