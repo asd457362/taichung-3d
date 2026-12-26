@@ -64,9 +64,9 @@ const ANISO=R.capabilities.getMaxAnisotropy();
 // cvTex(canvas) makes the texture of a finished drawing (one that is drawn again later must use THREE.CanvasTexture): once it is on the card the canvas is emptied.
 // A phone (SLIM) also gets large pictures at half the size, and sends them while the city is being built instead of when they are first seen.
 const SLIM=/Android|iPhone|iPad|Mobi/i.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1,TEXQ=[];
-// pictures that also exist at half size (scripts/load_pack.py): a phone fetches those, and does not have to shrink them itself
+// pictures that also exist as the small copy a phone ends up with (x_h, scripts/load_pack.py): a phone fetches those, and does not have to shrink them itself
 const HALF=new Set(['tex/ph/asphalt_02_c.webp','tex/ph/white_plaster_02_c.webp','tex/ph/roof_slates_02_c.webp','tex/ph/red_brick_c.webp','tex/ph/large_grey_tiles_c.webp','bake/station_hall_lm.jpg','tex/tc_conc_n.jpg','tex/tc_pave_n.jpg','tex/zone_win.png','tex/zone_tile_n.jpg','tex/zone_mosaic_n.jpg','models/people.webp']),
- halfOf=u=>{const[f,q]=u.split('?');return SLIM&&HALF.has(f)?f.replace(/\.\w+$/,'_h.webp')+(q?'?'+q:''):u};
+ halfOf=u=>{const[f,q]=u.split('?');return SLIM&&HALF.has(f)?f.replace(/\.\w+$/,/_lm\./.test(f)?'_h.jpg':'_h.webp')+(q?'?'+q:''):u};
 const texHalf=(t,max)=>{const c=t.image,w=c.width,h=c.height;if(w*h<=max)return;const d=document.createElement('canvas'),k=d.getContext('2d');d.width=Math.max(1,w>>1);d.height=Math.max(1,h>>1);k.imageSmoothingQuality='high';k.drawImage(c,0,0,d.width,d.height);t.image=d;if(c.getContext)c.width=c.height=0},
  texFree=t=>{t.onUpdate=()=>{t.onUpdate=null;const c=t.source.data;if(t.source.shared||!c||!c.getContext||c.width*c.height<6e4)return;t.source.gone=true;c.width=c.height=0}},
  cvTex=c=>{const t=new THREE.CanvasTexture(c);texFree(t);if(SLIM)TEXQ.push(t);return t},

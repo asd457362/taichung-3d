@@ -1,5 +1,5 @@
 # Smaller downloads for the loading screen. Run again after changing any file listed here (python3 scripts/load_pack.py).
-# 1. public/**/x_h.webp: half-size copies of the large pictures. Phones load these (HALF in src/core/preload.js) instead of the full picture, which they would shrink anyway.
+# 1. public/**/x_h.webp (light map: x_h.jpg): small copies (a quarter of the width and height) of the large pictures. Phones load these (HALF in src/core/setup.js) instead of the full picture, which they halve twice before it goes to the graphics card.
 # 2. models/ns_facades.glb: pictures that also exist in public/tex are taken out of the file and referred to by address, so they are downloaded once.
 import io,json,os,struct
 from PIL import Image
@@ -7,8 +7,11 @@ PUB=os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))),'pu
 HALF=['tex/ph/asphalt_02_c.webp','tex/ph/white_plaster_02_c.webp','tex/ph/roof_slates_02_c.webp','tex/ph/red_brick_c.webp','tex/ph/large_grey_tiles_c.webp',
  'bake/station_hall_lm.jpg','tex/tc_conc_n.jpg','tex/tc_pave_n.jpg','tex/zone_win.png','tex/zone_tile_n.jpg','tex/zone_mosaic_n.jpg','models/people.webp']
 for f in HALF:
-    p=os.path.join(PUB,f);im=Image.open(p);n=os.path.splitext(p)[0]+'_h.webp'
-    im.resize((im.width//2,im.height//2),Image.LANCZOS if im.mode=='RGB' else Image.BOX).save(n,quality=92 if 'lm' in f or '_n.' in f else 88,method=6,exact=True)
+    # the light map keeps a different light in each of red, green and blue: webp stores colour at half detail, which mixes them (bright lines along the walls), so it stays a jpg with full colour detail
+    p=os.path.join(PUB,f);im=Image.open(p);lm='_lm.' in f;n=os.path.splitext(p)[0]+('_h.jpg' if lm else '_h.webp')
+    im=im.resize((im.width//4,im.height//4),Image.BOX if lm or im.mode!='RGB' else Image.LANCZOS)
+    if lm:im.save(n,quality=90,subsampling=0,optimize=True)
+    else:im.save(n,quality=92 if '_n.' in f else 88,method=6,exact=True)
     print(f'{f} {os.path.getsize(p)//1000}K -> {os.path.getsize(n)//1000}K')
 p=os.path.join(PUB,'models/ns_facades.glb');b=open(p,'rb').read();n=struct.unpack('<I',b[12:16])[0];j=json.loads(b[20:20+n]);bn=b[28+n:];V=j['bufferViews'];drop=set()
 for i in j['images']:
