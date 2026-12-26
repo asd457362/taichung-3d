@@ -105,6 +105,8 @@ function TS_species(t){const s=t[3];if(typeof s==='number')return((s|0)%4+4)%4;i
  const geo=[];for(const sp of[0,1,2,3]){geo.push(TS_build(sp,1));await LOAD.breathe()}const RAD=geo.map(g=>{const P=g.attributes.position;let m=0;for(let i=0;i<P.count;i++)m=Math.max(m,Math.hypot(P.getX(i),P.getZ(i)));return m});
  const OG=new Map(),og=(x,z)=>Math.floor(x/12)+','+Math.floor(z/12),addO=(poly,gap)=>{const xs=poly.map(p=>p[0]),zs=poly.map(p=>p[1]),o={poly,gap};for(let i=Math.floor((Math.min(...xs)-gap)/12);i<=Math.floor((Math.max(...xs)+gap)/12);i++)for(let j=Math.floor((Math.min(...zs)-gap)/12);j<=Math.floor((Math.max(...zs)+gap)/12);j++){const k=i+','+j;(OG.get(k)||OG.set(k,[]).get(k)).push(o)}};
  BLD.forEach(b=>addO(b.poly,1.25));
+ // 千越大樓, 遠東百貨, 綜合大樓: only the walls behind their arcades are in BLD, the storeys above reach the outline
+ for(const k of['qyb','feb','zhb'])if(LMSITE[k])addO(LMSITE[k],1.25);
  // hand-built zones have no footprint in BLD: their collision boxes stand in (walls and blocks, not poles or low planters)
  COL.forEach(c=>{if(c.y1>3&&c.y0<9&&c.y1-c.y0>2.5&&Math.max(c.x1-c.x0,c.z1-c.z0)>1.5&&(inHand((c.x0+c.x1)/2,(c.z0+c.z1)/2)))addO([[c.x0,c.z0],[c.x1,c.z0],[c.x1,c.z1],[c.x0,c.z1]],.4)});
  const near=(p,q)=>{let best=null;for(let i=0;i<q.length;i++){const a=q[i],b=q[(i+1)%q.length],ex=b[0]-a[0],ez=b[1]-a[1],l2=ex*ex+ez*ez||1,t=Math.max(0,Math.min(1,((p[0]-a[0])*ex+(p[1]-a[1])*ez)/l2)),x=a[0]+ex*t,z=a[1]+ez*t,d=Math.hypot(p[0]-x,p[1]-z);if(!best||d<best[0])best=[d,x,z]}return best};

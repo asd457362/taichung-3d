@@ -97,10 +97,10 @@ function updatePlayer(dt,moving,mvx,mvz,speed){
  const fy=pos.y<.05&&pos.y>-.05?surfaceY(pos.x,pos.z):0;footY+=(fy-footY)*Math.min(1,dt*12);
  PL.g.visible=tp;PL.g.position.set(pos.x,pos.y+footY,pos.z);PL.g.rotation.y=heading;
  // cadence rises with speed, but slower than the ground covered: the game's walk is quicker than a real one
- if(HERO.ready){const run=Math.max(0,Math.min(1,(speed-4.4)/2.4));gaitAmt+=((moving?Math.min(1,.35+speed/5):0)-gaitAmt)*Math.min(1,dt*9);gaitRun+=((moving?run:0)-gaitRun)*Math.min(1,dt*7);phase+=dt*(speed>.1?.72+speed*.145+gaitRun*.14:0);HERO.hat.visible=false;PV.blob.visible=true;HERO.gait(phase%1,gaitRun,gaitAmt,performance.now()/1000)}
+ if(HERO.ready){const run=Math.max(0,Math.min(1,(speed-4.4)/2.4));gaitAmt+=((moving?Math.min(1,.35+speed/5):0)-gaitAmt)*Math.min(1,dt*9);gaitRun+=((moving?run:0)-gaitRun)*Math.min(1,dt*7);phase+=dt*(speed>.1?.72+speed*.145+gaitRun*.14:0)/Math.sqrt(HERO.K);HERO.hat.visible=false;PV.blob.visible=true;HERO.gait(phase%1,gaitRun,gaitAmt,performance.now()/1000)}
  placeRide();if((toastT-=dt)<0&&!hud.hidden)hud.hidden=true;
  const indoor=pos.y<11.5&&ceilAt(pos.x,pos.z,pos.y)<pos.y+6;
- if(tp){const D=indoor?3.2:4.4,cp=Math.max(-.15,Math.min(1.2,.28-pitch)),tx=pos.x,ty=pos.y+1.6,tz=pos.z;let E=D;if(pos.y<3)for(let d=.8;d<=D;d+=.4)if(inBld(tx+Math.sin(yaw)*Math.cos(cp)*d,tz+Math.cos(yaw)*Math.cos(cp)*d)){E=Math.max(.9,d-.4);break}walkD+=(E-walkD)*Math.min(1,dt*(E<walkD?14:3));cam.position.set(tx+Math.sin(yaw)*Math.cos(cp)*walkD,ty+Math.sin(cp)*walkD,tz+Math.cos(yaw)*Math.cos(cp)*walkD);if(cam.position.y<pos.y+.4)cam.position.y=pos.y+.4;if(pos.y<11.5){const c=ceilAt(cam.position.x,cam.position.z,pos.y);if(cam.position.y>c)cam.position.y=c}cam.lookAt(tx,ty,tz)}
+ if(tp){const D=indoor?2.5:3,cp=Math.max(-.15,Math.min(1.2,.28-pitch)),tx=pos.x,ty=pos.y+1.05,tz=pos.z;let E=D;if(pos.y<3)for(let d=.8;d<=D;d+=.4)if(inBld(tx+Math.sin(yaw)*Math.cos(cp)*d,tz+Math.cos(yaw)*Math.cos(cp)*d)){E=Math.max(.9,d-.4);break}walkD+=(E-walkD)*Math.min(1,dt*(E<walkD?14:3));cam.position.set(tx+Math.sin(yaw)*Math.cos(cp)*walkD,ty+Math.sin(cp)*walkD,tz+Math.cos(yaw)*Math.cos(cp)*walkD);if(cam.position.y<pos.y+.4)cam.position.y=pos.y+.4;if(pos.y<11.5){const c=ceilAt(cam.position.x,cam.position.z,pos.y);if(cam.position.y>c)cam.position.y=c}cam.lookAt(tx,ty,tz)}
  else{cam.position.set(pos.x,pos.y+1.65,pos.z);cam.rotation.set(pitch,yaw,0,'YXZ')}}
 
 window.__lt={R,S,sun,hemi,LT,setTime,THREE,COMP};
