@@ -55,7 +55,7 @@ const WNAN=WMAP&&WMAP.buildings.some(b=>b.n==='國立公共資訊圖書館')?(()
  WMAP.lots.push([[-1863.8,264.4],[-1863.6,279],[-1777.6,279.4],[-1745.2,279.4],[-1745,264.4]]);
  WMAP.courts.push({p:[[-1713.1,89.8],[-1713.5,121.2],[-1698,121.5],[-1697.8,90]],k:0,c:[[-1705.6,105.6,27,14.2,0,1]]});return W})():null;
 // 南區, third part (學府路 to 台中路, railway to 建成路): most blocks were mapped as one outline each. The plots and buildings of west.json and west_map.json take their place; gen/buildings.js still makes the shared draws for the old ones
-if(WMAP&&WMAP.take){const T=WMAP.take;for(const b of WORLD.buildings){const x=b.p.reduce((s,q)=>s+q[0],0)/b.p.length,z=b.p.reduce((s,q)=>s+q[1],0)/b.p.length;let c=false;for(let i=0,j=T.length-1;i<T.length;j=i++)if(T[i][1]>z!==T[j][1]>z&&x<(T[j][0]-T[i][0])*(z-T[i][1])/(T[j][1]-T[i][1])+T[i][0])c=!c;if(c)b.lmk='open'}}
+if(WMAP&&WMAP.take)for(const T of WMAP.take){for(const b of WORLD.buildings){const x=b.p.reduce((s,q)=>s+q[0],0)/b.p.length,z=b.p.reduce((s,q)=>s+q[1],0)/b.p.length;let c=false;for(let i=0,j=T.length-1;i<T.length;j=i++)if(T[i][1]>z!==T[j][1]>z&&x<(T[j][0]-T[i][0])*(z-T[i][1])/(T[j][1]-T[i][1])+T[i][0])c=!c;if(c)b.lmk='open'}}
 // 文化部文化資產園區, the former winery (zones/south/winery.js), 林氏宗祠 (lin_shrine.js), 醒修宮 and 城隍廟 (south_temples.js), 長春公園 (changchun.js)
 const WWIN=WMAP&&WMAP.buildings.some(b=>b.n==='雅堂館')?(()=>{const t=n=>{const i=WMAP.buildings.findIndex(b=>b.n===n);return i<0?null:WMAP.buildings.splice(i,1)[0].p},W={};
  for(const[k,n]of Object.entries({gate:'設計館',wei:'渭水樓',green:'綠建築',ya:'雅堂館',expo:'國際展演館',truth:'求是書院',dept:'臺中市文化資產處',life:'生活設計館',craft:'文資傳匠工坊',wine:'創意設計館',boiler:'拾藝製所',shop:'藝點點文創美學',heng:'衡道堂',dance:'舞蹈排練室',wood:'山時作',studio:'台中文創園區發展推廣中心',pack:'聚知堂',art:'拾藝術',si:'思源樓',ark:'TADA方舟',du:'杜康草堂',admin:'文化資產行政暨育成中心',lin:'林氏宗祠',xing:'醒修宮',xing2:'醒修宮宣講堂',city:'台中市城隍廟',sport:'長春國民暨兒童運動中心'}))W[k]=t(n);
@@ -83,6 +83,15 @@ const WKANG=WMAP&&WMAP.nchs?(()=>{const W=WMAP.nchs,R=p=>[...p,p[0]],S=R(W.s),V=
  const hut=(x,z)=>{const i=WMAP.buildings.findIndex(b=>Math.hypot(b.p[0][0]-x,b.p[0][1]-z)<1);return i<0?null:WMAP.buildings.splice(i,1)[0].p};
  return{...W,huts:[hut(-2043.7,1546.7),hut(-1726.6,1622.8)].filter(Boolean),S,V,TER,WD,TOP,ds,dv,slope,isIn,wet,h,br,ground(x,z,cy){if(x<B[0]||x>B[1]||z<B[2]-3||z>B[3])return null;const[a,b]=br.at(x,z);if(a>0&&a<br.L&&Math.abs(b)<br.W/2+.2){const y=br.y(a);if(cy>y-1.3)return y}return isIn(x,z)?wet(x,z)?null:h(x,z):null}}})():null;
 if(WKANG){WMAP.roads=WMAP.roads.filter(r=>r.n!=='興大康橋');WNCHU.turf.push(...WMAP.parks.filter(p=>p.n==='中興大學南').map(p=>p.p))}
+// 南區, seventh part (國光路 to the old 旱溪): 國光國小, 明德高中, the dormitories of 中興大學, 慈明寺, 大智排水 (zones/south/guoguang_school.js, mingde.js, nchu_dorms.js, ciming.js, dazhi.js). west_map.json keeps their footprints apart
+const WSE=WMAP&&WMAP.se?{b:WMAP.se.b,g:WMAP.se.g,river:WMAP.dz.river,of:(k,n)=>{const b=WMAP.se.b.find(b=>b.k===k&&b.n===n);return b?b.p:null}}:null;
+// 南區, sixth part: the two stations 大慶 (zones/south/daqing.js, daqing_mrt.js), 中山醫學大學 and its hospital (csmu.js), 西川公園, the lower 麻園頭溪 and their bridges (xichuan.js). Footprints are found by a corner
+const WXI=WMAP&&WMAP.xi||null,WCSM=WXI?(()=>{const b=(x,z)=>{const i=WMAP.buildings.findIndex(b=>Math.hypot(b.p[0][0]-x,b.p[0][1]-z)<.6);return i<0?null:WMAP.buildings.splice(i,1)[0].p};
+ for(const q of[[-4264,224.8],[-4096.6,212.7],[-4296.7,226.4],[-4339.1,202],[-4298.8,165.9],[-4300.7,185]])b(...q);
+ WEST.lots.push({t:'parking',p:[[-4036,121],[-4038,145.5],[-4149,163],[-4131,118],[-4064,111.5]]});// car park between 文心南路 and the curve of the metro (photo from the hospital)
+ WEST.lots.push(...WMAP.xi.site.map(p=>({t:'site',p})));
+ for(const d of[-20,0,20]){const u=[.791,.612],n=[-.612,.791],c=[-3764+u[0]*d,-84+u[1]*d],q=(a,b)=>[c[0]+n[0]*a+u[0]*b,c[1]+n[1]*a+u[1]*b];WMAP.courts.push({p:[q(-15,-8.6),q(15,-8.6),q(15,8.6),q(-15,8.6)],k:0,c:[[...c,27,14.2,...n]]})}// under the roof of 風雨球場
+ return{dorm:b(-4097.3,65.7),east:b(-3966.1,6.6),north:b(-3975.2,-28.6),main:b(-3930,3.6),ruchuan:b(-3986.7,128.2),zhengxin:b(-3921.5,-32.1),chengai:b(-3910,69.8),lab:b(-3829.1,11.9),research:b(-3718.3,-38.4),zhang:b(-3814.5,-24.2)}})():null;
 // nine storeys and more: zones/west/towers.js
 const WTWR=WMAP&&WMAP.buildings.filter(b=>b.lv>=9);if(WTWR)WMAP.buildings=WMAP.buildings.filter(b=>b.lv<9);
 if(WMAP){WORLD.roads.push(...WMAP.roads.filter(r=>!(WCAM&&r.p.every(q=>q[0]<-940&&q[0]>-994&&q[1]<-1080&&q[1]>-1126))/* the round drive of the campus */).map(r=>({...r,...r.n==='公舘路82巷'?{w:4.5}:{}/* squeezed between the garden wall and a block */,late:1})));
@@ -91,12 +100,17 @@ if(WMAP){WORLD.roads.push(...WMAP.roads.filter(r=>!(WCAM&&r.p.every(q=>q[0]<-940
  const L=WMAP.liu,V=WORLD.riv,n=WORLD.parks.length;if(V){const g=WMAP.green;/* 綠川 opened at its bridges: decks in zones/south/nchu_river.js */if(g)V.chan=V.chan.flatMap(c=>c.length===g.n&&Math.hypot(c[0][0]-g.key[0],c[0][1]-g.key[1])<.01?g.chan:[c]);V.chan.push(...L.chan);Object.assign(V.gnd,L.gnd);for(const i in L.parks)V.parks[n+ +i]=L.parks[i];WORLD.waterways.push({p:L.p,w:11,n:'柳川'});if(L.mei)WORLD.waterways.push({p:L.mei.p,w:8.4,n:'梅川'})}
  for(const{p}of WMAP.parks){p.late=1;WORLD.parks.push(p)}
  if(WCAM)WORLD.parks.forEach((p,i)=>{const x=p.reduce((s,q)=>s+q[0],0)/p.length,z=p.reduce((s,q)=>s+q[1],0)/p.length;if(x>-1010&&x<-840&&z>-1190&&z<-1110)(WORLD.pskip||(WORLD.pskip=[])).push(i)})}// the lawn behind 行政樓 is laid in ntcu.js// late: comes after the first data set and must not shift the shared random numbers (lateSeed in core/textures.js)
-// west end of the hand-made viaduct (zones/east/viaduct_jingwu.js, kit/track_works.js): just past 美村路. Rails 4 and 5 get a vertex there
-const WXR=WMAP&&WMAP.buildings.some(b=>b.n==='五權')?-2580:-1400;
+// west end of the hand-made viaduct (zones/east/viaduct_jingwu.js, kit/track_works.js): past 大慶車站. Rails 4 and 5 get a vertex there
+const WXR=WMAP&&WMAP.buildings.some(b=>b.n==='五權')?(WMAP.xi?-4700:-2580):-1400;
 if(WXR<-1400)for(const k of[4,5]){const P=WORLD.rails[k].p,i=P.findIndex((p,j)=>j&&(P[j-1][0]-WXR)*(p[0]-WXR)<0);if(i>0){const a=P[i-1],b=P[i];P.splice(i,0,[WXR,a[1]+(b[1]-a[1])*(WXR-a[0])/(b[0]-a[0])])}}
 // 五權車站 (zones/west/wuquan.js) is modelled there: middle, half length of the platforms, half the distance between the two tracks, which run straight through the station (OSM draws them within 15 cm of that)
-const WQS=WXR<-1400?{cx:-2117.5,cz:30.85,L:91.5,T:3.15}:null;
+const WQS=WXR<-1400?{cx:-2117.5,cz:30.85,L:91.5,T:3.15,u:[1,0]}:null,
+// 大慶車站 (zones/south/daqing.js): the same, turned with the line; u points east along the track
+ WDQ=WXR<-4000?{cx:-4172.4,cz:218,L:88,T:2.1,u:[Math.cos(-.1723),Math.sin(-.1723)],B0:3.66,B1:10.4,stair:[-51,-15],gap:(a,b)=>a<-80&&b<-9}:null,WST=[WQS,WDQ].filter(Boolean),
+// station at a point of the viaduct (m: margin past the ends of the platforms), and the point in its frame [along, across]
+ wsLoc=(q,x,z)=>[(x-q.cx)*q.u[0]+(z-q.cz)*q.u[1],(z-q.cz)*q.u[0]-(x-q.cx)*q.u[1]],wsAt=(x,z,m=0,w=16)=>WST.find(q=>{const[a,b]=wsLoc(q,x,z);return Math.abs(a)<q.L+m&&Math.abs(b)<w});
 if(WQS){WMAP.buildings=WMAP.buildings.filter(b=>b.n!=='五權');for(const[k,s]of[[4,1],[5,-1]]){const P=WORLD.rails[k].p,z=WQS.cz-s*WQS.T,e=[[WQS.cx-s*100,z],[WQS.cx+s*100,z]],n=P.filter(p=>Math.abs(p[0]-WQS.cx)<140).length;P.splice(P.findIndex(p=>Math.abs(p[0]-WQS.cx)<140),n,...e)}}
+if(WDQ)for(const[k,s]of[[4,1],[5,-1]]){const P=WORLD.rails[k].p,at=a=>[WDQ.cx+a*WDQ.u[0]+s*WDQ.T*WDQ.u[1],WDQ.cz+a*WDQ.u[1]-s*WDQ.T*WDQ.u[0]],i=P.findIndex(p=>Math.abs(p[0]-WDQ.cx)<120),n=P.filter(p=>Math.abs(p[0]-WDQ.cx)<120).length;P.splice(i,n,at(-s*112),at(s*112))}
 // hand-made sites (zones/west/*.js): name → first corner of the mapped footprint; becomes the footprint, or null when the map no longer has it
 const WSITE={hall:[-566.4,-468.9],hallS:[-602.7,-440.7],hallW:[-639.4,-422.1],hallN:[-633.6,-511.7],pol:[-639.4,-493.4],datN:[-724.3,-493.2],tax:[-676.1,-533.6],ann:[-691.3,-530.2],arch:[-711.2,-520.8],dat:[-729.9,-508],datA:[-696.7,-469.5],link:[-724.4,-515.9],city:[-506.6,-410.7],exam:[-753.2,-399.1]};
 // open grounds round them: no estimated houses here

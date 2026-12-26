@@ -25,7 +25,7 @@ def h01(x, z, k=0):
     s = math.sin(x * 12.9898 + z * 78.233 + k * 37.719) * 43758.5453
     return s - math.floor(s)
 poly = lambda p: Polygon(p).buffer(0)
-from zone_west_part import PART, SOUTH, NORTH, EAST  # built part of 西區 so far
+from zone_west_part import PART, SOUTH, NORTH, TAKE, S6  # built part of 西區 so far
 
 if '--extract' in sys.argv:
     import pyarrow.parquet as pq
@@ -37,9 +37,9 @@ if '--extract' in sys.argv:
     json.dump({'release': '2026-12-16.0', 'district': [p if WEST else fr(p) for p in A.exterior.coords][:-1], 'buildings': out}, gzip.open(EXT, 'wt'), separators=(',', ':'))
     print('extract', len(out))
 
-X = json.load(gzip.open(EXT, 'rt')); W = json.load(open(os.path.join(ROOT, 'public/world.json'))); OSM = json.load(gzip.open(os.path.join(ROOT, 'data/osm.json.gz')))['elements']
+TAKEN = unary_union(TAKE); X = json.load(gzip.open(EXT, 'rt')); W = json.load(open(os.path.join(ROOT, 'public/world.json'))); OSM = json.load(gzip.open(os.path.join(ROOT, 'data/osm.json.gz')))['elements']
 if WEST:  # side streets, parks and mapped buildings that world.json lacks (scripts/zone_west_map.py)
-    M = json.load(open(os.path.join(ROOT, 'public/zones/west_map.json'))); W['roads'] += M['roads']; W['buildings'] = [b for b in W['buildings'] if not Point(sum(q[0] for q in b['p']) / len(b['p']), sum(q[1] for q in b['p']) / len(b['p'])).within(EAST)] + M['buildings']; W['parks'] += [p['p'] for p in M['parks']]
+    M = json.load(open(os.path.join(ROOT, 'public/zones/west_map.json'))); W['roads'] += M['roads']; W['buildings'] = [b for b in W['buildings'] if not Point(sum(q[0] for q in b['p']) / len(b['p']), sum(q[1] for q in b['p']) / len(b['p'])).within(TAKEN)] + M['buildings']; W['parks'] += [p['p'] for p in M['parks']]
 D = poly(X['district']); st = collections.Counter()
 
 # ---- ground that stays clear
@@ -62,6 +62,8 @@ if WEST:
               Polygon([(-1400, -336), (-1309, -372), (-1254, -218), (-1335, -184)]), Polygon([(-1456, -309), (-1408, -331), (-1383, -270), (-1435, -253)])]  # petrol station, 光明福德祠, prosecutors' building site and the vacant lot beside it up to 三民路 (nothing stands there on the satellite image)
     openg += [Polygon([(-1325, -1657), (-1375, -1540), (-1275, -1497), (-1177, -1540), (-1190, -1600)]), Polygon([(-1510, -1587), (-1380, -1537), (-1320, -1665), (-1470, -1645)])]  # forecourts of 財政部中區國稅局 and 臺中英才郵局
     openg += [Polygon([(-1366, -2118), (-1272, -2076), (-1262, -2098), (-1356, -2140)]), Polygon([(-1257, -2371), (-1329, -2404), (-1356, -2333), (-1290, -2300)])]  # south side of PARK2, pavements round 勤美誠品綠園道
+    openg += [Polygon(p) for p in ([(-3891, -67), (-3942, -40), (-3947, -1), (-3975, -36), (-3993, -36), (-3986, 15), (-4002, 45), (-3988, 136), (-3981, 142), (-3911, 128), (-3780, 108), (-3745, 55), (-3700, -8), (-3692, -60), (-3728, -140), (-3805, -120)], [(-4098, 59), (-4094, 86), (-4029, 135), (-4042, 50)], [(-4345, 160), (-4260, 160), (-4075, 184), (-4075, 222), (-4270, 250), (-4345, 236)])]  # 中山醫學大學 and its hospital, both stations 大慶 (zones/south)
+    openg += [poly(p) for k, p in M['se']['g'].items()] + [poly(b['p']).buffer(6) for b in M['se']['b'] if b['k'] == 'ci'] + [poly(p).buffer(4) for p in M['dz']['river']] + [Polygon([(-697.9, 839.2), (-709, 834), (-719, 848.5), (-701, 855.7), (-695.3, 845.8)])]  # campuses, 慈明寺 and 大智排水 of the nineteenth part
     openg += [Polygon([(-1147.8, -727.6), (-1120, -659), (-1078.5, -676), (-1074.5, -685), (-1097.1, -741.2), (-1105.8, -744.4)])]  # 第五市場
     openg += [Polygon([(-2453, -768), (-2471, -777), (-2475, -775), (-2481, -778), (-2484, -770), (-2534, -793), (-2550, -760), (-2551, -755), (-2547, -751), (-2495, -673), (-2467, -736), (-2406, -708), (-2396, -731), (-2410, -728), (-2417, -736), (-2421, -746), (-2430, -754), (-2445, -762), (-2447, -769), (-2452, -772)])]  # forecourt and garden of 靜和醫院
     openg += [Polygon([(-2536.5, -428), (-2527, -424), (-2471, -409), (-2469, -434), (-2476, -437), (-2526, -443), (-2532, -444), (-2568, -451.5), (-2568, -432.5)]), Polygon([(-2520, -455), (-2470, -448.5), (-2470, -453), (-2521, -465.5), (-2528, -467), (-2566, -475), (-2568, -464)])]  # lawns of 柳川 at both ends of 西川景觀人行橋
@@ -96,6 +98,8 @@ def front(m):
         d = drive[i][0].distance(Point(m)) - drive[i][1]['w'] / 2
         if d < best[0]: best = (d, drive[i][1])
     return best
+REAL = [poly(p) for p in X['buildings']] if WEST else []; RT = STRtree(REAL)  # north of the railway in the eighteenth part many blocks are still empty: rows only where houses are seen from above
+bare = lambda q: WEST and S6.contains(q.centroid) and sum(REAL[i].intersection(q).area for i in RT.query(q)) < .3 * q.area
 E = []
 for bi, b in enumerate(block):
     if b.area < 60: continue
@@ -136,7 +140,7 @@ for w, L, bi, a, c, r in E:
         q = max(parts(q) or [Polygon()], key=lambda g: g.area)
         # keep it only if it still has a street front and is not a sliver
         f = LineString([(a[0] + ux * s, a[1] + uz * s), (a[0] + ux * e, a[1] + uz * e)]).buffer(.4)
-        if q.area > 26 and q.intersection(f).area > .4 * 3 and not q.buffer(-1.5).is_empty and q.area > .5 * (R := q.minimum_rotated_rectangle).area and min(math.dist(*list(R.exterior.coords)[i:i + 2]) for i in (0, 1)) > 4 \
+        if q.area > 26 and not bare(q) and q.intersection(f).area > .4 * 3 and not q.buffer(-1.5).is_empty and q.area > .5 * (R := q.minimum_rotated_rectangle).area and min(math.dist(*list(R.exterior.coords)[i:i + 2]) for i in (0, 1)) > 4 \
                 and block[bi].intersection(q.centroid.buffer(9)).area > 130:  # not on the strip between a street and a channel
             h = h01(a[0] + k * 7, a[1], 5); lv = 3 + int(h * 2.6) if w >= 10 else 3 + int(h * 2.2) if w >= 6 else 2 + int(h * 2.5)  # the generator draws 1-2 storeys as plain cottages, so street rows start at 3
             if w >= 10 and q.area > 170 and h01(a[0], a[1] + k, 6) < .16: lv = 6 + int(h * 6)
