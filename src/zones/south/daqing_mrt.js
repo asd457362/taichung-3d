@@ -20,7 +20,7 @@ if(WDQ){const K=landmarkKit(),{AT,bx,put,rod,lathe,sub,sign,text,hx,ext}=K,LO=QN
  // ==== concourse
  const slab=(r,holes=[])=>{for(const q of cells(...r,holes)){lid(q,CY,'floorL',FL,2.4);lid(q,14.7,'plain',[.3,.31,.31],3,-1)}walkFloor(WF,...r,CY,holes)};
  const WN=[-34,9.6,-38,-20],EH=[-20,9.6,-26.9,-21.7],EL=[-20,-17.4,-30.4,-27.8],XL=[-34.6,-32,22.8,25.4];
- slab([-35,34,-15,13]);slab([-34,-22,-20,-15]);slab(WN,[EH,EL]);slab([-35,-30.8,13,25.6],[XL]);slab([20,33,13,17.8]);slab([20,42.3,17.8,24.4]);
+ slab([-35,34,-15,13]);slab([-34,-22,-20,-15]);slab(WN,[EH,EL]);slab([-35,-30.3,13,25.6],[XL]);slab([20,33,13,17.8]);slab([20,42.3,17.8,24.4]);
  // light grey panels round the edges, storey bands
  const band=(a0,a1,b0,b1,y0=14.5,y1=15.5,c=AL)=>bx('alu',F,Math.min(a0,a1),Math.max(a0,a1),Math.min(b0,b1),Math.max(b0,b1),y0,y1,c);
  for(const[y0,y1]of[[14.5,15.4],[18.7,20.7]]){band(-35.2,34.2,-15.25,-14.95,y0,y1);band(-35.2,34.2,12.95,13.25,y0,y1);band(-35.25,-34.95,-15,13,y0,y1);band(33.95,34.25,-15,13,y0,y1)}
@@ -48,6 +48,7 @@ if(WDQ){const K=landmarkKit(),{AT,bx,put,rod,lathe,sub,sign,text,hx,ext}=K,LO=QN
  escal(9.2,-20,-26.6,-25.4,GY,CY);flight(9.2,-20,-24.6,-22,GY,CY,[.38,.38,.37],AL);shaft(...EL,[0,CY],-1,18.7);
  rail([EH[0]+.05,-26.9],[EH[1],-26.9],CY);rail([EH[0],-21.75],[EH[1],-21.75],CY);
  escal(-1,-30.4,17.6,18.8,GY,CY);flight(-1,-30.4,19.7,22.3,GY,CY,[.38,.38,.37],AL);shaft(...XL,[0,CY],1,18.7);
+ cross(-35,13.4,25.6,CY,18.8);
  for(const b of[13.4,25.6]){glaze(-35,-30.8,b===13.4?13:b,CY,18.8,1);const s=b<20?-1:1,B=b<20?16.7:23.2;for(let i=0;i<7;i++){const a0=-30.8+i*4.3,a1=a0+4.3,y=t=>Math.max(3.4,CY+.2-(t+30.4)*.52);put('glz',A(a0,B,y(a0)),A(a1,B,y(a1)),A(a1,B,18.8-i*1.9-1.9),A(a0,B,18.8-i*1.9),MKUV,b<20?[.9,.72,.98]:GL,A(a0,B-s*9,9));rod('metal',A(a0,B,y(a0)),A(a0,B,18.8-i*1.9),.06,STL,5);rod('metal',A(a0,B,18.8-i*1.9),A(a1,B,16.9-i*1.9),.09,STL,5);rod('metal',A(a0,B,y(a0)),A(a1,B,y(a1)),.07,STL,5)}}
  for(let i=0;i<7;i++){const a0=-30.8+i*4.3;put('rib',A(a0,16.4,18.95-i*1.9),A(a0+4.3,16.4,17.05-i*1.9),A(a0+4.3,23.5,17.05-i*1.9),A(a0,23.5,18.95-i*1.9),[0,0,2,3],AL,A(a0,20,-9));put('plainL',A(a0,16.4,18.85-i*1.9),A(a0+4.3,16.4,16.95-i*1.9),A(a0+4.3,23.5,16.95-i*1.9),A(a0,23.5,18.85-i*1.9),[0,0,2,3],WH.map(v=>v*.7),A(a0,20,60))}
  bx('alu',F,-35.2,-30.6,12.9,25.8,18.7,19.1,AL);
@@ -55,7 +56,7 @@ if(WDQ){const K=landmarkKit(),{AT,bx,put,rod,lathe,sub,sign,text,hx,ext}=K,LO=QN
  sign(at(-.6,20),-3.4,3.4,4.6,5.7,.05,nav('出口 2','捷運大慶站 Daqing'),60);bx('metal',F,-.75,-.6,16.5,23.5,4.5,5.8,DK);for(const b of[16.7,23.3]){rod('metal',A(-.68,b,0),A(-.68,b,5.7),.11,STL,8);hit(-.85,-.5,b-.15,b+.15,0,4)}
  sign(at(9.9,-24.2),-3.2,3.2,4.6,5.7,.05,nav('出口 1','捷運大慶站 Daqing'),60);bx('metal',F,9.75,9.9,-27.5,-20.9,4.5,5.8,DK);for(const b of[-27.3,-21.1]){rod('metal',A(9.82,b,0),A(9.82,b,14.6),.11,STL,8);hit(9.65,10,b-.15,b+.15,0,4)}
  // corridor to platform 2 of the railway station
- glaze(20,42.2,24.4,CY,18.6,1,2.1);glaze(33,42.2,17.8,CY,18.6,-1,2.1);cross(20,13,24.4,CY,18.6);cross(33,13,17.8,CY,18.6);bx('rib',F,19.7,42.5,17.5,24.7,18.6,18.85,AL);bx('plainL',F,20,42.3,17.8,24.4,18.52,18.6,WH.map(v=>v*.7));bx('rib',F,19.7,33.3,13.2,17.5,18.6,18.85,AL);band(19.8,42.4,24.4,24.6);band(33,42.4,17.6,17.8);for(let a=22;a<42;a+=5)bx('lamp',F,a-1,a+1,21,21.12,18.44,18.51,[1,.97,.9]);bx('plain',F,19.9,42.3,20,22,13.2,14.7,CC1);
+ glaze(20,38.1,24.4,CY,18.6,1,2.1);bx('metal',F,38.1,42.2,24.35,24.45,18.1,18.6,STL);hit(37.95,38.15,24.3,25,CY,18);glaze(33,42.2,17.8,CY,18.6,-1,2.1);cross(20,13,24.4,CY,18.6);cross(33,13,17.8,CY,18.6);bx('rib',F,19.7,42.5,17.5,24.7,18.6,18.85,AL);bx('plainL',F,20,42.3,17.8,24.4,18.52,18.6,WH.map(v=>v*.7));bx('rib',F,19.7,33.3,13.2,17.5,18.6,18.85,AL);band(19.8,42.4,24.4,24.6);band(33,42.4,17.6,17.8);for(let a=22;a<42;a+=5)bx('lamp',F,a-1,a+1,21,21.12,18.44,18.51,[1,.97,.9]);bx('plain',F,19.9,42.3,20,22,13.2,14.7,CC1);
  bx('plain',F,37.6,42.3,24.3,25,14.7,CY-.02,CC1);lid([38.1,42.3,24.3,24.95],CY,'floorL',FL);walkFloor(WF,38.1,42.3,24.2,25,CY);
  hit(42.2,42.45,17.8,24.4,CY,18);put('glz',A(42.2,17.8,CY),A(42.2,24.4,CY),A(42.2,24.4,18.6),A(42.2,17.8,18.6),MKUV,GL,A(0,20,CY));
  // ==== platforms
