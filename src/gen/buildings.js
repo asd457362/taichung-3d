@@ -3,7 +3,9 @@ await LOAD.step(.2,'蓋街屋');
 let PLATF=null,TRANSFER=null,TRF2=null,TRCOLS=[],BAKECTL=null;const BLD=[],BGRID=new Map(),gkey=(x,z)=>Math.floor(x/25)+','+Math.floor(z/25);
 // is a point inside any building outline; the box first, because the full test over every outline in the city takes seconds when asked for thousands of points.
 // Goes through BLD and not BGRID: some outlines are only in BLD, to keep trees out (treeBlock in zones/west/museum.js)
-const inPlan=(x,z)=>{for(const b of BLD){const q=b.bb;if(x>=q[0]&&x<=q[1]&&z>=q[2]&&z<=q[3]&&inPoly(x,z,b.poly))return true}return false};
+const PLANG=growGrid(BLD,b=>b.bb,25),inPlan=(x,z)=>PLANG(x,z,b=>{const q=b.bb;return x>=q[0]&&x<=q[1]&&z>=q[2]&&z<=q[3]&&inPoly(x,z,b.poly)});
+// some building whose box comes within 6 m of the point and for which f holds
+const BNEAR=growGrid(BLD,b=>[b.bb[0]-6,b.bb[1]+6,b.bb[2]-6,b.bb[3]+6],25);
 const BPAL=[0xf1ede4,0xe6dccb,0xd9d9d6,0xe8d4cc,0xcfd8cf,0xc9b6a0,0xdfe3e8,0xbfae99,0xe3d7c1,0xd4c7b8,0xeae3d2,0xc8ccd0];
 // outward side of an edge from the winding of the outline: a centre point is on the wrong side of some walls of an L- or U-shaped plan
 function wallQuads(p,y0,y1,g,col,uvf){const sg=pArea(p)>0?1:-1;for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<.2)continue;quadOut(g,[[a[0],y0,a[1]],[b[0],y0,b[1]],[b[0],y1,b[1]],[a[0],y1,a[1]]],[(a[0]+b[0])/2-(b[1]-a[1])/L*sg,(y0+y1)/2,(a[1]+b[1])/2+(b[0]-a[0])/L*sg],uvf(L,i),col)}}
