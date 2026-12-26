@@ -61,8 +61,8 @@ const makeRig=()=>{const g=new THREE.Group(),B={},REST={},CH={},hat=new THREE.Gr
   // sitting: cloth behind the knees lies on the seat instead of hanging through it
   const seat=sh=>{sh.uniforms.uSeat=o.seat;sh.vertexShader='uniform float uSeat;\n'+sh.vertexShader.replace('#include <skinning_vertex>','#include <skinning_vertex>\n if(transformed.z>-.27)transformed.y=max(transformed.y,uSeat);')};M.onBeforeCompile=seat;
   if(!low){
-   // skin, eyes and hair share the material: the atlas tile decides how glossy a texel is
-   M.onBeforeCompile=sh=>{seat(sh);sh.fragmentShader=sh.fragmentShader.replace('#include <roughnessmap_fragment>','float roughnessFactor=roughness;{vec2 q=vMapUv;if(q.x>.5&&q.y>.75&&q.y<.875&&q.x<.625)roughnessFactor=.12;else if(q.x<.5&&q.y>.5)roughnessFactor=.56;else if(q.y>.3125&&q.y<.5)roughnessFactor=.5;}')}}
+   // skin and hair share the material: the atlas tile decides how glossy a texel is
+   M.onBeforeCompile=sh=>{seat(sh);sh.fragmentShader=sh.fragmentShader.replace('#include <roughnessmap_fragment>','float roughnessFactor=roughness;{vec2 q=vMapUv;if(q.x<.5&&q.y>.5||q.y>.75)roughnessFactor=.56;else if(q.y>.3125&&q.y<.5)roughnessFactor=.5;}')}}
   m.material=M;m.castShadow=true;m.receiveShadow=true;m.frustumCulled=false;o.mesh=m;if(m.name==='hero')g.add(o.lap=lapSheet(T.map));o.rig(m.skeleton.bones[0],gl.scene)}
  o.rig=(root,scene)=>{const walkB=b=>{B[b.name]=b;b.children.forEach(walkB)};walkB(root);
   // the root bone only adds an offset: fold it into the pelvis
