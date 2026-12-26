@@ -14,11 +14,16 @@ RD.forEach(r=>{if(!CARROAD.has(r.t))return;const[cx,cz]=cen(r.p);if(!inTraffic(c
 // no lane runs through a bus platform
 for(let i=MOV.length;i--;){const m=MOV[i],p=m.path;let hit=false;for(let k=1;k<p.length&&!hit;k++){const[a,b]=[p[k-1],p[k]];if(Math.min(a[1],b[1])>-2730||Math.max(a[0],b[0])<-1230||Math.min(a[0],b[0])>-1165)continue;const l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,dx=(b[0]-a[0])/l,dz=(b[1]-a[1])/l;for(let s=0;s<=l&&!hit;s+=2)hit=onBusPl(a[0]+dx*s-dz*m.off,a[1]+dz*s+dx*m.off,1.1)}if(hit)MOV.splice(i,1)}
 function movePos(m){let k=1;while(k<m.cum.length-1&&m.cum[k]<m.s)k++;const a=m.path[k-1],b=m.path[k],seg=(m.cum[k]-m.cum[k-1])||1,t=Math.min(1,(m.s-m.cum[k-1])/seg),dx=(b[0]-a[0])/seg,dz=(b[1]-a[1])/seg;
- V.set(a[0]+(b[0]-a[0])*t-dz*m.off,m.y,a[1]+(b[1]-a[1])*t+dx*m.off);Q.setFromAxisAngle(UP,Math.atan2(dx,dz))}
+ V.set(a[0]+(b[0]-a[0])*t-dz*m.off,m.y,a[1]+(b[1]-a[1])*t+dx*m.off);Q.setFromAxisAngle(UP,Math.atan2(dx,dz));
+ if(m.under){const y=WUND.road(V.x,V.z,-9);if(y!==null){V.y=y+.005;Q.multiply(UQ.setFromAxisAngle(UX,Math.atan(((WUND.road(V.x+dx,V.z+dz,-9)??y)-y)*-1)))}}}
+const UQ=new THREE.Quaternion(),UX=new THREE.Vector3(1,0,0);
 // the rest of 中區, beyond that circle; `x` = own random numbers, so the shared rnd() sequence stays as it was
-RD.forEach(r=>{if(!CARROAD.has(r.t))return;const[cx,cz]=cen(r.p),L=segLen(r.p);if(inTraffic(cx,cz)||!kitArea(cx,cz)||L<40)return;const big=r.w>=14,n=Math.max(1,Math.round(L/(big?24:r.t==='tertiary'?40:90)));
+RD.forEach(r=>{if(!CARROAD.has(r.t))return;const[cx,cz]=cen(r.p),L=segLen(r.p);if(r.nt||inTraffic(cx,cz)||!kitArea(cx,cz)||L<40)return;const big=r.w>=14,n=Math.max(1,Math.round(L/(big?24:r.t==='tertiary'?40:90)));
  for(let i=0;i<n;i++){const h=k=>kh(cx+i*7.3+k*1.7,cz-i*3.1+k),d=r.o||h(0)<.5?1:-1,sc=h(1)<.45,path=d>0?r.p:(r.rev=r.rev||[...r.p].reverse()),cum=[0];for(let k=1;k<path.length;k++)cum.push(cum[k-1]+Math.hypot(path[k][0]-path[k-1][0],path[k][1]-path[k-1][1]));
   const[off,lane]=laneOff(r,sc,h(2));MOV.push({path,cum,L,s:h(3)*L,v:sc?8+h(4)*4:9+h(4)*6,off,lane,sc,big,y:(ROADY[r.t]||.07)+.005,x:true})}});
+// 忠明地下道: whole ways, down one ramp and up the other; scooters keep to the outer carriageways
+if(WUND)WUND.ways.forEach((r,j)=>{const cum=[0],p=r.p;for(let k=1;k<p.length;k++)cum.push(cum[k-1]+Math.hypot(p[k][0]-p[k-1][0],p[k][1]-p[k-1][1]));const L=cum[cum.length-1],slow=r.w<6,n=Math.round(L/(slow?34:27));
+ for(let i=0;i<n;i++){const h=k=>kh(p[0][0]+i*7.3+k*1.7+j,p[0][1]-i*3.1+k),sc=slow&&h(1)<.75,[off,lane]=laneOff({w:r.w,o:1,t:'primary'},sc,h(2));MOV.push({path:p,cum,L,s:h(3)*L,v:sc?8+h(4)*4:10+h(4)*5,off,lane,sc,big:!slow,y:.09,x:true,under:true})}});
 const cars=MOV.filter(m=>!m.sc),scs=MOV.filter(m=>m.sc);
 // ---- small geometry helpers shared by kit, zones and core (vehicle models: kit/vehicle_models.js) ----
 function vcol(g,c){g=g.index?g.toNonIndexed():g;const n=g.getAttribute('position').count,a=[],cc=new THREE.Color(c);for(let i=0;i<n;i++)a.push(cc.r,cc.g,cc.b);g.setAttribute('color',new THREE.Float32BufferAttribute(a,3));return g}

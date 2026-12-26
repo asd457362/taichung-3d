@@ -63,6 +63,26 @@ const WWIN=WMAP&&WMAP.buildings.some(b=>b.n==='雅堂館')?(()=>{const t=n=>{con
 // 南區, fourth part: 國立中興大學 north of 忠明南路 (zones/south/nchu.js, nchu_halls.js, nchu_lake.js) and 健康公園 with 南區圖書館 and 信義國小 (health_park.js). west_map.json keeps the campus apart: outline, footprints, water, footpaths
 const WNCHU=WMAP&&WMAP.nchu?(()=>{const W=WMAP.nchu,t=n=>{const i=WMAP.buildings.findIndex(b=>b.n===n);return i<0?null:WMAP.buildings.splice(i,1)[0].p},near=(x,z)=>{const i=WMAP.buildings.findIndex(b=>Math.hypot(b.p[0][0]-x,b.p[0][1]-z)<1);return i<0?null:WMAP.buildings.splice(i,1)[0].p};
  W.of=n=>W.b.find(b=>b.n===n);W.lib2=t('南區圖書館');W.xin=[near(-2225.6,807),near(-2132.5,833.2),near(-2323.4,740.1)];W.turf=WMAP.parks.filter(p=>p.n==='中興大學').map(p=>p.p);return W})():null;
+// 忠明地下道: 忠明南路 dives under 中興大學 (zones/south/zhongming_under.js). Frame: s along the tunnel, o across to the south; ramps s[0]–s[1] and s[2]–s[3], covered between s[1] and s[2]
+const WUND=WMAP&&WMAP.under?(()=>{const W=WMAP.under,[s0,s1,s2,s3]=W.s,[o0,o1]=W.edge,D=5.4,k=.16,ez=t=>(t<k?t*t/(2*k):t>1-k?1-k-(1-t)*(1-t)/(2*k):t-k/2)/(1-k);
+ const at=(x,z)=>{const a=x-W.o[0],b=z-W.o[1];return[a*W.u[0]+b*W.u[1],-a*W.u[1]+b*W.u[0]]},
+  y=s=>.085-D*ez(Math.max(0,Math.min(1,s<0?(s-s0)/(s1-s0):(s3-s)/(s3-s2)))),
+  // height of the carriageway below or on the ramps; null = not in there (cy: height of who asks, the campus lies on top of the covered part)
+  road=(x,z,cy)=>{const[s,o]=at(x,z);return s<=s0||s>=s3||o<o0||o>o1||s>s1&&s<s2&&cy>-2?null:y(s)},
+  // for vehicles, like offRoad: undefined = not here, null = in a lane, otherwise the shortest way back
+  off=(x,z,m,cy)=>{const[s,o]=at(x,z);if(s<=s0||s>=s3||o<o0-1||o>o1+1||s>s1&&s<s2&&cy>-2)return;let b=1e9;for(const[c,w]of W.lanes){const e=o-c,l=Math.max(0,w/2-m),d=Math.max(-l,Math.min(l,e))-e;if(Math.abs(d)<Math.abs(b))b=d}return Math.abs(b)<1e-9?null:[-W.u[1]*b,W.u[0]*b]};
+ return{...W,F:{o:W.o,u:W.u,n:[-W.u[1],W.u[0]]},D,at,y,road,off,ground:road}})():null;
+// 興大康橋水岸公園: the old 旱溪 in a grassed valley. s = stream, v = edge of the valley; path and wall beside the water, lawn sloping up from there (zones/south/kangqiao.js). Heights estimated after photos
+const WKANG=WMAP&&WMAP.nchs?(()=>{const W=WMAP.nchs,R=p=>[...p,p[0]],S=R(W.s),V=R(W.v),X=W.v.map(p=>p[0]),Z=W.v.map(p=>p[1]),B=[Math.min(...X),Math.max(...X),Math.min(...Z),Math.max(...Z)],TER=-2.55,WD=2.8,LO=-1.75,TOP=.05;
+ // distance to an outline: segments kept as numbers, looked up very often while planting and by everybody who walks here
+ const far=p=>{const n=p.length-1,A=new Float64Array(n*5);for(let i=0;i<n;i++){const[a,b]=[p[i],p[i+1]],dx=b[0]-a[0],dz=b[1]-a[1];A.set([a[0],a[1],dx,dz,1/(dx*dx+dz*dz||1)],i*5)}return(x,z)=>{let d=1e18;for(let i=0;i<A.length;i+=5){const px=x-A[i],pz=z-A[i+1],dx=A[i+2],dz=A[i+3];let t=(px*dx+pz*dz)*A[i+4];t=t<0?0:t>1?1:t;const u=px-dx*t,v=pz-dz*t,q=u*u+v*v;if(q<d)d=q}return Math.sqrt(d)}};
+ const ds=far(S),dv=far(V),slope=(x,z)=>{const a=Math.max(0,ds(x,z)-WD),b=dv(x,z),t=a/(a+b||1);return TOP+(LO-TOP)*(1-t)},isIn=(x,z)=>x>B[0]&&x<B[1]&&z>B[2]&&z<B[3]&&inPoly(x,z,W.v),wet=(x,z)=>inPoly(x,z,W.s),
+  h=(x,z)=>!isIn(x,z)?TOP:wet(x,z)?-4.2:ds(x,z)<WD?TER:slope(x,z);
+ // 興大康橋: 48 m long, 4.5 m wide, a flat stone arch; a along the deck from the north end, b across
+ const br={o:[-1945.2,1539.6],L:51,W:4.5},ua=(q=>{const l=Math.hypot(...q);return q.map(v=>v/l)})([-4.7,54]);br.u=ua;br.n=[-ua[1],ua[0]];br.y=a=>.14+.95*Math.sin(Math.PI*Math.max(0,Math.min(1,a/br.L)));br.at=(x,z)=>{const p=x-br.o[0],q=z-br.o[1];return[p*ua[0]+q*ua[1],p*br.n[0]+q*br.n[1]]};
+ const hut=(x,z)=>{const i=WMAP.buildings.findIndex(b=>Math.hypot(b.p[0][0]-x,b.p[0][1]-z)<1);return i<0?null:WMAP.buildings.splice(i,1)[0].p};
+ return{...W,huts:[hut(-2043.7,1546.7),hut(-1726.6,1622.8)].filter(Boolean),S,V,TER,WD,TOP,ds,dv,slope,isIn,wet,h,br,ground(x,z,cy){if(x<B[0]||x>B[1]||z<B[2]-3||z>B[3])return null;const[a,b]=br.at(x,z);if(a>0&&a<br.L&&Math.abs(b)<br.W/2+.2){const y=br.y(a);if(cy>y-1.3)return y}return isIn(x,z)?wet(x,z)?null:h(x,z):null}}})():null;
+if(WKANG){WMAP.roads=WMAP.roads.filter(r=>r.n!=='興大康橋');WNCHU.turf.push(...WMAP.parks.filter(p=>p.n==='中興大學南').map(p=>p.p))}
 // nine storeys and more: zones/west/towers.js
 const WTWR=WMAP&&WMAP.buildings.filter(b=>b.lv>=9);if(WTWR)WMAP.buildings=WMAP.buildings.filter(b=>b.lv<9);
 if(WMAP){WORLD.roads.push(...WMAP.roads.filter(r=>!(WCAM&&r.p.every(q=>q[0]<-940&&q[0]>-994&&q[1]<-1080&&q[1]>-1126))/* the round drive of the campus */).map(r=>({...r,...r.n==='公舘路82巷'?{w:4.5}:{}/* squeezed between the garden wall and a block */,late:1})));

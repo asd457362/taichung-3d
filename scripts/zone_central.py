@@ -53,7 +53,7 @@ wet = [LineString(w['p']).buffer(w['w'] / 2 + 3.2) for w in W['waterways'] if le
 lots = []; openg = [poly(p) for p in W['parks'] + W['plazas'] + W['railarea']] + [LineString(r['p']).buffer(9) for r in W['rails'] if len(r['p']) > 1]
 B0 = [poly(b['p']) for b in W['buildings'] if not b.get('s') and len(b['p']) > 2]
 if WEST:
-    SG = json.load(open(os.path.join(ROOT, 'public/zones/schools.json'))); openg += [poly(c['p']) for c in SG['camp'] + M['camp']] + [poly(M['uni']['p']), poly(M['nchu']['p'])]
+    SG = json.load(open(os.path.join(ROOT, 'public/zones/schools.json'))); openg += [poly(c['p']) for c in SG['camp'] + M['camp']] + [poly(M['uni']['p']), poly(M['nchu']['p'])] + [poly(q) for q in M['nchs']['p'] + [M['nchs']['v']] + list(M['nchs']['park'].values())] + [poly([(M['under']['o'][0] + s * M['under']['u'][0] - o * M['under']['u'][1], M['under']['o'][1] + s * M['under']['u'][1] + o * M['under']['u'][0]) for s, o in ((-330, -14), (335, -14), (335, 20), (-330, 20))])]
     openg += [Polygon(p) for p in ([(-488, -420), (-563, -597), (-643, -557), (-693, -537), (-748, -512), (-730, -455), (-663, -473), (-628, -381)],  # 臺中州廳 and 大屯郡役所
               [(-497, -425), (-535, -409), (-525, -388), (-488, -393), (-488, -415)], [(-775, -396), (-750, -404), (-733, -362), (-757, -352)], [(-1235, -55), (-1262, -245), (-1160, -290), (-1062, -60)],  # 臺中市役所, 儒考棚, 國家漫畫博物館
               [(-693, -347), (-573, -393), (-540, -283), (-657, -240)], [(-1063, -90), (-1083, -177), (-883, -250), (-857, -170)],  # 居仁國中, law courts

@@ -50,7 +50,7 @@
  "zones/west/daan_towers.js",
 "zones/south/library.js",
 "zones/south/jiancheng_park.js",
-"zones/south/court.js", "zones/south/winery.js", "zones/south/lin_shrine.js", "zones/south/south_temples.js", "zones/south/night_market.js", "zones/south/changchun.js", "zones/south/nchu.js", "zones/south/nchu_halls.js", "zones/south/nchu_river.js", "zones/south/nchu_lake.js", "zones/south/health_park.js", "zones/central/green_rail.js", "zones/central/green_path.js", "kit/school_grounds.js",
+"zones/south/court.js", "zones/south/winery.js", "zones/south/lin_shrine.js", "zones/south/south_temples.js", "zones/south/night_market.js", "zones/south/changchun.js", "zones/south/nchu.js", "zones/south/nchu_halls.js", "zones/south/nchu_river.js", "zones/south/nchu_lake.js", "zones/south/health_park.js", "zones/south/zhongming_under.js", "zones/south/kangqiao.js", "zones/south/guoguang_park.js", "zones/south/nchu_south.js", "zones/central/green_rail.js", "zones/central/green_path.js", "kit/school_grounds.js",
  "zones/east/shop_signs.js",
  "zones/station/front_platform.js",
  "zones/east/transfer.js", "zones/east/transfer_hall.js", "zones/east/transfer_deck.js",
