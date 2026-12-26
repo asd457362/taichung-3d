@@ -4,7 +4,7 @@
 // 尺寸和外殼共用 VEH.TR。燈光是畫在頂點顏色裡的（車廂日光燈一直亮著），不吃場景的太陽和陰影，所以很省。
 // 座標和外殼相同：+x 往車頭，+z 是右側，y = 0 是軌面。
 const TRIN=(()=>{const TR=VEH.TR,F=TR.F,CEIL=2.92,WX=1.33,HL=9.88,GW=.42,GH=2.75;
- const cv=document.createElement('canvas'),AT=1024,sc=QN==='low'?.5:1;cv.width=cv.height=AT*sc;const K=cv.getContext('2d');K.scale(sc,sc);let sx=0,sy=0,sh=0;
+ const AT=1024,sc=QN==='low'?.5:1,[cv,K]=cvNew(AT*sc,AT*sc);K.scale(sc,sc);let sx=0,sy=0,sh=0;
  const cell=(w,h,ppm,draw)=>{const pw=Math.ceil(w*ppm),ph=Math.ceil(h*ppm);if(sx+pw+4>AT){sx=0;sy+=sh;sh=0}const x=sx+2,y=sy+2;sx+=pw+4;sh=Math.max(sh,ph+4);if(sy+sh>AT)console.warn('train interior atlas full',sy+sh);
   K.save();K.beginPath();K.rect(x-1,y-1,pw+2,ph+2);K.clip();K.translate(x,y);K.scale(ppm,ppm);draw(K,w,h);K.restore();return[(x+.5)/AT,1-(y+ph-.5)/AT,(x+pw-.5)/AT,1-(y+.5)/AT]};
  const R=(k,x,y,w,h,c,r=0)=>{k.fillStyle=c;k.beginPath();k.roundRect(x,y,w,h,r);k.fill()};

@@ -1,7 +1,7 @@
 // ---------- kit：人行道上的變電箱、電信箱、郵筒 ----------
 // 沿三區（kit/areas.js）的大路，在路緣內側找空位。位置是推定的（沒有公開的逐座位置），密度和種類照台灣街上常見的樣子。
 // 變電箱正面有彩繪或警示牌，畫在同一張圖集。要排在路燈、號誌、路牌後面，才不會佔掉它們的位置。
-{const XF=[],TE=[],MB=[],W=QN==='low'?512:1024,cv=document.createElement('canvas');cv.width=W;cv.height=W/2;const K=cv.getContext('2d');K.scale(W/1024,W/1024);
+{const XF=[],TE=[],MB=[],W=QN==='low'?512:1024,[cv,K]=cvNew(W,W/2);K.scale(W/1024,W/1024);
  // 圖集 4 x 2 格，每格 256
  const cell=(i,f)=>{K.save();K.translate(i%4*256,(i>>2)*256);K.beginPath();K.rect(0,0,256,256);K.clip();f(K,TS_rng(300+i));K.restore()},F='"Noto Sans TC","Microsoft JhengHei",sans-serif',tx=(k,s,x,y,p,c)=>{k.fillStyle=c;k.font=`bold ${p}px ${F}`;k.textAlign='center';k.textBaseline='middle';k.fillText(s,x,y)};
  const seam=k=>{k.fillStyle='rgba(20,30,25,.55)';k.fillRect(126,0,4,256);k.fillStyle='rgba(20,30,25,.7)';k.fillRect(136,120,6,26)},warn=k=>{k.fillStyle='#f2c318';k.beginPath();k.moveTo(200,22);k.lineTo(228,70);k.lineTo(172,70);k.fill();k.strokeStyle='#1b1b1b';k.lineWidth=4;k.stroke();k.fillStyle='#1b1b1b';k.beginPath();k.moveTo(203,34);k.lineTo(191,54);k.lineTo(200,54);k.lineTo(196,66);k.lineTo(209,48);k.lineTo(200,48);k.fill()};

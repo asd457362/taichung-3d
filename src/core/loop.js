@@ -1,6 +1,16 @@
 await LOAD.step(.82,'整理場景');
 // ---------- loop ----------
 CLERKS.forEach(([x,z,h,y])=>{const c=makeHuman(pick([0x0a7d3e,0xffffff,0x1d4f9c,0xc62828,0xf2c230]),0x222222);c.g.position.set(x,y||0,z);c.g.rotation.y=h;S.add(c.g)});
+// ---- shader programs. Meshes with the same key share one, so asking for the first of each kind is enough. The card (or the driver, in the background) needs seconds for them all:
+// the first round is asked for here and gets ready while the meshes are merged; LOAD.warm asks for what the merge has made
+const PROGS=new Set(),drawn=o=>o.isMesh||o.isPoints||o.isLine||o.isSprite,
+ progKey=o=>{const m=o.material,g=o.geometry;return Array.isArray(m)||!g?o.uuid:[m.uuid,o.type,+!!o.isInstancedMesh,+!!o.instanceColor,+o.receiveShadow,Object.keys(g.attributes).map(k=>k+g.attributes[k].itemSize),Object.keys(g.morphAttributes)].join()},
+ // f for the list in small lots, as many at a time as fit in about 25 ms
+ lots=async(L,rt,f)=>{for(let i=0,n=8;i<L.length;){const t=performance.now();R.setRenderTarget(rt);try{f(L.slice(i,i+n))}finally{R.setRenderTarget(null)}i+=n;const d=performance.now()-t;n=d<25?Math.min(256,n*2):d>60?Math.max(1,n>>2):n;await LOAD.breathe()}},
+ programs=async(rt,skip)=>{const L=[],wait=[];S.traverse(o=>{if(!drawn(o)||skip&&skip(o))return;const k=progKey(o);if(PROGS.has(k))return;PROGS.add(k);L.push(o)});
+  await lots(L,rt,b=>{wait.push(R.compileAsync({traverse:f=>b.forEach(f),traverseVisible(){}},cam,S).catch(()=>{}))});return Promise.all(wait).then(()=>L.length)};
+if(!COMP)programs(null,o=>{const m=o.material;return o.isMesh&&!o.isInstancedMesh&&!m.map&&!m.transparent&&!m.vertexColors});// the plain ones get another material below
+await LOAD.yield();
 // ---- static merge: non-moving meshes are baked into a few big meshes so the GPU gets far fewer draw calls
 // plain (untextured, opaque): one mesh per look per 600 m cell. Colour is baked into vertex colours, so boxes that differ only in colour share one draw.
 //   Materials that are edited later by reference (night glow, async texture swaps) keep their own colour and identity.
@@ -19,8 +29,8 @@ await(async()=>{const keep=new Set([PL.g,PV.car.g,PV.scooter.g,skyDome,glowPts,.
   const bake=!tex&&!live.has(m),want=['position','normal',...(tex&&G0.attributes.uv?['uv']:[]),...(m.vertexColors||bake?['color']:[])];
   const g=G0.userData.solo?G0:G0.clone();for(const a of Object.keys(g.attributes))if(!want.includes(a))g.deleteAttribute(a);g.morphAttributes={};
   const n=g.attributes.position.count;if((m.vertexColors||bake)&&!g.attributes.color)g.setAttribute('color',new THREE.Float32BufferAttribute(new Float32Array(n*3).fill(1),3));
-  if(bake){LIT.copy(m.color);const ca=g.attributes.color;for(let i=0;i<n;i++)ca.setXYZ(i,ca.getX(i)*LIT.r,ca.getY(i)*LIT.g,ca.getZ(i)*LIT.b)}
-  g.applyMatrix4(o.matrixWorld);g.computeBoundingSphere();const c=g.boundingSphere.center,cs=tex?TC:GT;
+  if(bake&&(m.color.r!==1||m.color.g!==1||m.color.b!==1)){LIT.copy(m.color);const ca=g.attributes.color;for(let i=0;i<n;i++)ca.setXYZ(i,ca.getX(i)*LIT.r,ca.getY(i)*LIT.g,ca.getZ(i)*LIT.b)}
+  {const e=o.matrixWorld.elements;let moved=false;for(let i=0;i<16;i++)if(e[i]!==(i%5?0:1)){moved=true;break}if(moved){g.applyMatrix4(o.matrixWorld);g.computeBoundingSphere()}else if(!g.boundingSphere)g.computeBoundingSphere()}const c=g.boundingSphere.center,cs=tex?TC:GT;
   const k=(tex?'t'+m.uuid:bake?'b'+sig(m,false)+m.vertexColors:'p'+sig(m,true)+m.vertexColors)+'|'+Math.floor(c.x/cs)+','+Math.floor(c.z/cs)+'|'+(o.castShadow?1:0)+(o.receiveShadow?1:0)+'|'+want.join();
   let b=buckets.get(k);if(!b)buckets.set(k,b={m,bake,tex,want,list:[],cast:o.castShadow,recv:o.receiveShadow});b.list.push(g);drop.push(o)});
  const gone=drop.length;drop.forEach(o=>o.parent.remove(o));drop.length=all.length=0;// the originals can go before their merged copies are made
@@ -140,16 +150,14 @@ const gpuAll=async()=>{for(const l of[ZCAGE,ZHOOD,ZFR,ACU,WTANK]){const p=packRo
   if(!g.boundingSphere)g.computeBoundingSphere();if(!g.boundingBox)g.computeBoundingBox();gpuWait(g)});while(GPUQ.length||TEXQ.length)await LOAD.yield()};
 // first use of a mesh compiles its program and uploads its textures: done for all of them in one frame it blocks a phone for so long that the browser offers to close the page.
 // So the programs are requested in small lots, and then the first view is drawn in small lots (the rest is on an empty layer), shadows included. The target only has to match the real one in kind, not in size
-LOAD.warm=async()=>{const rt=COMP&&TIER.n<2?new THREE.WebGLRenderTarget(64,64,{type:THREE.HalfFloatType}):null,nap=ms=>new Promise(r=>setTimeout(r,ms)),drawn=o=>o.isMesh||o.isPoints||o.isLine||o.isSprite,wait=[],
-  lots=async(L,f)=>{for(let i=0,n=8;i<L.length;){const t=performance.now();R.setRenderTarget(rt);try{f(L.slice(i,i+n))}finally{R.setRenderTarget(null)}i+=n;const d=performance.now()-t;n=d<25?Math.min(256,n*2):d>60?Math.max(1,n>>2):n;await LOAD.breathe()}};
- const all=[];S.traverse(o=>{if(drawn(o))all.push(o)});
- await lots(all,b=>{wait.push(R.compileAsync({traverse:f=>b.forEach(f),traverseVisible(){}},cam,S).catch(()=>{}))});await Promise.race([Promise.all(wait),nap(12000)]);
+LOAD.warm=async()=>{const rt=COMP&&TIER.n<2?new THREE.WebGLRenderTarget(64,64,{type:THREE.HalfFloatType}):null,nap=ms=>new Promise(r=>setTimeout(r,ms));
+ await Promise.race([programs(rt),nap(12000)]);
  LOAD.hold=true;SIM.built=1;buildSIM();await LOAD.yield();last=performance.now();loop(last);LOAD.hold=false;await LOAD.yield();while(REPICK.q.length){REPICK.run(30);await LOAD.yield()}
  const see=[],keep=[];S.traverseVisible(o=>{if(drawn(o)){see.push(o);keep.push(o.layers.mask)}});see.forEach(o=>{o.layers.mask=0});let k=0;
- try{await lots(see,b=>{b.forEach((o,i)=>{o.layers.mask=keep[k+i]});if(R.shadowMap.enabled)R.shadowMap.needsUpdate=true;R.render(S,cam);b.forEach(o=>{o.layers.mask=0});k+=b.length})}finally{see.forEach((o,i)=>{o.layers.mask=keep[i]});if(rt)rt.dispose()}};
+ try{await lots(see,rt,b=>{b.forEach((o,i)=>{o.layers.mask=keep[k+i]});if(R.shadowMap.enabled)R.shadowMap.needsUpdate=true;R.render(S,cam);b.forEach(o=>{o.layers.mask=0});k+=b.length})}finally{see.forEach((o,i)=>{o.layers.mask=keep[i]});if(rt)rt.dispose()}};
 LOAD.finish=async()=>{const nap=ms=>new Promise(r=>setTimeout(r,ms)),frame=()=>new Promise(r=>requestAnimationFrame(r)),T0=performance.now(),late=()=>performance.now()-T0>45000;
  while(!late()&&(LOAD.mgr||LOAD.busy||performance.now()-LOAD.idle<150)){LOAD.show(Math.min(.93,LOAD.p+.004),'下載貼圖與模型');await nap(50)}
- await gpuAll();if(SLIM)await LOAD.sweep(8);LOAD.show(.94,'準備畫面');try{await LOAD.warm()}catch(e){console.warn(e)}
+ await gpuAll();if(SLIM)await LOAD.sweep(3);LOAD.show(.94,'準備畫面');{const d=AREA.at&&DISTRICTS.find(d=>d.id===AREA.at.d);if(d)MENU.aim(d,AREA.at)}try{await LOAD.warm()}catch(e){console.warn(e)}
  last=performance.now();requestAnimationFrame(loop);if(R.shadowMap.enabled)R.shadowMap.needsUpdate=true;for(let i=0;i<3;i++){LOAD.show(.96+i*.01,'準備畫面');await frame()}
  {const t=performance.now();let n=0;for(let l=await frame(),p=0;n<3&&performance.now()-t<4000;){const a=await frame(),d=a-l;n=d<120||d<p*1.25&&d>p*.8?n+1:0;p=d;l=a}}// the first frames upload textures: lift the cover once they run evenly, also when that is slowly
  LOAD.show(1,'完成');t0=performance.now();LOAD.done=true;MOVERS.start();if(LOAD.tried)LOAD.tried();window.__t=TESTHOOK;LOAD.el.classList.add('done');setTimeout(()=>LOAD.el.remove(),550);MENU.ready();skyRest()};

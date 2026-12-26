@@ -35,6 +35,8 @@ const {box, stops, tours} = await p.evaluate(() => {
   return {box: window.__box, tours: window.__tours, stops: __t.POIS.map(q => ({n: q.n, t: q.t, cam: r(q.cam), look: r(q.look), walk: r(q.walk)}))}
 })
 await b.close(); await new Promise(r => srv.httpServer.close(r))
+// rooms that cannot be seen from outside and make nothing for other files: measured on their own, before the boxes of a place are joined
+const inner = Object.fromEntries(['zones/station/station_hall.js'].map(f => [f, box[f]]))
 // places made of several files that rely on each other are built together: each file gets the box round all of them
 const UNITS = ['station/|east/transfer', 'central/(qianyue|fareast)', 'west/(museum|museum_park|art_greenway|meichuan)', 'west/(caowu_square|caowu_plaza|parklane|cmp_block)', 'west/(nmns|nmns_garden|jindian_sogo)', 'south/nchu', 'south/daqing']
 for (const u of UNITS) {
@@ -54,6 +56,6 @@ for (const {id, list} of tours) {
 }
 console.log(size)
 const file = path.join(SRC, 'core/areas.json'), rows = o => o.map(q => '  ' + JSON.stringify(q)).join(',\n')
-fs.writeFileSync(file, `{\n "sites": {\n${Object.entries(box).map(([k, v]) => `  ${JSON.stringify(k)}: ${JSON.stringify(v)}`).join(',\n')}\n },\n "stops": [\n${rows(stops)}\n ]\n}\n`)
+fs.writeFileSync(file, `{\n "sites": {\n${Object.entries(box).map(([k, v]) => `  ${JSON.stringify(k)}: ${JSON.stringify(v)}`).join(',\n')}\n },\n "inner": ${JSON.stringify(inner)},\n "stops": [\n${rows(stops)}\n ]\n}\n`)
 console.log(`${Object.keys(box).length} 個檔案、${stops.length} 站 → ${path.relative(ROOT, file)}`)
 process.exit()

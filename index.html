@@ -80,8 +80,7 @@ body.garage :is(#bar,#card,#help,#gbar,#mini,#stick,#note,#ride){visibility:hidd
 </main>
 <script>
 // Runs before the city is built, so a district can be picked while it still loads (core/menu.js takes over from window.__pick).
-document.getElementById('zones').onclick=function(e){var z=e.target.closest('.zone');if(!z)return;window.__pick=z.dataset.d;if(window.__wait)window.__wait();if(window.__go)window.__go(window.__pick);
- else{document.querySelectorAll('.zone').forEach(function(q){q.classList.toggle('on',q===z)});document.getElementById('msub').textContent='城市蓋好就出發去'+z.querySelector('b').textContent}}
+document.getElementById('zones').onclick=function(e){var z=e.target.closest('.zone');if(!z)return;window.__pick=z.dataset.d;if(window.__wait)window.__wait();if(!window.__go||!window.__go(window.__pick)){document.querySelectorAll('.zone').forEach(function(q){q.classList.toggle('on',q===z)});document.getElementById('msub').textContent='城市蓋好就出發去'+z.querySelector('b').textContent}}
 // back from another part of the city (core/area.js): say where the trip goes while that part is being built
 try{var t=JSON.parse(sessionStorage.getItem('tc3dAt'));if(t){document.getElementById('menu').classList.add('wait');document.querySelectorAll('.zone').forEach(function(q){q.classList.toggle('on',q.dataset.d===t.d)});document.getElementById('msub').textContent=t.w||t.f?'前面的街區準備中':t.n?'前往'+t.n:'準備中'}}catch(e){}
 </script>

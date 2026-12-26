@@ -2,15 +2,17 @@
 // Growing list of numbers with 4 bytes each. A plain array takes 8 and keeps up to half as much again in reserve: with the whole city in such arrays loading took more memory than a phone gives a page.
 // Read and write single numbers through .a; out() = a copy of exactly the numbers in use
 // abFree: gives an array's memory back at once instead of at the next garbage collection (which comes late: hundreds of MB pile up). Only for arrays nobody else reads
-const abFree=a=>{const b=a&&a.buffer;if(b&&b.transfer&&b.byteLength===a.byteLength)b.transfer(0)};
-class GBuf{constructor(T=Float32Array){this.a=new T(24);this.length=0}
- push(...v){const n=this.length+v.length;if(n>this.a.length){const b=new this.a.constructor(Math.max(n,Math.ceil(this.a.length*1.5)));b.set(this.a);abFree(this.a);this.a=b}for(let i=0,o=this.length;i<v.length;i++)this.a[o+i]=v[i];this.length=n;return n}
+const abFree=a=>{const b=a&&a.buffer;if(b&&b.byteLength>65535/* small ones: not worth the call */&&b.transfer&&b.byteLength===a.byteLength)b.transfer(0)};
+class GBuf{constructor(T=Float32Array){this.a=new T(0);this.length=0}
+ // called millions of times: `arguments` instead of a rest parameter, which would make a throw-away array each time
+ room(n){if(n>this.a.length){const b=new this.a.constructor(Math.max(n,96,Math.ceil(this.a.length*(this.a.length<65536?2:1.5))));b.set(this.a);abFree(this.a);this.a=b}}
+ push(){const o=this.length,m=arguments.length,n=o+m;if(n>this.a.length)this.room(n);const a=this.a;for(let i=0;i<m;i++)a[o+i]=arguments[i];this.length=n;return n}
  out(){return this.a.slice(0,this.length)}
  end(){const o=this.a.length===this.length?this.a:this.a.slice(0,this.length);if(o!==this.a)abFree(this.a);this.a=new this.a.constructor(0);this.length=0;return o}// out() for the last time
  [Symbol.iterator](){return this.a.subarray(0,this.length)[Symbol.iterator]()}}
 // the same for normals and colours, one byte each: numbers from -1 to 1 are kept times k (127 or 255), as the finished mesh has them
 class GBuf8 extends GBuf{constructor(T,k){super(T);this.k=k}
- push(...v){for(let i=0;i<v.length;i++)v[i]=Math.round(Math.max(-1,Math.min(1,v[i]))*this.k);return super.push(...v)}
+ push(){const o=this.length,m=arguments.length,n=o+m,k=this.k;if(n>this.a.length)this.room(n);const a=this.a;for(let i=0;i<m;i++)a[o+i]=Math.round(Math.max(-1,Math.min(1,arguments[i]))*k);this.length=n;return n}
  attr(){const n=this.length/3,o=new this.a.constructor(n*4).fill(this.k),a=this.a;for(let i=0;i<n;i++)for(let j=0;j<3;j++)o[i*4+j]=a[i*3+j];this.end();return new THREE.BufferAttribute(o,4,true)}}
 const gBufs8=nm=>({nm,p:new GBuf(),n:new GBuf8(Int8Array,127),u:new GBuf(),c:new GBuf8(Uint8Array,255),i:new GBuf(Uint32Array)});
 const gBufs=nm=>({nm,p:new GBuf(),n:new GBuf(),u:new GBuf(),c:new GBuf(),i:new GBuf(Uint32Array)}),
@@ -66,4 +68,4 @@ const BCOL=[0xf1ede4,0xe6dccb,0xd9d9d6,0xe8d4cc,0xcfd8cf,0xc9b6a0,0xdfe3e8,0xbfa
 const OPP={nz:'pz',pz:'nz',nx:'px',px:'nx'};
 function L(dir,R,a0,a1,b0,b1){if(dir==='nz')return[R.x0+a0,R.x0+a1,R.z0+b0,R.z0+b1];if(dir==='pz')return[R.x0+a0,R.x0+a1,R.z1-b1,R.z1-b0];if(dir==='nx')return[R.x0+b0,R.x0+b1,R.z0+a0,R.z0+a1];return[R.x1-b1,R.x1-b0,R.z0+a0,R.z0+a1]}
 const along=d=>d==='nz'||d==='pz';
-function textPlane(txt,w,h,bg,fg,x,y,z,ry,font=1){const c=document.createElement('canvas');c.width=Math.min(4096,Math.round(220*w/h));c.height=Math.round(c.width*h/w);const k=c.getContext('2d');k.fillStyle=bg;k.fillRect(0,0,c.width,c.height);k.fillStyle=fg;k.font=`bold ${Math.round(c.height*.62*font)}px "Noto Sans TC",sans-serif`;k.textAlign='center';k.textBaseline='middle';k.fillText(txt,c.width/2,c.height*.54);const t=cvTex(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=ANISO;const mt=new THREE.MeshLambertMaterial({map:t});TXTM.push(mt);const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),mt);m.position.set(x,y,z);m.rotation.y=ry;S.add(m);return m}
+function textPlane(txt,w,h,bg,fg,x,y,z,ry,font=1){const W=Math.min(4096,Math.round(220*w/h)),H=Math.round(W*h/w),[c,k]=cvNew(W,H);k.fillStyle=bg;k.fillRect(0,0,W,H);k.fillStyle=fg;k.font=`bold ${Math.round(H*.62*font)}px "Noto Sans TC",sans-serif`;k.textAlign='center';k.textBaseline='middle';k.fillText(txt,W/2,H*.54);const t=cvTex(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=ANISO;const mt=new THREE.MeshLambertMaterial({map:t});TXTM.push(mt);const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),mt);m.position.set(x,y,z);m.rotation.y=ry;S.add(m);return m}

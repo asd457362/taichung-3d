@@ -22,16 +22,19 @@ const LOAD={el:document.getElementById('load'),p:0,busy:0,idle:performance.now()
  show(p,t){if(!this.el)return;this.p=Math.max(this.p,p);this.el.querySelector('#lbar i').style.transform=`scaleX(${this.p})`;if(t)this.el.querySelector('#ltxt').textContent=`${t} ${Math.round(this.p*100)}%`},
  rest:performance.now(),
  send:null,// set in core/geometry.js: finished geometry and pictures go to the graphics card and their copies here are dropped
- yield(){if(this.send)this.send();return new Promise(r=>{const go=()=>{this.rest=performance.now();r()};if(!document.hidden)return setTimeout(go,0);const c=new MessageChannel();c.port1.onmessage=()=>{c.port1.close();go()};c.port2.postMessage(0)})},// timers of a tab in the background run once a second
+ halt:false,// set when the page is about to start again (core/area.js): stop building
+ yield(){if(this.halt)return new Promise(()=>{});if(this.send)this.send();return new Promise(r=>{this.wake.push(()=>{this.rest=performance.now();r()});this.bell.port2.postMessage(0)})},
+ wake:[],bell:new MessageChannel(),// a message instead of a timer: timers wait at least 4 ms each (a second in a tab in the background), and there are hundreds of these pauses
  // sweep: building the city leaves hundreds of MB of used-up objects, which Chrome clears late: just when the graphics card needs its share, and on a phone both come out of the same memory.
  // There is no call for it, but asking for WebAssembly memory (never touched, so it costs nothing) makes Chrome clear up first
  async sweep(n){if(!performance.memory||!window.WebAssembly)return;const held=[];try{for(let i=0;i<n;i++){held.push(new WebAssembly.Memory({initial:16384,maximum:16384}));await this.yield()}}catch(e){}},
- async step(p,t){this.t=t;this.show(p,t);if(p>.45&&SLIM)await this.sweep(3);await this.yield()},
+ async step(p,t){this.t=t;this.show(p,t);if(p>.45&&SLIM)await this.sweep(1);await this.yield()},
  breathe(d=0){if(performance.now()-this.rest<(this.full&&this.full()?12:40))return;if(d)this.show(this.p+d,this.t);return this.yield()},
  // forEach that breathes, for long lists at the top level of a part; run() does it for a generator (function*), at each of its yields
  async each(L,f){const n=L.length;for(let i=0;i<n;i++){f(L[i],i);if(performance.now()-this.rest>40)await this.breathe()}},
  async run(g){for(;;){const r=g.next();if(r.done)return r.value;if(performance.now()-this.rest>40)await this.breathe()}},
  track(pr){this.busy++;const e=()=>{this.busy--;this.idle=performance.now()};pr.then(e,e);return pr}};
+LOAD.bell.port1.onmessage=()=>LOAD.wake.shift()();
 THREE.DefaultLoadingManager.onStart=()=>{LOAD.mgr=true};THREE.DefaultLoadingManager.onLoad=()=>{LOAD.mgr=false;LOAD.idle=performance.now()};
 LOAD.show(.04,'讀取地圖資料');
 const WORLD=await (await fetch('world.json')).json();
@@ -51,7 +54,7 @@ function gpuQuality(n){if(/SwiftShader|llvmpipe|Basic Render|Intel.*HD Graphics|
 const QS=['high','mid','low'];let QN=QSTORE.get('tc3dQ');const QAUTO=!QS.includes(QN);
 if(QAUTO){QN=QSTORE.get('tc3dAuto');if(!QS.includes(QN))QN=mobile?((navigator.deviceMemory||4)<=3||(navigator.hardwareConcurrency||8)<=4?'low':'mid'):gpuQuality(GPU.name)}
 // tc3dTry: the quality being loaded on a phone. It is taken away 20 s after loading ends (the first seconds need the most memory) or when the visitor leaves; when it is still there at the start, the last load crashed the page (too little memory): go one step down.
-if(/Android|iPhone|iPad|Mobi/i.test(navigator.userAgent)){const q=QSTORE.get('tc3dTry');if(QS.includes(q)){QN=QS[Math.min(2,Math.max(QS.indexOf(QN),QS.indexOf(q)+1))];if(!QAUTO)QSTORE.set('tc3dQ',QN);else QSTORE.set('tc3dAuto',QN)}
+if(/Android|iPhone|iPad|Mobi/i.test(navigator.userAgent)){const q=QSTORE.get('tc3dTry');if(QS.includes(q)){LOAD.fell=true;QN=QS[Math.min(2,Math.max(QS.indexOf(QN),QS.indexOf(q)+1))];if(!QAUTO)QSTORE.set('tc3dQ',QN);else QSTORE.set('tc3dAuto',QN)}
  const mark=()=>QSTORE.set('tc3dTry',LOAD.safe||document.hidden?'':QN);mark();document.addEventListener('visibilitychange',mark);addEventListener('pagehide',()=>QSTORE.set('tc3dTry',''));LOAD.tried=()=>setTimeout(()=>{LOAD.safe=true;mark()},20000)}
 const QP={high:{pr:2,aa:false,log:true,sh:2048,shEvery:.016,cards:true,view:1100,traffic:900,far:3000},mid:{pr:1.25,aa:false,log:false,sh:1024,shEvery:.5,cards:false,view:650,traffic:450,far:1600},low:{pr:1,aa:false,log:false,sh:0,shEvery:0,cards:false,view:420,traffic:300,far:1000}}[QN];
 // far precision on high: reversed depth where the browser has it, because the logarithmic buffer writes gl_FragDepth and so turns off early depth rejection
@@ -68,13 +71,21 @@ const ANISO=R.capabilities.getMaxAnisotropy();
 // cvTex(canvas) makes the texture of a finished drawing (one that is drawn again later must use THREE.CanvasTexture): once it is on the card the canvas is emptied.
 // A phone (SLIM) also gets large pictures at half the size, and sends them while the city is being built instead of when they are first seen.
 const SLIM=/Android|iPhone|iPad|Mobi/i.test(navigator.userAgent)||navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1,TEXQ=[];
+if(SLIM)R.debug.checkShaderErrors=false;// asking for each program's log makes the page wait for the graphics card; a PC (tests, development) still checks
 // pictures that also exist as the small copy a phone ends up with (x_h, scripts/load_pack.py): a phone fetches those, and does not have to shrink them itself
 const HALF=new Set(['tex/ph/asphalt_02_c.webp','tex/ph/white_plaster_02_c.webp','tex/ph/roof_slates_02_c.webp','tex/ph/red_brick_c.webp','tex/ph/large_grey_tiles_c.webp','bake/station_hall_lm.jpg','tex/tc_conc_n.jpg','tex/tc_pave_n.jpg','tex/zone_win.png','tex/zone_tile_n.jpg','tex/zone_mosaic_n.jpg','models/people.webp']),
  halfOf=u=>{const[f,q]=u.split('?');return SLIM&&HALF.has(f)?f.replace(/\.\w+$/,/_lm\./.test(f)?'_h.jpg':'_h.webp')+(q?'?'+q:''):u};
-const texHalf=(t,max)=>{const c=t.image,w=c.width,h=c.height;if(w*h<=max)return;const d=document.createElement('canvas'),k=d.getContext('2d');d.width=Math.max(1,w>>1);d.height=Math.max(1,h>>1);k.imageSmoothingQuality='high';k.drawImage(c,0,0,d.width,d.height);t.image=d;if(c.getContext)c.width=c.height=0},
+// cvNew(w,h,full) = [canvas, context] for a drawing of w × h. On a phone a large one is made at half the size from the start (unless `full`), with the context scaled to match, so the drawing code stays the same (it must not read the canvas's own width).
+const CVMAX=6e4,cvNew=(w,h,full)=>{const c=document.createElement('canvas'),k=c.getContext('2d');if(!SLIM||full||w*h<=CVMAX){c.width=w;c.height=h;return[c,k]}
+  c.width=Math.max(1,w>>1);c.height=Math.max(1,h>>1);c.halved=true;k.scale(.5,.5);
+  // what the scale of a context does not reach: absolute transforms, blur, raw pixels
+  const T=k.setTransform,P=k.putImageData,B=Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype,'shadowBlur');k.setTransform=(a,b,c,d,e,f)=>T.call(k,a/2,b/2,c/2,d/2,e/2,f/2);
+  k.putImageData=(im,x,y)=>{const o=document.createElement('canvas');o.width=im.width;o.height=im.height;P.call(o.getContext('2d'),im,0,0);k.drawImage(o,x,y)};Object.defineProperty(k,'shadowBlur',{get:()=>B.get.call(k)*2,set:v=>B.set.call(k,v/2)});return[c,k]};
+// at exactly half the size plain smoothing already averages each 2 × 2 pixels
+const texHalf=(t,max)=>{const c=t.image,w=c.width,h=c.height;if(w*h<=max||c.halved)return;const d=document.createElement('canvas'),k=d.getContext('2d');d.width=Math.max(1,w>>1);d.height=Math.max(1,h>>1);k.imageSmoothingQuality=w%2||h%2?'high':'low';k.drawImage(c,0,0,d.width,d.height);t.image=d;if(c.getContext)c.width=c.height=0},
  texFree=t=>{t.onUpdate=()=>{t.onUpdate=null;const c=t.source.data;if(t.source.shared||!c||!c.getContext||c.width*c.height<6e4)return;t.source.gone=true;c.width=c.height=0}},
  cvTex=c=>{const t=new THREE.CanvasTexture(c);texFree(t);if(SLIM)TEXQ.push(t);return t},
- texSend=()=>{let px=6e6;while(TEXQ.length&&px>0){const t=TEXQ.shift();if(!t.image||!t.image.width||t.source.shared)continue;texHalf(t,6e4);px-=t.image.width*t.image.height;R.initTexture(t)}};
+ texSend=()=>{let px=6e6;while(TEXQ.length&&px>0){const t=TEXQ.shift();if(!t.image||!t.image.width||t.source.shared)continue;texHalf(t,CVMAX);px-=t.image.width*t.image.height;R.initTexture(t)}};
 {const P=THREE.Texture.prototype,copy=P.copy;P.copy=function(s){if(s.source.gone)console.warn('copy of a texture whose canvas is gone');s.source.shared=true;return copy.call(this,s)};
  if(SLIM){const L=THREE.TextureLoader.prototype,load=L.load;L.load=function(u,ok,...a){const h=halfOf(u);return load.call(this,h,t=>{if(h===u&&!u.startsWith('sky/')){texHalf(t,/_(n|r|h|nor\w*|rough|arm)(_s)?\.\w+$/.test(u)?3e5:1.1e6);texFree(t);if(t.image.getContext)TEXQ.push(t)}if(ok)ok(t)},...a)}}}
 
