@@ -1,7 +1,8 @@
-// ---------- kit：主角（小女孩，有骨架） ----------
+// ---------- kit：主角（有骨架） ----------
 // 模型 public/models/hero.glb 由 scripts/hero_build.py 從 MakeHuman 核心素材（CC0）轉出。面向 -z，腳底 y=0，公尺。
 // 每根骨頭的初始旋轉都是 0，所以姿勢就是繞主角自己的 x/y/z 軸轉；手腳用兩段 IK 對準握把、方向盤、踏板。
 // HERO.pose(kind, t, o)：kind = idle | gait | ride | drive。沒載入完成前 HERO.ready 是 false，畫面上先沒有主角。
+// 主角有兩個：大人（hero.glb）和小孩（專屬連結，core/my_hero.js）。o.kid 是模型載入後看腿長決定的；鏡頭、安全帽、坐姿照它選。
 // makeRig 也給路人用（kit/people.js）：同一副骨架、同一套走路動作。
 // A model whose material is called "drawn" brings its light along in the picture. Such a picture is shown as it is: the scene only makes it
 // brighter or darker, and the film curve (ACES) that comes later is taken off beforehand.
@@ -30,7 +31,7 @@ void main() {`).replace('#include <map_fragment>',`#include <map_fragment>
   outgoingLight=unFilm(min(diffuseColor.rgb*min(pow(e,.45),1.)*mix(vec3(1.),E/max(e,.001),.2),vec3(.93)));}
  #include <opaque_fragment>`)};
 const makeRig=()=>{const g=new THREE.Group(),B={},REST={},CH={},hat=new THREE.Group();let pel=null;
- const o={g,hat,ready:false,H:1.74,K:1,spread:0,seat:{value:-9}};// K: leg length against the adult the walk was made for; spread: arms held off a wide skirt
+ const o={g,hat,ready:false,kid:false,H:1.74,K:1,spread:0,seat:{value:-9}};// K: leg length against the adult the walk was made for; spread: arms held off a wide skirt
  const v3=(x=0,y=0,z=0)=>new THREE.Vector3(x,y,z),q4=()=>new THREE.Quaternion();
  const MQ={},MP={},_a=v3(),_b=v3(),_c=v3(),_d=v3(),_q=q4(),_e=new THREE.Euler(),DEG=Math.PI/180;
  // forward kinematics in the hero's own space: MQ/MP = rotation/position of a bone
@@ -83,24 +84,24 @@ const makeRig=()=>{const g=new THREE.Group(),B={},REST={},CH={},hat=new THREE.Gr
  o.gait=gait;o.sit=sit;o.v3=v3;o.reach=reach;o.rot=rot;o.B=B;
  o.headPos=out=>g.localToWorld(out.copy(MP.head||_a.set(0,1.58,0)));
  function build(gl){let m=null;gl.scene.traverse(x=>{if(x.isSkinnedMesh)m=x});const T=m.material,low=QN==='low';T.map.anisotropy=ANISO;
-  const M=low?new THREE.MeshLambertMaterial({map:T.map,vertexColors:T.vertexColors,alphaTest:.45,side:THREE.DoubleSide}):new THREE.MeshStandardMaterial({map:T.map,vertexColors:T.vertexColors,roughness:.82,metalness:0,alphaTest:.45,side:THREE.DoubleSide});
+  const M=low?new THREE.MeshLambertMaterial({map:T.map,vertexColors:T.vertexColors,alphaTest:.45,side:THREE.DoubleSide}):new THREE.MeshStandardMaterial({map:T.map,normalMap:T.normalMap,vertexColors:T.vertexColors,roughness:.82,metalness:0,alphaTest:.45,side:THREE.DoubleSide});
+  const drawn=T.name==='drawn';
   // sitting: cloth behind the knees lies on the seat instead of hanging through it
-  const seat=sh=>{sh.uniforms.uSeat=o.seat;sh.vertexShader='uniform float uSeat;\n'+sh.vertexShader.replace('#include <skinning_vertex>','#include <skinning_vertex>\n if(transformed.z>-.27)transformed.y=max(transformed.y,uSeat);')};M.onBeforeCompile=seat;
-  if(!low){
-   // skin and hair share the material: the atlas tile decides how glossy a texel is
-   M.onBeforeCompile=sh=>{seat(sh);sh.fragmentShader=sh.fragmentShader.replace('#include <opaque_fragment>','if(vMapUv.x<.5&&vMapUv.y>.5)outgoingLight*=vec3(1.07,1.02,.93);\n#include <opaque_fragment>').replace('#include <roughnessmap_fragment>','float roughnessFactor=roughness;{vec2 q=vMapUv;if(q.x<.5&&q.y>.5)roughnessFactor=.95;else if(q.y>.75)roughnessFactor=.7;else if(q.y>.3125&&q.y<.5)roughnessFactor=.5;}')}}
-  const drawn=T.name==='drawn';if(drawn)M.onBeforeCompile=sh=>{seat(sh);drawnLight(sh)};
-  m.material=M;m.castShadow=true;m.receiveShadow=true;m.frustumCulled=false;o.mesh=m;if(m.name==='hero'){g.add(o.lap=lapSheet(T.map));if(drawn)o.lap.material.onBeforeCompile=drawnLight}o.rig(m.skeleton.bones[0],gl.scene)}
+  if(drawn)M.onBeforeCompile=sh=>{sh.uniforms.uSeat=o.seat;sh.vertexShader='uniform float uSeat;\n'+sh.vertexShader.replace('#include <skinning_vertex>','#include <skinning_vertex>\n if(transformed.z>-.27)transformed.y=max(transformed.y,uSeat);');drawnLight(sh)};
+  else if(!low&&T.normalMap){T.normalMap.repeat.set(2,2);T.normalMap.wrapS=T.normalMap.wrapT=THREE.ClampToEdgeWrapping;T.normalMap.needsUpdate=true;
+   // skin, eyes and hair share the material: the atlas tile decides how glossy a texel is
+   M.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <roughnessmap_fragment>','float roughnessFactor=roughness;{vec2 q=vMapUv;if(q.x>.75&&q.y>.5&&q.y<.625&&q.x<.875)roughnessFactor=.12;else if(q.x<.5&&q.y>.5)roughnessFactor=.56;else if(q.x>.5&&q.y<.5)roughnessFactor=.5;}')}}
+  m.material=M;m.castShadow=true;m.receiveShadow=true;m.frustumCulled=false;o.mesh=m;if(drawn){g.add(o.lap=lapSheet(T.map));o.lap.material.onBeforeCompile=drawnLight}o.rig(m.skeleton.bones[0],gl.scene)}
  o.rig=(root,scene)=>{const walkB=b=>{B[b.name]=b;b.children.forEach(walkB)};walkB(root);
   // the root bone only adds an offset: fold it into the pelvis
   B.pelvis.position.add(root.position);root.position.set(0,0,0);
   for(const n in B){const b=B[n];MQ[n]=q4();MP[n]=v3();REST[n]=b.position.clone();if(b!==root&&b.parent!==root)PAR[n]=b.parent.name}
-  pel=REST.pelvis.clone();o.K=pel.y/.912;
+  pel=REST.pelvis.clone();o.K=pel.y/.912;o.kid=o.K<.8;
   const abs=n=>{const p=v3();for(let b=B[n];b&&b.isBone;b=b.parent)p.add(b===B.pelvis?pel:REST[b.name]);return p};
   SOLE.foot=abs('foot_l').y;SOLE.ball=abs('ball_l').y;
   for(const[s,sd]of legs){const f=REST['fing1'+s].clone().normalize(),k=REST['thumb_01'+s].clone();HB[s]=basis(f,k).invert();const K=k.addScaledVector(f,-k.dot(f)).normalize(),palm=v3().crossVectors(f,K).multiplyScalar(-sd);CURL[s]=v3().crossVectors(f,palm).normalize()}
   {const h=abs('head');hat.position.set(-h.x,-h.y,-h.z)};hat.visible=false;B.head.add(hat);
   g.add(scene);o.ready=true;gait(0,0,0,0)};
  o.build=build;return o};
-const HERO=makeRig();HERO.spread=.3;
-HERO.load=LOAD.track(MYHERO.load()).then(gl=>{HERO.build(gl);return true}).catch(e=>{console.warn('hero model',e);return false});
+const HERO=makeRig();
+HERO.load=LOAD.track(MYHERO.load()).then(gl=>{HERO.build(gl);if(HERO.kid)HERO.spread=.3;return true}).catch(e=>{console.warn('hero model',e);return false});
