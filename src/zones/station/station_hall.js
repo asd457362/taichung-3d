@@ -30,7 +30,7 @@ await LOAD.step(.4,'布置車站大廳');
  const tube=(n,P,z,h,w)=>{const S=P.map((p,i)=>{const a=P[Math.max(0,i-1)],b=P[Math.min(P.length-1,i+1)],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,x=-(b[1]-a[1])/l*h/2,y=(b[0]-a[0])/l*h/2;return[[p[0]+x,p[1]+y],[p[0]-x,p[1]-y]]}),z0=z-w/2,z1=z+w/2;for(let i=1;i<S.length;i++){const[a,b]=S[i-1],[c,d]=S[i];Q4(n,[a[0],a[1],z1],[c[0],c[1],z1],[c[0],c[1],z0],[a[0],a[1],z0]);Q4(n,[b[0],b[1],z0],[d[0],d[1],z0],[d[0],d[1],z1],[b[0],b[1],z1]);Q4(n,[b[0],b[1],z1],[d[0],d[1],z1],[c[0],c[1],z1],[a[0],a[1],z1]);Q4(n,[a[0],a[1],z0],[c[0],c[1],z0],[d[0],d[1],z0],[b[0],b[1],z0])}};
  const uprightQuad=(n,a,b,c,d)=>{Q4(n,a,b,c,d,[a[0],a[1],b[0],b[1],c[0],c[1],d[0],d[1]])};
  // ---- textures
- const cv=(w,h,f)=>{const c=document.createElement('canvas');c.width=w;c.height=h;f(c.getContext('2d'),w,h);const t=cvTex(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=ANISO;t.wrapS=t.wrapT=THREE.RepeatWrapping;return t};
+ const cv=(w,h,f)=>{const[c,k]=cvNew(w,h);f(k,w,h);const t=cvTex(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=ANISO;t.wrapS=t.wrapT=THREE.RepeatWrapping;return t};
  let sd=20161016;const rr=()=>{sd=Math.imul(sd,1664525)+1013904223|0;return(sd>>>0)/4294967296};// own PRNG: never touch the shared rnd()
  const speck=(k,w,h,n,a)=>{for(let i=0;i<n;i++){k.fillStyle=`rgba(${rr()<.5?'70,60,45':'255,250,238'},${rr()*a})`;k.fillRect(rr()*w,rr()*h,1+rr()*2,1+rr()*2)}};
  const TS=lowQ?512:1024;
@@ -82,7 +82,7 @@ outgoingLight+=rc*fr*min(1.,dot(lmL,vec3(.5)));}
  const PROPS=stationProps({M,lowQ});
  await LOAD.breathe();
  // ---- sign atlas: every sign, board and screen shares one texture
- const AW=lowQ?2048:4096,AH=lowQ?2560:5120,PPM=lowQ?60:120,ac=document.createElement('canvas');ac.width=AW;ac.height=AH;const ak=ac.getContext('2d');let ah=0;const FNT='"Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif';
+ const AW=lowQ?2048:4096,AH=lowQ?2560:5120,PPM=lowQ?60:120,[ac,ak]=cvNew(AW,AH);let ah=0;const FNT='"Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif';
  const SHF=[];// shelves already opened in the atlas: [y, height, x used]
  const patch=(w,h,draw)=>{const Q=PPM*(ZN8?.7:1),pw=Math.ceil(w*Q),ph=Math.ceil(h*Q);let s=SHF.filter(s=>s[1]>=ph&&s[1]<=ph*1.5+6&&s[2]+pw+4<=AW).sort((a,b)=>a[1]-b[1])[0];if(!s){if(ah+ph>AH){console.warn('station_hall: sign atlas full');return[0,0,0,0]}SHF.push(s=[ah,ph,0]);ah+=ph+4}
   const ax=s[2],ay=s[0];s[2]+=pw+4;ak.save();ak.translate(ax,ay);ak.beginPath();ak.rect(0,0,pw,ph);ak.clip();ak.scale(Q,Q);draw(ak,w,h);ak.restore();return[(ax+.5)/AW,1-(ay+ph-.5)/AH,(ax+pw-.5)/AW,1-(ay+.5)/AH]};

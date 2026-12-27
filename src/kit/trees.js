@@ -105,7 +105,7 @@ function TS_species(t){const s=t[3];if(typeof s==='number')return((s|0)%4+4)%4;i
  // crowns stay clear of buildings: a tree beside a wall first moves toward the kerb, then its crown is trimmed on the wall side (as pruned street trees are),
  // then the whole tree gets smaller; where not even a small tree fits, none is planted. Wall clearance covers balconies (1.05 m) and blade signs (1.2 m).
  const geo=[];for(const sp of[0,1,2,3]){geo.push(TS_build(sp,1));await LOAD.breathe()}const RAD=geo.map(g=>{const P=g.attributes.position;let m=0;for(let i=0;i<P.count;i++)m=Math.max(m,Math.hypot(P.getX(i),P.getZ(i)));return m});
- const OG=new Map(),og=(x,z)=>Math.floor(x/12)+','+Math.floor(z/12),addO=(poly,gap)=>{const xs=poly.map(p=>p[0]),zs=poly.map(p=>p[1]),o={poly,gap,b:[Math.min(...xs),Math.max(...xs),Math.min(...zs),Math.max(...zs)]};for(let i=Math.floor((Math.min(...xs)-gap)/12);i<=Math.floor((Math.max(...xs)+gap)/12);i++)for(let j=Math.floor((Math.min(...zs)-gap)/12);j<=Math.floor((Math.max(...zs)+gap)/12);j++){const k=i+','+j;(OG.get(k)||OG.set(k,[]).get(k)).push(o)}};
+ const OG=new Map(),og=(x,z)=>Math.floor(x/12)*8192+Math.floor(z/12),addO=(poly,gap)=>{const xs=poly.map(p=>p[0]),zs=poly.map(p=>p[1]),o={poly,gap,b:[Math.min(...xs),Math.max(...xs),Math.min(...zs),Math.max(...zs)]};for(let i=Math.floor((Math.min(...xs)-gap)/12);i<=Math.floor((Math.max(...xs)+gap)/12);i++)for(let j=Math.floor((Math.min(...zs)-gap)/12);j<=Math.floor((Math.max(...zs)+gap)/12);j++){const k=i*8192+j;(OG.get(k)||OG.set(k,[]).get(k)).push(o)}};
  BLD.forEach(b=>addO(b.poly,1.25));
  // 千越大樓, 遠東百貨, 綜合大樓: only the walls behind their arcades are in BLD, the storeys above reach the outline
  for(const k of['qyb','feb','zhb'])if(LMSITE[k])addO(LMSITE[k],1.25);
@@ -114,9 +114,14 @@ function TS_species(t){const s=t[3];if(typeof s==='number')return((s|0)%4+4)%4;i
  const near=(p,q)=>{let best=null;for(let i=0;i<q.length;i++){const a=q[i],b=q[(i+1)%q.length],ex=b[0]-a[0],ez=b[1]-a[1],l2=ex*ex+ez*ez||1,t=Math.max(0,Math.min(1,((p[0]-a[0])*ex+(p[1]-a[1])*ez)/l2)),x=a[0]+ex*t,z=a[1]+ez*t,d=Math.hypot(p[0]-x,p[1]-z);if(!best||d<best[0])best=[d,x,z]}return best};
  // free distance from a point to the nearest wall (negative inside its clearance), and the direction away from it
  const free=(x,z,c=0)=>{let m=[99,1,0];for(let i=-c;i<=c;i++)for(let j=-c;j<=c;j++)for(const o of OG.get(og(x+i*12,z+j*12))||[]){const q=o.b,bx=Math.max(q[0]-x,x-q[1],0),bz=Math.max(q[2]-z,z-q[3],0);if(bx*bx+bz*bz>(m[0]+o.gap+.01)**2&&m[0]+o.gap>0)continue;/* its box is already farther than the nearest so far */const n=near([x,z],o.poly),inn=inPoly(x,z,o.poly),d=(inn?-n[0]:n[0])-o.gap;if(d<m[0]){const s=(inn?-1:1)/(n[0]||1);m=[d,(x-n[1])*s,(z-n[2])*s]}}return m};
- const crownFits=(x,z,ux,uz,w,l)=>{for(const f of[1,.8,.55,.25])for(let i=0;i<24;i++){const a=i*.2618,c=Math.cos(a)*w*f,s=Math.sin(a)*l*f;if(free(x+ux*c-uz*s,z+uz*c+ux*s)[0]<0)return false}return true};
- const TFIT=[0,0,0,0];// kept, trimmed or smaller, left out, moved
- const fit=(t,sp,s,kx,kz)=>{if(!MEDOK.has(t)&&TACT.some(q=>Math.abs(q[0]-t[0])<2.6&&Math.abs(q[1]-t[1])<2.6&&Math.hypot(q[0]-t[0],q[1]-t[1])<2.6)){TFIT[2]++;return false}// the way onto a crosswalk stays open
+ // is any wall (with its clearance) nearer than r? r under 12 m
+ const walled=(x,z,r)=>{const c=r?1:0;for(let i=-c;i<=c;i++)for(let j=-c;j<=c;j++){const L=OG.get(og(x+i*12,z+j*12));if(L)for(const o of L){const q=o.b,R=r+o.gap,bx=Math.max(q[0]-x,x-q[1],0),bz=Math.max(q[2]-z,z-q[3],0);if(bx*bx+bz*bz>=R*R)continue;
+  const P=o.poly;for(let k=0,a=P[P.length-1];k<P.length;k++){const b=P[k],ex=b[0]-a[0],ez=b[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*ex+(z-a[1])*ez)/(ex*ex+ez*ez||1))),dx=x-a[0]-ex*t,dz=z-a[1]-ez*t;if(dx*dx+dz*dz<R*R)return true;a=b}
+  if(inPoly(x,z,P))return true}}return false};
+ // the whole circle round (x,z) is tried first: with room for that, no single point of the crown needs a look
+ const crownFits=(x,z,ux,uz,w,l)=>{const R=Math.max(w,l);if(R<12&&!walled(x,z,R))return true;for(const f of[1,.8,.55,.25])for(let i=0;i<24;i++){const a=i*.2618,c=Math.cos(a)*w*f,s=Math.sin(a)*l*f;if(walled(x+ux*c-uz*s,z+uz*c+ux*s,0))return false}return true};
+ const tactAt=growGrid(TACT,q=>[q[0]-2.6,q[0]+2.6,q[1]-2.6,q[1]+2.6],10),TFIT=[0,0,0,0];// kept, trimmed or smaller, left out, moved
+ const fit=(t,sp,s,kx,kz)=>{if(!MEDOK.has(t)&&tactAt(t[0],t[1],q=>Math.hypot(q[0]-t[0],q[1]-t[1])<2.6)){TFIT[2]++;return false}// the way onto a crosswalk stays open
   const R=RAD[sp]*s*Math.max(kx,kz);let x=t[0],z=t[1];if(crownFits(x,z,1,0,R,R)){TFIT[0]++;return null}
   let f=free(x,z,1);for(let i=0;i<6&&f[0]<R;i++){const nx=x+f[1]*.35,nz=z+f[2]*.35;if(MEDOK.has(t)||roadsAt(nx,nz,.65))break;const g=free(nx,nz,1);if(g[0]<=f[0])break;x=nx;z=nz;f=g}
   if(x!==t[0])TFIT[3]++;for(let k=1;k*s>.3;k*=.9)for(const q of[1,.8,.62])if(crownFits(x,z,f[1],f[2],R*k*q,R*k)){TFIT[1]++;return{x,z,k,q,h:Math.atan2(-f[2],f[1])}}

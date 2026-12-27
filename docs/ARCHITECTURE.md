@@ -13,14 +13,14 @@
   - 載入時不能一口氣做太久，手機會跳「網頁無回應」。片段之間會自動讓出主執行緒（`LOAD.breathe`，在 `src/core/setup.js`）；片段裡的長迴圈在最外層改用 `await LOAD.each(清單, 函式)`，或在 for 迴圈裡加 `await LOAD.breathe()`（不要放在 `beginXF`／`endXF` 中間）。
   - 手機載入到最後最吃記憶體：`LOAD.sweep` 會讓 Chrome 先清掉用過的物件再準備畫面。載入完 20 秒內當掉也算載入失敗，下次自動降一級畫質（`tc3dTry`）。
   - 問「這一點是不是在房子裡」用 `inPlan(x,z)`，不要用 `BLD.some(b=>inPoly(...))`，後者會把全市的房子算一遍。
-  - 手機給一個網頁的記憶體不多，超過就會「分頁已故障」。模型的座標請用 `gBufs()`／`meshKit()`（每個數字 4 bytes，做完就送進顯示卡），不要自己用一般陣列累積到最後；畫完就不再改的 canvas 貼圖用 `cvTex(canvas)`（在 `src/core/setup.js`），之後還要重畫的才用 `new THREE.CanvasTexture`。
+  - 手機給一個網頁的記憶體不多，超過就會「分頁已故障」。模型的座標請用 `gBufs()`／`meshKit()`（每個數字 4 bytes，做完就送進顯示卡），不要自己用一般陣列累積到最後；畫完就不再改的 canvas 貼圖用 `cvTex(canvas)`（在 `src/core/setup.js`），之後還要重畫的才用 `new THREE.CanvasTexture`。畫布用 `const [c, k] = cvNew(寬, 高)` 開：手機會直接用一半大小畫，畫圖的程式照原尺寸寫就好（不要讀 `c.width`，也不要用 `k.filter` 或 `getImageData`）。
   - 用 `inst()` 或一般 InstancedMesh 放的東西，`core/loop.js` 只把鏡頭看得到的、和影子會落進陰影範圍的幾個送去畫（`VIEW`、`SHB`、`fillSet`）。所以畫面上的 `count` 和順序會一直變，不要拿來當清單；要自己每格改寫的組，請用 `DynamicDrawUsage`。
   - 查「這個點附近有沒有房子或物件」要用 `inPlan(x,z)`、`BNEAR(x,z,…)` 或 `growGrid`（`src/core/map_base.js`），不要用 `BLD.some`，那會讓載入多好幾秒。
   - 新的大圖或模型要加進 `src/core/preload.js` 的清單，才會一開始就下載。改了 `scripts/load_pack.py` 裡列出的圖、`ns_facades.glb` 或重新烘焙大廳後，要再跑一次 `python3 scripts/load_pack.py`，否則手機會看到舊圖。
   - 載入後，不會動的物件不再每格重算位置（`MOVERS`）。會移動、但不常動的物件，請設 `userData.dynamic=true`，或移動後自己呼叫 `updateMatrixWorld(true)`。
   - 碰撞框用 8 公尺的格子查（`core/walking.js`），一樣用 `col()`、`ocol()` 加；加進去以後不要再改它的水平位置。
   - 遊玩途中不要讓材質重新編譯（例如切換 `shadowMap.enabled` 再設 `needsUpdate`），手機會停 1～2 秒。
-  - **手機一次只蓋一塊**（`src/core/area.js`）：先出選單，選了才蓋那一站附近約 900 公尺；導覽到別塊、或走出這一塊時，網頁會重新載入到下一塊。電腦仍然整座城市一起蓋。
+  - **手機一次只蓋一塊**（`src/core/area.js`）：先出選單，同時在背後先蓋最可能選的那一區（`AREA.guess`：上次選的，逛完了就是下一區），選別區才重新載入；只蓋那一站附近約 900 公尺；導覽到別塊、或走出這一塊時，網頁會重新載入到下一塊。電腦仍然整座城市一起蓋。
     - 新增或搬動 `src/zones/` 的檔案、或新增導覽站後，要跑 `node scripts/areas.mjs`（約 1 分鐘），它會更新 `src/core/areas.json`（每個檔案佔的範圍、每一站的位置）。沒跑的話，新檔案在手機上每一塊都會蓋，新站在手機上會找不到。
     - `vite.config.js` 會把沒有和別的檔案共用名字的 zones 檔案包進 `if(AREA.site(檔名)){…}`。有共用名字的檔案（工具函式）不會被包，請把工具放在外面，建築本體自己加 `if(AREA.site('zones/…')&&…)`。
     - 多個檔案共用的材質（`LMT.名稱`）寫在 `src/gen/shared_looks.js`，不要寫在某一個地標檔裡，因為那個檔案在手機上可能不會執行。

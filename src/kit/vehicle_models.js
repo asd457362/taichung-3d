@@ -5,7 +5,7 @@ await LOAD.step(.7,'安排車流');
 // 一種車只有一個網格、所有車共用一個材質，所以每種車每級 LOD 只要一次 draw call。
 // 座標：+z 前進方向，y 向上，公尺；右側（靠人行道、車門側）是 -x。
 const VEH=(()=>{
- let AT=2048,AH=4096,K;const SCL={high:1,mid:.75,low:.5}[QN],cv=document.createElement('canvas');cv.width=AT*SCL;cv.height=AH*SCL;K=cv.getContext('2d');K.scale(SCL,SCL);
+ let AT=2048,AH=4096,K;const SCL={high:1,mid:.75,low:.5}[QN],CV=cvNew(AT*SCL,AH*SCL),cv=CV[0];K=CV[1];K.scale(SCL,SCL);
  let sx=0,sy=0,sh=0;// shelf packer
  // cell of w×h metres at ppm px/m. draw(k) works in metres with y up, origin at (x0,y0). Returns uv(x,y).
  function cell(w,h,ppm,x0,y0,draw,mirrored){const W=AT,H=AH;flip=mirrored?-1:1;const pw=Math.ceil(w*ppm),ph=Math.ceil(h*ppm);if(sx+pw+8>AT){sx=0;sy+=sh;sh=0}const px=sx+4,py=sy+4;sx+=pw+8;sh=Math.max(sh,ph+8);if(sy+sh>AH)console.warn('vehicle atlas full',sy+sh);
@@ -299,7 +299,7 @@ const VEH=(()=>{
    if(opt.startsWith('glass'))f=f.replace('#include <opaque_fragment>','if(gls<.5)discard;diffuseColor.a='+(opt==='glass2'?'.62':'.42')+';\n#include <opaque_fragment>').replace('float metalnessFactor=gls*.85','float metalnessFactor=gls*.5');sh.fragmentShader=f};
   if(opt==='cut'||opt==='train')m.side=THREE.DoubleSide;if(opt.startsWith('glass')){m.transparent=true;m.depthWrite=false}m.customProgramCacheKey=()=>'vehicle'+opt;return m}
  // a car with an atlas of its own, built when somebody asks for it (kit/garage_cars.js): build() draws cells and collects geometry, the usual atlas is put back afterwards
- function own(w,h,extra,build){const keep=[AT,AH,K,sx,sy,sh,{...solid},paintUV],c=document.createElement('canvas');c.width=w*SCL;c.height=h*SCL;AT=w;AH=h;K=c.getContext('2d');K.scale(SCL,SCL);sx=sy=sh=0;solids({...SOLIDS,...extra});paintUV=cell(.1,.1,120,0,0,()=>{});
+ function own(w,h,extra,build){const keep=[AT,AH,K,sx,sy,sh,{...solid},paintUV],nc=cvNew(w*SCL,h*SCL),c=nc[0];AT=w;AH=h;K=nc[1];K.scale(SCL,SCL);sx=sy=sh=0;solids({...SOLIDS,...extra});paintUV=cell(.1,.1,120,0,0,()=>{});
   const r=build();[AT,AH,K,sx,sy,sh]=keep;for(const n in solid)delete solid[n];Object.assign(solid,keep[6]);paintUV=keep[7];r.tex=cvTex(c);r.tex.colorSpace=THREE.SRGBColorSpace;r.tex.anisotropy=Math.min(8,ANISO);return r}
  const kit={own,Geo,loft,curve,cell,poly,line,rect,text,plate,solid,GL,HEAD,TAILC,CHR};
  return{kit,train,leaf,TR,panto,car,bus,truck,scooter,rider,helmet,material,tex,cv,myScooter,HEADSET,carWheel,cabin,steeringWheel,openHelmet,SPEC}})();

@@ -1,7 +1,7 @@
 // ---------- kit：路名牌、交通標誌、指示牌 ----------
 // 路名來自 OSM。號誌路口的路名牌掛在號誌懸臂上，沒有號誌的路口用獨立路名牌桿；標誌依道路等級、單行、速限沿路緣設置。
 // 所有牌面畫在一張圖集上，依 120 m 分格合併成幾個網格（loop.js 會依距離顯示）。
-{const W0=2048,H0=4608,SS={high:1,mid:.75,low:.5}[QN],cv=document.createElement('canvas');cv.width=W0*SS;cv.height=H0*SS;const K=cv.getContext('2d');K.scale(SS,SS);
+{const W0=2048,H0=4608,SS={high:1,mid:.75,low:.5}[QN],[cv,K]=cvNew(W0*SS,H0*SS);K.scale(SS,SS);
  let ax=0,ay=0,ah=0;const F='"Noto Sans TC","Microsoft JhengHei",Arial,sans-serif';
  const cell=(w,h,draw)=>{if(ax+w+4>W0){ax=0;ay+=ah;ah=0}if(ay+h+4>H0)return null;const x=ax+2,y=ay+2;ax+=w+4;ah=Math.max(ah,h+4);K.save();K.beginPath();K.rect(x-1,y-1,w+2,h+2);K.clip();K.translate(x,y);draw(K,w,h);K.restore();return[x/W0,1-(y+h)/H0,(x+w)/W0,1-y/H0]};
  const fit=(k,s,x,y,px,max,c,b='bold ')=>{k.fillStyle=c;k.textAlign='center';k.textBaseline='middle';let f=px;k.font=b+f+'px '+F;const w=k.measureText(s).width;if(w>max){f*=max/w;k.font=b+f+'px '+F}k.fillText(s,x,y)};
@@ -37,7 +37,7 @@
  const near=(L,x,z,d)=>L.some(p=>Math.abs(p[0]-x)<d&&Math.abs(p[1]-z)<d),LG=new Map(),lk=(x,z)=>Math.floor(x/20)+','+Math.floor(z/20);[...LAMPS,...TREES,...KERBOX,...SIGH.map(h=>h.pole)].forEach(p=>{const k=lk(p[0],p[1]);(LG.get(k)||LG.set(k,[]).get(k)).push(p)});
  const clear=(x,z,d=1)=>{for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const L=LG.get((Math.floor(x/20)+a)+','+(Math.floor(z/20)+b));if(L&&near(L,x,z,d))return false}return true};
  // inside another road's surface?
- const onRoad=(x,z)=>{for(let a=-1;a<=1;a++)for(let b=-1;b<=1;b++){const L=RSEG.get((Math.floor(x/30)+a)+','+(Math.floor(z/30)+b));if(L)for(const s of L){const dx=s.b[0]-s.a[0],dz=s.b[1]-s.a[1],l2=dx*dx+dz*dz||1,t=Math.max(0,Math.min(1,((x-s.a[0])*dx+(z-s.a[1])*dz)/l2));if(Math.hypot(x-s.a[0]-dx*t,z-s.a[1]-dz*t)<s.w/2+.2)return true}}return false};
+ const onRoad=(x,z)=>{for(const s of segsNear(x,z)){const dx=s.b[0]-s.a[0],dz=s.b[1]-s.a[1],l2=dx*dx+dz*dz||1,t=Math.max(0,Math.min(1,((x-s.a[0])*dx+(z-s.a[1])*dz)/l2));if(Math.hypot(x-s.a[0]-dx*t,z-s.a[1]-dz*t)<s.w/2+.2)return true}return false};
  const stake=(x,z,h)=>{STK.push([x,z,h]);const k=lk(x,z);(LG.get(k)||LG.set(k,[]).get(k)).push([x,z]);col(x-.08,x+.08,z-.08,z+.08,0,h)};
  const MAINN=n=>n&&!/[巷弄橋]|道路|停車|通道/.test(n)&&/[路街道]/.test(n)&&n.length<9;
  // 1. road names. At signals: on the mast arm of each approach, showing the street being crossed
