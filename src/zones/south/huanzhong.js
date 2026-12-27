@@ -1,6 +1,6 @@
 // ---------- viaduct of 環中路 (expressway 台74) along the west edge of 南區 ----------
 // Known: axis and width of the two decks, side streets, sign gantries (OpenStreetMap; aerial view of the land survey, 2024). Estimated: height, girders, spacing and shape of the piers, lamps, words on the signs.
-if(WSE&&WSE.g.jiu0){const K=landmarkKit(),{AT,put,bx,rod,flat,sign,text}=K,LO=QN==='low',F={o:[-4990,355],u:[.2998,.954],n:[-.954,.2998]},A0=-20,A1=1090,T=9.4,CC=[.6,.595,.57],DK=[.5,.495,.475],ST=[.62,.64,.64],STEP=LO?60:30;
+if(WSE&&WSE.g.jiu0){const K=landmarkKit(),{AT,put,bx,rod,flat,sign,text}=K,LO=QN==='low',F={o:[-4990,355],u:[.2998,.954],n:[-.954,.2998]},A0=-20,A1=1262,T=9.4,CC=[.6,.595,.57],DK=[.5,.495,.475],ST=[.62,.64,.64],STEP=LO?60:30;
  const half=a=>{const t=Math.max(0,Math.min(1,a/760));return 15.9-1.6*t},strip=(m,b0,b1,y0,y1,c,up,u=4)=>{for(let a=A0;a<A1;a+=STEP){const e=Math.min(A1,a+STEP),h=half(a),i=half(e);put(m,AT(F,a,b0*h,y0),AT(F,e,b0*i,y0),AT(F,e,b1*i,y1),AT(F,a,b1*h,y1),[a/u,b0*h/u,e/u,b1*h/u],c,typeof up==='number'?AT(F,(a+e)/2,(b0+b1)/2*h,up):AT(F,(a+e)/2,...up))}};
  for(const s of[-1,1]){strip('asph2' in LMT?'asph2':'plain',s*.035,s*.965,T,T,[.115,.115,.12],-40);// carriageway
   strip('ashlar',s*.03,s*.97,T-.55,T-.55,DK,40);strip('ashlar',s*.2,s*.8,T-2.3,T-2.3,DK.map(v=>v*.9),40);strip('ashlar',s*.97,s*.8,T-.55,T-1.0,DK,40);strip('ashlar',s*.8,s*.8,T-2.3,T-1,CC.map(v=>v*.92),[0,T-1.5]);strip('ashlar',s*.2,s*.2,T-2.3,T-.55,CC.map(v=>v*.86),[s*8,T-1.5]);
