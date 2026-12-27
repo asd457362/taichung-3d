@@ -60,7 +60,8 @@ try {
       const c = await b.newContext({...devices['Galaxy S9+']}), page = await c.newPage(), errors = []
       page.on('pageerror', e => errors.push(String(e)))
       await page.addInitScript(kind => { Object.defineProperty(Navigator.prototype, 'deviceMemory', {get: () => kind === 'two' ? 8 : 2}); localStorage.setItem('tc3dQ', 'low'); if (!sessionStorage.getItem('qa')) { sessionStorage.setItem('qa', 1); sessionStorage.setItem('tc3dAt', '{"d":"west","n":"x","w":[-1500,0.05,-900,3.14]}') } }, kind)
-      await page.goto(process.env.URL || 'http://localhost:3000')
+      const hash = '#hero=' + 'A'.repeat(43)/* 假的鑰匙：會用一般主角，只看換塊後網址有沒有帶著 */
+      await page.goto((process.env.URL || 'http://localhost:3000') + '/' + hash)
       const menuGone = () => window.__t && !ROOMS.wait && ROOMS.live.contentDocument.getElementById('menu').hidden, wait = (f, a) => page.waitForFunction(f, a, {timeout: 150000, polling: 300})
       await wait(menuGone); await page.waitForTimeout(1500)
       await page.evaluate(kind => { __t.night(true); __t.shift(0, kind === 'two' ? 560 : 660); __t.DRIVE.setRide('scooter')/* 停在最近的車道 */; window.__first = ROOMS.live; window.__menu = 0; setInterval(() => { const m = ROOMS.live && ROOMS.live.contentDocument && ROOMS.live.contentDocument.getElementById('menu'); if (!ROOMS.wait && m && !m.hidden) window.__menu++ }, 100) }, kind)
@@ -68,10 +69,10 @@ try {
         await wait(() => ROOMS.next); await page.evaluate(() => __t.shift(0, -900)); await wait(() => !ROOMS.next && document.querySelectorAll('.room').length === 1); await page.evaluate(() => __t.shift(0, 900))
       }
       await wait(() => window.__first !== ROOMS.live && window.__t && !ROOMS.wait); await page.evaluate(() => { ROOMS.joy.y = -.6 }); await page.waitForTimeout(3000)
-      const s = await page.evaluate(() => { const d = ROOMS.live.contentDocument, p = __t.POS; return {pos: p.map(Math.round), ride: __t.DRIVE.ride, v: +__t.DRIVE.DV.v.toFixed(1), night: d.getElementById('bNight') ? d.getElementById('bNight').textContent : '', rooms: document.querySelectorAll('.room').length, stick: !document.getElementById('stick').hidden, still: !document.getElementById('still').hidden, menu: window.__menu, tod: ROOMS.live.contentWindow.__room.at().TOD} })
+      const s = await page.evaluate(() => { const d = ROOMS.live.contentDocument, p = __t.POS; return {pos: p.map(Math.round), ride: __t.DRIVE.ride, v: +__t.DRIVE.DV.v.toFixed(1), night: d.getElementById('bNight') ? d.getElementById('bNight').textContent : '', rooms: document.querySelectorAll('.room').length, stick: !document.getElementById('stick').hidden, still: !document.getElementById('still').hidden, menu: window.__menu, tod: ROOMS.live.contentWindow.__room.at().TOD, hash: ROOMS.live.contentWindow.location.hash} })
       out.rooms[kind] = s; console.log('rooms', kind, JSON.stringify(s))
       if (errors.length) fail(`rooms ${kind}：${errors.slice(0, 3).join(' | ')}`)
-      if (s.ride !== 'scooter' || Math.abs(s.v) < .5 || !s.stick || s.still || s.menu || s.tod === 'day' || Math.abs(s.pos[2] + 300) > 250 || kind === 'one' && s.rooms !== 1) fail(`rooms ${kind}：沒有原樣接過去 ${JSON.stringify(s)}`)
+      if (s.ride !== 'scooter' || Math.abs(s.v) < .5 || !s.stick || s.still || s.menu || s.tod === 'day' || s.hash !== hash || Math.abs(s.pos[2] + 300) > 250 || kind === 'one' && s.rooms !== 1) fail(`rooms ${kind}：沒有原樣接過去 ${JSON.stringify(s)}`)
       // 回選單選別區
       await page.evaluate(() => { ROOMS.joy.y = 0; window.__first = ROOMS.live; const w = ROOMS.live.contentWindow; w.document.getElementById('bMenu')?.click(); w.__go('central') })
       const n = await wait(() => window.__first !== ROOMS.live && window.__t && ROOMS.live.contentDocument.getElementById('menu').hidden).then(() => page.evaluate(() => ROOMS.live.contentDocument.getElementById('step').textContent), () => null)

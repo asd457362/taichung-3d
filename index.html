@@ -11,13 +11,13 @@
   try{a=new URLSearchParams(location.search).get('area');if(a)S.setItem('tc3dArea',a);a=a||S.getItem('tc3dArea')}catch(e){}
   try{f=frameElement}catch(e){}
   if(f&&f.className==='room'||(a?a==='all':!(/Android|iPhone|iPad|Mobi/i.test(nav.userAgent)||nav.platform==='MacIntel'&&nav.maxTouchPoints>1)))return;
-  var src=location.pathname+location.search+location.hash;
-  if(/^#hero=/.test(location.hash))history.replaceState(null,'',location.pathname+location.search);
+  var src=location.pathname+location.search+location.hash;/* every room gets the whole address: #hero=… decides who is played (core/my_hero.js) */
+  addEventListener('hashchange',function(){location.reload()});
   document.write('<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1"><title>偉爸爸city｜台中 3D 散步</title><style>html,body{margin:0;height:100%;overflow:hidden;background:#33518a}.room,#still{position:fixed;inset:0;width:100%;height:100%;border:0}#still{z-index:3;object-fit:cover;transition:opacity .35s}.gone{opacity:0;pointer-events:none;transition:opacity .3s}#stick{position:fixed;left:22px;bottom:22px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.2);z-index:4;touch-action:none}#knob{position:absolute;left:40px;top:40px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.75)}#near{position:fixed;left:50%;top:34%;transform:translateX(-50%);z-index:5;padding:9px 18px;border-radius:10px;background:rgba(22,26,30,.88);color:#fff;font:16px/1.5 "Noto Sans TC",system-ui,sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums}[hidden]{display:none!important}</style><body><img id="still" alt="" hidden><div id="stick" hidden><div id="knob"></div></div><div id="near" role="status" hidden></div><plaintext hidden>');
   function $(i){return document.getElementById(i)}
   function flag(v){try{if(v)L.setItem('tc3dBg',v);else if(L.getItem('tc3dBg')==='1')L.removeItem('tc3dBg')}catch(e){}}
   function shut(f){if(!f)return;try{f.contentWindow.__room.close()}catch(e){}f.remove()}
-  function room(at,back){var f=document.createElement('iframe');f.className='room';f.title='台中 3D';f.allow='autoplay';f.at=at=at?JSON.parse(JSON.stringify(at)):null;/* a copy made here: an object of the old room would keep all of it alive */if(back)f.c=[at.w[0],at.w[2]];f.back=!!back;f.p=0;f.t0=performance.now();f.style.zIndex=back?0:1;f.src=src;src=location.pathname+location.search;document.body.appendChild(f);return f}
+  function room(at,back){var f=document.createElement('iframe');f.className='room';f.title='台中 3D';f.allow='autoplay';f.at=at=at?JSON.parse(JSON.stringify(at)):null;/* a copy made here: an object of the old room would keep all of it alive */if(back)f.c=[at.w[0],at.w[2]];f.back=!!back;f.p=0;f.t0=performance.now();f.style.zIndex=back?0:1;f.src=src;document.body.appendChild(f);return f}
   var timer=0;
   var R=window.ROOMS={live:null,next:null,$:$,joy:{x:0,y:0},
     /* two rooms at once need memory. tc3dBg: 1 while there are two; still 1 at the start = the page crashed then, and from now on this phone gets one after the other (off) */
