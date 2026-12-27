@@ -13,26 +13,30 @@ import ZONE from './zones/station.js'
 import EAST from './zones/east.js'
 import SHOPS from './zones/shops.js'
 import STOPINFO from './src/core/areas.json'
+// the room this page is in, when it is one (index.html): {at: what to build, back: underneath another one, still being walked in}. ROOMS: what holds them
+const ROOM=(()=>{try{const f=window.frameElement;return f&&f.className==='room'?f:null}catch(e){return null}})(),ROOMS=ROOM&&parent.ROOMS;
 // ---------- loading screen ----------
 // It stays up until every file has arrived, every material is compiled and a few finished frames have been drawn (LOAD.finish, called at the end of loop.js).
 // step() also hands the main thread back for a moment, so the bar really moves while the city is being built.
 // breathe() does the same, but only when the page has been busy for a while. A phone says 「網頁無回應」 when a touch waits about five seconds, so no stretch of building may be long:
 // vite.config.js puts one between all parts, and loops that take longer than about 0.1 s on a PC call it themselves.
 const LOAD={el:document.getElementById('load'),p:0,busy:0,idle:performance.now(),done:false,
- show(p,t){if(!this.el)return;this.p=Math.max(this.p,p);this.el.querySelector('#lbar i').style.transform=`scaleX(${this.p})`;if(t)this.el.querySelector('#ltxt').textContent=`${t} ${Math.round(this.p*100)}%`},
+ show(p,t){if(!this.el)return;this.p=Math.max(this.p,p);if(ROOMS)ROOMS.progress(ROOM,this.p);this.el.querySelector('#lbar i').style.transform=`scaleX(${this.p})`;if(t)this.el.querySelector('#ltxt').textContent=`${t} ${Math.round(this.p*100)}%`},
  rest:performance.now(),
  send:null,// set in core/geometry.js: finished geometry and pictures go to the graphics card and their copies here are dropped
  halt:false,// set when the page is about to start again (core/area.js): stop building
- yield(){if(this.halt)return new Promise(()=>{});if(this.send)this.send();return new Promise(r=>{this.wake.push(()=>{this.rest=performance.now();r()});this.bell.port2.postMessage(0)})},
+ // underneath a room somebody walks in: short stretches, one after each picture of that room, longer ones the closer the visitor is to the edge (hurry 0…1); at 1 the visitor stands waiting
+ get back(){return!!ROOM&&ROOM.back&&!(ROOM.hurry>=1)},get slice(){return this.back?Math.max(9,Math.min(40,this.gap*.3))+22*(ROOM.hurry||0):40},gap:16/* between two pictures of that room */,
+ yield(){if(this.halt)return new Promise(()=>{});if(this.send)this.send();return new Promise(r=>{this.wake.push(()=>{this.rest=performance.now();r()});const go=()=>this.bell.port2.postMessage(0);if(this.back){const t=performance.now();requestAnimationFrame(()=>{this.gap+=(Math.min(200,performance.now()-t)-this.gap)*.1;go()})}else go()})},
  wake:[],bell:new MessageChannel(),// a message instead of a timer: timers wait at least 4 ms each (a second in a tab in the background), and there are hundreds of these pauses
  // sweep: building the city leaves hundreds of MB of used-up objects, which Chrome clears late: just when the graphics card needs its share, and on a phone both come out of the same memory.
  // There is no call for it, but asking for WebAssembly memory (never touched, so it costs nothing) makes Chrome clear up first
  async sweep(n){if(!performance.memory||!window.WebAssembly)return;const held=[];try{for(let i=0;i<n;i++){held.push(new WebAssembly.Memory({initial:16384,maximum:16384}));await this.yield()}}catch(e){}},
  async step(p,t){this.t=t;this.show(p,t);if(p>.45&&SLIM)await this.sweep(1);await this.yield()},
- breathe(d=0){if(performance.now()-this.rest<(this.full&&this.full()?12:40))return;if(d)this.show(this.p+d,this.t);return this.yield()},
+ breathe(d=0){if(performance.now()-this.rest<Math.min(this.slice,this.full&&this.full()?12:40))return;if(d)this.show(this.p+d,this.t);return this.yield()},
  // forEach that breathes, for long lists at the top level of a part; run() does it for a generator (function*), at each of its yields
- async each(L,f){const n=L.length;for(let i=0;i<n;i++){f(L[i],i);if(performance.now()-this.rest>40)await this.breathe()}},
- async run(g){for(;;){const r=g.next();if(r.done)return r.value;if(performance.now()-this.rest>40)await this.breathe()}},
+ async each(L,f){const n=L.length;for(let i=0;i<n;i++){f(L[i],i);if(performance.now()-this.rest>this.slice)await this.breathe()}},
+ async run(g){for(;;){const r=g.next();if(r.done)return r.value;if(performance.now()-this.rest>this.slice)await this.breathe()}},
  track(pr){this.busy++;const e=()=>{this.busy--;this.idle=performance.now()};pr.then(e,e);return pr}};
 LOAD.bell.port1.onmessage=()=>LOAD.wake.shift()();
 THREE.DefaultLoadingManager.onStart=()=>{LOAD.mgr=true};THREE.DefaultLoadingManager.onLoad=()=>{LOAD.mgr=false;LOAD.idle=performance.now()};
@@ -40,7 +44,7 @@ LOAD.show(.04,'讀取地圖資料');
 const WORLD=await (await fetch('world.json')).json();
 await LOAD.step(.1,'鋪設道路');
 
-const $=id=>document.getElementById(id);
+const $=id=>ROOMS&&(id==='stick'||id==='knob')?ROOMS.$(id):document.getElementById(id);// the joystick belongs to the outer page
 const mobile='ontouchstart' in window;
 // ---------- quality ----------
 // tc3dQ: the visitor's own choice (quality button). tc3dAuto: a step down that loop.js made because this machine was too slow.
@@ -54,7 +58,7 @@ function gpuQuality(n){if(/SwiftShader|llvmpipe|Basic Render|Intel.*HD Graphics|
 const QS=['high','mid','low'];let QN=QSTORE.get('tc3dQ');const QAUTO=!QS.includes(QN);
 if(QAUTO){QN=QSTORE.get('tc3dAuto');if(!QS.includes(QN))QN=mobile?((navigator.deviceMemory||4)<=3||(navigator.hardwareConcurrency||8)<=4?'low':'mid'):gpuQuality(GPU.name)}
 // tc3dTry: the quality being loaded on a phone. It is taken away 20 s after loading ends (the first seconds need the most memory) or when the visitor leaves; when it is still there at the start, the last load crashed the page (too little memory): go one step down.
-if(/Android|iPhone|iPad|Mobi/i.test(navigator.userAgent)){const q=QSTORE.get('tc3dTry');if(QS.includes(q)){LOAD.fell=true;QN=QS[Math.min(2,Math.max(QS.indexOf(QN),QS.indexOf(q)+1))];if(!QAUTO)QSTORE.set('tc3dQ',QN);else QSTORE.set('tc3dAuto',QN)}
+if(/Android|iPhone|iPad|Mobi/i.test(navigator.userAgent)&&!(ROOM&&ROOM.back)){const q=QSTORE.get('tc3dTry');if(QS.includes(q)){LOAD.fell=true;QN=QS[Math.min(2,Math.max(QS.indexOf(QN),QS.indexOf(q)+1))];if(!QAUTO)QSTORE.set('tc3dQ',QN);else QSTORE.set('tc3dAuto',QN)}
  const mark=()=>QSTORE.set('tc3dTry',LOAD.safe||document.hidden?'':QN);mark();document.addEventListener('visibilitychange',mark);addEventListener('pagehide',()=>QSTORE.set('tc3dTry',''));LOAD.tried=()=>setTimeout(()=>{LOAD.safe=true;mark()},20000)}
 const QP={high:{pr:2,aa:false,log:true,sh:2048,shEvery:.016,cards:true,view:1100,traffic:900,far:3000},mid:{pr:1.25,aa:false,log:false,sh:1024,shEvery:.5,cards:false,view:650,traffic:450,far:1600},low:{pr:1,aa:false,log:false,sh:0,shEvery:0,cards:false,view:420,traffic:300,far:1000}}[QN];
 // far precision on high: reversed depth where the browser has it, because the logarithmic buffer writes gl_FragDepth and so turns off early depth rejection
@@ -85,7 +89,7 @@ const CVMAX=6e4,cvNew=(w,h,full)=>{const c=document.createElement('canvas'),k=c.
 const texHalf=(t,max)=>{const c=t.image,w=c.width,h=c.height;if(w*h<=max||c.halved)return;const d=document.createElement('canvas'),k=d.getContext('2d');d.width=Math.max(1,w>>1);d.height=Math.max(1,h>>1);k.imageSmoothingQuality=w%2||h%2?'high':'low';k.drawImage(c,0,0,d.width,d.height);t.image=d;if(c.getContext)c.width=c.height=0},
  texFree=t=>{t.onUpdate=()=>{t.onUpdate=null;const c=t.source.data;if(t.source.shared||!c||!c.getContext||c.width*c.height<6e4)return;t.source.gone=true;c.width=c.height=0}},
  cvTex=c=>{const t=new THREE.CanvasTexture(c);texFree(t);if(SLIM)TEXQ.push(t);return t},
- texSend=()=>{let px=6e6;while(TEXQ.length&&px>0){const t=TEXQ.shift();if(!t.image||!t.image.width||t.source.shared)continue;texHalf(t,CVMAX);px-=t.image.width*t.image.height;R.initTexture(t)}};
+ texSend=()=>{let px=LOAD.back?1.2e6:6e6;while(TEXQ.length&&px>0){const t=TEXQ.shift();if(!t.image||!t.image.width||t.source.shared)continue;texHalf(t,CVMAX);px-=t.image.width*t.image.height;R.initTexture(t)}};
 {const P=THREE.Texture.prototype,copy=P.copy;P.copy=function(s){if(s.source.gone)console.warn('copy of a texture whose canvas is gone');s.source.shared=true;return copy.call(this,s)};
  if(SLIM){const L=THREE.TextureLoader.prototype,load=L.load;L.load=function(u,ok,...a){const h=halfOf(u);return load.call(this,h,t=>{if(h===u&&!u.startsWith('sky/')){texHalf(t,/_(n|r|h|nor\w*|rough|arm)(_s)?\.\w+$/.test(u)?3e5:1.1e6);texFree(t);if(t.image.getContext)TEXQ.push(t)}if(ok)ok(t)},...a)}}}
 
