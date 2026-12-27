@@ -223,6 +223,22 @@ def accessor(a, ct, kind, target=None, **kw):
     return len(acc) - 1
 
 
+# ---------- blinking: a morph target that draws the upper lids and their lashes down over the eyes (kit/hero.js opens and shuts them)
+in_tile = lambda t: (UV[:, 0] * AW >= TILE[t][0]) & (UV[:, 0] * AW <= TILE[t][0] + TILE[t][2]) & (UV[:, 1] * AH >= TILE[t][1]) & (UV[:, 1] * AH <= TILE[t][1] + TILE[t][3])
+SHUT = np.zeros_like(P)
+for m in (1, -1):
+    ball = P[in_tile('eye') & (P[:, 0] * m > 0)]
+    q = (P - (ball.min(0) + ball.max(0)) / 2) * [m * 1000, 1000, 1000]   # millimetres from the middle of the eye; x runs outwards
+    gx = [-12.5, -11.5, -10, -6, -2, 1, 5, 7.5, 9, 12, 13]               # the opening: upper and lower edge along x
+    up = np.interp(q[:, 0], gx, [-1.5, -1.3, -.6, 1.4, 2.3, 2.7, 2.5, 1.7, .8, -.3, -.4])
+    lo = np.interp(q[:, 0], gx, [-1.6, -1.8, -2.5, -4.2, -4.4, -4.3, -4.3, -3.2, -1.8, -.5, -.4])
+    near = (np.abs(q).max(1) < 20) & (q[:, 1] > (up + lo) / 2) & (q[:, 0] > -12.5) & (q[:, 0] < 18)
+    gap = np.maximum(up - lo + .35, 0)
+    fade = np.clip((up + 9.5 - q[:, 1]) / 6.5, 0, 1)
+    SHUT[:, 1] -= np.where(near & in_tile('skin'), gap * fade * fade * (3 - 2 * fade), np.where(near & in_tile('lash'), gap, 0)) / 1000
+moved = np.where(SHUT[:, 1] < -1e-6)[0]
+print('lid points', len(moved))
+
 p32 = P.astype('<f4')
 wt = np.round(WT * 255).astype(int)
 wt[:, 0] += 255 - wt.sum(1)
@@ -236,6 +252,9 @@ views_n = buf(n8.tobytes(), 34962)
 views[views_n]['byteStride'] = 4
 acc.append({'bufferView': views_n, 'componentType': 5120, 'count': len(n8), 'type': 'VEC3', 'normalized': True})
 attr['NORMAL'] = len(acc) - 1
+acc.append({'componentType': 5126, 'count': len(P), 'type': 'VEC3', 'min': SHUT.min(0).tolist(), 'max': SHUT.max(0).tolist(),
+            'sparse': {'count': len(moved), 'indices': {'bufferView': buf(moved.astype('<u2').tobytes()), 'componentType': 5123}, 'values': {'bufferView': buf(SHUT[moved].astype('<f4').tobytes())}}})
+shut = len(acc) - 1
 idx = accessor(IDX.astype('<u2' if len(P) < 65536 else '<u4'), 5123 if len(P) < 65536 else 5125, 'SCALAR', 34963)
 ibm = np.tile(np.eye(4, dtype='<f4'), (len(order), 1, 1))
 for i, b in enumerate(order):
@@ -254,7 +273,7 @@ g = {'asset': {'version': '2.0', 'generator': 'scripts/hero_build.py', 'copyrigh
      'extensionsUsed': ['KHR_mesh_quantization', 'EXT_texture_webp'], 'extensionsRequired': ['KHR_mesh_quantization', 'EXT_texture_webp'],
      'scene': 0, 'scenes': [{'nodes': [0, 1]}], 'nodes': nodes,
      'skins': [{'inverseBindMatrices': inv, 'joints': [i + 1 for i in range(len(order))]}],
-     'meshes': [{'primitives': [{'attributes': attr, 'indices': idx, 'material': 0}]}],
+     'meshes': [{'primitives': [{'attributes': attr, 'indices': idx, 'material': 0, 'targets': [{'POSITION': shut}]}], 'weights': [0], 'extras': {'targetNames': ['blink']}}],
      'images': [{'bufferView': i, 'mimeType': 'image/webp'} for i in img],
      'textures': [{'extensions': {'EXT_texture_webp': {'source': i}}} for i in range(2)],
      'materials': [{'pbrMetallicRoughness': {'baseColorTexture': {'index': 0}, 'metallicFactor': 0}, 'normalTexture': {'index': 1}, 'alphaMode': 'MASK'}],
