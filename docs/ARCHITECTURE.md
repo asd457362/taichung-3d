@@ -102,8 +102,8 @@
 
 ## 路人與街上小物件
 
-- 主角：小女孩，身高約 0.95 公尺。模型 `public/models/hero.glb` 由 `scripts/hero_build.py` 產生，姿勢在 `src/kit/hero.js`（`HERO.K` 是腿長和大人的比例，走路動作照這個縮放）。坐車的位置跟著方向盤算（`src/kit/player_vehicles.js` 的 `seat`，有加高坐墊）。
-- 專屬主角：`public/models/own.bin` 是加密的主角，開過專屬連結（`#hero=金鑰`）的瀏覽器會記住金鑰、解開來用，其他人看到 `hero.glb`（`src/core/my_hero.js`）。金鑰不可放進 repo。換模型：`node scripts/own_hero.mjs 主角.glb 金鑰檔`，用同一個金鑰，連結就不用換。骨架要和 `scripts/hero_build.py` 產生的相同，材質名稱是 `drawn` 時顏色照貼圖顯示。
+- 主角有兩個，看網址決定：一般網址是大人（`public/models/hero.glb`，由 `scripts/hero_build.py` 產生），專屬連結是小孩（下一條）。姿勢在 `src/kit/hero.js`：`HERO.K` 是腿長和大人的比例，走路動作照它縮放；`HERO.kid` 決定鏡頭距離、安全帽、騎車、開車和坐下的姿勢。改主角相關的東西，兩個都要測。
+- 專屬連結：網址後面加 `#hero=金鑰`，就會解開加密的 `public/models/own.bin` 來用；沒有金鑰或金鑰不對就是大人（`src/core/my_hero.js`）。瀏覽器不會記住，所以金鑰會留在網址上。金鑰不可放進 repo。換模型：`node scripts/own_hero.mjs 主角.glb 金鑰檔`，用同一個金鑰，連結就不變。
 - 手機上清楚的主角（`src/core/sharp.js`）：城市照 `PR`（每點 0.75–1.25 像素）畫到自己的圖上再放大，主角用高解析度（最多 2.25）再畫一次，並用城市的深度判斷誰在前面。`PL.g` 底下不透明的網格都會變清楚；開車時不重畫，因為隔著玻璃。高畫質和解析度已經夠的電腦螢幕不走這條路。
 - 選車：畫面在 `index.html`（`#garage`），行為在 `src/core/garage.js`。車款清單是 `src/kit/player_vehicles.js` 的 `PV.list`（名稱、車色、大小、座位視角），模型在 `src/kit/garage_cars.js`，選到才會建立。加一款車＝在 `GCARS` 加一個模型，再加進 `PV.list`；`qa.mjs drive` 會輪流開每一款。
 - 路人：`src/kit/people.js` 畫（`PEOPLE.begin/put/end`），走路骨架和主角共用 `makeRig()`（`src/kit/hero.js`）。誰走哪裡在 `src/core/game_layer.js` 的 `moveNPC`。模型由 `scripts/people_build.py` 產生。路人不投影子，用圓形軟影。
