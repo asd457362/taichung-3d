@@ -19,10 +19,10 @@ cv.addEventListener('touchstart',e=>{if(e.touches.length===2){drag=null;const[a,
 cv.addEventListener('touchmove',e=>{if(pinch&&e.touches.length===2&&mode!=='walk'){if(mode==='tour')setMode('fly');tween=null;const[a,b]=e.touches,d=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY),m=[(a.clientX+b.clientX)/2,(a.clientY+b.clientY)/2];
  orbit.r=Math.max(25,Math.min(1200,orbit.r*pinch/d));const s=orbit.r/700,dx=m[0]-pmid[0],dy=m[1]-pmid[1];orbit.tx-=(dx*Math.cos(orbit.th)+dy*Math.sin(orbit.th))*s;orbit.tz-=(-dx*Math.sin(orbit.th)+dy*Math.cos(orbit.th))*s;pinch=d;pmid=m}},{passive:true});
 cv.addEventListener('touchend',e=>{if(e.touches.length<2)pinch=null});
-const stick=$('stick'),knob=$('knob');
+if(ROOMS)joy=ROOMS.joy;/* the outer page listens: a listener of this page would keep it alive after it is thrown away */else{const stick=$('stick'),knob=$('knob');
 function js(e){const b=stick.getBoundingClientRect(),t=e.targetTouches[0];let x=(t.clientX-b.left-60)/50,y=(t.clientY-b.top-60)/50;const m=Math.hypot(x,y);if(m>1){x/=m;y/=m}joy={x,y};knob.style.left=40+x*40+'px';knob.style.top=40+y*40+'px';e.preventDefault()}
 stick.addEventListener('touchstart',js,{passive:false});stick.addEventListener('touchmove',js,{passive:false});
-stick.addEventListener('touchend',()=>{joy={x:0,y:0};knob.style.left=knob.style.top='40px'});
+stick.addEventListener('touchend',()=>{joy={x:0,y:0};knob.style.left=knob.style.top='40px'})}
 let COMP=null;if(QN==='high'){COMP=new EffectComposer(R,new THREE.WebGLRenderTarget(1,1,{type:THREE.HalfFloatType}));const AO=new N8AOPass(S,cam,innerWidth,innerHeight);AO.configuration.aoRadius=2.2;AO.configuration.distanceFalloff=1;AO.configuration.intensity=2.4;AO.configuration.gammaCorrection=false;AO.setQualityMode('Medium');AO.configuration.halfRes=true;COMP.addPass(AO);/* GTAO removed: it reads the logarithmic depth buffer as linear and blackens large surfaces; baked AO covers the transfer hall */COMP.addPass(new UnrealBloomPass(new THREE.Vector2(innerWidth,innerHeight),.22,.4,1.05));COMP.addPass(new OutputPass());COMP.setPixelRatio(PR);COMP.setSize(innerWidth,innerHeight)}
 // mid, and high once it has dropped AO (TIER in loop.js): edge smoothing as one full-screen pass over the finished picture (4× MSAA cost 5–7 ms on a GT 1030, this about 1 ms). Off again if the frame rate drops, see loop.js.
 // smoothed(t,u,px): the picture t at u with its edges smoothed, px = one pixel. Also used by core/sharp.js

@@ -2,6 +2,44 @@
 <html lang="zh-Hant">
 <head>
 <meta charset="utf-8">
+<script>
+/* A phone builds one part of the city at a time (src/core/area.js). Each part is a room: an iframe with this same page in it. The outer page is only this script, it holds
+   the rooms, the joystick (so that a finger stays on it from one room to the next) and a line of text. The next part is built in a room underneath; then the rooms change places
+   and the old one is thrown away with all its memory. ROOMS is used by src/core/area.js. Rest of the file: not read here (plaintext). */
+(function(){
+  var S=sessionStorage,L=localStorage,a=null,f=null,nav=navigator;
+  try{a=new URLSearchParams(location.search).get('area');if(a)S.setItem('tc3dArea',a);a=a||S.getItem('tc3dArea')}catch(e){}
+  try{f=frameElement}catch(e){}
+  if(f&&f.className==='room'||(a?a==='all':!(/Android|iPhone|iPad|Mobi/i.test(nav.userAgent)||nav.platform==='MacIntel'&&nav.maxTouchPoints>1)))return;
+  var src=location.pathname+location.search+location.hash;/* every room gets the whole address: #hero=… decides who is played (core/my_hero.js) */
+  addEventListener('hashchange',function(){location.reload()});
+  document.write('<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1"><title>偉爸爸city｜台中 3D 散步</title><style>html,body{margin:0;height:100%;overflow:hidden;background:#33518a}.room,#still{position:fixed;inset:0;width:100%;height:100%;border:0}#still{z-index:3;object-fit:cover;transition:opacity .35s}.gone{opacity:0;pointer-events:none;transition:opacity .3s}#stick{position:fixed;left:22px;bottom:22px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.2);z-index:4;touch-action:none}#knob{position:absolute;left:40px;top:40px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.75)}#near{position:fixed;left:50%;top:34%;transform:translateX(-50%);z-index:5;padding:9px 18px;border-radius:10px;background:rgba(22,26,30,.88);color:#fff;font:16px/1.5 "Noto Sans TC",system-ui,sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums}[hidden]{display:none!important}</style><body><img id="still" alt="" hidden><div id="stick" hidden><div id="knob"></div></div><div id="near" role="status" hidden></div><plaintext hidden>');
+  function $(i){return document.getElementById(i)}
+  function flag(v){try{if(v)L.setItem('tc3dBg',v);else if(L.getItem('tc3dBg')==='1')L.removeItem('tc3dBg')}catch(e){}}
+  function shut(f){if(!f)return;try{f.contentWindow.__room.close()}catch(e){}f.remove()}
+  function room(at,back){var f=document.createElement('iframe');f.className='room';f.title='台中 3D';f.allow='autoplay';f.at=at=at?JSON.parse(JSON.stringify(at)):null;/* a copy made here: an object of the old room would keep all of it alive */if(back)f.c=[at.w[0],at.w[2]];f.back=!!back;f.p=0;f.t0=performance.now();f.style.zIndex=back?0:1;f.src=src;document.body.appendChild(f);return f}
+  var timer=0;
+  var R=window.ROOMS={live:null,next:null,$:$,joy:{x:0,y:0},
+    /* two rooms at once need memory. tc3dBg: 1 while there are two; still 1 at the start = the page crashed then, and from now on this phone gets one after the other (off) */
+    two:(nav.deviceMemory||0)>4,
+    ahead:function(at){flag('1');clearTimeout(timer);R.next=room(at,true)},
+    drop:function(){shut(R.next);R.next=null;flag('');R.say('')},
+    swap:function(){var o=R.live;R.live=R.next;R.next=null;R.live.back=false;R.live.style.zIndex=1;o.style.zIndex=2;o.classList.add('gone');R.say('');R.live.contentWindow.focus();setTimeout(function(){shut(o)},350);timer=setTimeout(function(){flag('')},12000)},
+    /* one after the other. img: the last view, stays up until the new room calls arrived() */
+    go:function(at,img,text){if(R.next)R.drop();var s=$('still');if(img){s.src=img;s.hidden=false;s.style.opacity=1;R.wait=text}$('stick').hidden=true;var o=R.live;setTimeout(function(){shut(o);R.live=room(at)},img?60:0)},
+    arrived:function(){R.wait='';R.say('');var s=$('still');s.style.opacity=0;setTimeout(function(){if(!R.wait){s.hidden=true;s.removeAttribute('src')}},400)},
+    say:function(t){var n=$('near');n.hidden=!t;if(t&&n.textContent!==t)n.textContent=t},
+    /* a room tells how far it is */
+    progress:function(f,p){f.p=p;if(R.wait&&f===R.live)R.say(R.wait+' '+Math.round(p*100)+'%')}};
+  try{if(L.getItem('tc3dBg')==='1')L.setItem('tc3dBg','off');if(L.getItem('tc3dBg')==='off')R.two=false}catch(e){R.two=false}
+  document.addEventListener('visibilitychange',function(){if(R.next)flag(document.hidden?'':'1')});addEventListener('pagehide',function(){flag('')});
+  Object.defineProperty(window,'__t',{get:function(){return R.live&&!R.wait?R.live.contentWindow.__t:undefined}});/* tests */
+  var st=$('stick'),kn=$('knob');
+  function push(x,y){R.joy.x=x;R.joy.y=y;kn.style.left=40+x*40+'px';kn.style.top=40+y*40+'px'}
+  function js(e){var b=st.getBoundingClientRect(),t=e.targetTouches[0],x=(t.clientX-b.left-60)/50,y=(t.clientY-b.top-60)/50,m=Math.max(1,Math.hypot(x,y));push(x/m,y/m);e.preventDefault()}
+  st.addEventListener('touchstart',js,{passive:false});st.addEventListener('touchmove',js,{passive:false});st.addEventListener('touchend',function(){push(0,0)});st.addEventListener('touchcancel',function(){push(0,0)});
+  R.live=room(null)})();
+</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 <title>偉爸爸city｜台中 3D 散步</title>
 <meta name="claude:search" content="偉爸爸city：台中車站、中區、東區、西區、南區的 3D 城市散步遊戲。先在主選單選一區，再跟著導覽走。可以空拍、跟著導覽一站站看景點，或用第一人稱在街上和月台上走。有紅磚舊站、高架新站、會動的火車與車流、騎樓街屋與招牌。類似 3D 地圖導覽或城市散步遊戲，手機有搖桿。">
@@ -82,7 +120,7 @@ body.garage :is(#bar,#card,#help,#gbar,#mini,#stick,#note,#ride){visibility:hidd
 // Runs before the city is built, so a district can be picked while it still loads (core/menu.js takes over from window.__pick).
 document.getElementById('zones').onclick=function(e){var z=e.target.closest('.zone');if(!z)return;window.__pick=z.dataset.d;if(window.__wait)window.__wait();if(!window.__go||!window.__go(window.__pick)){document.querySelectorAll('.zone').forEach(function(q){q.classList.toggle('on',q===z)});document.getElementById('msub').textContent='城市蓋好就出發去'+z.querySelector('b').textContent}}
 // back from another part of the city (core/area.js): say where the trip goes while that part is being built
-try{var t=JSON.parse(sessionStorage.getItem('tc3dAt'));if(t){document.getElementById('menu').classList.add('wait');document.querySelectorAll('.zone').forEach(function(q){q.classList.toggle('on',q.dataset.d===t.d)});document.getElementById('msub').textContent=t.w||t.f?'前面的街區準備中':t.n?'前往'+t.n:'準備中'}}catch(e){}
+try{var t=window.frameElement&&frameElement.at||JSON.parse(sessionStorage.getItem('tc3dAt'));if(t){document.getElementById('menu').classList.add('wait');document.querySelectorAll('.zone').forEach(function(q){q.classList.toggle('on',q.dataset.d===t.d)});document.getElementById('msub').textContent=t.w||t.f?'前面的街區準備中':t.n?'前往'+t.n:'準備中'}}catch(e){}
 </script>
 <header id="bar">
   <b>偉爸爸city</b>

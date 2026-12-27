@@ -1,5 +1,5 @@
 {
- "date": "2026-12-25T14:47:40.478Z",
+ "date": "2026-12-27T05:48:37.697Z",
  "walk": [
   {
    "name": "新站 1F→2F 西側手扶梯",
@@ -1420,5 +1420,42 @@
   "dist": 1783,
   "bad": []
  },
- "train": []
+ "train": [],
+ "rooms": {
+  "one": {
+   "pos": [
+    -1495,
+    0,
+    -239
+   ],
+   "ride": "scooter",
+   "v": 4.5,
+   "night": "夜晚",
+   "rooms": 1,
+   "stick": true,
+   "still": false,
+   "menu": 0,
+   "tod": "night",
+   "hash": "#hero=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+  },
+  "two": {
+   "pos": [
+    -1495,
+    0,
+    -312
+   ],
+   "ride": "scooter",
+   "v": 6.2,
+   "night": "夜晚",
+   "rooms": 2,
+   "stick": true,
+   "still": false,
+   "menu": 0,
+   "tod": "night",
+   "hash": "#hero=AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"
+  }
+ },
+ "areas": {
+  "station0": 22473
+ }
 }

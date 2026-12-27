@@ -1,7 +1,8 @@
 // QA 自動檢查：頁面錯誤、載入時間、各畫質效能、走路測試、破圖偵測。
 // 用法（先 `npx vite build && npx vite preview --port 3000 &`）：
 //   node tests/qa.mjs              全部
-//   node tests/qa.mjs perf walk    只跑指定項目（trees / errors / perf / drive / train / street / walk / zfight / areas）
+//   node tests/qa.mjs perf walk    只跑指定項目（trees / errors / perf / drive / train / street / walk / zfight / areas / rooms）
+//   node tests/qa.mjs rooms        手機走出一塊接到下一塊（要指名才會跑，約 2 分鐘）
 //   node tests/qa.mjs areas west   手機分區載入：每一塊都載一次（約 15 分鐘，要指名才會跑；可再加區名只跑一區）
 // 結果寫到 docs/quality/checks/latest.json；最後印出 ok 或失敗清單（exit code 1）。
 // 門檻在 tests/budgets.json，走路案例在 tests/walk_cases.json。
@@ -52,6 +53,33 @@ try {
     await page.close()
   }
 
+  // ---------- 手機走出一塊接到下一塊（index.html 的 ROOMS、src/core/area.js 的 edge）：晚上騎著機車，接過去後都要一樣、搖桿還能騎，不可出現選單；two = 記憶體夠，one = 不夠 ----------
+  if (want.includes('rooms')) {
+    out.rooms = {}
+    await Promise.all(['two', 'one'].map(async kind => {
+      const c = await b.newContext({...devices['Galaxy S9+']}), page = await c.newPage(), errors = []
+      page.on('pageerror', e => errors.push(String(e)))
+      await page.addInitScript(kind => { Object.defineProperty(Navigator.prototype, 'deviceMemory', {get: () => kind === 'two' ? 8 : 2}); localStorage.setItem('tc3dQ', 'low'); if (!sessionStorage.getItem('qa')) { sessionStorage.setItem('qa', 1); sessionStorage.setItem('tc3dAt', '{"d":"west","n":"x","w":[-1500,0.05,-900,3.14]}') } }, kind)
+      const hash = '#hero=' + 'A'.repeat(43)/* 假的鑰匙：會用一般主角，只看換塊後網址有沒有帶著 */
+      await page.goto((process.env.URL || 'http://localhost:3000') + '/' + hash)
+      const menuGone = () => window.__t && !ROOMS.wait && ROOMS.live.contentDocument.getElementById('menu').hidden, wait = (f, a) => page.waitForFunction(f, a, {timeout: 150000, polling: 300})
+      await wait(menuGone); await page.waitForTimeout(1500)
+      await page.evaluate(kind => { __t.night(true); __t.shift(0, kind === 'two' ? 560 : 660); __t.DRIVE.setRide('scooter')/* 停在最近的車道 */; window.__first = ROOMS.live; window.__menu = 0; setInterval(() => { const m = ROOMS.live && ROOMS.live.contentDocument && ROOMS.live.contentDocument.getElementById('menu'); if (!ROOMS.wait && m && !m.hidden) window.__menu++ }, 100) }, kind)
+      if (kind === 'two') { // 走回中間：背後那塊要丟掉
+        await wait(() => ROOMS.next); await page.evaluate(() => __t.shift(0, -900)); await wait(() => !ROOMS.next && document.querySelectorAll('.room').length === 1); await page.evaluate(() => __t.shift(0, 900))
+      }
+      await wait(() => window.__first !== ROOMS.live && window.__t && !ROOMS.wait); await page.evaluate(() => { ROOMS.joy.y = -.6 }); await page.waitForTimeout(3000)
+      const s = await page.evaluate(() => { const d = ROOMS.live.contentDocument, p = __t.POS; return {pos: p.map(Math.round), ride: __t.DRIVE.ride, v: +__t.DRIVE.DV.v.toFixed(1), night: d.getElementById('bNight') ? d.getElementById('bNight').textContent : '', rooms: document.querySelectorAll('.room').length, stick: !document.getElementById('stick').hidden, still: !document.getElementById('still').hidden, menu: window.__menu, tod: ROOMS.live.contentWindow.__room.at().TOD, hash: ROOMS.live.contentWindow.location.hash} })
+      out.rooms[kind] = s; console.log('rooms', kind, JSON.stringify(s))
+      if (errors.length) fail(`rooms ${kind}：${errors.slice(0, 3).join(' | ')}`)
+      if (s.ride !== 'scooter' || Math.abs(s.v) < .5 || !s.stick || s.still || s.menu || s.tod === 'day' || s.hash !== hash || Math.abs(s.pos[2] + 300) > 250 || kind === 'one' && s.rooms !== 1) fail(`rooms ${kind}：沒有原樣接過去 ${JSON.stringify(s)}`)
+      // 回選單選別區
+      await page.evaluate(() => { ROOMS.joy.y = 0; window.__first = ROOMS.live; const w = ROOMS.live.contentWindow; w.document.getElementById('bMenu')?.click(); w.__go('central') })
+      const n = await wait(() => window.__first !== ROOMS.live && window.__t && ROOMS.live.contentDocument.getElementById('menu').hidden).then(() => page.evaluate(() => ROOMS.live.contentDocument.getElementById('step').textContent), () => null)
+      if (!/^中區/.test(n || '')) fail(`rooms ${kind}：選單換區後不在中區：${n}`)
+      await c.close()
+    }))
+  }
   // ---------- 手機分區載入：每一塊（src/core/areas.json 的 g）用手機開一次，不可有錯誤，要停在那一站 ----------
   if (want.includes('areas')) {
     const {stops} = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/core/areas.json'), 'utf8')), first = new Map()
@@ -65,7 +93,7 @@ try {
       page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errors.push(m.text()) })
       await page.addInitScript(at => { localStorage.setItem('tc3dQ', 'low'); if (!sessionStorage.getItem('qa')) { sessionStorage.setItem('qa', 1); sessionStorage.setItem('tc3dAt', at) } }, JSON.stringify({d, n: s.n}))
       const t0 = Date.now(); await page.goto(process.env.URL || 'http://localhost:3000')
-      const ok = await page.waitForFunction(() => window.__t && document.getElementById('menu').hidden, null, {timeout: 120000, polling: 500}).then(() => page.$eval('#ct', e => e.textContent), () => null)
+      const ok = await page.waitForFunction(() => window.__t && ROOMS.live.contentDocument.getElementById('menu').hidden, null, {timeout: 120000, polling: 500}).then(() => page.evaluate(() => ROOMS.live.contentDocument.getElementById('ct').textContent), () => null)
       out.areas[g] = Date.now() - t0
       console.log(`${g} ${s.n} ${((Date.now() - t0) / 1000).toFixed(0)} 秒，錯誤 ${errors.length}`)
       if (errors.length) fail(`${g}：${errors.slice(0, 3).join(' | ')}`)
