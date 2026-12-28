@@ -1580,5 +1580,14 @@
  {"name": "東光市場 沿攤位走", "start": [2101.5, 0, -3098, -0.011], "frames": 300, "yMin": -0.3, "yMax": 1.2, "minMove": 12, "maxMove": 60, "owner": "北屯區"},
  {"name": "文昌國小 沿昌平路走", "start": [2125, 0, -2880, -3.009], "frames": 300, "yMin": -0.3, "yMax": 1.2, "minMove": 12, "maxMove": 60, "owner": "北屯區"},
  {"name": "北屯國小 沿進化北路走", "start": [1797, 0, -2349, 0.785], "frames": 300, "yMin": -0.3, "yMax": 1.2, "minMove": 12, "maxMove": 60, "owner": "北屯區"},
- {"name": "文心路四段 不會走出北屯區", "start": [2300, 0, -3112, -0.532], "frames": 600, "yMin": -0.3, "yMax": 1.2, "minMove": 1, "maxMove": 60, "owner": "北屯區"}
+ {"name": "文心路四段 不會走出北屯區", "start": [2300, 0, -3112, -0.532], "frames": 600, "yMin": -0.3, "yMax": 1.2, "minMove": 1, "maxMove": 60, "owner": "北屯區"},
+ {"name": "臺中市眷村文物館 木籬笆擋人", "start": [2043, 0, -2027.5, -0.595], "frames": 120, "yMin": -0.3, "yMax": 1.2, "minMove": 0.3, "maxMove": 8, "owner": "北屯區"},
+ {"name": "北京里風車公園 沿步道走", "start": [2130, 0, -2022, 1.024], "frames": 300, "yMin": -0.3, "yMax": 1.2, "minMove": 12, "maxMove": 60, "owner": "北屯區"},
+ {"name": "北屯眷戀山光好宅 從兩棟中間走過", "start": [2284, 0, -2180, 2.782], "frames": 300, "yMin": -0.3, "yMax": 1.2, "minMove": 12, "maxMove": 60, "owner": "北屯區"},
+ {"name": "臺灣體大教學館工地 圍籬擋人", "start": [2190, 0, -2211.5, 1.196], "frames": 120, "yMin": -0.3, "yMax": 1.2, "minMove": 0.3, "maxMove": 9, "owner": "北屯區"},
+ {"name": "三十張犁公園 沿步道走", "start": [2353.4, 0, -2316, -3.067], "frames": 300, "yMin": -0.3, "yMax": 1.2, "minMove": 5, "maxMove": 40, "owner": "北屯區"},
+ {"name": "九龍宮 走到香爐前", "start": [2402, 0, -2446.6, 1.292], "frames": 300, "yMin": -0.3, "yMax": 1.2, "minMove": 5, "maxMove": 20, "owner": "北屯區"},
+ {"name": "三光童玩公園 沿步道走", "start": [2396.6, 0, -2507.4, -2.23], "frames": 300, "yMin": -0.3, "yMax": 1.2, "minMove": 4, "maxMove": 60, "owner": "北屯區"},
+ {"name": "三光國中 沿三光一街走", "start": [2624, 0, -2505, -0.96], "frames": 300, "yMin": -0.3, "yMax": 1.2, "minMove": 12, "maxMove": 60, "owner": "北屯區"},
+ {"name": "東光路 不會走進鐵路高架外面", "start": [2560, 0, -1990, -1.571], "frames": 600, "yMin": -0.3, "yMax": 1.2, "minMove": 1, "maxMove": 70, "owner": "北屯區"}
 ]
