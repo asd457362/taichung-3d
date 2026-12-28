@@ -1615,6 +1615,16 @@
  {"name": "旅順公園 走進樹下", "start": [2304, 0, -3405, -1.012], "frames": 200, "yMin": -0.3, "yMax": 1.2, "minMove": 4, "maxMove": 30, "owner": "北屯區"},
  {"name": "柳川之櫻 走過樓前", "start": [2280, 0, -3310, -2.111], "frames": 200, "yMin": -0.3, "yMax": 1.2, "minMove": 5, "maxMove": 40, "owner": "北屯區"},
  {"name": "二分埔福德祠 走到棚子前", "start": [2119, 0, -3334, -3.031], "frames": 200, "yMin": -0.3, "yMax": 1.2, "minMove": 3, "maxMove": 24, "owner": "北屯區"},
- {"name": "興安路東邊 不會走出去", "start": [2700, 0, -3585, -1.966], "frames": 600, "yMin": -0.3, "yMax": 1.2, "minMove": 1, "maxMove": 80, "owner": "北屯區"},
+ {"name": "興安路 走過馬路進到東邊的新街區", "start": [2681, 0, -3573, -1.154], "frames": 600, "yMin": -0.3, "yMax": 1.2, "minMove": 20, "maxMove": 110, "owner": "北屯區"},
+ {"name": "臺中廣天宮 走上正面台階", "start": [2541, 0, -3098, -2.099], "frames": 200, "yMin": -0.3, "yMax": 1.2, "minMove": 4, "maxMove": 24, "owner": "北屯區"},
+ {"name": "台中給水廠 沿圍牆走", "start": [2662, 0, -3070, 1.037], "frames": 200, "yMin": -0.3, "yMax": 1.2, "minMove": 5, "maxMove": 40, "owner": "北屯區"},
+ {"name": "豐田公園 走進樹下步道", "start": [2716, 0, -3311, -2.453], "frames": 200, "yMin": -0.3, "yMax": 1.2, "minMove": 8, "maxMove": 30, "owner": "北屯區"},
+ {"name": "特力屋 走過停車廣場", "start": [2884, 0, -3190, 2.554], "frames": 200, "yMin": -0.3, "yMax": 1.2, "minMove": 5, "maxMove": 40, "owner": "北屯區"},
+ {"name": "新一點利黃昏市場 沿遼寧路走", "start": [2901, 0, -3530, -0.354], "frames": 300, "yMin": -0.3, "yMax": 1.2, "minMove": 12, "maxMove": 60, "owner": "北屯區"},
+ {"name": "鼎佳興境 走進社區", "start": [2757, 0, -3646, -1.352], "frames": 200, "yMin": -0.3, "yMax": 1.2, "minMove": 4, "maxMove": 40, "owner": "北屯區"},
+ {"name": "僑孝國小 圍牆外人行道", "start": [3229, 0, -3484, 2.32], "frames": 300, "yMin": -0.3, "yMax": 1.2, "minMove": 12, "maxMove": 60, "owner": "北屯區"},
+ {"name": "北新國中 走進校門", "start": [3052, 0, -3836, -2.311], "frames": 300, "yMin": -0.3, "yMax": 1.2, "minMove": 8, "maxMove": 60, "owner": "北屯區"},
+ {"name": "北屯路 不會走到馬路東邊外面", "start": [3085, 0, -3345, -2.013], "frames": 600, "yMin": -0.3, "yMax": 1.2, "minMove": 0, "maxMove": 90, "owner": "北屯區"},
+ {"name": "柳陽西街 不會走出去", "start": [3150, 0, -3884, 0.0], "frames": 600, "yMin": -0.3, "yMax": 1.2, "minMove": 1, "maxMove": 60, "owner": "北屯區"},
  {"name": "松安街北邊 不會走出去", "start": [2700, 0, -4205, -0.349], "frames": 600, "yMin": -0.3, "yMax": 1.2, "minMove": 1, "maxMove": 80, "owner": "北屯區"}
 ]
