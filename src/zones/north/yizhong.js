@@ -6,12 +6,7 @@ if(NSITE&&NSITE.yi&&AREA.site('zones/north/yizhong.js')){const S=NSITE.yi,LO=QN=
  const cut=L=>{for(let i=L.length;i--;)if(inPoly(L[i][0],L[i][1],S))L.splice(i,1)};cut(TREES);cut(LAMPS);fillPoly(S,.045,'yard');
  const K=landmarkKit(),N=NCHK(K),{AT,put,bx,rod,lathe,ball,flat,sign,text,sub}=K,H=K.hx,{quad,bars,win,edges,under,rect,xz,gallery,plain,entry,block}=N,
   BR=H(0xc9784e).map(v=>v*1.15),GY=[.62,.615,.59],WH=[.87,.86,.82],RD=H(0xa84a45),DK=[.09,.095,.1],CR=H(0xd8cdb4),of=n=>NSITE.of('yi',n),U=[.716,.698],V=[-.698,.716];
- // longest edge first; ridge roof over a bar, hipped by `hip`
- const long=P=>edges(P).sort((a,b)=>b.L-a.L)[0],
-  ridge=(P,y,r,c,o=.8,hip=3,m='rib')=>{const F=long(P),A=P.map(p=>[(p[0]-F.o[0])*F.u[0]+(p[1]-F.o[1])*F.u[1],(p[0]-F.o[0])*F.n[0]+(p[1]-F.o[1])*F.n[1]]),a0=Math.min(...A.map(q=>q[0]))-o,a1=Math.max(...A.map(q=>q[0]))+o,b0=Math.min(...A.map(q=>q[1]))-o,b1=Math.max(...A.map(q=>q[1]))+o,q=(b0+b1)/2,G=(a,b,e)=>AT(F,a,b,e),c0=G((a0+a1)/2,q,y-9);
-   for(const b of[b0,b1])put(m,G(a0,b,y),G(a1,b,y),G(a1-hip,q,y+r),G(a0+hip,q,y+r),[0,0,(a1-a0)/4,(b1-b0)/8],c,c0);for(const[a,s]of[[a0,1],[a1,-1]])put(hip?m:'plain',G(a,b0,y),G(a,b1,y),G(a+s*hip,q,y+r),G(a+s*hip,q,y+r),[0,0,(b1-b0)/4,1],c,c0);bx('plain',F,a0,a1,b0,b1,y-.22,y-.02,c.map(v=>v*.8))};
- // solar panels lying on a roof slope or a flat roof
- const solar=(F,a0,a1,b0,b1,y,t=.5)=>{put('plain',AT(F,a0,b1,y),AT(F,a1,b1,y),AT(F,a1,b0,y+t),AT(F,a0,b0,y+t),MKUV,[.05,.075,.15],AT(F,(a0+a1)/2,(b0+b1)/2,-30));if(!LO)for(let a=a0+2;a<a1;a+=2)put('plain',AT(F,a,b1,y+.02),AT(F,a+.05,b1,y+.02),AT(F,a+.05,b0,y+t+.02),AT(F,a,b0,y+t+.02),MKUV,[.5,.55,.62],AT(F,a,(b0+b1)/2,-30))};
+ const{long,ridge,solar}=YKIT(K,N);
  // ==== 莊敬樓: four storeys, open corridors towards the gate, red hipped roof, glazed porch
  {const P=of('莊敬樓'),h=3.95,n=4,E=edges(P);solidBlock(P,n*h);treeBlock(P);under(P);const F=E.reduce((r,X)=>{const p=xz(X,X.L/2,0),d=Math.hypot(p[0]-690,p[1]+1242)-(X.L>60?40:0);return d<r[0]?[d,X]:r},[1e9])[1];
   E.forEach((X,j)=>{if(X===F){gallery(X,{n,h,d:2.3,wall:WH,room:[.8,.79,.74],rail:'solid',col:.18,k:62000,bay:4.6});bx('plain',X,0,X.L,-.2,.35,n*h-.4,n*h,WH);for(let f=1;f<n;f++)bx('plain',X,0,X.L,.02,.1,f*h+.75,f*h+.9,GY)}else plain(X,{n,h,wall:WH,k:62100+j*20,top:0,bay:4.4,ww:1.5,fc:GY})});ridge(P.slice(0,1).concat(P.slice(1,2),[P[6]],[P[7]]),n*h+.1,3.2,RD);
@@ -70,7 +65,7 @@ if(NSITE&&NSITE.yi&&AREA.site('zones/north/yizhong.js')){const S=NSITE.yi,LO=QN=
    ocol(wf,a,b,-.3,.15,0,2.4)}}
  {const F=edges(S).reduce((r,X)=>{const p=xz(X,X.L/2,0),d=Math.abs((721.5-X.o[0])*X.n[0]+(-1145.3-X.o[1])*X.n[1]);return X.n[0]<0&&X.n[1]>0&&X.L>40&&d<r[0]?[d,X]:r},[1e9])[1];if(F){const t=(721.5-F.o[0])*F.u[0]+(-1145.3-F.o[1])*F.u[1],a=t>F.L/2?F.L-12:1;sign(F,a+2.6,a+8.4,1.75,2.3,.14,text('臺中市立',{fg:'#d7a93c',f:K.SERIF,sz:.86}),60);sign(F,a+.4,a+10.6,.8,1.55,.14,text('臺中第一高級中等學校',{fg:'#d7a93c',f:K.SERIF,sz:.9}),60)}}
  // ==== sports ground: blue track, green ground with blue courts
- {const T=NMAP.tracks.find(t=>inPoly(...t.c,S));if(T)for(const X of[SCHOOLG,WMAP]){const t=X&&X.tracks.find(t=>t.c[0]===T.c[0]);if(t){t.col=[.12,.27,.52];t.ch=[]}}for(const X of[SCHOOLG,WMAP])for(const c of X.courts)if(inPoly(...cen(c.p),S))c.blue=1;
+ {const T=NMAP.tracks.find(t=>inPoly(...t.c,S));if(T)for(const X of[SCHOOLG,WMAP]){const t=X&&X.tracks.find(t=>t.c[0]===T.c[0]);if(t){t.col=[.045,.12,.27];t.ch=[]}}for(const X of[SCHOOLG,WMAP])for(const c of X.courts)if(inPoly(...cen(c.p),S))c.blue=1;
   if(T){const r=T.r-7.6,q=[];for(const s of[1,-1])for(let i=0;i<=16;i++){const a=-Math.PI/2+Math.PI*i/16;const l=s*(T.s+r*Math.cos(a)),b=s*r*Math.sin(a);q.push([T.c[0]+T.u[0]*l-T.u[1]*b,T.c[1]+T.u[1]*l+T.u[0]*b])}flat('plain',q,.0645,4,[.36,.47,.3])}
   // courtyard between the class blocks: lawn, stone path, small pavilion
   const G=[[716,-1283],[735,-1303],[757,-1282],[775,-1262],[757,-1243],[735,-1262]];fillPoly(G,.055,'grass');parkPath(K,[[752,-1300],[742,-1283],[738,-1268],[748,-1252]],3,'ashlar',[.6,.6,.58],.14);
