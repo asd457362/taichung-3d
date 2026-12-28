@@ -1,24 +1,29 @@
-// ---------- a phone builds one part of the city at a time ----------
-// The whole city needs more memory than a phone gives a page. So on a phone the menu comes first and only what lies round a few stops of one district's tour is built.
+// ---------- the game builds one part of the city at a time ----------
+// The whole city needs more memory than a phone gives a page, and it keeps growing, so a PC does the same with larger parts (AREA.K). The menu comes first and only what lies round a few stops of
+// one district's tour is built.
 // Building starts behind the menu with the district most likely to be picked (AREA.guess): picking that one saves the time spent on the menu, picking another starts the page again for that one.
 // Walking out of that part: the next one is built underneath in a second room while the visitor walks on, then they change places (edge, hand, take; the rooms: index.html). Where memory
-// is short, and for a stop elsewhere on a tour, the last view stays up as a picture until the next part is there (AREA.move). A PC builds everything: AREA.on is false and site() and has() always say yes.
+// is short, and for a stop elsewhere on a tour, the last view stays up as a picture until the next part is there (AREA.move).
 // core/areas.json (node scripts/areas.mjs): sites = file → box it fills [x0, x1, z0, z1]; stops = every stop of the tours with its group. vite.config.js puts `if(AREA.site(file))` round each file in src/zones/ that shares no names with others.
-// The address may end in ?area=all or ?area=one (kept for the visit): the other way of building, for tests.
-const AREA={on:SLIM,pts:[],at:null,
+// The address may end in ?area=all (kept for the visit): the whole city in one page, for tests and data scripts. AREA.on is false then, and site() and has() always say yes.
+const AREA={on:true,pts:[],at:null,
  // metres from the nearest of pts: SITE = hand-made places, DATA = streets and houses, EDGE = go on to the next part. Round one spot (walking or flying freely) they reach further
  SITE:500,DATA:900,EDGE:400,NEXT:300,
+ // how much further a PC reaches: it sees further on high (QP.view) and has the memory
+ K:SLIM?1:{high:1.5,mid:1.25,low:1}[QN],reach(o){for(const k in o)this[k]=o[k]*this.K},
+ // a PC also keeps the houses and streets along the whole railway when a station is near: the train leaves the part, and the next one is built only after getting off
+ RAIL:[-5900,1500,-200,360],rail:false,track(x,z){const b=this.RAIL;return this.rail&&x>b[0]&&x<b[1]&&z>b[2]&&z<b[3]},
  d(x,z){let d=1e9;for(const p of this.pts)d=Math.min(d,Math.hypot(p[0]-x,p[1]-z));return d},
- has(x,z,m=this.DATA){return!this.on||this.d(x,z)<m},
+ has(x,z,m=this.DATA){return!this.on||this.d(x,z)<m||m===this.DATA&&this.track(x,z)},
  // any corner of an outline or a line within reach; lines may have long pieces
- near(p,m=this.DATA){if(!this.on)return true;for(let i=0;i<p.length;i++){if(this.d(p[i][0],p[i][1])<m)return true;if(i){const[a,b]=[p[i-1],p[i]],n=Math.floor(Math.hypot(a[0]-b[0],a[1]-b[1])/300);for(let k=1;k<=n;k++)if(this.d(a[0]+(b[0]-a[0])*k/(n+1),a[1]+(b[1]-a[1])*k/(n+1))<m)return true}}return false},
+ near(p,m=this.DATA){if(!this.on)return true;for(let i=0;i<p.length;i++){if(this.d(p[i][0],p[i][1])<m||m===this.DATA&&this.track(p[i][0],p[i][1]))return true;if(i){const[a,b]=[p[i-1],p[i]],n=Math.floor(Math.hypot(a[0]-b[0],a[1]-b[1])/300);for(let k=1;k<=n;k++)if(this.d(a[0]+(b[0]-a[0])*k/(n+1),a[1]+(b[1]-a[1])*k/(n+1))<m)return true}}return false},
  // the platforms of 五權 and 大慶 stay: the trains stop there
  always:['zones/west/wuquan.js','zones/south/daqing.js','zones/south/daqing_mrt.js','zones/south/jiuzhangli.js','zones/south/fengle.js'],// the metro stations look at MRT (core/metro_data.js), which is null far away
  // rooms inside a building (STOPINFO.inner) are left out when the visitor can't come near them without going on to the next part
  site(f){if(!this.on||this.always.includes(f))return true;const q=(STOPINFO.inner||{})[f],b=q||STOPINFO.sites[f],m=q?this.EDGE+150:this.SITE;if(!b)return true;return this.pts.some(([x,z])=>Math.hypot(Math.max(b[0]-x,0,x-b[1]),Math.max(b[2]-z,0,z-b[3]))<m)},
  // which part to build for a place: at = {d: district, n: stop, w: [x,y,z,yaw] when walking, f: [x,z] when flying}
  aim(at){this.at=at;const S=STOPINFO.stops,s=S.find(s=>s.n===at.n)||S.find(s=>s.g===at.d+'0'),P=q=>[[q.look[0],q.look[2]],[q.walk[0],q.walk[2]]],free=at.w?[at.w[0],at.w[2]]:at.f;
-  if(free)Object.assign(this,{SITE:850,DATA:1150,EDGE:620,NEXT:550});this.pts=free?[free]:S.filter(q=>q.g===s.g).flatMap(P)},
+  this.reach(free?{SITE:850,DATA:1150,EDGE:620,NEXT:550}:{SITE:500,DATA:900,EDGE:400,NEXT:300});this.pts=free?[free]:S.filter(q=>q.g===s.g).flatMap(P);const b=this.RAIL;this.rail=!SLIM&&this.pts.some(([x,z])=>x>b[0]-this.EDGE&&x<b[1]+this.EDGE&&z>b[2]-this.EDGE&&z<b[3]+this.EDGE)},
  stop(n){if(!this.on)return true;const s=STOPINFO.stops.find(s=>s.n===n);return!s||this.d(s.look[0],s.look[2])<this.NEXT},
  // to another part of the city, for a stop or a district: the view stays up as a picture while the new part is built; from the menu, the menu stays. Without rooms the page starts again
  move(at,st){if(this.gone)return;this.gone=LOAD.halt=true;QSTORE.set('tc3dTry','');
@@ -68,7 +73,7 @@ const AREA={on:SLIM,pts:[],at:null,
   if(!more&&!REPICK.q.length&&!GPUQ.length&&!ROOM.ready&&(this.looks=(this.looks||0)+1)<n+5){const k=this.looks-3;if(k<0)return rehearse(k+2);cam.rotation.set(k<2?1.5:0,(o.yaw||0)+(k-1)*Math.PI*2/n,0,'YXZ');if(k===1){sun.target.position.set(x,0,z);R.shadowMap.needsUpdate=true}
    cam.updateMatrixWorld();if(k===2)rehearse(2);R.setScissorTest(true);R.setScissor(0,0,24,24);R.render(S,cam);R.setScissorTest(false);if(k===2)rehearse(3);return}
   if(!more&&!REPICK.q.length&&!GPUQ.length){if(!ROOM.took)ROOM.took=(performance.now()+performance.timeOrigin-parent.performance.timeOrigin-ROOM.t0)/1000;ROOM.ready=true}}};
-if(ROOM)window.__room={close:()=>AREA.close(),unload:f=>AREA.unload(f),take:s=>AREA.take(s),at:()=>({x:mode==='fly'?orbit.tx:cam.position.x,y:cam.position.y,z:mode==='fly'?orbit.tz:cam.position.z,yaw,TOD})};
+if(ROOM)window.__room={close:()=>AREA.close(),unload:f=>AREA.unload(f),take:s=>AREA.take(s),at:()=>({x:mode==='fly'?orbit.tx:cam.position.x,y:cam.position.y,z:mode==='fly'?orbit.tz:cam.position.z,yaw,TOD}),turn:turnBy};
 {const q=new URLSearchParams(location.search).get('area');if(q)try{sessionStorage.setItem('tc3dArea',q)}catch(e){}let v=q;try{v=v||sessionStorage.getItem('tc3dArea')}catch(e){}if(v)AREA.on=v!=='all'}
 if(AREA.on){let at=ROOM&&ROOM.at;if(!at)try{at=JSON.parse(sessionStorage.getItem('tc3dAt'))}catch(e){}
  // nobody has picked yet: the menu gets its pictures first, then the likeliest district is built behind it. Not after a load that crashed the page: then nothing is built until a district is picked
