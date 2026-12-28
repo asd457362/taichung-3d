@@ -254,7 +254,7 @@ if(b.x===4&&ty!=='tower')arc=ty==='shop'&&zArcade(b,A,SW);
      // scooters parked nose-in under the arcade, as on every Taichung shop street
      if(g<.75){const n=1+Math.floor(zh(cx,cz+k,22)*3);for(let j=0;j<n;j++){const t=t0+iu*(j+.7)/(n+.4),q=EP(inF,t,D*.58,0);ZPARK.push([q[0],q[2],Math.atan2(f.nx,f.nz)+(zh(t,cz,23)-.5)*.35+(zh(t,cx,24)<.3?Math.PI:0),Math.floor(zh(cz,t,25)*9)])}}}}
    // arcade floor in 'side' pavers (as before), beam over the columns, columns on unit lines
-   quadOut('side',[EP(f,0,0,.175),EP(f,L,0,.175),EP(inF,iL,0,.175),EP(inF,0,0,.175)],EP(f,L/2,-D/2,-5),[0,0,L/2,D/2],WHITE);
+   quadOut('side',[EP(f,0,0,.175),EP(f,L,0,.175),EP(inF,iL,0,.175),EP(inF,0,0,.175)],EP(f,L/2,-D/2,-5),[0,0,L/2,D/2],PAVE([0,4,4,5,3][Math.floor(zh(cx,cz,41)*5)],.9+zh(cz,cx,42)*.2));
    ebox(wm,f,0,L,-.32,.02,FH0-.5,FH0,wc,'et',!!b.x);zq(wm,EP(f,0,-.32,FH0-.5),EP(f,L,-.32,FH0-.5),EP(f,L,-.32,FH0),EP(f,0,-.32,FH0),[0,0,L/2.4,.2],wc.clone().multiplyScalar(.8),EP(f,L/2,0,FH0-.25));
    const pv=E[(i-1+E.length)%E.length],nx=E[(i+1)%E.length],cv=q=>q&&q.front&&Math.abs(q.nx*f.nx+q.nz*f.nz)<.8;// a corner column belongs to one of the two fronts
    for(let k=cv(pv)?1:0;k<=nu;k++){const t=Math.min(L-.3,Math.max(.3,k*uw)),q=EP(f,t,-.3,0),cc=wc.clone().multiplyScalar(.93);ebox(wm,f,t-.27,t+.27,-.57,-.03,0,FH0-.5,cc,'tb',!!b.x);ebox(wm,{...f,ax:f.ax-f.nx*.6,az:f.az-f.nz*.6,nx:-f.nx,nz:-f.nz},t-.27,t+.27,-.06,-.03,0,FH0-.5,cc,'tbe',!!b.x);col(q[0]-.29,q[0]+.29,q[2]-.29,q[2]+.29,0,FH0)}
