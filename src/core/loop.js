@@ -172,5 +172,5 @@ LOAD.finish=async()=>{const nap=ms=>new Promise(r=>setTimeout(r,ms)),frame=()=>n
  await gpuAll();if(SLIM)await LOAD.sweep(3);LOAD.show(.94,'準備畫面');{const d=AREA.at&&DISTRICTS.find(d=>d.id===AREA.at.d);if(d)MENU.aim(d,AREA.at)}if(LOAD.back&&CHUNKS.step)while(CHUNKS.step(cam.position.x,cam.position.z,cam.position.y,LOAD.slice,true))await LOAD.yield();try{await LOAD.warm()}catch(e){console.warn(e)}
  last=performance.now();requestAnimationFrame(loop);if(R.shadowMap.enabled)R.shadowMap.needsUpdate=true;for(let i=0;i<3;i++){LOAD.show(.96+i*.01,'準備畫面');await frame()}
  {const t=performance.now();let n=0;for(let l=await frame(),p=0;n<3&&performance.now()-t<4000;){const a=await frame(),d=a-l;n=d<120||d<p*1.25&&d>p*.8?n+1:0;p=d;l=a}}// the first frames upload textures: lift the cover once they run evenly, also when that is slowly
- LOAD.show(1,'完成');t0=performance.now();LOAD.done=true;MOVERS.start();if(LOAD.tried)LOAD.tried();window.__t=TESTHOOK;LOAD.el.classList.add('done');setTimeout(()=>LOAD.el.remove(),550);MENU.ready();skyRest()};
+ LOAD.show(1,'完成');KTX.rest();t0=performance.now();LOAD.done=true;MOVERS.start();if(LOAD.tried)LOAD.tried();window.__t=TESTHOOK;LOAD.el.classList.add('done');setTimeout(()=>LOAD.el.remove(),550);MENU.ready();skyRest()};
 LOAD.finish();

@@ -5,7 +5,7 @@ const LEAFSPEC='diffuseColor.rgb=mix(vec3(dot(diffuseColor.rgb,vec3(.3,.6,.1))),
 // TREES entries are [x,z,scale] or [x,z,scale,species]; species = 0..3 or 'camphor'|'luan'|'terminalia'|'banyan'.
 // Without a species, one is picked per ~70 m cell so a street stretch keeps one kind, like real plantings.
 // Everything here draws from its own PRNG (TS_rng) so the shared rnd() sequence stays as before.
-function mergeG(list,attrs){const out={};attrs.forEach(a=>out[a]=[]);list.forEach(g=>{g=g.index?g.toNonIndexed():g;attrs.forEach(a=>{const at=g.getAttribute(a);if(at)out[a].push(...at.array)})});const r=new THREE.BufferGeometry();attrs.forEach(a=>{if(out[a].length)r.setAttribute(a,new THREE.Float32BufferAttribute(out[a],a==='uv'?2:3))});return r}
+function mergeG(list,attrs){const L=list.map(g=>g.index?g.toNonIndexed():g),r=new THREE.BufferGeometry();attrs.forEach(a=>{const A=L.map(g=>g.getAttribute(a)).filter(Boolean),n=A.reduce((s,t)=>s+t.array.length,0);if(!n)return;const o=new Float32Array(n);let i=0;for(const t of A){o.set(t.array,i);i+=t.array.length}r.setAttribute(a,new THREE.BufferAttribute(o,a==='uv'?2:3))});return r}
 const TS_rng=s=>()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
 const TS_NAMES=['camphor','luan','terminalia','banyan'];
 // atlas 1024×1280: 2×2 leaf-spray tiles (512) on top; below, per species, a 256 px tile split into opaque leaf mass (upper half) and bark (lower half)

@@ -18,5 +18,8 @@
     "playwright": "^1.66.0",
     "three": "^0.187.0",
     "vite": "^6.4.6"
+  },
+  "devDependencies": {
+    "ktx2-encoder": "^0.6.0"
   }
 }
