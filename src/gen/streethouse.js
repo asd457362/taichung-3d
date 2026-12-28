@@ -205,17 +205,17 @@ const zReal=b=>{const r=b.r;if(!r)return null;let c=null;if(r.length>4){c=C(pars
  const k='rbn'.includes(r[1])?.9:.3,m=c.r*.3+c.g*.59+c.b*.11;c.setRGB(m*1.01+(c.r-m)*k,m+(c.g-m)*k,m*.97+(c.b-m)*k)}return{u:r[0],k:r[1]||'x',c}},zHOME={R:.96,M:.14,K:.4,J:.3,C:.03,S:.1};
 // width of the street a front stands on (0 = none near)
 function zStreetW(x,z,nx,nz,reach=7){let w=0;const mx=x+nx,mz=z+nz;for(let a=-1;a<=1;a++)for(let c=-1;c<=1;c++)for(const s of RSEG.get((Math.floor(mx/30)+a)+','+(Math.floor(mz/30)+c))||[]){const ex=s.b[0]-s.a[0],ez=s.b[1]-s.a[1],t=Math.max(0,Math.min(1,((mx-s.a[0])*ex+(mz-s.a[1])*ez)/(ex*ex+ez*ez||1))),qx=s.a[0]+ex*t-mx,qz=s.a[1]+ez*t-mz;if(Math.hypot(qx,qz)<s.w/2+reach&&qx*nx+qz*nz>0)w=Math.max(w,s.w)}return w}
-// surveyed houses: arcades line the wider streets, homes in lanes have none
+// surveyed houses: arcades line the wider streets, homes in lanes have none. Those noted from the street (b.v) stand on one of the looked-at main streets, also where the map draws it as two narrow carriageways
 const zShop2=b=>b.lv===2&&(!!b.v||zOld(b)&&!'RIW'.includes((b.r||'R')[0]));
-const zArcade=(b,A,w)=>(b.lv>=3||zShop2(b)&&A<420)&&b.lv<=5&&A>=45&&w>=((b.r||'')[0]==="R"?12:6.5);
+const zArcade=(b,A,w)=>(b.lv>=3||zShop2(b)&&A<420)&&b.lv<=5&&A>=45&&w>=((b.r||'')[0]==="R"&&!b.v?12:6.5);
 // does the arcade go on next door? (t just past the end of this front)
 function zArcNext(f,t,self,w){const q=EP(f,t,-1,0);for(const p of ZBG.get(Math.floor(q[0]/30)+','+Math.floor(q[2]/30))||[])if(p!==self&&inPoly(q[0],q[2],p)){const n=ZBOF.get(p);return!!n&&n.x===4&&zArcade(n,Math.abs(pArea(p)),w)}return false}
 // a front set back behind a paved forecourt (parked cars, plants), as along 自由路 and 工學路: a wide street up to 13 m away with nothing built in between
-function zSetBack(e,self){return e.L>=3.5&&zStreetW(e.mx,e.mz,e.nx,e.nz,13)>=9&&[2,5,8].every(d=>{const x=e.mx+e.nx*d,z=e.mz+e.nz*d;return!(ZBG.get(Math.floor(x/30)+','+Math.floor(z/30))||[]).some(p=>p!==self&&inPoly(x,z,p))})}
+function zSetBack(e,b){return e.L>=3.5&&zStreetW(e.mx,e.mz,e.nx,e.nz,13)>=(b.v?6.5:9)&&[2,5,8].every(d=>{const x=e.mx+e.nx*d,z=e.mz+e.nz*d;return!(ZBG.get(Math.floor(x/30)+','+Math.floor(z/30))||[]).some(p=>p!==b.p&&inPoly(x,z,p))})}
 function streetHouse(b,p0,A){b.fu=null;const RL=zReal(b);
  const[cx,cz]=cen(p0),east=inEast(cx,cz),tg0=b.tg||BTAG.get(b.f||b.p[0][0]+','+b.p[0][1])||b.tgs||'',known=tg0.endsWith('*')||!!b.h||!!b.x,tag=tg0.replace('*',''),R=k=>zh(cx,cz,k);let zs=60;const pick=a=>a[Math.floor(zh(cx,cz,zs++)*a.length)];// own random choices: never touches the shared rnd() sequence
  const LV=known||b.lvk?b.lv:zLevels(tag,A,R(1),R(2)),lv=b.u?1+Math.max(1,Math.round((b.h-b.u)/3.25)):LV;
- const E=[];for(let i=0;i<p0.length;i++){const e=edgeOut(p0,i);if(e.L<.2){E.push(null);continue}e.f=EFr(e);e.party=!b.u&&e.L>=2&&zParty(e,b.p);e.front=!e.party&&e.L>=3&&(b.u?e.L>5:roadFacing(e)||(!!b.x&&laneFacing(e))||b.x===4&&zSetBack(e,b.p));e.hid=e.party&&zHidden(e,b);E.push(e)}
+ const E=[];for(let i=0;i<p0.length;i++){const e=edgeOut(p0,i);if(e.L<.2){E.push(null);continue}e.f=EFr(e);e.party=!b.u&&e.L>=2&&zParty(e,b.p);e.front=!e.party&&e.L>=3&&(b.u?e.L>5:roadFacing(e)||(!!b.x&&laneFacing(e))||b.x===4&&zSetBack(e,b));e.hid=e.party&&zHidden(e,b);E.push(e)}
  const nFront=E.filter(e=>e&&e.front).length;
  const SW=b.x===4&&nFront?Math.max(...E.map(e=>e&&e.front?zStreetW(e.mx,e.mz,e.nx,e.nz,13):0)):0;
  let ty;if(b.u)ty=LV>5?'tower':'apt';else if(A<45||lv<2||lv===2&&!(nFront&&b.x===4&&zShop2(b)&&zArcade(b,A,SW)))ty='low';else if(ZINST.has(tag))ty='inst';else if((tag==='office'&&lv>=5)||(ZOFF.has(tag)&&lv>=10&&R(3)<.4)||(lv>=16&&A>1500&&R(3)<.3))ty='office';
