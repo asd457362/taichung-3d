@@ -296,8 +296,10 @@ const VEH=(()=>{
    if(std)f=f.replace('#include <roughnessmap_fragment>','float roughnessFactor=mix(mix(roughness,.62,vt.a),.07,gls);').replace('#include <metalnessmap_fragment>','float metalnessFactor=gls*.85;diffuseColor.rgb=mix(diffuseColor.rgb,vec3(.2,.235,.26),gls);');
    f=f.replace('#include <emissivemap_fragment>','totalEmissiveRadiance+=vt.rgb*lampM*uLit+vec3(1.,.86,.62)*gls*uWin;');if(opt==='cut')f=f.replace(' float lampM=',' if(gls>.5)discard;if(!gl_FrontFacing)diffuseColor.rgb=vec3(.035);\n float lampM=');
    if(opt==='train')f=f.replace(' float lampM=',' float kg=max(vt.r,vt.b);if(vt.a*(vt.g-kg)>.1)discard;diffuseColor.g=min(diffuseColor.g,max(diffuseColor.r,diffuseColor.b)+.03);if(!gl_FrontFacing)diffuseColor.rgb=vec3(.035);\n float lampM=');
+   // like 'train', but the key colour is magenta: the metro cars are green
+   if(opt==='metro')f=f.replace(' float lampM=',' if(vt.a*(min(vt.r,vt.b)-vt.g)>.12)discard;if(!gl_FrontFacing)diffuseColor.rgb=vec3(.035);\n float lampM=');
    if(opt.startsWith('glass'))f=f.replace('#include <opaque_fragment>','if(gls<.5)discard;diffuseColor.a='+(opt==='glass2'?'.62':'.42')+';\n#include <opaque_fragment>').replace('float metalnessFactor=gls*.85','float metalnessFactor=gls*.5');sh.fragmentShader=f};
-  if(opt==='cut'||opt==='train')m.side=THREE.DoubleSide;if(opt.startsWith('glass')){m.transparent=true;m.depthWrite=false}m.customProgramCacheKey=()=>'vehicle'+opt;return m}
+  if(opt==='cut'||opt==='train'||opt==='metro')m.side=THREE.DoubleSide;if(opt.startsWith('glass')){m.transparent=true;m.depthWrite=false}m.customProgramCacheKey=()=>'vehicle'+opt;return m}
  // a car with an atlas of its own, built when somebody asks for it (kit/garage_cars.js): build() draws cells and collects geometry, the usual atlas is put back afterwards
  function own(w,h,extra,build){const keep=[AT,AH,K,sx,sy,sh,{...solid},paintUV],nc=cvNew(w*SCL,h*SCL),c=nc[0];AT=w;AH=h;K=nc[1];K.scale(SCL,SCL);sx=sy=sh=0;solids({...SOLIDS,...extra});paintUV=cell(.1,.1,120,0,0,()=>{});
   const r=build();[AT,AH,K,sx,sy,sh]=keep;for(const n in solid)delete solid[n];Object.assign(solid,keep[6]);paintUV=keep[7];r.tex=cvTex(c);r.tex.colorSpace=THREE.SRGBColorSpace;r.tex.anisotropy=Math.min(8,ANISO);return r}

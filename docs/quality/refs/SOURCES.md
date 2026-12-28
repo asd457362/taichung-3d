@@ -65,3 +65,10 @@ YouTube 影片畫面，用在 `src/kit/track_works.js`：水泥枕木、道碴�
 - 用在 `src/zones/central/qianyue.js`、`src/zones/central/fareast.js`；輪廓來自 OSM
 - 推定：樓高、窗戶的確切位置、騎樓深度、拉下鐵門的店面、遠百背街兩面牆、綜合大樓的大部分外觀。外觀照片最新到 2024 年，2026 年只查到文字；「電競客棧」「九個太陽」「寶島眼鏡」等招牌 2026 年是否還在，沒有照片可以確認
 - 塗鴉、廣告看板和轉角的圖都是自己畫的抽象圖，沒有照抄原作
+
+## 捷運綠線列車、大慶站月台、九張犁站（2026-12-28，只看不存）
+- YouTube 影片縮圖（2021–2026）：`https://www.youtube.com/watch?v=` 後面接 1Yh-i3BIQDU、TUO3nUEYozo、34ehnXnKIvM、vnlQtL9CPXg、s4CQIKJUAGs、Ug2L67HAcH0、_No3hDVzeAQ、8f2gA11ZHfM、aj8dP6uLZgk、ty_DDVdr6vg、yDlziXT5HDk、ssvwaSm0Qr8
+- 列車規格（一節車每側五個門、兩節 82 個座位、可載 536 人）：https://www.storm.mg/article/220061 、 https://news.ltn.com.tw/news/life/breakingnews/2000055 、 https://news.cts.com.tw/cts/life/202004/202004071996316.html
+- 路線、站體輪廓、建國路、環中路、臺鐵橋梁起訖點：OpenStreetMap（Overture Maps 2026-12）
+- 用在 `src/core/metro_data.js`、`src/kit/metro_train.js`、`src/zones/south/metro_kit.js`、`src/zones/south/jiuzhangli.js`，以及 `src/core/west_data.js` 的 WDY
+- 推定：車站各層高度、九張犁站的房間和樓梯位置、橋墩、田裡的作物、臺鐵下坡的坡度、兩軌間距。九張犁站南側的新出口 2026 年還在施工，沒有做

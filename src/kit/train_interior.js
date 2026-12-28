@@ -28,14 +28,16 @@ const TRIN=(()=>{const TR=VEH.TR,F=TR.F,CEIL=2.92,WX=1.33,HL=9.88,GW=.42,GH=2.75
   fire:cell(.2,.55,90,(k,w,h)=>{R(k,0,0,w,h,'#e8e9e7');R(k,.05,.14,.1,.36,'#c4231c',.03);R(k,.075,.08,.05,.07,'#222')})};
  const tex=cvTex(cv);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=Math.min(8,ANISO);
  // ---- collector: position, vertex colour with the lamp light baked in, uv. a b c d counter-clockwise as seen
- class G{constructor(){this.p=[];this.c=[];this.u=[]}
-  quad(a,b,c,d,col,uv=U.w,lit=0){const e1=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],e2=[d[0]-a[0],d[1]-a[1],d[2]-a[2]],n=[e1[1]*e2[2]-e1[2]*e2[1],e1[2]*e2[0]-e1[0]*e2[2],e1[0]*e2[1]-e1[1]*e2[0]],l=Math.hypot(...n)||1,C1=new THREE.Color(col),
+ // W0: uv of plain white, F: height of the floor (kit/metro_train.js has an atlas of its own)
+ const collector=(W0,F)=>class{constructor(){this.p=[];this.c=[];this.u=[]}
+  quad(a,b,c,d,col,uv=W0,lit=0){const e1=[b[0]-a[0],b[1]-a[1],b[2]-a[2]],e2=[d[0]-a[0],d[1]-a[1],d[2]-a[2]],n=[e1[1]*e2[2]-e1[2]*e2[1],e1[2]*e2[0]-e1[0]*e2[2],e1[0]*e2[1]-e1[1]*e2[0]],l=Math.hypot(...n)||1,C1=new THREE.Color(col),
     sh=y=>lit||(.72+.2*n[1]/l+.05*Math.abs(n[0]/l))*(.74+.26*Math.min(1,Math.max(0,(y-F)/1.1)));
    for(const[q,i,j]of[[a,0,1],[b,2,1],[c,2,3],[a,0,1],[c,2,3],[d,0,3]]){const s=sh(q[1]);this.p.push(...q);this.c.push(C1.r*s,C1.g*s,C1.b*s);this.u.push(uv[i],uv[j])}return this}
-  box(x0,x1,y0,y1,z0,z1,col,lit=0){const q=(a,b,c,d)=>this.quad(a,b,c,d,col,U.w,lit);q([x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]);q([x1,y0,z0],[x0,y0,z0],[x0,y1,z0],[x1,y1,z0]);q([x1,y0,z1],[x1,y0,z0],[x1,y1,z0],[x1,y1,z1]);q([x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0]);q([x0,y1,z1],[x1,y1,z1],[x1,y1,z0],[x0,y1,z0]);q([x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1]);return this}
-  geo(g,col,lit=0){g=g.index?g.toNonIndexed():g;const P=g.attributes.position,N=g.attributes.normal,C1=new THREE.Color(col);for(let i=0;i<P.count;i++){const y=P.getY(i),s=lit||(.76+.24*N.getY(i))*(.8+.2*Math.min(1,Math.max(0,y-F)));this.p.push(P.getX(i),y,P.getZ(i));this.c.push(C1.r*s,C1.g*s,C1.b*s);this.u.push(U.w[0],U.w[1])}return this}
+  box(x0,x1,y0,y1,z0,z1,col,lit=0){const q=(a,b,c,d)=>this.quad(a,b,c,d,col,W0,lit);q([x0,y0,z1],[x1,y0,z1],[x1,y1,z1],[x0,y1,z1]);q([x1,y0,z0],[x0,y0,z0],[x0,y1,z0],[x1,y1,z0]);q([x1,y0,z1],[x1,y0,z0],[x1,y1,z0],[x1,y1,z1]);q([x0,y0,z0],[x0,y0,z1],[x0,y1,z1],[x0,y1,z0]);q([x0,y1,z1],[x1,y1,z1],[x1,y1,z0],[x0,y1,z0]);q([x0,y0,z0],[x1,y0,z0],[x1,y0,z1],[x0,y0,z1]);return this}
+  geo(g,col,lit=0){g=g.index?g.toNonIndexed():g;const P=g.attributes.position,N=g.attributes.normal,C1=new THREE.Color(col);for(let i=0;i<P.count;i++){const y=P.getY(i),s=lit||(.76+.24*N.getY(i))*(.8+.2*Math.min(1,Math.max(0,y-F)));this.p.push(P.getX(i),y,P.getZ(i));this.c.push(C1.r*s,C1.g*s,C1.b*s);this.u.push(W0[0],W0[1])}return this}
   rod(a,b,r,col,n=6){const A=new THREE.Vector3(...a),B=new THREE.Vector3(...b),d=B.clone().sub(A),L=d.length(),g=new THREE.CylinderGeometry(r,r,L,n,1,true);g.applyQuaternion(new THREE.Quaternion().setFromUnitVectors(UP,d.normalize()));g.translate(...A.add(B).multiplyScalar(.5).toArray());return this.geo(g,col)}
-  build(){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(this.p,3));g.setAttribute('color',new THREE.Float32BufferAttribute(this.c,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(this.u,2));return g}}
+  build(){const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(this.p,3));g.setAttribute('color',new THREE.Float32BufferAttribute(this.c,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(this.u,2));return g}};
+ const G=collector(U.w,F);
  const CREAM=0xe9e8e2,STEEL=0xc3c8cb,NAVY=0x27468c,PURP=0x75509f,lowQ=QN==='low';
  // flat picture on a side wall (s = ±1), readable from inside. Seen from inside the right wall (+z) runs −x to the right
  const wallPic=(g,s,x,y,w,h,uv,z=WX-.012,col=0xffffff,lit=0)=>{const e=s*w/2;g.quad([x+e,y-h/2,s*z],[x-e,y-h/2,s*z],[x-e,y+h/2,s*z],[x+e,y+h/2,s*z],col,uv,lit)};
@@ -99,7 +101,9 @@ const TRIN=(()=>{const TR=VEH.TR,F=TR.F,CEIL=2.92,WX=1.33,HL=9.88,GW=.42,GH=2.75
  // window panes of a car
  const panes=cab=>{const L=[];for(const[a,b]of TR.wins(cab))for(const s of[-1,1]){const g=new THREE.PlaneGeometry(b-a,TR.WY[1]-TR.WY[0]);if(s<0)g.rotateY(Math.PI);g.translate((a+b)/2,(TR.WY[0]+TR.WY[1])/2,s*1.41);L.push(g)}return mergeG(L,['position','normal'])};
  // inside face of a door leaf; same origin as VEH.leaf: bottom left corner as seen from outside, so x runs 0…DW and it is seen from −z. The window stays open
- const leafIn=()=>{const g=new G(),w=TR.DW,y0=F,h=TR.DT-F+.03,uv=(x,y)=>[U.door[0]+(U.door[2]-U.door[0])*x/w,U.door[1]+(U.door[3]-U.door[1])*(y-y0)/h];for(const[a,b,c,d]of[[0,w,y0,1.53],[0,w,2.42,y0+h],[0,.13,1.53,2.42],[.53,w,1.53,2.42]]){const p=uv(a,c),q=uv(b,d);g.quad([b,c,-.02],[a,c,-.02],[a,d,-.02],[b,d,-.02],0xffffff,[q[0],p[1],p[0],q[1]],.8)}g.box(0,.02,y0,y0+h,-.02,.02,0x1d1e20);return g.build()};
+ // the left leaf of a doorway is the right one mirrored, which turns its faces round: every face once more the other way, so that it shows from inside
+ const both=q=>{const i=q.index?[...q.index.array]:Array.from({length:q.attributes.position.count},(_,k)=>k),n=i.length;for(let k=0;k<n;k+=3)i.push(i[k],i[k+2],i[k+1]);q.setIndex(i);return q};
+ const leafIn=()=>{const g=new G(),w=TR.DW,y0=F,h=TR.DT-F+.03,uv=(x,y)=>[U.door[0]+(U.door[2]-U.door[0])*x/w,U.door[1]+(U.door[3]-U.door[1])*(y-y0)/h];for(const[a,b,c,d]of[[0,w,y0,1.53],[0,w,2.42,y0+h],[0,.13,1.53,2.42],[.53,w,1.53,2.42]]){const p=uv(a,c),q=uv(b,d);g.quad([b,c,-.02],[a,c,-.02],[a,d,-.02],[b,d,-.02],0xffffff,[q[0],p[1],p[0],q[1]],.8)}g.box(0,.02,y0,y0+h,-.02,.02,0x1d1e20);return both(g.build())};
  const mat=new THREE.MeshBasicMaterial({map:tex,vertexColors:true});mat.name='train interior';
- return{cab:car(true),mid:car(false),paneCab:panes(true),paneMid:panes(false),leafIn:leafIn(),mat,F,seats:SEATS,used:[sy+sh,AT],
+ return{cab:car(true),mid:car(false),paneCab:panes(true),paneMid:panes(false),leafIn:leafIn(),mat,F,seats:SEATS,collector,both,used:[sy+sh,AT],
   glass:new THREE.MeshStandardMaterial({color:0x56666e,roughness:.06,metalness:.4,transparent:true,opacity:.34,depthWrite:false,side:THREE.DoubleSide})}})();
