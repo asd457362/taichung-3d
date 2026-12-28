@@ -41,7 +41,7 @@ if(NSITE&&NSITE.gym&&AREA.site('zones/north/ballpark.js')){const S=NSITE.gym,LO=
  // ==== main gate on 雙十路: curved walls of grey slate, guard house between the lanes, round fountain, flag poles
  {const F={o:[817.7,-1188.1],u:[-.7234,.6904],n:[-.6904,-.7234],L:145},g=93.2,W=wf(F),SL=[.3,.32,.32];take(754,-1120);bx('plain',F,g-2.4,g+2.4,-7,-3.4,0,2.9,WH);solidBlock(rect(F,g-2.4,g+2.4,-7,-3.4),3);treeBlock(rect(F,g-12,g+12,-14,2));bx('plain',F,g-3.6,g+3.6,-8,-2.2,2.9,3.2,[.42,.43,.43]);for(const b of[-3.38])win(K.sub(F,0,b),g-1.8,g+1.8,1,2.4,72300,.02,[.1,.1,.1]);
   for(const s of[-1,1]){const n=LO?5:10;for(let i=0;i<n;i++){const t0=i/n,t1=(i+1)/n,p=t=>xz(F,g+s*(9+16*t),-6.5*Math.pow(1-t,2)-.3),X=K.face(p(t0),p(t1),xz(F,g,-30)),h=t=>3.1-1.5*t;K.ext('slate',{o:X.o,u:X.u,n:X.n,L:X.L},[[0,0],[X.L,0],[X.L,h(s*(xz(X,X.L,0)[0]-xz(X,0,0)[0])*F.u[0]>0?t1:t0)],[0,h(s*(xz(X,X.L,0)[0]-xz(X,0,0)[0])*F.u[0]>0?t0:t1)]],-.5,0,[1.25,1.3,1.3]);ocol(wf(X),0,X.L,-.5,.1,0,3)}
-   const X=K.face(xz(F,g+s*14,-3.3),xz(F,g+s*22,-.6),xz(F,g,-30));sign(X,.3,X.L-.3,1.1,1.8,.05,text('國立臺灣體育運動大學',{fg:'#e9e2c8',f:K.SERIF,sz:.8}),54);G.slide(F,s>0?g+3:g-8.6,s>0?g+8.6:g-3)}
+   const X=K.face(xz(F,g+s*14,-3.3),xz(F,g+s*22,-.6),xz(F,g,-30));sign(X,.3,X.L-.3,1.1,1.8,.05,text('國立臺灣體育運動大學',{fg:'#e9e2c8',f:K.SERIF,sz:.8}),54);G.slide(F,s>0?g+6.2:g-8.8,s>0?g+8.8:g-6.2)}
   const c=xz(F,g+7,-20),q=disc(...c,5.2);if(!inPlan(...c)){lathe('ashlar',{o:c,u:[1,0],n:[0,1]},0,0,[[5.2,0],[5.2,.75],[4.7,.78],[4.6,.4]],LO?14:28,GY);pondWater([[disc(...c,4.6),.5]],0x4f8088,[.02,.02]);solidBlock(q,.8);treeBlock(q);for(let i=0;i<8;i++){const t=i*Math.PI/4;lathe('glass',{o:[c[0]+Math.cos(t)*2.4,c[1]+Math.sin(t)*2.4],u:[1,0],n:[0,1]},0,0,[[.09,.4],[.05,1.9]],5,[.9,.96,1])}}
   for(let i=0;i<3;i++){const p=xz(F,g-6-i*2.2,-13);rod('metal',[p[0],0,p[1]],[p[0],9.5,p[1]],.06,[.75,.77,.78],6);ocol({cx:p[0],cz:p[1],ax:1,az:0},-.1,.1,-.1,.1,0,4)}
   flat('ashlar',rect(F,g-9,g+9,-12,0),.13,1.5,[.5,.49,.46])}
@@ -51,6 +51,7 @@ if(NSITE&&NSITE.gym&&AREA.site('zones/north/ballpark.js')){const S=NSITE.gym,LO=
    block(tk(997,-1187),{n:1,h0:4.9,w:hx(0xcfd3cc),style:'band',door:[985,-1205]},72400);Y.rest('shui',WH,GY,dn,72420);G.rim(Q,[],{hw:1.9,h:1.9,wall:hx(0xb9b4a6)});HZP.push(['水源地','自來水公司的老水廠，現在是加蓋的配水池，屋頂露出一格一格的紅色梁。內部不開放，牆面是推估的。',[952,5,-1122],[-30,16,24],70])}}
  // ==== planting: along the walks, off everything built
  {const no=[WALL,...NSITE.b.filter(b=>b.k==='gym').map(b=>b.p),rect({o:[750.4,-1123.7],u:[-.7234,.6904],n:[-.6904,-.7234]},-26,26,-18,3)],add=N.fence(S,[],no,8,['banyan','camphor','luan']);let k=1500;for(const[x,z]of[[728,-1090],[738,-1083],[790,-1140],[800,-1152],[812,-1166],[782,-1066],[790,-1072],[945,-1055],[955,-1050],[958,-1072],[964,-1064],[972,-1082],[985,-1090],[960,-1090],[996,-1105],[1005,-1112]])add(x,z,k++,.8+.4*zh(k,3,821))}
+  if(!roadsAt(952,-1084,1))TREES.push([952,-1084,1.35,'banyan']);
  Y.rest('gym',WH,GY,done,72500);
  // ==== south part: 圖書館, 文英館, courts, pool
  if(NSITE.lib){const Q=NSITE.lib,[dn,tk]=NTAKE('lib');G.clear(Q,'grass');
