@@ -57,7 +57,7 @@ function zBoxMesh(key,L0,{g,cnt,b}=zBoxGeo(L0)){const M=zBoxMat(key.split('#')[0
  {const DD=QN==='high'?420:QN==='mid'?260:150,prev=S.onBeforeRender;let tod=null;S.onBeforeRender=function(r,s,cam,...a){if(prev)prev.call(this,r,s,cam,...a);
   try{if(tod!==TOD&&ZX.wine){tod=TOD;for(const m of[ZMAT.zfront,ZMAT.zfrontx])m.emissive.setScalar(TODS[TOD].win>0?Math.min(1.1,TODS[TOD].win*1.8):.12);ZMAT.zwin.emissive.setScalar(TODS[TOD].win>0?Math.min(1,TODS[TOD].win*1.6):0)}}catch(e){}// TOD lives in core/game_layer.js, not yet initialised during load-time renders
   for(const t of ZDM)t.m.visible=Math.hypot(t.c.x-cam.position.x,t.c.z-cam.position.z)-t.r<DD}}
- WORLD.buildings.forEach(b=>{b.fu=null});ZBG.clear();ZBX.clear();ZLG.clear();for(const k of['lots','shops','trees','bays'])WORLD[k]=null;// only needed while building
+ WORLD.buildings.forEach(b=>{b.fu=null});ZBG.clear();ZBX.clear();ZLG.clear();NLANE.forEach(laneAdd)/* core/chunks.js builds the houses of 北區 later */;for(const k of['lots','shops','trees','bays'])WORLD[k]=null;// only needed while building
  window.__zst=st;window.__zmat=ZMAT;
  if(hi){// 鐵窗: open-backed cage, unit size, local +z = out of the wall
   const cg=new THREE.BufferGeometry(),P=[],N=[],U=[],I=[];const face=(a,b,c,d,n)=>{const o=P.length/3;[a,b,c,d].forEach(v=>P.push(...v));for(let k=0;k<4;k++)N.push(...n);U.push(0,0,1,0,1,1,0,1);I.push(o,o+1,o+2,o,o+2,o+3)};

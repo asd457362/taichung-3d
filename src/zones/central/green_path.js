@@ -1,6 +1,6 @@
 // ---------- 臺中綠空廊道 east of the station: bicycle lane and footpath along the viaduct, 復興路四段 → 精武車站 ----------
 // The centre line is mapped (OSM). Estimated, because no street-level photo of this stretch was found: widths, lane colour, planting, lamps, signs and benches.
-if(GREENR){const LO=QN==='low',hx=MKHX,W=[1,1,1],DK=hx(0x23272a),WHT=hx(0xeef0ef),PL=[],YP=.13;
+if(GREENR&&GREENR.ways.length){const LO=QN==='low',hx=MKHX,W=[1,1,1],DK=hx(0x23272a),WHT=hx(0xeef0ef),PL=[],YP=.13;
  for(const r of GREENR.ways)for(const p of r.p)if(!PL.length||Math.hypot(p[0]-PL.at(-1)[0],p[1]-PL.at(-1)[1])>.3)PL.push(p);
  // even 2 m steps, corners rounded off
  let P=[];{let d=0;for(let i=1;i<PL.length;i++){const[a,b]=[PL[i-1],PL[i]],l=Math.hypot(b[0]-a[0],b[1]-a[1]);while(d<l){P.push([a[0]+(b[0]-a[0])*d/l,a[1]+(b[1]-a[1])*d/l]);d+=2}d-=l}}

@@ -1,0 +1,77 @@
+#!/usr/bin/env python3
+"""北區 → public/zones/north.json: streets, parks, sports grounds, car parks, hand-made sites and shop names. src/core/north_data.js merges it before anything is built.
+
+usage: python3 scripts/zone_north.py segment.parquet building.parquet land_use.parquet infrastructure.parquet    (Overture Maps, cut to the district)
+       python3 scripts/zone_north.py shops    (after zone_shops.py north: puts data/shops_north.json.gz in)
+Then zone_real.py (real house outlines) and zone_heights.py (measured heights), always in this order. Both read this file.
+
+Only what public/world.json does not have yet is taken from OpenStreetMap. The houses are all real outlines, so there are no estimated plots here.
+"""
+import gzip, json, math, os, sys
+from shapely import wkb
+from shapely.geometry import LineString, Point, Polygon
+from shapely.ops import unary_union
+from shapely.strtree import STRtree
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'); OUT = os.path.join(ROOT, 'public/zones/north.json'); sys.path.insert(0, os.path.join(ROOT, 'scripts'))
+from school_shapes import court, oval
+# first part: 一中商圈 between 五權路, 雙十路, 精武路 and 中區 (中友百貨, 一中街, 臺中一中, 國立臺中科技大學, 太平國小)
+N1 = Polygon([(-44, -1403), (150, -1445), (375, -1690), (505, -1795), (915, -1795), (1150, -1532), (548, -933), (400, -987), (285, -1012), (200, -992), (120, -962), (34, -957), (134, -1043)])
+PART = N1
+if __name__ == '__main__':
+    save = lambda d: (json.dump(d, open(OUT, 'w'), ensure_ascii=False, separators=(',', ':')), print('north.json', os.path.getsize(OUT) // 1000, 'K'))
+    if sys.argv[1] == 'shops':
+        d = json.load(open(OUT)); d['shops'] = [[*s[:2], s[2], s[3]] for s in json.load(gzip.open(os.path.join(ROOT, 'data/shops_north.json.gz'), 'rt'))['places']]; print(len(d['shops']), 'shops'); save(d); sys.exit()
+    import pyarrow.parquet as pq
+    L0, G0 = 24.136915, 120.68527; KE = 111320 * math.cos(math.radians(L0)); KN = 110900; TH = math.radians(24.6); C, S = math.cos(TH), math.sin(TH)
+    def fr(p):
+        E, N = (p[0] - G0) * KE, (p[1] - L0) * KN
+        return (round(E * C + N * S, 1), round(E * S - N * C, 1))
+    WIDTH = {'primary': 20, 'secondary': 14, 'tertiary': 10, 'unclassified': 7, 'residential': 7, 'living_street': 6, 'service': 4.5, 'pedestrian': 5}  # as in osm2world.py
+    name = lambda r: (r['names'] or {}).get('primary') or ''; J = lambda f: json.load(open(os.path.join(ROOT, f)))
+    ps = lambda g: [[round(x, 1), round(z, 1)] for x, z in g.exterior.coords][:-1]; big = lambda g: max(getattr(g, 'geoms', [g]), key=lambda q: q.area)
+    def polys(f):
+        for r in pq.read_table(f).to_pylist():
+            g = wkb.loads(r['geometry'])
+            for h in getattr(g, 'geoms', [g]):
+                if h.geom_type == 'Polygon': yield r, Polygon([fr(q) for q in h.exterior.coords]).buffer(0)
+    W = J('public/world.json'); WM = J('public/zones/west_map.json'); LU = list(polys(sys.argv[3]))
+    # ---- streets, edge by edge, without the ones that are known
+    old = [LineString(r['p']) for r in W['roads'] + WM['roads'] if len(r['p']) > 1 and r['t'] in WIDTH]; had = unary_union([l.buffer(3) for l in old if l.intersects(PART.buffer(80))]); near = PART.buffer(45); roads = []
+    for r in pq.read_table(sys.argv[1]).to_pylist():
+        if r['subtype'] != 'road' or r['class'] not in WIDTH: continue
+        p = [fr(q) for q in wkb.loads(r['geometry']).coords]; l = LineString(p); run, runs = [], []
+        if not l.intersects(PART): continue
+        for a, b in zip(p, p[1:]):
+            e = LineString([a, b])
+            if e.length and e.intersection(had).length < .8 * e.length and e.intersects(near): run = run or [a]; run.append(b)
+            elif run: runs.append(run); run = []
+        if run: runs.append(run)
+        one = any('is_oneway' in (f.get('values') or []) for f in r['road_flags'] or []) or r['class'] == 'primary'
+        for q in runs: roads.append({'p': q, 't': r['class'], 'w': WIDTH[r['class']], 'n': name(r), 'o': int(one), 'l': ''})
+    # ---- sites modelled by hand
+    street = unary_union([LineString(r['p']).buffer(r['w'] / 2 + 2.4, cap_style=2) for r in roads + W['roads'] if r['t'] in WIDTH and r['t'] != 'service' and len(r['p']) > 1 and LineString(r['p']).intersects(PART)])
+    of = lambda n, c: [g for r, g in LU if name(r) == n and r['class'] == c and g.intersects(PART)]
+    B = [(r, g) for r, g in polys(sys.argv[2]) if g.centroid.within(PART) and g.area > 12]
+    bl = lambda n: next(g for r, g in B if name(r) == n)
+    ke = sorted(of('國立臺中科技大學三民校區', 'university'), key=lambda g: -g.area)
+    site = {'yi': of('臺中一中', 'school')[0], 'ke': ke[0], 'kez': ke[1], 'tai': of('太平國小', 'school')[0], 'chung': unary_union([bl(f'中友百貨{k}棟') for k in 'ABC']).buffer(14).buffer(-10), 'park': bl('中友百貨停車場').buffer(1.5)}
+    for n, k in {'尊賢大樓': 'zun', '財神來來大樓': 'cai', '臺中女兒館': 'nv', '春水堂人文茶館': 'chun', '豪豐大樓': 'hao', '來來大樓': 'lai', '順天中來': 'shun'}.items(): site[k] = bl(n).buffer(.5)
+    site = {k: big(big(g.difference(street)).buffer(-.6).buffer(.6)).simplify(.3) for k, g in site.items()}
+    hb = [{'k': k, 'n': name(r), 'lv': r['num_floors'] or 0, 'c': r['class'] or '', 'p': ps(g.simplify(.15))} for r, g in B for k, s in site.items() if s.buffer(1.5).contains(g.centroid)]
+    drive = unary_union([site[k] for k in ('yi', 'ke', 'kez', 'tai', 'chung')]).buffer(-1); roads = [r for r in roads if not (r['t'] in ('service', 'pedestrian') and LineString(r['p']).intersection(drive).length > .6 * LineString(r['p']).length)]  # drives on a campus are laid by hand
+    # ---- sports grounds, parks, car parks
+    tracks, TS, courts = [], [], []
+    for r, g in LU:
+        if r['class'] == 'track' and g.centroid.within(PART) and g.area > 900: o, st = oval(g); tracks.append(o); TS.append(st)
+    for r, g in LU:
+        if r['class'] == 'pitch' and g.centroid.within(site['yi']) and g.area > 90: courts.append(court(g))
+    P0 = unary_union([Polygon(p).buffer(0) for p in W['parks'] + [q['p'] for q in WM['parks']] if len(p) > 2]); body = unary_union([g for r, g in B] + list(site.values()))
+    parks = [{'n': name(r), 'p': ps(big(g).simplify(.3))} for r, g in LU if r['class'] in ('park', 'garden', 'grass', 'village_green') and g.centroid.within(PART) and g.area > 40 and not any(s.contains(g.centroid) for s in site.values()) and g.intersection(P0).area < .3 * g.area]
+    L0_ = unary_union([Polygon(q['p']).buffer(0) for f in ('central', 'west') for q in J(f'public/zones/{f}.json')['lots']] + [Polygon(q['p']).buffer(0) for q in W['lots'] if isinstance(q, dict) and 'p' in q]); lots = []
+    for r, g in polys(sys.argv[4]):
+        if r['class'] not in ('parking', 'motorcycle_parking') or not g.centroid.within(PART) or g.area < 150: continue
+        g = g.difference(unary_union([body, L0_, street])).buffer(-1).buffer(1)
+        for q in getattr(g, 'geoms', [g]):
+            if q.area > 60: lots.append({'t': 'parking', 'p': ps(q.simplify(.4))})
+    save({'district': ps(PART), 'site': {k: ps(g) for k, g in site.items()}, 'hb': hb, 'roads': roads, 'parks': parks, 'lots': lots, 'tracks': tracks, 'courts': courts, 'shops': [], 'b': []})
+    print(len(roads), 'streets', len(parks), 'parks', len(lots), 'lots', len(tracks), 'tracks', len(courts), 'courts', {k: round(g.area) for k, g in site.items()}, len(hb), 'buildings by hand')

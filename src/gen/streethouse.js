@@ -46,7 +46,7 @@ const zTop=b=>b.h||3.6+(b.lv-1)*3.1,
  zUps=b=>(b.up||[]).map(([p,h,lv])=>({p,h,lv,u:zTop(b),k:'house',n:'',x:4}));
 function zHidden(e,b){if(!b.x)return false;return[.08,.5,.92].every(t=>{const x=e.a[0]+(e.b[0]-e.a[0])*t+e.nx*.35,z=e.a[1]+(e.b[1]-e.a[1])*t+e.nz*.35,L=ZBX.get(Math.floor(x/30)+','+Math.floor(z/30));return!!L&&L.some(q=>q!==b&&zTop(q)>=zTop(b)-.9/* the parapet covers that much */&&q.lv<6&&b.lv<6&&inPoly(x,z,q.p))})}
 // lanes that OSM lacks (world.json lots 'lane'): a wall is a street front when a lane at least ~5 m wide runs along it
-const ZLG=new Map();(WORLD.lots||[]).forEach(l=>{if(l.t!=='lane')return;const xs=l.p.map(q=>q[0]),zs=l.p.map(q=>q[1]),o={p:l.p,x0:Math.min(...xs),x1:Math.max(...xs),z0:Math.min(...zs),z1:Math.max(...zs)};for(let gx=Math.floor(o.x0/60);gx<=Math.floor(o.x1/60);gx++)for(let gz=Math.floor(o.z0/60);gz<=Math.floor(o.z1/60);gz++){const k=gx+','+gz;(ZLG.get(k)||ZLG.set(k,[]).get(k)).push(o)}});
+const ZLG=new Map(),laneAdd=l=>{if(l.t!=='lane')return;const xs=l.p.map(q=>q[0]),zs=l.p.map(q=>q[1]),o={p:l.p,x0:Math.min(...xs),x1:Math.max(...xs),z0:Math.min(...zs),z1:Math.max(...zs)};for(let gx=Math.floor(o.x0/60);gx<=Math.floor(o.x1/60);gx++)for(let gz=Math.floor(o.z0/60);gz<=Math.floor(o.z1/60);gz++){const k=gx+','+gz;(ZLG.get(k)||ZLG.set(k,[]).get(k)).push(o)}};[...(WORLD.lots||[]),...NLANE].forEach(laneAdd);
 function laneAt(x,z){return(ZLG.get(Math.floor(x/60)+','+Math.floor(z/60))||[]).some(o=>x>o.x0&&x<o.x1&&z>o.z0&&z<o.z1&&inPoly(x,z,o.p))}
 const laneFacing=e=>laneAt(e.mx+e.nx*2.5,e.mz+e.nz*2.5)&&laneAt(e.mx+e.nx*5.5,e.mz+e.nz*5.5);
 // facade palettes seen in 中區 / 柳川 photos (refs/gen): beige & salmon 二丁掛, cream / grey / pale-green mosaic, white or grey render

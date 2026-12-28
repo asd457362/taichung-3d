@@ -1460,7 +1460,7 @@
  {"name": "愛買復興店 走到大門前", "start": [-3823, 0, 796, 1.84], "frames": 420, "yMin": -0.3, "yMax": 0.4, "minMove": 18.6, "maxMove": 28.0, "owner": "南區"},
  {"name": "樹德柳橋 走過柳川", "start": [-4404, 0, 975, 0], "frames": 600, "yMin": -0.3, "yMax": 0.4, "minMove": 67.2, "maxMove": 100.8, "owner": "南區"},
  {"name": "大慶柳橋 走過柳川", "start": [-4115, 0, 800, -2.517], "frames": 600, "yMin": -0.3, "yMax": 0.4, "minMove": 67.2, "maxMove": 100.8, "owner": "南區"},
- {"name": "柳川 欄杆擋人", "start": [-4300, 0, 985, 0], "frames": 300, "yMin": -0.3, "yMax": 0.4, "minMove": 6.3, "maxMove": 9.5, "owner": "南區"},
+ {"name": "柳川 欄杆擋人", "start": [-4300, 0, 985, 0], "frames": 130, "yMin": -0.3, "yMax": 0.4, "minMove": 6.3, "maxMove": 9.5, "owner": "南區"},
  {"name": "環中路高架 橋下走過路口", "start": [-4800, 0, 868, 0.3], "frames": 600, "yMin": -0.3, "yMax": 0.4, "minMove": 67.1, "maxMove": 100.7, "owner": "南區"},
  {"name": "九德工地 圍籬擋人", "start": [-4909, 0, 560, -1.6], "frames": 300, "yMin": -0.3, "yMax": 0.4, "minMove": 13.2, "maxMove": 19.8, "owner": "南區"},
  {"name": "樹義國小 走進大門穿過圓拱", "start": [-3700, 0, 1396, 1.35], "frames": 560, "yMin": -0.3, "yMax": 0.4, "minMove": 65.8, "maxMove": 98.8, "owner": "南區"},
@@ -1485,5 +1485,11 @@
  {"name": "捷運九張犁站 大廳欄杆擋人", "start": [-5235.42, 15.3, 365.57, -2.9771], "frames": 200, "yMin": 15.2, "yMax": 15.4, "minMove": 1.8, "maxMove": 6, "owner": "捷運"},
  {"name": "捷運九張犁站 穿過閘門", "start": [-5250.94, 15.3, 339.76, -2.9771], "frames": 120, "yMin": 15.2, "yMax": 15.4, "minMove": 12.1, "maxMove": 21.1, "owner": "捷運"},
  {"name": "捷運九張犁站 閘門旁玻璃擋人", "start": [-5241.98, 15.3, 338.27, -2.9771], "frames": 150, "yMin": 15.2, "yMax": 15.4, "minMove": 1.2, "maxMove": 4.2, "owner": "捷運"},
- {"name": "捷運九張犁站 一號出口電梯到大廳", "start": [-5239.86, 0, 339.44, 0.1645], "frames": 700, "yMin": 15.2, "yMax": 15.4, "minMove": 4.7, "maxMove": 8.5, "owner": "捷運"}
+ {"name": "捷運九張犁站 一號出口電梯到大廳", "start": [-5239.86, 0, 339.44, 0.1645], "frames": 700, "yMin": 15.2, "yMax": 15.4, "minMove": 4.7, "maxMove": 8.5, "owner": "捷運"},
+ {"name": "臺中一中 走過鏡面頂棚校門", "start": [655, 0, -1208, -0.8], "frames": 300, "yMin": -0.3, "yMax": 1, "minMove": 33, "maxMove": 51, "owner": "北區"},
+ {"name": "一中街 走進徒步巷", "start": [882, 0, -1584.5, -0.75], "frames": 480, "yMin": -0.3, "yMax": 1, "minMove": 53, "maxMove": 81, "owner": "北區"},
+ {"name": "中友百貨 沿著騎樓外走", "start": [652.5, 0, -1526, -0.79], "frames": 480, "yMin": -0.3, "yMax": 1, "minMove": 53, "maxMove": 81, "owner": "北區"},
+ {"name": "臺中科大 走進花園", "start": [486, 0, -1379, 0.94], "frames": 300, "yMin": -0.3, "yMax": 1, "minMove": 33, "maxMove": 51, "owner": "北區"},
+ {"name": "太平國小 走進校門", "start": [220.5, 0, -1383, -0.85], "frames": 200, "yMin": -0.3, "yMax": 1, "minMove": 8, "maxMove": 34, "owner": "北區"},
+ {"name": "太平路 走過女兒館前", "start": [262, 0, -1322, -0.8], "frames": 200, "yMin": -0.3, "yMax": 1, "minMove": 15, "maxMove": 34, "owner": "北區"}
 ]

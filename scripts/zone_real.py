@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Real house outlines, uses and roofs for 東區, 中區, 西區 and 南區. Run LAST, after every script that writes world.json, central.json or west.json (it can run again on its own output).
+"""Real house outlines, uses and roofs for 東區, 中區, 西區, 南區 and 北區. Run after every script that writes world.json, central.json, west.json or north.json (it can run again on its own output).
 
 data/real_houses.json.gz was made once (December 2026; the tall buildings were sorted by eye, so there is no script that makes it again) from three open layers of the National Land Surveying and Mapping Center (內政部國土測繪中心, wmts.nlsc.gov.tw):
   BUILDX    臺灣通用電子地圖加值分棟建物框: outline of every single house
@@ -17,13 +17,15 @@ ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'); D = json.
 key = lambda b: '%s,%s%s,%s' % (b['p'][0][0], b['p'][0][1], ',x' if b.get('x') else '', b['p'][1][0]); poly = lambda p: Polygon(p).buffer(0)
 M = json.load(open(os.path.join(ROOT, 'public/zones/west_map.json')))
 # modelled by hand after the survey: no real outline is added there. Add the sites of new parts here
-HAND = unary_union([poly(p) for p in M['se']['g'].values()] + [poly(b['p']).buffer(6) for b in M['se']['b'] if b['k'] in ('ci', 'x9')] + [poly(p).buffer(4) for p in M['dz']['river']])
+HAND = unary_union([poly(p) for p in M['se']['g'].values()] + [poly(b['p']).buffer(6) for b in M['se']['b'] if b['k'] in ('ci', 'x9')] + [poly(p).buffer(4) for p in M['dz']['river']]
+                   + [poly(p) for p in json.load(open(os.path.join(ROOT, 'public/zones/north.json')))['site'].values()])
 DONE = unary_union([poly(p) for p in D['done']])  # surveyed part of west.json: an estimated plot made there later, with no real house on it, is dropped
 free = lambda p: poly(p).intersection(HAND).area < .1 * poly(p).area
-for f, path, name in (('w', 'public/world.json', 'buildings'), ('c', 'public/zones/central.json', 'b'), ('s', 'public/zones/west.json', 'b')):
+# 北區 has no estimated plots: every house is a real outline, those the survey calls "not a building plot" (-) are left out
+for f, path, name in (('w', 'public/world.json', 'buildings'), ('c', 'public/zones/central.json', 'b'), ('s', 'public/zones/west.json', 'b'), ('n', 'public/zones/north.json', 'b')):
     path = os.path.join(ROOT, path); W = json.load(open(path)); n = len(W[name]); gone = set(D['drop'][f]); tag = D['tag'][f]
     # x: 4 = real outline (any other x = estimated plot)
-    new = [{'p': p, 'lv': lv, 'k': 'house', 'n': '', 'x': 4, 'r': r} for p, lv, r in D['add'][f] if free(p)]; G = [poly(b['p']) for b in new]; T = STRtree(G); L = []
+    new = [{'p': p, 'lv': lv, 'k': 'house', 'n': '', 'x': 4, 'r': r} for p, lv, r in D['add'][f] if free(p) and (f != 'n' or r[0] != '-')]; G = [poly(b['p']) for b in new]; T = STRtree(G); L = []
     for b in W[name]:
         k = key(b)
         if b.get('x') == 4 or k in gone: continue
