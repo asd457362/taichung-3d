@@ -65,7 +65,10 @@ if(NSITE&&NSITE.yi&&AREA.site('zones/north/yizhong.js')){const S=NSITE.yi,LO=QN=
    ocol(wf,a,b,-.3,.15,0,2.4)}}
  {const F=edges(S).reduce((r,X)=>{const p=xz(X,X.L/2,0),d=Math.abs((721.5-X.o[0])*X.n[0]+(-1145.3-X.o[1])*X.n[1]);return X.n[0]<0&&X.n[1]>0&&X.L>40&&d<r[0]?[d,X]:r},[1e9])[1];if(F){const t=(721.5-F.o[0])*F.u[0]+(-1145.3-F.o[1])*F.u[1],a=t>F.L/2?F.L-12:1;sign(F,a+2.6,a+8.4,1.75,2.3,.14,text('臺中市立',{fg:'#d7a93c',f:K.SERIF,sz:.86}),60);sign(F,a+.4,a+10.6,.8,1.55,.14,text('臺中第一高級中等學校',{fg:'#d7a93c',f:K.SERIF,sz:.9}),60)}}
  // ==== sports ground: blue track, green ground with blue courts
- {const T=NMAP.tracks.find(t=>inPoly(...t.c,S));if(T)for(const X of[SCHOOLG,WMAP]){const t=X&&X.tracks.find(t=>t.c[0]===T.c[0]);if(t){t.col=[.045,.12,.27];t.ch=[]}}for(const X of[SCHOOLG,WMAP])for(const c of X.courts)if(inPoly(...cen(c.p),S))c.blue=1;
+ {const T=NMAP.tracks.find(t=>inPoly(...t.c,S));if(T)for(const X of[SCHOOLG,WMAP]){const t=X&&X.tracks.find(t=>t.c[0]===T.c[0]);if(t){t.col=[.045,.12,.27];t.ch=[]}}for(const X of[SCHOOLG,WMAP])if(X){for(const c of X.courts)if(inPoly(...cen(c.p),S))c.blue=1;
+  // the courts inside the track stand across it: four for basketball, three for volleyball
+  if(T)for(let i=X.courts.length;i--;){const c=cen(X.courts[i].p),b=-(c[0]-T.c[0])*T.u[1]+(c[1]-T.c[1])*T.u[0];if(inPoly(...c,S)&&Math.abs(b)<14)X.courts.splice(i,1)}}
+  if(T){const v=[-T.u[1],T.u[0]];for(const[x,z,k]of[[810.2,-1343.2,0],[822.4,-1330.5,0],[834.6,-1317.6,0],[846,-1303.4,0],[798.6,-1355.8,1],[788,-1364.4,1],[776.8,-1371.6,1]]){const[l,d]=k?[18,9]:[25,13.4],E={o:[x,z],u:v};ballCourt({p:rect(E,-l/2-.8,l/2+.8,-d/2-.8,d/2+.8),k,blue:1,c:[[x,z,l,d,...v]]})}}
   if(T){const r=T.r-7.6,q=[];for(const s of[1,-1])for(let i=0;i<=16;i++){const a=-Math.PI/2+Math.PI*i/16;const l=s*(T.s+r*Math.cos(a)),b=s*r*Math.sin(a);q.push([T.c[0]+T.u[0]*l-T.u[1]*b,T.c[1]+T.u[1]*l+T.u[0]*b])}flat('plain',q,.0645,4,[.36,.47,.3])}
   // courtyard between the class blocks: lawn, stone path, small pavilion
   const G=[[716,-1283],[735,-1303],[757,-1282],[775,-1262],[757,-1243],[735,-1262]];fillPoly(G,.055,'grass');parkPath(K,[[752,-1300],[742,-1283],[738,-1268],[748,-1252]],3,'ashlar',[.6,.6,.58],.14);

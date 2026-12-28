@@ -14,3 +14,5 @@ if(NMAP&&CENTRAL){const inP=(x,z,p)=>{let c=false;for(let i=0,j=p.length-1;i<p.l
 if(AREA.on){const rail=p=>p[1]>-260&&p[1]<360&&p[0]<1500||AREA.has(...p),keep=k=>{if(WORLD[k])WORLD[k]=WORLD[k].filter(q=>AREA.near(q.p||[q]))};
  for(const b of WORLD.buildings)if(!b.lmk&&!rail(b.p[0]))b.lmk='open';if(CENTRAL){CENTRAL.b=CENTRAL.b.filter(b=>rail(b.p[0]));CENTRAL.shops=CENTRAL.shops.filter(s=>rail(s))}
  for(const k of['roads','lots','bays','shops','trees','signals'])keep(k);if(SCHOOLG)for(const k of['camp','tracks','courts'])SCHOOLG[k]=SCHOOLG[k].filter(q=>AREA.near(q.p||[q.c]))}
+// shopping lanes for walkers beside 一中街: the houses along them have their shops there (gen/streethouse.js reads them like the lanes of WORLD.lots)
+const NLANE=[];if(NMAP)for(const r of NMAP.roads)if(r.t==='pedestrian')for(let i=1;i<r.p.length;i++){const a=r.p[i-1],b=r.p[i],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l<.5)continue;const u=[(b[0]-a[0])/l*6,(b[1]-a[1])/l*6],n=[-u[1]*1.35,u[0]*1.35];NLANE.push({t:'lane',p:[[a[0]-u[0]*.3+n[0],a[1]-u[1]*.3+n[1]],[b[0]+u[0]*.3+n[0],b[1]+u[1]*.3+n[1]],[b[0]+u[0]*.3-n[0],b[1]+u[1]*.3-n[1]],[a[0]-u[0]*.3-n[0],a[1]-u[1]*.3-n[1]]]})}
