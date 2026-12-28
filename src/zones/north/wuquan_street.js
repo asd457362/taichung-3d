@@ -1,0 +1,41 @@
+// ---------- along 五權路 and 太平路: 寶善寺, 聖保祿天主堂, 光大國宅 ----------
+// Known: outlines and heights (3D building model of the land survey), courtyard and passage of 光大國宅 (aerial view of 2024); red-brown towers with white balconies and plants on top, sandstone front with arches and a mosaic, stepped grey slabs with shops below (street view of 2023-2025).
+// Estimated: hall of 寶善寺 behind its towers, back of the church, flats' windows, shops (no names), planting. No interiors.
+if(NSITE&&NSITE.gd&&AREA.site('zones/north/wuquan_street.js')){const LO=QN==='low',K=landmarkKit(),N=NCHK(K),Y=YKIT(K,N),T=TKIT(K,N),{AT,put,bx,rod,lathe,flat,sign,text,hx,wf}=K,{under,rect,xz,quad,win,edges,block}=N,G=GKIT(K,N),SERIF=K.SERIF,WH=hx(0xe8e5dc),GY=hx(0xa5a29a);
+ // ==== 寶善寺: two towers with balconies on every storey in front of the hall
+ if(NSITE.bsi){const S=NSITE.bsi,[,take]=NTAKE('bsi');take(65,-1497);G.clear(S,'pave');const n=[.6966,.7174],F={o:[82,-1479.5],u:[n[1],-n[0]],n,L:22},RB=hx(0x8c5646),BR=hx(0xa06a52),W=wf(F),lv=4.1,
+   tier=(a0,a1,b0,b1,m,k)=>{solidBlock(rect(F,a0,a1,b0,b1),m*lv);under(rect(F,a0,a1,b0,b1));bx('brick',F,a0+1.5,a1-1.5,b0+1.5,b1-1.5,0,m*lv,[1.02,.86,.82]);for(let f=1;f<=m;f++){const y=f*lv;bx('plain',F,a0,a1,b0,b1,y-.35,y,WH);bx('plain',F,a0+.3,a1-.3,b0+.3,b1-.3,y-.9,y-.35,RB);if(f<=m)for(const[s,e,b,r]of[[a0+.2,a1-.2,b1-.2,0],[a0+.2,a1-.2,b0+.2,0]])T.rail(F,s,e,b,y);const c=(a0+a1)/2;for(const s of[a0+.2,a1-.2])T.rail(K.sub(F,s,0,1),b0+.2,b1-.2,0,y)}
+    for(const a of[a0+.7,a1-.7])for(const b of[b0+.7,b1-.7])rod('plain',AT(F,a,b,0),AT(F,a,b,m*lv),.24,BR,8);const q=[[K.sub(F,0,b1-1.5),a0+1.5,a1-1.5],[K.sub(F,a1-1.5,0,-1),-(b1-1.5),-(b0+1.5)],[K.sub(F,a0+1.5,0,1),b0+1.5,b1-1.5]];for(const[X,s,e]of q){const w=e-s,c=Math.max(1,Math.round(w/3));for(let f=0;f<m;f++)for(let i=0;i<c;i++){const p=s+w*(i+.5)/c;win(X,p-.85,p+.85,f*lv+.9,f*lv+2.9,k+f*7+i,.02,[.35,.2,.14])}}
+    // plants and a small roof on top
+    for(let i=0;i<(LO?6:16);i++){const a=a0+.8+(a1-a0-1.6)*zh(k,i,861),b=zh(k,i,862)>.5?b1-.9:b0+.9;LEAFY.push(['bush',...(p=>[p[0],m*lv+.5,p[2]])(AT(F,a,b,0)),.8,.9,.8,i,0x4f7a3a])}};
+  tier(-10.6,-2.8,-12.5,-1.2,3,88000);tier(2.8,10.6,-12.5,-1.2,3,88100);tier(-10.4,10.4,-46.5,-14.5,3,88200);treeBlock(rect(F,-11,11,-47,0));
+  // porch between the towers, hipped roofs
+  bx('ashlar',F,-2.8,2.8,-14.5,-1.2,0,.5,[.6,.58,.54]);T.doors(F,-2.6,2.6,-12.4,.5,3.6,4);sign(K.sub(F,0,-12.2),-1.9,1.9,3.75,4.75,0,text('寶善寺',{bg:'#5a1f18',fg:'#e6c46a',f:SERIF,sz:.78}),60);
+  T.hip(F,[-9.6,9.6,-44.5,-17],19.4,14.4,5,.9);bx('plain',F,-8,8,-43,-18.5,12.3,14.6,RB);for(const s of[-6.7,6.7])T.hip(F,[s-3,s+3,-9.6,-4],16.2,14.1,1.6,.5),bx('plain',F,s-2.2,s+2.2,-8.6,-5,12.3,14.2,RB);
+  G.rim(S,[[84,-1481,4]],{hw:1,h:1.8,wall:hx(0xb9a893)});
+  HZP.push(['寶善寺','太平路和文祥街口的寺院，紅褐色的塔樓每層都圍著白色欄杆，樓頂種滿植物。後面的佛殿和屋頂是推估的，沒有室內。',[86,8,-1477],[20,8,10],60])}
+ // ==== 聖保祿天主堂: gabled front with a mosaic, arcaded wing in the same stone
+ if(NSITE.shb){const S=NSITE.shb,[,take]=NTAKE('shb');take(-22,-1991);G.clear(S,'pave');const X=K.face([-18,-1969],[-1,-2002],[-30,-1990]),L=X.L,ST=[.86,.72,.56],SD=[.62,.5,.38],e=xz(X,0,0),fl=Math.hypot(e[0]+18,e[1]+1969)<9,m=a=>fl?a:L-a,B=(a0,a1)=>fl?[a0,a1]:[L-a1,L-a0],W=wf(X);
+  // church: nave behind a gable
+  {const[a0,a1]=B(.8,14.4),c=(a0+a1)/2,q=rect(X,a0,a1,-24,-.8);if(true){const P=q;solidBlock(P,8);treeBlock(P);under(P);const g=[[a0,0],[a1,0],[a1,7.6],[c+2.2,11.6],[c-2.2,11.6],[a0,7.6]];K.ext('ashlar',X,g,-1.3,-.8,ST);quad('ashlar',K.sub(X,a1,0,1),-24,-.8,0,7.6,0,ST);quad('ashlar',K.sub(X,a0,0,-1),.8,24,0,7.6,0,ST);
+    for(const s of[-1,1])put('slate',AT(X,c+s*((a1-a0)/2+.4),-.9,7.4),AT(X,c+s*((a1-a0)/2+.4),-24.2,7.4),AT(X,c,-24.2,11.7),AT(X,c,-.9,11.7),[0,0,10,4],[.9,.9,.92],AT(X,c,-12,-20));K.poly('ashlar',K.sub(X,c,-24,2),[[-6.8,0],[6.8,0],[6.8,7.6],[0,11.5],[-6.8,7.6]],0,ST);
+    // great arch with the mosaic, side windows, door, cross
+    sign(X,c-2,c+2,3.8,9.4,-.74,(k,w,h)=>{k.fillStyle='#e9d9b4';k.beginPath();k.moveTo(0,h);k.lineTo(0,w/2);k.arc(w/2,w/2,w/2,Math.PI,0);k.lineTo(w,h);k.fill();const cs=['#5a86a8','#c9a253','#8a5a48','#6f8f6a','#d9c79a'];for(let i=0;i<260;i++){k.fillStyle=cs[i%5];k.globalAlpha=.5;const x=zh(i,1,863)*w,y=w*.15+zh(i,2,863)*(h-w*.2);if(Math.hypot(x-w/2,Math.min(0,y-w/2))<w*.45)k.fillRect(x,y,w*.05,w*.05)}k.globalAlpha=1;k.fillStyle='#7a4a3a';k.fillRect(w*.42,h*.4,w*.16,h*.5);k.fillStyle='#e8c89a';k.beginPath();k.arc(w/2,h*.35,w*.09,0,7);k.fill();k.strokeStyle='#d9b45c';k.lineWidth=w*.02;k.beginPath();k.arc(w/2,h*.35,w*.15,0,7);k.stroke()},50);
+    K.open(X,{c,w:3,y0:.1,h:3.2,kind:'rect',b:-.78,d:.15,cols:2,rows:1,fc:[.25,.16,.1]});for(const s of[-4.6,4.6])K.open(X,{c:c+s,w:1.3,y0:3.6,h:3,kind:'round',b:-.78,d:.12,cols:2,rows:2});bx('plain',X,c-2.6,c+2.6,-.9,.5,3.4,3.7,SD);
+    bx('ashlar',X,c-1.1,c+1.1,-1.6,-.6,11.4,12.6,ST);rod('metal',AT(X,c,-1.1,12.6),AT(X,c,-1.1,15),.09,[.3,.3,.3],6);rod('metal',AT(X,c-.7,-1.1,14.2),AT(X,c+.7,-1.1,14.2),.09,[.3,.3,.3],6);if(!LO)for(let i=1;i<5;i++)for(const[s,r]of[[a1,-1],[a0,1]])win(s===a1?K.sub(X,a1,0,1):K.sub(X,a0,0,-1),(s===a1?-1:1)*(i*4.6+1)-.6,(s===a1?-1:1)*(i*4.6+1)+.6,2.6,5.6,88300+i,.03)}}
+  // wing: arcade below, arched windows above, stepped parapet
+  {const[a0,a1]=B(14.4,30.6),w=a1-a0,q=rect(X,a0,a1,-13,-.8);solidBlock(rect(X,a0,a1,-13,-3.6),7.4);solidBlock(q,7.4,3.4);treeBlock(q);under(q);bx('ashlar',X,a0,a1,-13,-.8,3.6,7.4,ST);bx('ashlar',X,a0,a1,-13,-3.6,0,3.6,ST);for(let i=0;i<=5;i++){const a=a0+.4+(w-.8)*i/5;bx('ashlar',X,a-.4,a+.4,-1.6,-.8,0,3.6,ST);ocol(W,a-.4,a+.4,-1.6,-.8,0,3)}for(let i=0;i<5;i++){const c=a0+.4+(w-.8)*(i+.5)/5;K.open(X,{c,w:1.4,y0:4.6,h:1.9,kind:'round',b:-.76,d:.1,cols:2,rows:1});K.open(X,{c,w:1.8,y0:.1,h:2.6,kind:'round',b:-3.55,d:.1,cols:2,rows:1})}bx('plain',X,a0-.1,a1+.1,-1,-.6,7.4,7.7,SD);for(let i=0;i<5;i++)bx('ashlar',X,a0+w*i/5,a0+w*(i+.55)/5,-1.1,-.8,7.7,8.3,ST);const s=(a0+a1)/2;sign(X,s-4,s+4,3.7,4.35,-.72,text('天主教聖保祿堂',{fg:'#5a3a22',f:SERIF,sz:.8}),52)}
+  const[a0,a1]=B(31.4,36);for(const a of[a0+.3,a1-.3]){const p=xz(X,a,-8);LEAFY.push(['bush',p[0],.6,p[1],.8,1,.8,3,0x55803c])}
+  HZP.push(['聖保祿天主堂','五權路上的砂岩小教堂，山牆中間是一大片拱形馬賽克，旁邊的副樓有拱窗和騎樓。教堂背面是推估的，沒有室內。',[-9,6,-1983],[20,6,8],55])}
+ // ==== 光大國宅: slabs of 14 storeys stepping in and out round two courtyards
+ {const S=NSITE.gd,[done,take]=NTAKE('gd'),H=14*3.15,CO=hx(0xc9c6bd),CD=hx(0x9d9a92),AW=[hx(0x8fb0a4),hx(0xb9b4a4),hx(0x9fb3c4)];G.clear(S,'pave');let k=88500;
+  for(const[x,z]of[[-190,-1780],[-227,-1794],[-209,-1831],[-117,-1866],[-115,-1818]]){const P=take(x,z);if(!P)continue;k+=60;block(P,{n:14,h:3.15,h0:3.6,w:CO,t:CD,style:'win',bay:3.3,ww:1.1,ac:.35,top:1.3},k);
+   for(const X of edges(P)){const L=X.L;if(L<9)continue;const m=Math.max(1,Math.round(L/8.6)),v=L/m;for(let i=0;i<m;i++){const a=v*(i+.5),w=2.3,up=(i+k)%2;bx('plain',X,a-w,a+w,0,1.5,3.6,H+(up?3.2:.9),CO);for(let f=1;f<14;f++){const y=3.6+(f-1)*3.15;quad('plain',X,a-w+.25,a+w-.25,y+1,y+2.6,1.52,[.2,.22,.23]);bx('plain',X,a-w-.05,a+w+.05,1.5,1.95,y,y+.95,CO);if(!LO){for(let j=0;j<=5;j++)bx('metal',X,a-w+.25+j*(2*w-.5)/5-.02,a-w+.25+j*(2*w-.5)/5+.02,1.7,1.75,y+.95,y+2.6,[.6,.62,.62]);if(zh(f+i*5,k,864)<.3)put('plain',AT(X,a-w,1.6,y+2.8),AT(X,a+w,1.6,y+2.8),AT(X,a+w,2.5,y+2.4),AT(X,a-w,2.5,y+2.4),MKUV,AW[(f+i)%3],AT(X,a,1,y-5))}}}
+    // shops on the ground floor: glass, awnings without names
+    if(L>20)for(let i=0,q=Math.round(L/5);i<q;i++){const a=L*i/q+.3,b=L*(i+1)/q-.3;quad('glass',X,a,b,.3,2.7,.12,[.62,.68,.7]);bx('plain',X,a-.1,b+.1,.05,.35,2.75,3.5,[hx(0xb9c4b0),hx(0xc4a27e),hx(0x8fa3b8),hx(0xd0cbbd)][(zh(i,k,865)*4)|0])}}}
+  Y.rest('gd',CO,CD,done,88900);
+  // gardens in the courtyards, round place, roofed passage
+  for(const g of[[[-210,-1812],[-170,-1829],[-161,-1811],[-201,-1793]],[[-150,-1832],[-138,-1837],[-134,-1828],[-146,-1822]],[[-118,-1845],[-101,-1852],[-98,-1842],[-114,-1836]]])if(g.every(p=>inPoly(...p,S)&&!inPlan(...p)))fillPoly(g,.055,'grass');
+  const add=N.fence(S,[],[],9,['banyan','camphor','luan']);let t=2300;for(const[x,z]of[[-200,-1806],[-190,-1810],[-180,-1816],[-172,-1820],[-196,-1800],[-184,-1803],[-144,-1830],[-108,-1845],[-128,-1838]])add(x,z,t++,.85);
+  HZP.push(['光大國宅','五權路和公園路口的社區大樓，十四層、灰白色，陽台一格一格凹進凸出，樓下是店面，中間圍著兩個綠地中庭。店面沒有寫店名，窗戶是推估的。',[-96,16,-1800],[26,16,34],90])}
+ K.done(.25)}
