@@ -11,7 +11,7 @@ const GARAGE=(()=>{const el=$('garage'),list=PV.list,cam2=new THREE.PerspectiveC
   $('gsw').replaceChildren(...c.colors.map(([n,h],k)=>{const b=document.createElement('button');b.type='button';b.style.setProperty('--c','#'+h.toString(16).padStart(6,'0'));b.ariaLabel=n;b.title=n;b.ariaPressed=String(k===ci);b.onclick=()=>{PV.pick(c.id,k);label()};return b}))};
  const show=n=>{i=(n+list.length)%list.length;PV.pick(list[i].id);PV.car.pose({st:.26,roll:0,lean:0,pitch:0});PV.free();label()};
  const o={open:false,look(a,el=.17,z=1){turn=a;tilt=el;zoom=z;vt=0;hold=1e9},// tests and pictures
-  start(){if(this.open||mode!=='walk')return;if(TRD.tr){say('先下火車才能選車');return}if(document.pointerLockElement)document.exitPointerLock();for(const k in keys)keys[k]=false;joy.x=joy.y=0;studio();
+  start(){if(this.open||mode!=='walk')return;if(TRD.tr){say('先下火車才能選車');return}LOCK.off();for(const k in keys)keys[k]=false;joy.x=joy.y=0;studio();
    was={id:PV.car.id,c:PV.color(PV.car.id),vis:PV.car.g.visible};this.open=true;el.hidden=false;document.body.classList.add('garage');turn=2.5;vt=0;hold=2.5;show(list.findIndex(c=>c.id===PV.car.id));$('ggo').focus({preventScroll:true})},
   shut(){this.open=false;el.hidden=true;document.body.classList.remove('garage');PV.free();placeRide()},
   // leave without choosing: the old car and colour come back

@@ -3,14 +3,16 @@
 <head>
 <meta charset="utf-8">
 <script>
-/* A phone builds one part of the city at a time (src/core/area.js). Each part is a room: an iframe with this same page in it. The outer page is only this script, it holds
-   the rooms, the joystick (so that a finger stays on it from one room to the next) and a line of text. The next part is built in a room underneath; then the rooms change places
+/* The game builds one part of the city at a time (src/core/area.js). Each part is a room: an iframe with this same page in it. The outer page is only this script, it holds
+   the rooms, the joystick and the captured mouse (so that finger and mouse carry on from one room to the next) and a line of text.
+   The address with ?area=all builds the whole city in one page, for tests. The next part is built in a room underneath; then the rooms change places
    and the old one is thrown away with all its memory. ROOMS is used by src/core/area.js. Rest of the file: not read here (plaintext). */
 (function(){
   var S=sessionStorage,L=localStorage,a=null,f=null,nav=navigator;
   try{a=new URLSearchParams(location.search).get('area');if(a)S.setItem('tc3dArea',a);a=a||S.getItem('tc3dArea')}catch(e){}
   try{f=frameElement}catch(e){}
-  if(f&&f.className==='room'||(a?a==='all':!(/Android|iPhone|iPad|Mobi/i.test(nav.userAgent)||nav.platform==='MacIntel'&&nav.maxTouchPoints>1)))return;
+  if(f&&f.className==='room'||a==='all')return;
+  var phone=/Android|iPhone|iPad|Mobi/i.test(nav.userAgent)||nav.platform==='MacIntel'&&nav.maxTouchPoints>1;
   var src=location.pathname+location.search+location.hash;/* every room gets the whole address: #hero=… decides who is played (core/my_hero.js) */
   addEventListener('hashchange',function(){location.reload()});
   document.write('<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1"><title>偉爸爸city｜台中 3D 散步</title><style>html,body{margin:0;height:100%;overflow:hidden;background:#33518a}.room,#still{position:fixed;inset:0;width:100%;height:100%;border:0}#still{z-index:3;object-fit:cover;transition:opacity .35s}.gone{opacity:0;pointer-events:none;transition:opacity .3s}#stick{position:fixed;left:22px;bottom:22px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.2);z-index:4;touch-action:none}#knob{position:absolute;left:40px;top:40px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.75)}#near{position:fixed;left:50%;top:34%;transform:translateX(-50%);z-index:5;padding:9px 18px;border-radius:10px;background:rgba(22,26,30,.88);color:#fff;font:16px/1.5 "Noto Sans TC",system-ui,sans-serif;white-space:nowrap;font-variant-numeric:tabular-nums}[hidden]{display:none!important}</style><body><img id="still" alt="" hidden><div id="stick" hidden><div id="knob"></div></div><div id="near" role="status" hidden></div><plaintext hidden>');
@@ -21,19 +23,22 @@
   var timer=0;
   var R=window.ROOMS={live:null,next:null,$:$,joy:{x:0,y:0},
     /* two rooms at once need memory. tc3dBg: 1 while there are two; still 1 at the start = the page crashed then, and from now on this phone gets one after the other (off) */
-    two:(nav.deviceMemory||0)>4,
+    two:nav.deviceMemory?nav.deviceMemory>4:!phone,/* Firefox and Safari do not tell */
     ahead:function(at){if(R.old)return;/* never three rooms: the last one is still handing its memory back */flag('1');clearTimeout(timer);R.next=room(at,true)},
     drop:function(){shut(R.next);R.next=null;flag('');R.say('')},
     swap:function(){var o=R.old=R.live,end=function(){shut(o);if(R.old===o)R.old=null};R.live=R.next;R.next=null;R.live.back=false;R.live.style.zIndex=1;o.style.zIndex=2;o.classList.add('gone');R.say('');R.live.contentWindow.focus();setTimeout(function(){o.style.visibility='hidden';try{o.contentWindow.__room.unload(function(){setTimeout(end,0)})}catch(e){end()}},350);timer=setTimeout(function(){flag('')},12000)},
     /* one after the other. img: the last view, stays up until the new room calls arrived() */
     go:function(at,img,text){if(R.next)R.drop();var s=$('still');if(img){s.src=img;s.hidden=false;s.style.opacity=1;R.wait=text}$('stick').hidden=true;var o=R.live;setTimeout(function(){shut(o);R.live=room(at)},img?60:0)},
-    arrived:function(){R.wait='';R.say('');var s=$('still');s.style.opacity=0;setTimeout(function(){if(!R.wait){s.hidden=true;s.removeAttribute('src')}},400)},
+    arrived:function(){R.wait='';R.say('');R.live.contentWindow.focus();var s=$('still');s.style.opacity=0;setTimeout(function(){if(!R.wait){s.hidden=true;s.removeAttribute('src')}},400)},
+    /* the mouse is captured by this page, not by the room: the change of rooms would let it go, and a page may capture it again only after a click */
+    lock:function(){try{var p=document.body.requestPointerLock();if(p&&p.catch)p.catch(function(){})}catch(e){}},
     say:function(t){var n=$('near');n.hidden=!t;if(t&&n.textContent!==t)n.textContent=t},
     /* a room tells how far it is */
     progress:function(f,p){f.p=p;if(R.wait&&f===R.live)R.say(R.wait+' '+Math.round(p*100)+'%')}};
   try{if(L.getItem('tc3dBg')==='1')L.setItem('tc3dBg','off');if(L.getItem('tc3dBg')==='off')R.two=false}catch(e){R.two=false}
   document.addEventListener('visibilitychange',function(){if(R.next)flag(document.hidden?'':'1')});addEventListener('pagehide',function(){flag('')});
   Object.defineProperty(window,'__t',{get:function(){return R.live&&!R.wait?R.live.contentWindow.__t:undefined}});/* tests */
+  addEventListener('mousemove',function(e){if(document.pointerLockElement&&!R.wait)try{R.live.contentWindow.__room.turn(e.movementX,e.movementY)}catch(x){}});
   var st=$('stick'),kn=$('knob');
   function push(x,y){R.joy.x=x;R.joy.y=y;kn.style.left=40+x*40+'px';kn.style.top=40+y*40+'px'}
   function js(e){var b=st.getBoundingClientRect(),t=e.targetTouches[0],x=(t.clientX-b.left-60)/50,y=(t.clientY-b.top-60)/50,m=Math.max(1,Math.hypot(x,y));push(x/m,y/m);e.preventDefault()}

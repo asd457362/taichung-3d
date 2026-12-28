@@ -1,11 +1,12 @@
 // ---------- input ----------
 const cv=R.domElement;
 addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='Escape'&&mode==='walk')setMode('fly')});addEventListener('keyup',e=>keys[e.code]=false);
-cv.addEventListener('click',()=>{if(mode==='walk'&&!mobile&&cv.requestPointerLock){try{const r=cv.requestPointerLock();if(r&&r.catch)r.catch(()=>{})}catch(e){}}});
-addEventListener('mousemove',e=>{if(mode==='walk'&&document.pointerLockElement===cv){yaw-=e.movementX*.0025;pitch=Math.max(-1.3,Math.min(1.3,pitch-e.movementY*.0025))}});
+cv.addEventListener('click',()=>{if(mode==='walk'&&!mobile&&cv.requestPointerLock){if(ROOMS)return ROOMS.lock();try{const r=cv.requestPointerLock();if(r&&r.catch)r.catch(()=>{})}catch(e){}}});
+function turnBy(dx,dy){if(mode==='walk'){yaw-=dx*.0025;pitch=Math.max(-1.3,Math.min(1.3,pitch-dy*.0025))}}// captured mouse; with rooms the outer page sends it (index.html)
+addEventListener('mousemove',e=>{if(document.pointerLockElement===cv)turnBy(e.movementX,e.movementY)});
 let drag=null,pinch=null;
 function syncOrbit(){const d=new THREE.Vector3();cam.getWorldDirection(d);if(d.y>-.05)d.y=-.05;const t=-cam.position.y/d.y;orbit.tx=cam.position.x+d.x*t;orbit.tz=cam.position.z+d.z*t;orbit.r=Math.max(30,cam.position.distanceTo(V.set(orbit.tx,0,orbit.tz)));orbit.ph=Math.acos(Math.min(1,Math.max(-1,cam.position.y/orbit.r)));orbit.th=Math.atan2(cam.position.x-orbit.tx,cam.position.z-orbit.tz)}
-cv.addEventListener('pointerdown',e=>{if(mode==='walk'&&document.pointerLockElement===cv)return;drag={x:e.clientX,y:e.clientY,id:e.pointerId,b:e.button}});
+cv.addEventListener('pointerdown',e=>{if(mode==='walk'&&LOCK.on)return;drag={x:e.clientX,y:e.clientY,id:e.pointerId,b:e.button}});
 addEventListener('pointerup',e=>{if(drag&&drag.id===e.pointerId)drag=null});
 addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId||pinch)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;
  if(mode==='walk'){yaw-=dx*.005;pitch=Math.max(-1.3,Math.min(1.3,pitch-dy*.005));return}

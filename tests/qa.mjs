@@ -2,7 +2,7 @@
 // 用法（先 `npx vite build && npx vite preview --port 3000 &`）：
 //   node tests/qa.mjs              全部
 //   node tests/qa.mjs perf walk    只跑指定項目（trees / errors / perf / drive / train / metro / street / walk / zfight / areas / rooms）
-//   node tests/qa.mjs rooms        手機走出一塊接到下一塊（要指名才會跑，約 2 分鐘）
+//   node tests/qa.mjs rooms        手機走出一塊接到下一塊（要指名才會跑，約 2 分鐘）；電腦版：node scripts/qa/rooms_pc.mjs
 //   node tests/qa.mjs areas west   手機分區載入：每一塊都載一次（約 15 分鐘，要指名才會跑；可再加區名只跑一區）
 // 結果寫到 docs/quality/checks/latest.json；最後印出 ok 或失敗清單（exit code 1）。
 // 門檻在 tests/budgets.json，走路案例在 tests/walk_cases.json。

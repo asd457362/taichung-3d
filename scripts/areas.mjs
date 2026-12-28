@@ -28,7 +28,7 @@ const srv = await preview({root: ROOT, configFile: false, logLevel: 'error', bui
 const b = await launch(), p = await b.newPage()
 p.on('pageerror', e => { console.error(String(e)); process.exitCode = 1 })
 await p.addInitScript(() => localStorage.setItem('tc3dQ', 'low'))
-await p.goto(`http://localhost:${PORT}`)
+await p.goto(`http://localhost:${PORT}/?area=all`)
 await p.waitForFunction(() => window.__t, null, {timeout: 240000})
 const {box, stops, tours} = await p.evaluate(() => {
   const r = v => Array.isArray(v) ? v.map(r) : typeof v === 'number' ? +v.toFixed(3) : v

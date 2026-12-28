@@ -23,7 +23,7 @@ export async function openScene(browser, {quality = 'high', width = 1280, height
   page.on('response', r => { if (r.status() >= 400) errors.push(`HTTP ${r.status()}: ${r.url().replace(URL, '')}`) })
   if (quality) await page.addInitScript(q => { try { localStorage.setItem('tc3dQ', q); localStorage.setItem('tc3dStep', '0!') } catch (e) {} }, quality)
   const t0 = Date.now()
-  await page.goto(URL)
+  await page.goto(URL + '/?area=all') // 測試看整座城市；一般玩家一次只蓋一塊
   await page.waitForFunction(() => !document.getElementById('load') && window.__t, null, {timeout: 120000})
   const loadMs = Date.now() - t0
   await page.evaluate(() => __t.setMode('fly')) // 關掉主選單，不然畫面不會更新
