@@ -85,7 +85,7 @@ if(NSITE&&NSITE.bec&&AREA.site('zones/beitun/children_park.js')){const LO=QN==='
    for(let i=0;i<3;i++){const Q=B.at(2240,-2718+i*4,.2);for(let j=0;j<5;j++)rod('metal',AT(Q,-3,j*.3,.25),AT(Q,3,j*.3,.25),.12,hx(0x8a6a4a),4)}}
   // ---- brick benches round the edge, lamps, trees
   for(const L of PATHS.slice(0,3))B.along(S,L,3.4,13,p=>busy(...p)&&!inPoly(...p,LAWN));for(const L of PATHS.slice(7,10))B.along(S,L,2.2,14,p=>busy(...p));
-  {const opt={paths:PATHS,d:2.6,gap:6,no:busy};for(const[x,z]of[[2321,-2776],[2330,-2790],[2341,-2796],[2318,-2794],[2333,-2771],[2346,-2790],[2325,-2803]])B.tree(S,x,z,.95,'banyan',{gap:5,no:(x,z)=>!inPoly(x,z,ISLE)});B.grove(S,8.6,983,['camphor','banyan','camphor','luan','terminalia','banyan'],[.95,1.4],{...opt,thin:.1});palmSet([[2371,-2827.6],[2366.6,-2823],[2404.6,-2818],[2405.6,-2796]].map(([x,z],i)=>[x,z,7+i%3]))}
+  {const opt={paths:PATHS,d:2.6,gap:6,no:busy};for(const[x,z]of[[2321,-2776],[2330,-2790],[2341,-2796],[2318,-2794],[2333,-2771],[2346,-2790],[2325,-2803]])B.tree(S,x,z,.95,'banyan',{gap:5,no:(x,z)=>!inPoly(x,z,ISLE)});B.grove(S,8.6,983,['camphor','banyan','camphor','luan','terminalia','banyan'],[.95,1.4],{...opt,thin:.1});palmSet([[2367.8,-2806],[2367.4,-2811.6],[2404.6,-2818],[2405.6,-2796]].map(([x,z],i)=>[x,z,7+i%3]))}
   K.done(.25);
   HZP.push(['北屯兒童公園','有人工湖、小島、兩座遊戲場和圖書館的大公園。南邊的網球場和草坪正在蓋地下停車場，預計 2027 年 6 月開放。湖和步道照地圖和空拍，鞦韆、花架和石欄杆照 2024 到 2026 年的環景；工地裡面和樹木位置是推估的。',[2421,3,-2812],[-26,8,34],90],
    ['興安分館','公園裡的市立圖書館，2023 年整修成白色外牆，圓窗、半圓窗和兩座小塔圍著中間的圓頂。外觀照 2026 年 10 月的環景，沒有做室內。',[2345,6,-2874],[-30,7,17],70])}
