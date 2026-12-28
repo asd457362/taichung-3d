@@ -105,9 +105,10 @@ S.updateMatrixWorld=function(force){if(MOVERS.on&&!force)MOVERS.run();else THREE
 // tier 0: everything · 1: shadows redrawn now and then, as on mid · 2: no AO/bloom, edge smoothing instead · 3: mid view distances and a little less resolution
 // The tier that holds is remembered, so the next visit starts there. It only goes up again after a long smooth stretch, one try per visit.
 const TIER={n:0,up:0,lock:false,set(n,save=true){n=Math.max(0,Math.min(3,n));this.n=n;QP.shEvery=n?.4:.016;const o=n>1&&!!FXAA;if(FXAA)FXAA.on=o;QP.view=n>2?700:1100;QP.traffic=n>2?450:900;winV=0;shT=-1e9;
-  PR=Math.min(devicePixelRatio,n>2?.85:n>1?1:n?1.25:QP.pr);R.setPixelRatio(PR);if(COMP)COMP.setPixelRatio(PR);if(save)QSTORE.set('tc3dTier',String(n))}};
+  PR=Math.min(devicePixelRatio,n>2?.85:n>1?1:n?1.25:QP.pr);R.setPixelRatio(PR);if(COMP)COMP.setPixelRatio(PR);if(save)QSTORE.set('tc3dStep',String(n))}};
 let last=performance.now(),t0=last;let shX=0,shZ=0,winT=-1e9,winX=1e9,winZ=1e9,winV=0,shT=0,fpsN=0,fpsT=0,slowN=0,slowF=0,slowT=0;setOrbitCam();
-if(QN==='high'){const v=QSTORE.get('tc3dTier');TIER.lock=/!$/.test(v||'');/* '0!' in storage holds a tier: used by the tests */TIER.set(v?parseInt(v):gpuQuality(GPU.name)==='high'?0:2,false)}
+// (stored as tc3dStep since 2026-12-28: what the older name tc3dTier holds may come from a covered window)
+if(QN==='high'){const v=QSTORE.get('tc3dStep');TIER.lock=/!$/.test(v||'');/* '0!' in storage holds a tier: used by the tests */TIER.set(v?parseInt(v):gpuQuality(GPU.name)==='high'?0:2,false)}
 // districts built later (core/chunks.js) can bring more items than the buffers were made for
 function winGrow(m,n){m.dispose();m.instanceMatrix=new THREE.InstancedBufferAttribute(new Float32Array(n*16),16);if(m.instanceColor)m.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(n*3),3)}
 function loop(now){const real=Math.min(1,(now-last)/1000),dt=Math.min(.1,real);last=now;
@@ -129,10 +130,12 @@ function loop(now){const real=Math.min(1,(now-last)/1000),dt=Math.min(.1,real);l
   TILES.forEach(t=>{t.m.visible=Math.hypot(t.c.x-cam.position.x,t.c.z-cam.position.z)-t.r<view+150});trafficWindow(fx,fz,Math.min(view,QP.traffic))}
  if(REPICK.q.length)REPICK.run(2);cullSets();
  if(QP.shEvery&&(now-shT>QP.shEvery*2500*SHB.slow||sx!==shX||sz!==shZ)){shT=now;shX=sx;shZ=sz;R.shadowMap.needsUpdate=true}
+ // a window covered by another one is drawn once a second by the browser: that pause, and the seconds counted before it, say nothing about the machine
+ const covered=real>.7;if(covered)slowF=slowT=fpsN=fpsT=0;
  if(ROOMS&&ROOMS.next)slowF=slowT=fpsN=fpsT=0;// building underneath: says nothing about this machine
  // quality was picked for the visitor and it is still too slow soon after loading: go one step down and reload (a choice made with the button is never overridden)
- if(LOAD.done&&QAUTO&&QN==='mid'&&now-t0>6000&&now-t0<90000){slowF++;slowT+=real;if(slowT>2.5){slowN=slowF/slowT<20?slowN+1:0;slowF=slowT=0;if(slowN>=4){QSTORE.set('tc3dAuto','low');slowN=-1e9;MENU.keep();location.reload()}}}
- if(LOAD.done&&!document.hidden){fpsN++;fpsT+=real}if(TIER.lock)fpsT=0;if(QN==='high'&&fpsT>2){const fps=fpsN/fpsT;fpsN=0;fpsT=0;if(fps<48&&TIER.n<3){TIER.set(TIER.n+1);TIER.ok=0}else if(fps<26&&PR>.7){PR=.7;R.setPixelRatio(PR)}else if(fps>57&&TIER.n&&!TIER.up&&(TIER.ok=(TIER.ok||0)+1)>30){TIER.up=1;TIER.set(TIER.n-1)}}
+ if(LOAD.done&&!covered&&QAUTO&&QN==='mid'&&now-t0>6000&&now-t0<90000){slowF++;slowT+=real;if(slowT>2.5){slowN=slowF/slowT<20?slowN+1:0;slowF=slowT=0;if(slowN>=4){QSTORE.set('tc3dAuto','low');slowN=-1e9;MENU.keep();location.reload()}}}
+ if(LOAD.done&&!covered&&!document.hidden){fpsN++;fpsT+=real}if(TIER.lock)fpsT=0;if(QN==='high'&&fpsT>2){const fps=fpsN/fpsT;fpsN=0;fpsT=0;if(fps<48&&TIER.n<3){TIER.set(TIER.n+1);TIER.ok=0}else if(fps<26&&PR>.7){PR=.7;R.setPixelRatio(PR)}else if(fps>57&&TIER.n&&!TIER.up&&(TIER.ok=(TIER.ok||0)+1)>30){TIER.up=1;TIER.set(TIER.n-1)}}
  else if(fpsT>2.5){const fps=fpsN/fpsT;fpsN=0;fpsT=0;
   // still slow at the lowest resolution: shorten the view distance, then drop shadows (no reload needed)
   if(fps<26&&PR<=.75){SHARP.max=1.5;if(QP.view>360){QP.view=Math.round(QP.view*.75);QP.traffic=Math.min(QP.traffic,QP.view);winV=0}else if(SHB.slow<3)SHB.slow++;/* shadows are redrawn less often; switching them off would mean new programs for every material, a stop of a second or two on a phone */}
