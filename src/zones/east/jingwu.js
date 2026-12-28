@@ -66,11 +66,10 @@ const buildJingwu=({JC,ax,nx,JSK,girder})=>{
   const mats=[];for(const t of PT)for(const s of[-1,1]){mats.push(new THREE.Matrix4().makeRotationY(s>0?-Math.PI/2:Math.PI/2).setPosition(t,0,0));ocol(JF,t-1,t+1,...both(3.4,5.7,s),0,12.4);e.cy(t+.99,0,s*5.1,.05,.05,8.4,0x8a9092,6);e.b(t+.95,t+1.04,2,2.06,s*5.1-.1,s*5.1+.1,0x6d7376);e.b(t+.95,t+1.04,6,6.06,s*5.1-.1,s*5.1+.1,0x6d7376)}
   const im=new THREE.InstancedMesh(q,new THREE.MeshLambertMaterial({map:conT,color:0xf0ece2}),mats.length);mats.forEach((m,a)=>im.setMatrixAt(a,m));im.castShadow=im.receiveShadow=true;g.add(im)}
  // ---- platforms on red steel: edge girder with stiffeners, cross beams, deck
- for(const s of[-1,1]){const[o0,o1]=both(4.48,10.6,s);slab('gra',-LP,LP,o0,o1,15.05,PY,PH);tb('con',-LP,LP,14.93,15.05,...both(6.02,10.6,s),0x8d4a33,'uTt');
+ for(const s of[-1,1]){const[o0,o1]=both(4.48,10.6,s);slab('gra',-LP,LP,o0,o1,15.05,PY,PH,0xb4b6b6);tb('con',-LP,LP,14.93,15.05,...both(6.02,10.6,s),0x8d4a33,'uTt');
   const gx=(a,b,y0,y1,c=RUST)=>e.b(-LP,LP,y0,y1,...both(a,b,s),c);gx(10.6,10.68,13.4,15.12);gx(10.42,10.95,15.0,15.08);gx(10.42,10.95,13.38,13.46);gx(4.46,4.5,14.2,15.24);// girder web and flanges, red skirt along the track
   for(let t=-LP+.5;t<LP;t+=3.05){e.b(t-.02,t+.02,13.46,15,...both(10.68,10.92,s),RUST);if(Math.abs(t)<CT||PT.some(p=>Math.abs(p-t)<.4))continue;const[a,b]=both(6,10.6,s);e.b(t-.12,t+.12,14.0,14.93,a,b,0x7e3b24);e.b(t-.2,t+.2,13.94,14.0,a,b,0x7e3b24)}
-  tb('tac',-91,91,PY,PY+.012,...both(5.35,5.65,s),null,'Ttod');e.b(-LP,LP,PY,PY+.006,...both(4.5,4.72,s),0xe9e8e2);
-  for(let t=-81;t<84;t+=18){const w=s*6.35,p=[[t-.8,PY+.014,w+.4],[t+.8,PY+.014,w+.4],[t+.8,PY+.014,w-.4],[t-.8,PY+.014,w-.4]];tq('sg',...(s>0?p:[p[2],p[3],p[0],p[1]]),AT.q)}
+  e.b(-LP,LP,PY,PY+.006,...both(4.5,4.72,s),0xe9e8e2);
   for(let t=-78;t<84;t+=26)sign('noX',t,14.95,s*4.47,.95,.42,s>0?'o':'O',false)}
  for(const s of[-1,1]){rail(-LP,LP,s*10.45,PY,'t',2);for(const t of[-LP,LP])rail(...both(4.6,10.45,s),t,PY,'o');ocol(JF,s>0?LP:-LP-.6,s>0?LP+.6:-LP,-11.6,11.6,14.5,20)}
  // ---- roof: ribbed deck on curved box ribs, a big oval opening in every bay, longitudinal tubes, V struts

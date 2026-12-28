@@ -14,7 +14,7 @@
   "zones/east/lalaport.js": [469,648,339,634],
   "zones/east/sugar_factory.js": [619,714,185,234],
   "zones/east/park.js": [464,721,94,317],
-  "zones/east/jianguo_market.js": [93,831,-13,707],
+  "zones/east/jianguo_market.js": [618,831,563,707],
   "zones/east/hanxi_lecheng.js": [1322,1554,131,1038],
   "zones/east/ground.js": [-4563,2749,-2971,1726],
   "zones/east/river.js": [-4755,3165,-3034,1907],
@@ -38,6 +38,7 @@
   "zones/west/museum.js": [-2203,-724,-2750,-586],
   "zones/west/museum_park.js": [-2203,-724,-2750,-586],
   "zones/west/art_greenway.js": [-2203,-724,-2750,-586],
+  "zones/east/jingwu_props.js": [1671,1776,-793,-632],
   "zones/west/wuquan.js": [-2229,-2017,10,45],
   "zones/west/shenji.js": [-1786,-1679,-1764,-1690],
   "zones/west/meichuan.js": [-2203,-724,-2750,-586],
@@ -115,7 +116,8 @@
   "zones/station/front_platform.js": [-119,329,-284,92],
   "zones/east/transfer.js": [-119,329,-284,92],
   "zones/east/transfer_hall.js": [-119,329,-284,92],
-  "zones/east/transfer_deck.js": [-119,329,-284,92]
+  "zones/east/transfer_deck.js": [-119,329,-284,92],
+  "zones/station/platform_props.js": [-119,329,-284,92]
  },
  "inner": {"zones/station/station_hall.js":[-44,325,-14,75]},
  "stops": [

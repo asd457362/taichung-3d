@@ -72,3 +72,8 @@ YouTube 影片畫面，用在 `src/kit/track_works.js`：水泥枕木、道碴�
 - 路線、站體輪廓、建國路、環中路、臺鐵橋梁起訖點：OpenStreetMap（Overture Maps 2026-12）
 - 用在 `src/core/metro_data.js`、`src/kit/metro_train.js`、`src/zones/south/metro_kit.js`、`src/zones/south/jiuzhangli.js`，以及 `src/core/west_data.js` 的 WDY
 - 推定：車站各層高度、九張犁站的房間和樓梯位置、橋墩、田裡的作物、臺鐵下坡的坡度、兩軌間距。九張犁站南側的新出口 2026 年還在施工，沒有做
+
+## 臺鐵 EMU800 區間車、臺中／精武／五權／大慶車站月台（2026-12-28，只看不存）
+- YouTube 影片縮圖：`https://www.youtube.com/watch?v=` 後面接 gm5CM11PJBk、4KTVSPVanUs（車廂內部）、DQA3LnwiSfM、oocIYVxPTfw、YDV3zDnQJIM（車頭、側面塗裝）、ziodifZE3yc（大慶車站）、JsN5H5ZaCBk（精武車站，2026-03-03）、ULvE2Cf8sX0（臺中車站）
+- 用在 `src/kit/vehicle_models.js` 的 trainSide 和 TRUV.F、`src/kit/train_interior.js`、`src/gen/station_details.js`、`src/zones/east/jingwu_props.js`、`src/zones/station/platform_props.js`
+- 推定：車頭的曲線和尺寸、座位排法；月台和大廳裡販賣機、告示板、海報、消防箱、求助鈴、時鐘的位置。海報、時刻表和周邊圖是自己畫的示意圖，時刻不是真的班次
