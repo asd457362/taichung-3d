@@ -22,9 +22,9 @@
   var R=window.ROOMS={live:null,next:null,$:$,joy:{x:0,y:0},
     /* two rooms at once need memory. tc3dBg: 1 while there are two; still 1 at the start = the page crashed then, and from now on this phone gets one after the other (off) */
     two:(nav.deviceMemory||0)>4,
-    ahead:function(at){flag('1');clearTimeout(timer);R.next=room(at,true)},
+    ahead:function(at){if(R.old)return;/* never three rooms: the last one is still handing its memory back */flag('1');clearTimeout(timer);R.next=room(at,true)},
     drop:function(){shut(R.next);R.next=null;flag('');R.say('')},
-    swap:function(){var o=R.live;R.live=R.next;R.next=null;R.live.back=false;R.live.style.zIndex=1;o.style.zIndex=2;o.classList.add('gone');R.say('');R.live.contentWindow.focus();setTimeout(function(){shut(o)},350);timer=setTimeout(function(){flag('')},12000)},
+    swap:function(){var o=R.old=R.live,end=function(){shut(o);if(R.old===o)R.old=null};R.live=R.next;R.next=null;R.live.back=false;R.live.style.zIndex=1;o.style.zIndex=2;o.classList.add('gone');R.say('');R.live.contentWindow.focus();setTimeout(function(){o.style.visibility='hidden';try{o.contentWindow.__room.unload(function(){setTimeout(end,0)})}catch(e){end()}},350);timer=setTimeout(function(){flag('')},12000)},
     /* one after the other. img: the last view, stays up until the new room calls arrived() */
     go:function(at,img,text){if(R.next)R.drop();var s=$('still');if(img){s.src=img;s.hidden=false;s.style.opacity=1;R.wait=text}$('stick').hidden=true;var o=R.live;setTimeout(function(){shut(o);R.live=room(at)},img?60:0)},
     arrived:function(){R.wait='';R.say('');var s=$('still');s.style.opacity=0;setTimeout(function(){if(!R.wait){s.hidden=true;s.removeAttribute('src')}},400)},
