@@ -2,7 +2,7 @@
 // Shell and door leaves: kit/vehicle_models.js (VEH.train); interior: kit/train_interior.js (TRIN). Every part is one instanced mesh for all 16 cars.
 // Cars near the camera get cut-out windows, sliding doors and the interior; the rest use the closed shell with everything painted on.
 // Trains follow the track centrelines (ELINE): eastbound along platform 2 of 臺中 to platform 2 of 精武, westbound from platform 1 of 精武 to platform 1 of 臺中.
-// Metro: both ways between 九張犁 and 大慶 (core/metro_data.js), 18 m/s, 1 m/s². What differs between the two kinds of train is in KIND: k.L car length, n cars, RY rail top, F floor above it, PY platform, doors, room inside, meshes (T).
+// Metro: both ways between 九張犁, 大慶 and 豐樂公園 (core/metro_data.js), 18 m/s, 1 m/s². What differs between the two kinds of train is in KIND: k.L car length, n cars, RY rail top, F floor above it, PY platform, doors, room inside, meshes (T).
 // Local trains: cruise 25 m/s, brake/accelerate 0.9 m/s². Each train has its own clock: it waits for its doors, and for a passenger who has to get off at the last stop.
 const CARL_=20.7,TRY=14.6,TDW={open:2,close:5,dwell:30,warn:22};// TRY: rail top; TDW: seconds after stopping / before leaving, stop length, warning lights ahead of arrival
 // doors of car i, as distances along the travel direction from the car's centre (the last car faces backwards)
@@ -19,7 +19,7 @@ const trains=(()=>{
  const atJ=(P,c)=>{let best=0,bd=1e9;for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i],l=c[i]-c[i-1]||1,ux=(b[0]-a[0])/l,uz=(b[1]-a[1])/l,t=Math.max(0,Math.min(l,(ELINE.JC[0]-a[0])*ux+(ELINE.JC[1]-a[1])*uz)),d=Math.hypot(a[0]+ux*t-ELINE.JC[0],a[1]+uz*t-ELINE.JC[1]);if(d<bd){bd=d;best=c[i-1]+t}}return best+CARL_*3.5};
  const mk=(id,P,stops,off,k=KIND.emu)=>{const{VM,AC,n}=k,DB=VM*VM/(2*AC),c=ELINE.cum(P),L=c[c.length-1],st=stops.map(q=>({...q,s:q.f(P,c)})).sort((a,b)=>a.s-b.s),ph=[];let t=0,s=0;const add=(v,a,d)=>{ph.push({t,s,v,a,d});t+=d;s+=v*d+.5*a*d*d};
   for(const q of st){add(VM,0,Math.max(0,q.s-DB-s)/VM);q.brake=t;add(VM,-AC,VM/AC);s=q.s;q.t=t;add(0,0,TDW.dwell);q.go=t;add(0,AC,VM/AC)}
-  add(VM,0,Math.max(0,L+k.L*n+20-s)/VM);return{id,k,P,c,st,ph,T:t+10,t:off,s:-1e9,v:0,at:null,u:0,cars:Array.from({length:n},()=>({on:false,x:0,z:0,dx:1,dz:0,lod:0})),door:new Float32Array(n*k.nd*2),ov:new Map(),g:new THREE.Group()}};
+  add(VM,0,Math.max(0,L+k.L*n+20-s)/VM);return{id,k,P,c,st,ph,T:t+10,t:off,s:-1e9,v:0,at:null,u:0,cars:Array.from({length:n},()=>({on:false,x:0,y:0,z:0,dx:1,dz:0,lod:0})),door:new Float32Array(n*k.nd*2),ov:new Map(),g:new THREE.Group()}};
  // stop with the train's middle nearest to a point
  const atP=q=>(P,c)=>{let best=0,bd=1e9;for(let i=1;i<P.length;i++){const a=P[i-1],b=P[i],l=c[i]-c[i-1]||1,ux=(b[0]-a[0])/l,uz=(b[1]-a[1])/l,t=Math.max(0,Math.min(l,(q[0]-a[0])*ux+(q[1]-a[1])*uz)),d=Math.hypot(a[0]+ux*t-q[0],a[1]+uz*t-q[1]);if(d<bd){bd=d;best=c[i-1]+t}}return best+KIND.metro.L/2},ms=pf=>MRT.ST.map(q=>({n:q.n,f:atP(q.o),side:1,pf,m:true}));
  return[mk('T1',ELINE.T1,[...WDQ?[{n:'大慶',f:atX(WDQ.cx+CARL_*3.5*WDQ.u[0]),side:-1,pf:'2'}]:[],...WQS?[{n:'五權',f:atX(WQS.cx+CARL_*3.5),side:-1,pf:'2'}]:[],{n:'臺中',f:atX(240.5),side:1,pf:'2'},{n:'精武',f:atJ,side:-1,pf:'2'}],0),mk('T2',[...ELINE.T2].reverse(),[{n:'精武',f:atJ,side:-1,pf:'1'},{n:'臺中',f:atX(84.5),side:-1,pf:'1'},...WQS?[{n:'五權',f:atX(WQS.cx-CARL_*3.5),side:-1,pf:'1'}]:[],...WDQ?[{n:'大慶',f:atX(WDQ.cx-CARL_*3.5*WDQ.u[0]),side:-1,pf:'1'}]:[]],90),...METC?[mk('M1',MRT.off(MRT.T),ms('1'),20,KIND.metro),mk('M2',MRT.off(-MRT.T).reverse(),ms('2'),80,KIND.metro)]:[]]})();
@@ -81,11 +81,11 @@ function moveTrains(time){TRKW.tick();const fixed=window.__ft!==undefined,dt=trL
   const auto=!!tr.at&&tr.u>TDW.open&&tr.u<TDW.dwell-TDW.close;if(!auto&&tr.auto)tr.ov.clear();
   // doors: the right (0) or left (1) set of the car opens, whichever faces the platform
   const sd=tr.at?tr.at.side:0;let near=1e9;
-  tr.cars.forEach((c,i)=>{const s=tr.s-i*k.L,A=ELINE.at(tr.P,tr.c,s+k.bog),B=ELINE.at(tr.P,tr.c,s-k.bog),dx=A[0]-B[0],dz=A[1]-B[1],l=Math.hypot(dx,dz)||1;c.on=s>0&&s<tr.c[tr.c.length-1];c.x=(A[0]+B[0])/2;c.z=(A[1]+B[1])/2;c.dx=dx/l;c.dz=dz/l;/* carried by its two bogies: with the direction of the track piece under the middle, the view snapped 2-3° at every joint of a curve */const D=k.doors(i);
+  tr.cars.forEach((c,i)=>{const s=tr.s-i*k.L,A=ELINE.at(tr.P,tr.c,s+k.bog),B=ELINE.at(tr.P,tr.c,s-k.bog),dx=A[0]-B[0],dz=A[1]-B[1],l=Math.hypot(dx,dz)||1;c.on=s>0&&s<tr.c[tr.c.length-1];c.x=(A[0]+B[0])/2;c.z=(A[1]+B[1])/2;c.y=k.m?MRT.DY(c.z):0;/* the metro line comes down before 豐樂公園站 */c.dx=dx/l;c.dz=dz/l;/* carried by its two bogies: with the direction of the track piece under the middle, the view snapped 2-3° at every joint of a curve */const D=k.doors(i);
    for(let e=0;e<nd;e++)for(const q of[1,-1]){const j=(i*nd+e)*2+(q>0?0:1);let tg=q===sd&&auto?1:0;if(q===sd&&auto&&tr.ov.has(j))tg=tr.ov.get(j);if(q===sd&&aboard&&TRD.i===i&&Math.abs(TRD.a-D[e])<.7&&TRD.o*q>1.02&&tr.door[j]>.3)tg=1;// somebody in the doorway
     tr.door[j]=fixed?tg:tr.door[j]+Math.max(-dt/1.6,Math.min(dt/1.4,tg-tr.door[j]))}
    if(!c.on)return;const d=Math.hypot(c.x-cx,c.z-cz,(k.RY-cy)*.8);near=Math.min(near,d);if(d>Math.max(900,QP.view*1.4))return;
-   const fl=i===k.n-1,cab=i===0||fl,ry=Math.atan2(-c.dz,c.dx)+(fl?Math.PI:0),kind=cab?'cab':'mid',nr=d<TRK.R;const y0=k.m?0:WDY(c.x),RY=k.RY+y0,pt=y0<0?Math.atan((WDY(c.x+c.dx*4)-WDY(c.x-c.dx*4))/8):0;M4.compose(V.set(c.x,RY,c.z),Q.setFromAxisAngle(UP,ry),SC.set(1,1,1));if(pt)M4.multiply(MPT.makeRotationZ(fl?-pt:pt));const put=m=>m.setMatrixAt(m.count++,M4);
+   const fl=i===k.n-1,cab=i===0||fl,ry=Math.atan2(-c.dz,c.dx)+(fl?Math.PI:0),kind=cab?'cab':'mid',nr=d<TRK.R;const y0=k.m?c.y:WDY(c.x),RY=k.RY+y0,pt=y0<0?k.m?Math.atan((MRT.DY(c.z+c.dz*4)-MRT.DY(c.z-c.dz*4))/8):Math.atan((WDY(c.x+c.dx*4)-WDY(c.x-c.dx*4))/8):0;M4.compose(V.set(c.x,RY,c.z),Q.setFromAxisAngle(UP,ry),SC.set(1,1,1));if(pt)M4.multiply(MPT.makeRotationZ(fl?-pt:pt));const put=m=>m.setMatrixAt(m.count++,M4);
    if(k.pan.includes(i))put(T.panto);if(!nr){put(T.far[kind]);return}
    put(T.near[kind]);put(T.ins[kind]);put(T.pane[kind]);
    for(let n=0;n<nd;n++)for(const q of[1,-1]){const o=tr.door[(i*nd+n)*2+(q>0?0:1)],e=o*o*(3-2*o)*.62,ry0=Math.atan2(-c.dz,c.dx)+(q>0?0:Math.PI);// seen from outside, both leaves of a doorway
@@ -108,8 +108,8 @@ let trBtn=null;// door the E key would work: {tr,j}
 const useDoor=()=>{if(!trBtn)return false;const{tr,j}=trBtn,open=tr.ov.has(j)?tr.ov.get(j):tr.auto?1:0;if(!tr.auto)return false;tr.ov.set(j,open?0:1);(open?TSND.close:TSND.open)(.8);return true};
 $('bDoor').onclick=useDoor;addEventListener('keydown',e=>{if(e.code==='KeyE'&&!e.repeat&&mode==='walk'&&!ride)useDoor()});
 // on foot outside: carriages are solid, an open doorway lets you in. Called after the walker has moved
-function trainWall(){for(const tr of trains){const K=tr.k;if(Math.abs(pos.y-K.PY+.3)>1.6)continue;for(let i=0;i<K.n;i++){const c=tr.cars[i];if(!c.on||Math.abs(c.x-pos.x)>13||Math.abs(c.z-pos.z)>13)continue;const[a,o]=carL(c,pos.x,pos.z);if(Math.abs(a)>K.half||Math.abs(o)>1.78)continue;const s=Math.sign(o)||1;
-   if(tr.at&&s===tr.at.side){const k=K.doors(i).findIndex(d=>Math.abs(a-d)<.5);if(k>=0&&tr.door[(i*K.nd+k)*2+(s>0?0:1)]>.7){pos.y=K.RY+K.F-.04;if(Math.abs(o)<1.36){Object.assign(TRD,{tr,i,a,o:s*1.08,yw:Math.atan2(-c.dz,c.dx)});ridingUI(true);return true}continue}}
+function trainWall(){for(const tr of trains){const K=tr.k;for(let i=0;i<K.n;i++){const c=tr.cars[i];if(Math.abs(pos.y-K.PY-c.y+.3)>1.6||!c.on||Math.abs(c.x-pos.x)>13||Math.abs(c.z-pos.z)>13)continue;const[a,o]=carL(c,pos.x,pos.z);if(Math.abs(a)>K.half||Math.abs(o)>1.78)continue;const s=Math.sign(o)||1;
+   if(tr.at&&s===tr.at.side){const k=K.doors(i).findIndex(d=>Math.abs(a-d)<.5);if(k>=0&&tr.door[(i*K.nd+k)*2+(s>0?0:1)]>.7){pos.y=K.RY+K.F-.04+c.y;if(Math.abs(o)<1.36){Object.assign(TRD,{tr,i,a,o:s*1.08,yw:Math.atan2(-c.dz,c.dx)});ridingUI(true);return true}continue}}
    const[x,z]=carP(c,a,s*1.78);pos.x=x;pos.z=z}}return false}
 function ridingUI(on){$('help').textContent=on?'WASD 在車廂裡走動・F 坐下看窗外・E 開關身旁的車門（停靠時）｜到站車門打開後，走出車門就能下車':HELP0;$('help').hidden=false;clearTimeout(window._ht);window._ht=setTimeout(()=>{$('help').hidden=true},7000)}
 function trainOff(){if(!TRD.tr)return;TRD.tr=null;nearClip(NEAR);TSND.run(0);$('help').textContent=HELP0}
@@ -120,12 +120,12 @@ function trainWalk(dt){const{tr}=TRD,K=tr.k;let c=tr.cars[TRD.i];trainTurn();
  const mvx=-Math.sin(yaw)*f+Math.cos(yaw)*r,mvz=-Math.cos(yaw)*f-Math.sin(yaw)*r,mv=Math.min(1,Math.hypot(mvx,mvz)),moving=mv>.05,v=keys.ShiftLeft||keys.ShiftRight?4:2.4,da=(mvx*c.dx+mvz*c.dz)*v*dt,dO=(-mvx*c.dz+mvz*c.dx)*v*dt;
  const D=K.doors(TRD.i),q=tr.at?tr.at.side:0,k=D.findIndex(d=>Math.abs(TRD.a+da-d)<.5),out=k>=0&&q&&tr.door[(TRD.i*K.nd+k)*2+(q>0?0:1)]>.7;
  let a=TRD.a+da,o=TRD.o+dO;const[e0,e1]=K.end(TRD.i);a=Math.max(e0,Math.min(e1,a));let lim=K.aisle(TRD.i,a);if(Math.abs(o)>lim+.3&&Math.abs(TRD.o)>lim+.05&&!(out&&o*q>0)){a=TRD.a;lim=K.aisle(TRD.i,a)}// a seat or screen is in the way
- if(out&&o*q>0){if(o*q>1.45){const[x,z]=carP(c,a,q*1.86);pos.set(x,K.PY,z);trainOff();say('下車：'+tr.at.n+K.sta);updatePlayer(dt,moving,mvx,mvz,moving?v*mv:0);return}}else o=Math.abs(o)>lim?Math.sign(o)*Math.max(lim,Math.abs(o)-dt*3-Math.abs(dO)):o;
+ if(out&&o*q>0){if(o*q>1.45){const[x,z]=carP(c,a,q*1.86);pos.set(x,K.PY+c.y,z);trainOff();say('下車：'+tr.at.n+K.sta);updatePlayer(dt,moving,mvx,mvz,moving?v*mv:0);return}}else o=Math.abs(o)>lim?Math.sign(o)*Math.max(lim,Math.abs(o)-dt*3-Math.abs(dO)):o;
  if(a>K.L/2&&TRD.i>0){TRD.i--;a-=K.L}else if(a<-K.L/2&&TRD.i<K.n-1){TRD.i++;a+=K.L}
- TRD.a=a;TRD.o=o;c=tr.cars[TRD.i];TRD.yw=Math.atan2(-c.dz,c.dx);const[x,z]=carP(c,a,o);pos.set(x,K.RY+K.F,z);spd=moving?v*mv:0;updatePlayer(dt,moving,mvx,mvz,spd);nearClip(.1);
+ TRD.a=a;TRD.o=o;c=tr.cars[TRD.i];TRD.yw=Math.atan2(-c.dz,c.dx);const[x,z]=carP(c,a,o);pos.set(x,K.RY+K.F+c.y,z);spd=moving?v*mv:0;updatePlayer(dt,moving,mvx,mvz,spd);nearClip(.1);
  if(tp)trainView(dt,c,x,z,1.32);else cam.position.y=pos.y+1.6;trainSway(tr)}
 // third person camera: stays inside the carriage; looks at height h over the floor
-function trainView(dt,c,x,z,h){const K=TRD.tr.k,[e0,e1]=K.end(TRD.i),cp=Math.max(-.1,Math.min(.9,.06-pitch)),ty=pos.y+h;let E=.5;for(let d=.5;d<=2.6;d+=.1){const[pa,po]=carL(c,x+Math.sin(yaw)*Math.cos(cp)*d,z+Math.cos(yaw)*Math.cos(cp)*d),tight=K.tight(pa);if(Math.abs(po)>(tight?.3:1.12)||ty+Math.sin(cp)*d>K.RY+K.top||pa>e1+.1||pa<e0-.1)break;E=d}
+function trainView(dt,c,x,z,h){const K=TRD.tr.k,[e0,e1]=K.end(TRD.i),cp=Math.max(-.1,Math.min(.9,.06-pitch)),ty=pos.y+h;let E=.5;for(let d=.5;d<=2.6;d+=.1){const[pa,po]=carL(c,x+Math.sin(yaw)*Math.cos(cp)*d,z+Math.cos(yaw)*Math.cos(cp)*d),tight=K.tight(pa);if(Math.abs(po)>(tight?.3:1.12)||ty+Math.sin(cp)*d>K.RY+K.top+c.y||pa>e1+.1||pa<e0-.1)break;E=d}
   camT+=(E-camT)*Math.min(1,dt*(E<camT?16:3));if(HERO.ready||PL.g)PL.g.visible=camT>.8;cam.position.set(x+Math.sin(yaw)*Math.cos(cp)*camT,ty+Math.sin(cp)*camT,z+Math.cos(yaw)*Math.cos(cp)*camT);cam.lookAt(x,ty-.02,z);if(camT<=.8){cam.position.set(x,ty+.28,z);cam.rotation.set(pitch,yaw,0,'YXZ')}}
 // slight sway at speed
 function trainSway(tr){const n=performance.now()/1000,w=tr.v/25;cam.position.y+=Math.sin(n*7.3)*.004*w;cam.rotateZ(Math.sin(n*2.1)*.0025*w);TSND.run(tr.v)}
@@ -133,7 +133,7 @@ let camT=1.6;
 // line at the bottom of the screen: next train on the platform, next stop on board. A long wait is cut short while the train is out of sight
 function trainHUD(){trBtn=null;const b=$('bDoor');if(mode!=='walk'){if(TRD.tr)trainOff();b.hidden=true;return}if(ride){b.hidden=true;return}
  let msg='';if(TRD.tr){const{tr}=TRD,n=tr.next,j=SIT.s?-1:doorNear(tr,TRD.i,TRD.a,TRD.o);if(j>=0)trBtn={tr,j};msg=tr.at?tr.auto?(n===tr.st[tr.st.length-1]?`終點站 ${n.n}，請從${n.side>0?'右':'左'}側車門下車${SIT.s?'（按 F 站起來）':''}`:`${n.n}　停靠中`):tr.u<TDW.open?`${n.n}到了`:'車門關閉，準備開車':n?`下一站 ${n.n}　${Math.round(tr.v*3.6)} km/h${tr.acc<0?`　${n.side>0?'右':'左'}側開門`:''}`:''}
- else if(pos.y>14&&pos.y<23)for(const p of TPF.list){if(Math.abs(pos.y-p.tr.k.PY)>1.6)continue;const X=pos.x-p.f.x,Z=pos.z-p.f.z,a=X*p.f.dx+Z*p.f.dz,o=(-X*p.f.dz+Z*p.f.dx)*p.sd;if(Math.abs(a)>p.len||o<1.4||o>p.wide)continue;const{tr,st}=p,K=tr.k,here=tr.at===st;let eta=(st.t-tr.t+tr.T)%tr.T;
+ else if(pos.y>11&&pos.y<23)for(const p of TPF.list){if(Math.abs(pos.y-p.tr.k.PY-(p.dy||0))>1.6)continue;const X=pos.x-p.f.x,Z=pos.z-p.f.z,a=X*p.f.dx+Z*p.f.dz,o=(-X*p.f.dz+Z*p.f.dx)*p.sd;if(Math.abs(a)>p.len||o<1.4||o>p.wide)continue;const{tr,st}=p,K=tr.k,here=tr.at===st;let eta=(st.t-tr.t+tr.T)%tr.T;
    if(!here&&eta>45&&tr.cars.every(c=>!c.on||Math.hypot(c.x-pos.x,c.z-pos.z)>750)&&!window.__ft){tr.t=(st.t-42+tr.T)%tr.T;eta=42}
    const l=tr.st[tr.st.length-1];if(st===l)msg=here?'本列車到此為止，不能上車往前':`${st.n} ${st.pf} 月台　終點列車 ${Math.ceil(eta)} 秒後進站`;else msg=here?tr.auto?`往${l.n}的${K.name}　走進車門就能上車`:'車門關閉，請等下一班':eta<TDW.warn?K.keep:`${st.pf} 月台　往${l.n}的${K.name}　${Math.ceil(eta)} 秒後進站`;
    if(here){for(let i=0;i<K.n;i++){const[ca,co]=carL(tr.cars[i],pos.x,pos.z);if(Math.abs(ca)<K.half){const j=doorNear(tr,i,ca,co);if(j>=0&&Math.abs(co)<3)trBtn={tr,j};break}}}break}

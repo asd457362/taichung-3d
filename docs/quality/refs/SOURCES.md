@@ -73,6 +73,13 @@ YouTube 影片畫面，用在 `src/kit/track_works.js`：水泥枕木、道碴�
 - 用在 `src/core/metro_data.js`、`src/kit/metro_train.js`、`src/zones/south/metro_kit.js`、`src/zones/south/jiuzhangli.js`，以及 `src/core/west_data.js` 的 WDY
 - 推定：車站各層高度、九張犁站的房間和樓梯位置、橋墩、田裡的作物、臺鐵下坡的坡度、兩軌間距。九張犁站南側的新出口 2026 年還在施工，沒有做
 
+## 捷運豐樂公園站、文心南路（2026-12-28，只看不存）
+- Google 街景（畫面日期 2024-05、2025-10、2025-11）：出口大樓的藍色牆板、玻璃帶、綠色大盒子和葉子形的洞，樹籬分隔島上的單柱橋墩，對面淺灰石材的慈濟靜思堂，沿路大樓的樣子
+- 影片：YouTube 34ehnXnKIvM、_No3hDVzeAQ、s4CQIKJUAGs、2Fc8S186670（月台、4 樓玻璃大廳、大廳、列車進站）
+- 車站說明：https://tmrt.traffictw.com/station/114 （一個出口、3 樓大廳和月台、4 樓穿越層、電梯）
+- 道路、公園、店家、房子外框：Overture Maps 2026-12-16；房子外框和高度：國土測繪中心
+- 推定：車站各層高度、大樓裡面的房間、樓梯和電扶梯位置、軌道從哪裡開始往下降和隔音罩的範圍、靜思堂的窗戶數量和背面、公園的樹；沒有看到正面的房子用附近常見的樣子
+
 ## 臺鐵 EMU800 區間車、臺中／精武／五權／大慶車站月台（2026-12-28，只看不存）
 - YouTube 影片縮圖：`https://www.youtube.com/watch?v=` 後面接 gm5CM11PJBk、4KTVSPVanUs（車廂內部）、DQA3LnwiSfM、oocIYVxPTfw、YDV3zDnQJIM（車頭、側面塗裝）、ziodifZE3yc（大慶車站）、JsN5H5ZaCBk（精武車站，2026-03-03）、ULvE2Cf8sX0（臺中車站）
 - 用在 `src/kit/vehicle_models.js` 的 trainSide 和 TRUV.F、`src/kit/train_interior.js`、`src/gen/station_details.js`、`src/zones/east/jingwu_props.js`、`src/zones/station/platform_props.js`
