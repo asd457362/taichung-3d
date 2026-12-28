@@ -1549,5 +1549,6 @@
  {"name": "新通豪大飯店 走向門廊", "start": [238, 0, -3632, 0.559], "frames": 200, "yMin": -0.3, "yMax": 1.2, "minMove": 1, "maxMove": 34, "owner": "北區"},
  {"name": "北平黃昏市場 走進市場", "start": [1019, 0, -3738, 0.625], "frames": 200, "yMin": -0.3, "yMax": 1.2, "minMove": 6, "maxMove": 34, "owner": "北區"},
  {"name": "明川福德廟 走進門廊", "start": [778.5, 0, -3357, -2.547], "frames": 200, "yMin": -0.3, "yMax": 1.2, "minMove": 4, "maxMove": 34, "owner": "北區"},
- {"name": "洛克菲勒中心大樓 走進騎樓", "start": [1396, 0, -3097, 1.058], "frames": 200, "yMin": -0.3, "yMax": 1.2, "minMove": 3, "maxMove": 34, "owner": "北區"}
+ {"name": "洛克菲勒中心大樓 走進騎樓", "start": [1396, 0, -3097, 1.058], "frames": 200, "yMin": -0.3, "yMax": 1.2, "minMove": 3, "maxMove": 34, "owner": "北區"},
+ {"name": "靈聖宮 走上門廊", "start": [-703.5, 0, -1371.5, -2.751], "frames": 200, "yMin": -0.3, "yMax": 1.2, "minMove": 4, "maxMove": 34, "owner": "北區"}
 ]
