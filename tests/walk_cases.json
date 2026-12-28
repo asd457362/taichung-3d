@@ -1566,5 +1566,19 @@
  {"name": "北屯圳 欄杆擋人不掉進水圳", "start": [2303, 0, -1220.8, -2.258], "frames": 200, "yMin": -0.3, "yMax": 1.2, "minMove": 4, "maxMove": 9, "owner": "北區"},
  {"name": "建成福德祠 穿過牌樓走進棚子", "start": [2648, 0, -1354.4, -2.377], "frames": 200, "yMin": -0.3, "yMax": 1.2, "minMove": 8, "maxMove": 16, "owner": "北區"},
  {"name": "北區豬事圓滿好宅工地 沿圍籬走", "start": [2351.3, 0, -1295.5, 2.453], "frames": 200, "yMin": -0.3, "yMax": 1.2, "minMove": 15, "maxMove": 40, "owner": "北區"},
- {"name": "國泰育仁通商大樓 走過騎樓前", "start": [1908.7, 0, -1974.9, -0.412], "frames": 200, "yMin": -0.3, "yMax": 1.2, "minMove": 12, "maxMove": 40, "owner": "北區"}
+ {"name": "國泰育仁通商大樓 走過騎樓前", "start": [1908.7, 0, -1974.9, -0.412], "frames": 200, "yMin": -0.3, "yMax": 1.2, "minMove": 12, "maxMove": 40, "owner": "北區"},
+ {"name": "一德洋樓 走進紅磚合院", "start": [2055.1, 0, -2617.8, 0.428], "frames": 300, "yMin": -0.3, "yMax": 1.2, "minMove": 12, "maxMove": 30, "owner": "北屯區"},
+ {"name": "一德洋樓 磚牆擋人", "start": [2060, 0, -2606, 0.0], "frames": 300, "yMin": -0.3, "yMax": 1.2, "minMove": 6, "maxMove": 40, "owner": "北屯區"},
+ {"name": "北屯兒童公園 沿步道走", "start": [2411, 0, -2778, 3.136], "frames": 300, "yMin": -0.3, "yMax": 1.2, "minMove": 12, "maxMove": 40, "owner": "北屯區"},
+ {"name": "北屯兒童公園 湖邊石頭擋人", "start": [2293, 0, -2790, -1.571], "frames": 300, "yMin": -0.3, "yMax": 1.2, "minMove": 4, "maxMove": 14, "owner": "北屯區"},
+ {"name": "北屯兒童公園 過橋上小島", "start": [2370, 0, -2799, 1.951], "frames": 300, "yMin": -0.3, "yMax": 1.2, "minMove": 12, "maxMove": 40, "owner": "北屯區"},
+ {"name": "北屯兒童公園 停車場工地圍籬擋人", "start": [2330, 0, -2738, 1.768], "frames": 300, "yMin": -0.3, "yMax": 1.2, "minMove": 3, "maxMove": 24, "owner": "北屯區"},
+ {"name": "興安分館 走過廣場到門口", "start": [2322, 0, -2866, -1.571], "frames": 300, "yMin": -0.3, "yMax": 1.2, "minMove": 12, "maxMove": 34, "owner": "北屯區"},
+ {"name": "荔枝老樹公園 沿步道走", "start": [2514, 0, -2745, -0.499], "frames": 200, "yMin": -0.3, "yMax": 1.2, "minMove": 8, "maxMove": 40, "owner": "北屯區"},
+ {"name": "四維國小 沿圍牆走", "start": [2488.5, 0, -3003, -2.148], "frames": 300, "yMin": -0.3, "yMax": 1.2, "minMove": 12, "maxMove": 60, "owner": "北屯區"},
+ {"name": "捷運四維國小站旁的新大樓 走過樓前", "start": [2357, 0, -3086, 1.009], "frames": 300, "yMin": -0.3, "yMax": 1.2, "minMove": 8, "maxMove": 60, "owner": "北屯區"},
+ {"name": "東光市場 沿攤位走", "start": [2101.5, 0, -3098, -0.011], "frames": 300, "yMin": -0.3, "yMax": 1.2, "minMove": 12, "maxMove": 60, "owner": "北屯區"},
+ {"name": "文昌國小 沿昌平路走", "start": [2125, 0, -2880, -3.009], "frames": 300, "yMin": -0.3, "yMax": 1.2, "minMove": 12, "maxMove": 60, "owner": "北屯區"},
+ {"name": "北屯國小 沿進化北路走", "start": [1797, 0, -2349, 0.785], "frames": 300, "yMin": -0.3, "yMax": 1.2, "minMove": 12, "maxMove": 60, "owner": "北屯區"},
+ {"name": "文心路四段 不會走出北屯區", "start": [2300, 0, -3112, -0.532], "frames": 600, "yMin": -0.3, "yMax": 1.2, "minMove": 1, "maxMove": 60, "owner": "北屯區"}
 ]
