@@ -1550,5 +1550,14 @@
  {"name": "北平黃昏市場 走進市場", "start": [1019, 0, -3738, 0.625], "frames": 200, "yMin": -0.3, "yMax": 1.2, "minMove": 6, "maxMove": 34, "owner": "北區"},
  {"name": "明川福德廟 走進門廊", "start": [778.5, 0, -3357, -2.547], "frames": 200, "yMin": -0.3, "yMax": 1.2, "minMove": 4, "maxMove": 34, "owner": "北區"},
  {"name": "洛克菲勒中心大樓 走進騎樓", "start": [1396, 0, -3097, 1.058], "frames": 200, "yMin": -0.3, "yMax": 1.2, "minMove": 3, "maxMove": 34, "owner": "北區"},
- {"name": "靈聖宮 走上門廊", "start": [-703.5, 0, -1371.5, -2.751], "frames": 200, "yMin": -0.3, "yMax": 1.2, "minMove": 4, "maxMove": 34, "owner": "北區"}
+ {"name": "靈聖宮 走上門廊", "start": [-703.5, 0, -1371.5, -2.751], "frames": 200, "yMin": -0.3, "yMax": 1.2, "minMove": 4, "maxMove": 34, "owner": "北區"},
+ {"name": "龍邦世貿大樓 走到大廳門口", "start": [-813, 0, -2205.5, -1.213], "frames": 200, "yMin": -0.3, "yMax": 1.2, "minMove": 2, "maxMove": 40, "owner": "西區"},
+ {"name": "中港通商大樓 走到大廳門口", "start": [-752, 0, -2090, -0.785], "frames": 200, "yMin": -0.3, "yMax": 1.2, "minMove": 2, "maxMove": 40, "owner": "西區"},
+ {"name": "國泰大樓 走進柱廊", "start": [-844, 0, -2080, 2.839], "frames": 200, "yMin": -0.3, "yMax": 1.2, "minMove": 4, "maxMove": 40, "owner": "西區"},
+ {"name": "臺灣大道五權路口 走進粉紅大樓門廊", "start": [-603, 0, -1667.5, -1.182], "frames": 200, "yMin": -0.3, "yMax": 1.2, "minMove": 3, "maxMove": 40, "owner": "西區"},
+ {"name": "環球金融中心 走進騎樓", "start": [-914, 0, -1778.4, 1.182], "frames": 200, "yMin": -0.3, "yMax": 1.2, "minMove": 2, "maxMove": 40, "owner": "西區"},
+ {"name": "慈濟靜思堂 走進門廊", "start": [-837, 0, -1860.2, 2.743], "frames": 200, "yMin": -0.3, "yMax": 1.2, "minMove": 4, "maxMove": 40, "owner": "西區"},
+ {"name": "茄苳公園 走到茄苳王公廟", "start": [-752, 0, -1768, -1.611], "frames": 200, "yMin": -0.3, "yMax": 1.2, "minMove": 15, "maxMove": 40, "owner": "西區"},
+ {"name": "模範市場 穿過市場小巷", "start": [-1053, 0, -2103.5, 1.137], "frames": 200, "yMin": -0.3, "yMax": 1.2, "minMove": 15, "maxMove": 40, "owner": "西區"},
+ {"name": "民龍公園 走進公園", "start": [-756, 0, -2235.6, -1.895], "frames": 200, "yMin": -0.3, "yMax": 1.2, "minMove": 15, "maxMove": 40, "owner": "西區"}
 ]
