@@ -57,7 +57,7 @@
  "zones/south/shuyi.js",
  "zones/south/futian.js",
  "zones/south/dengyang.js",
- "zones/south/zhengde.js", "zones/central/green_rail.js", "zones/central/green_path.js", "kit/school_grounds.js",
+ "zones/south/zhengde.js", "zones/north/chungyo.js", "zones/north/yizhong.js", "zones/central/green_rail.js", "zones/central/green_path.js", "kit/school_grounds.js",
  "zones/east/shop_signs.js",
  "zones/station/front_platform.js",
  "zones/east/transfer.js", "zones/east/transfer_hall.js", "zones/east/transfer_deck.js",
