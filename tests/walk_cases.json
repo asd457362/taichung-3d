@@ -1559,5 +1559,12 @@
  {"name": "慈濟靜思堂 走進門廊", "start": [-837, 0, -1860.2, 2.743], "frames": 200, "yMin": -0.3, "yMax": 1.2, "minMove": 4, "maxMove": 40, "owner": "西區"},
  {"name": "茄苳公園 走到茄苳王公廟", "start": [-752, 0, -1768, -1.611], "frames": 200, "yMin": -0.3, "yMax": 1.2, "minMove": 15, "maxMove": 40, "owner": "西區"},
  {"name": "模範市場 穿過市場小巷", "start": [-1053, 0, -2103.5, 1.137], "frames": 200, "yMin": -0.3, "yMax": 1.2, "minMove": 15, "maxMove": 40, "owner": "西區"},
- {"name": "民龍公園 走進公園", "start": [-756, 0, -2235.6, -1.895], "frames": 200, "yMin": -0.3, "yMax": 1.2, "minMove": 15, "maxMove": 40, "owner": "西區"}
+ {"name": "民龍公園 走進公園", "start": [-756, 0, -2235.6, -1.895], "frames": 200, "yMin": -0.3, "yMax": 1.2, "minMove": 15, "maxMove": 40, "owner": "西區"},
+ {"name": "豬事圓滿公園 沿步道走進公園", "start": [2256, 0, -1193.6, 0.95], "frames": 200, "yMin": -0.3, "yMax": 1.2, "minMove": 15, "maxMove": 40, "owner": "北區"},
+ {"name": "豬事圓滿公園 施工圍籬擋人", "start": [2200, 0, -1178, 0.306], "frames": 200, "yMin": -0.3, "yMax": 1.2, "minMove": 7, "maxMove": 14, "owner": "北區"},
+ {"name": "北屯圳 沿東成二街人行道走", "start": [2303, 0, -1220.8, -0.687], "frames": 200, "yMin": -0.3, "yMax": 1.2, "minMove": 15, "maxMove": 40, "owner": "北區"},
+ {"name": "北屯圳 欄杆擋人不掉進水圳", "start": [2303, 0, -1220.8, -2.258], "frames": 200, "yMin": -0.3, "yMax": 1.2, "minMove": 4, "maxMove": 9, "owner": "北區"},
+ {"name": "建成福德祠 穿過牌樓走進棚子", "start": [2648, 0, -1354.4, -2.377], "frames": 200, "yMin": -0.3, "yMax": 1.2, "minMove": 8, "maxMove": 16, "owner": "北區"},
+ {"name": "北區豬事圓滿好宅工地 沿圍籬走", "start": [2351.3, 0, -1295.5, 2.453], "frames": 200, "yMin": -0.3, "yMax": 1.2, "minMove": 15, "maxMove": 40, "owner": "北區"},
+ {"name": "國泰育仁通商大樓 走過騎樓前", "start": [1908.7, 0, -1974.9, -0.412], "frames": 200, "yMin": -0.3, "yMax": 1.2, "minMove": 12, "maxMove": 40, "owner": "北區"}
 ]

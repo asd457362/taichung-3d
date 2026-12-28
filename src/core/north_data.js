@@ -12,6 +12,8 @@ if(NMAP&&CENTRAL){const inP=(x,z,p)=>{let c=false;for(let i=0,j=p.length-1;i<p.l
  // car park, pitches and paving of the first data set inside sites made by hand (lawns stay)
  {const own=['sta','shs','lix','gym','lib'].map(k=>NMAP.site[k]).filter(Boolean);WORLD.lots=WORLD.lots.filter(l=>l.t==='grass'||!own.some(s=>inP(...mid(l),s)))}
  WORLD.roads.push(...NMAP.roads.map(r=>({...r,late:1})));for(const{p}of NMAP.parks){p.late=1;WORLD.parks.push(p)}
+ // 北屯圳 upstream of 東光五街: the ground is cut round the channel of zones/north/pigpark.js. Below that it belongs to zones/east/river.js
+ if(WORLD.riv&&NMAP.gnd){const V=WORLD.riv,g=NMAP.och;Object.assign(V.gnd,NMAP.gnd);/* cut where streets cross it */V.chan=V.chan.flatMap(c=>c.length===g.n&&Math.hypot(c[0][0]-g.key[0],c[0][1]-g.key[1])<.01?g.chan:[c])}
  // running tracks (blue at 臺中一中) and ball courts: kit/school_grounds.js draws them, planting reads WMAP
  for(const k of['tracks','courts'])for(const X of[SCHOOLG,WMAP])if(X)X[k].push(...NMAP[k])}
 // a phone builds one part of the city (core/area.js): lists without what lies far from it. Houses of the first data set stay, marked as open ground, because they feed the shared random numbers.
@@ -24,3 +26,5 @@ if(AREA.on){const rail=AKEEP,keep=k=>{if(WORLD[k])WORLD[k]=WORLD[k].filter(q=>AR
 const NLANE=[];if(NMAP)for(const r of NMAP.roads)if(r.t==='pedestrian')for(let i=1;i<r.p.length;i++){const a=r.p[i-1],b=r.p[i],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l<.5)continue;const u=[(b[0]-a[0])/l*6,(b[1]-a[1])/l*6],n=[-u[1]*1.35,u[0]*1.35];NLANE.push({t:'lane',p:[[a[0]-u[0]*.3+n[0],a[1]-u[1]*.3+n[1]],[b[0]+u[0]*.3+n[0],b[1]+u[1]*.3+n[1]],[b[0]+u[0]*.3-n[0],b[1]+u[1]*.3-n[1]],[a[0]-u[0]*.3-n[0],a[1]-u[1]*.3-n[1]]]})}
 // northern end of the walkable ground: the edge of the district at 文心路, or the old limit where the city stops earlier. East of 1129 it runs back along 崇德路
 const NEDGE=x=>{const L=[[-937,-3130],[-936,-3506],[-642,-3680],[-422,-3872],[-156,-4191],[-52,-4349],[-10,-4437],[546,-4285],[613,-4257],[1129,-3884],[1455,-3187],[1480,-3130]],n=L.length-1;if(x<=L[0][0]||x>=L[n][0])return-3130;const i=L.findIndex(p=>p[0]>x),a=L[i-1],b=L[i];return a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0])};
+// eastern end: the river road along 旱溪 where 北區 reaches it, the old limit elsewhere
+const EEDGE=z=>{const L=[[-2275,1800],[-2246,1868],[-2141,1938],[-2068,1998],[-1811,2374],[-1500,2768],[-1428,2736],[-1296,2658],[-1184,2564],[-1078,2446],[-996,2320],[-900,2160],[-824,2046],[-780,1800]],n=L.length-1;if(!NMAP||z<=L[0][0]||z>=L[n][0])return 1800;const i=L.findIndex(p=>p[0]>z),a=L[i-1],b=L[i];return a[1]+(b[1]-a[1])*(z-a[0])/(b[0]-a[0])};

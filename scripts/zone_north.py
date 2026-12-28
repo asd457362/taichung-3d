@@ -9,11 +9,19 @@ Only what public/world.json does not have yet is taken from OpenStreetMap. The h
 """
 import gzip, json, math, os, sys
 from shapely import wkb
-from shapely.geometry import LineString, Point, Polygon
+from shapely.geometry import LineString, Point, Polygon, box
 from shapely.ops import unary_union
 from shapely.strtree import STRtree
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'); OUT = os.path.join(ROOT, 'public/zones/north.json'); sys.path.insert(0, os.path.join(ROOT, 'scripts'))
 from school_shapes import court, oval
+def simple(g, k=0):
+    """polygons without holes: cut through the middle of the first hole until none is left"""
+    out = []
+    for p in (q for q in getattr(g, 'geoms', [g]) if q.geom_type == 'Polygon' and q.area > .5):
+        if not p.interiors or k > 60: out.append(p); continue
+        x = Polygon(p.interiors[0]).centroid.x; a, b, c, d = p.bounds
+        out += simple(p.intersection(box(a - 1, b - 1, x, d + 1)), k + 1) + simple(p.intersection(box(x, b - 1, c + 1, d + 1)), k + 1)
+    return out
 # first part: 一中商圈 between 五權路, 雙十路, 精武路 and 中區 (中友百貨, 一中街, 臺中一中, 國立臺中科技大學, 太平國小)
 N1 = Polygon([(-44, -1403), (150, -1445), (375, -1690), (505, -1795), (915, -1795), (1150, -1532), (548, -933), (400, -987), (285, -1012), (200, -992), (120, -962), (34, -957), (134, -1043)])
 # second part: 雙十路 to 進化路 (國立臺灣體育運動大學 with 棒球場 and 體育場, 孔廟, 忠烈祠, 雙十國中, 臺中放送局, 新民高中, 力行國小, 育仁小學), and 寶覺寺 north of 健行路
@@ -32,7 +40,9 @@ N7 = [Polygon([(-742, -3118), (-789, -3434), (-832, -3440), (-832, -3492), (-937
       Polygon([(-826, -1406), (-757, -1428), (-717, -1445), (-700, -1441), (-637, -1403), (-614, -1397), (-547, -1272), (-571, -1221), (-669, -1181), (-690, -1235), (-742, -1337), (-835, -1332)])]
 # eighth part, the large gap in the middle: from 英才路 and 公益路 over 民權路 and 梅川 to 臺灣大道 and 五權路. It lies in 西區, the older parts of the city enclose it
 N8 = Polygon([(-1276, -1918), (-1265, -1889), (-1292, -1861), (-1283, -1836), (-1202, -1799), (-1167, -1805), (-1115, -1761), (-1086, -1766), (-1061, -1753), (-1055, -1713), (-1083, -1678), (-1080, -1648), (-1112, -1598), (-1119, -1571), (-1107, -1550), (-1121, -1515), (-1113, -1498), (-1086, -1494), (-1053, -1461), (-1024, -1467), (-988, -1454), (-949, -1482), (-908, -1483), (-887, -1501), (-812, -1528), (-800, -1500), (-786, -1491), (-743, -1504), (-713, -1486), (-682, -1504), (-669, -1479), (-675, -1441), (-633, -1425), (-616, -1440), (-622, -1475), (-612, -1496), (-638, -1560), (-602, -1539), (-565, -1534), (-540, -1560), (-533, -1587), (-540, -1607), (-580, -1630), (-595, -1686), (-557, -1694), (-526, -1607), (-489, -1576), (-463, -1591), (-454, -1634), (-397, -1661), (-397, -2040), (-428, -2058), (-468, -2144), (-474, -2183), (-525, -2221), (-512, -2248), (-490, -2262), (-489, -2284), (-574, -2322), (-589, -2356), (-618, -2381), (-638, -2378), (-651, -2355), (-719, -2361), (-840, -2426), (-904, -2375), (-924, -2393), (-944, -2390), (-955, -2372), (-991, -2353), (-997, -2336), (-924, -2197), (-977, -2172), (-997, -2172), (-1098, -2219), (-1118, -2215), (-1146, -2162), (-1172, -2152), (-1211, -2062), (-1230, -2048), (-1266, -1970)]).buffer(0)
-PART = unary_union([N1, N2, N3, N4, N5, N6, *N7, N8]).buffer(8).buffer(-8)
+# ninth part: the east side, from 興進路 and 東光路 on both sides of the elevated railway to the river road along 旱溪 (豬事圓滿公園 on the ground of the old meat market, 建成福德祠)
+N9 = Polygon([(1578, -1174), (1889, -898), (1962, -888), (2009, -857), (2036, -824), (2150, -900), (2310, -996), (2436, -1078), (2553, -1184), (2645, -1296), (2724, -1428), (2754, -1500), (2363, -1811), (1989, -2068), (1946, -2083), (1929, -2141), (1893, -2123), (1865, -2142), (1854, -2129), (1792, -1692), (1569, -1193)])
+PART = unary_union([N1, N2, N3, N4, N5, N6, *N7, N8, N9]).buffer(8).buffer(-8)
 if __name__ == '__main__':
     save = lambda d: (json.dump(d, open(OUT, 'w'), ensure_ascii=False, separators=(',', ':')), print('north.json', os.path.getsize(OUT) // 1000, 'K'))
     if sys.argv[1] == 'shops':
@@ -98,9 +108,25 @@ if __name__ == '__main__':
     # eighth part. Outlines by eye from the aerial view and the 3D building model: the towers lean in the aerial view, so their mapped outlines are shifted
     site.update(lbt=Polygon([(-808, -2224), (-815, -2211), (-803, -2195), (-792, -2192), (-779, -2192), (-770, -2206), (-780, -2231)]), lbb=Polygon([(-826, -2259), (-832, -2253), (-822, -2235), (-812, -2236), (-794, -2242), (-788, -2250), (-795.5, -2271), (-812, -2270.5)]), zgt=Polygon([(-733.5, -2132), (-772.5, -2116.5), (-773.6, -2111), (-758, -2106), (-750, -2100.5), (-741, -2089), (-734.5, -2076), (-729, -2071), (-718, -2071.5), (-713.5, -2077), (-713.8, -2086)]), gtb=bl('國泰大樓').buffer(6), gfc=Polygon([(-920, -1791.5), (-928, -1773.5), (-936.5, -1770), (-959, -1780.5), (-960.3, -1787), (-954, -1798), (-940.5, -1799)]),
                 jst=Polygon([(-868, -1836.5), (-857, -1860), (-826, -1847.2), (-816, -1842.5), (-818, -1836), (-827, -1820.5), (-846.5, -1809), (-866, -1818)]), jdp=of('茄苳公園', 'park')[0].union(Polygon([(-776, -1790), (-771, -1792), (-737, -1802), (-712, -1759), (-712, -1740), (-760, -1735)])).buffer(3).buffer(-3), mlp=of('民龍公園', 'park')[0], twp=Polygon([(-570, -1697), (-599.5, -1685), (-598, -1656), (-589, -1637), (-583, -1628.5), (-539, -1613), (-536, -1620), (-552, -1662), (-551, -1677), (-562, -1682)]), mmk=Polygon([(-1050.8, -2116.8), (-1062, -2092.3), (-1090, -2105.4), (-1078.4, -2129.8)]))
+    # ninth part. zsp: the park with the round auction hall of the old meat market; zsh: ground cleared for social housing, the market building that is still in the map data is gone (street view of December 2025)
+    pig = unary_union([of('豬事圓滿公園', 'park')[0]] + [g for r, g in LU if name(r) == '小豬藝文基地']).buffer(3).buffer(-3)
+    site.update(zsp=pig, zsh=unary_union([g for r, g in LU if name(r) == '北區豬事圓滿好宅'] + [bl('臺中市肉品市場直銷中心')]).buffer(2).buffer(-2).difference(pig.buffer(.5)), jcf=Polygon([(2640.5, -1344), (2643.5, -1338.5), (2655, -1326.8), (2676, -1347), (2663.5, -1359.5), (2657.5, -1358), (2648, -1353)]), gty=bl('國泰育仁通商大樓').buffer(1))
     site = {k: big(big(g.difference(street)).buffer(-.6).buffer(.6)).simplify(.3) for k, g in site.items()}
     hb = [{'k': k, 'n': name(r), 'lv': r['num_floors'] or 0, 'c': r['class'] or '', 'p': ps(g.simplify(.15))} for r, g in B for k, s in site.items() if s.buffer(1.5).contains(g.centroid)]
-    drive = unary_union([site[k] for k in ('yi', 'ke', 'kez', 'tai', 'chung', 'sta', 'gym', 'lib', 'shs', 'fang', 'bao', 'xin', 'lix', 'yur', 'kong', 'shui', 'cmu', 'cma', 'cmb', 'cme', 'cmf', 'wuq', 'dux', 'gd', 'er', 'erz', 'zhe', 'zst', 'ydz', 'yb', 'jx', 'ssg', 'jl', 'tq', 'mde', 'lcu', 'zhu', 'gyy', 'nqx', 'pol', 'ftc', 'dql', 'zdm', 'wdp', 'qm', 'lrs', 'lrj', 'cqp', 'csh', 'lrp', 'dfg', 'hwh', 'bpm', 'lmp', 'lkf', 'lkj', 'lbt', 'lbb', 'zgt', 'gtb', 'gfc', 'jst', 'jdp', 'mlp', 'twp', 'mmk')]).buffer(-1); roads = [r for r in roads if not (r['t'] in ('service', 'pedestrian') and LineString(r['p']).intersection(drive).length > .6 * LineString(r['p']).length)]  # drives on a campus are laid by hand
+    drive = unary_union([site[k] for k in ('yi', 'ke', 'kez', 'tai', 'chung', 'sta', 'gym', 'lib', 'shs', 'fang', 'bao', 'xin', 'lix', 'yur', 'kong', 'shui', 'cmu', 'cma', 'cmb', 'cme', 'cmf', 'wuq', 'dux', 'gd', 'er', 'erz', 'zhe', 'zst', 'ydz', 'yb', 'jx', 'ssg', 'jl', 'tq', 'mde', 'lcu', 'zhu', 'gyy', 'nqx', 'pol', 'ftc', 'dql', 'zdm', 'wdp', 'qm', 'lrs', 'lrj', 'cqp', 'csh', 'lrp', 'dfg', 'hwh', 'bpm', 'lmp', 'lkf', 'lkj', 'lbt', 'lbb', 'zgt', 'gtb', 'gfc', 'jst', 'jdp', 'mlp', 'twp', 'mmk', 'zsp', 'zsh', 'jcf', 'gty')]).buffer(-1); roads = [r for r in roads if not (r['t'] in ('service', 'pedestrian') and LineString(r['p']).intersection(drive).length > .6 * LineString(r['p']).length)]  # drives on a campus are laid by hand
+    # ---- 北屯圳: open concrete channel between 東成二街 and 東成三街, middle line by eye from the aerial view, open between the bridges. South of 東光五街 the channel is in public/world.json already. The ground is cut round it (core/materials.js)
+    CANAL = [(7, [(2616, -1587), (2589, -1553), (2545.7, -1499.5), (2447, -1378), (2434, -1361)]), (8, [(2416, -1346), (2389, -1307), (2288.5, -1185), (2253, -1142)])]
+    CH = unary_union([LineString(l).buffer(w / 2, cap_style=2, join_style=2) for w, l in CANAL]).difference(unary_union([LineString(r['p']).buffer(r['w'] / 2 + (1 if r['t'] == 'service' else 2.6)) for r in roads + W['roads'] if r['t'] in WIDTH and len(r['p']) > 1] + [g.buffer(1.2) for r, g in B if name(r)] + [Polygon(p).buffer(.6) for p in W['riv']['chan']]))
+    # (buildings without a name there are crowns of trees taken for roofs)
+    # the older stretch below 東光五街 lay under the new streets in one piece: it stops on both sides of each bridge now, with ground under the bridge
+    o_ = next(p for p in W['riv']['chan'] if Polygon(p).buffer(0).contains(Point(2140, -987))); OC = Polygon(o_).buffer(0); br = OC.intersection(unary_union([LineString(r['p']).buffer(r['w'] / 2 + 1.6, cap_style=2) for r in roads if len(r['p']) > 1 and LineString(r['p']).intersects(OC)]))
+    old_ch = {'n': len(o_), 'key': o_[0], 'chan': [ps(q) for q in simple(OC.difference(br)) if q.area > 12]}
+    chan = [q.simplify(.3) for q in getattr(CH, 'geoms', [CH]) if q.area > 60]; CH = unary_union(chan); G_ = {**W['riv']['gnd'], **WM['liu']['gnd']}; gnd = {}
+    for i in range(20, 26):
+        for j in range(5, 12):
+            k = f'{i},{j}'; c = box(-3500 + i * 250, -3500 + j * 250, -3250 + i * 250, -3250 + j * 250)
+            if c.intersects(CH) or c.intersects(br): gnd[k] = [ps(q) for q in simple((unary_union([Polygon(p).buffer(0) for p in G_[k]] + [br.intersection(c)]) if k in G_ else c).difference(CH))]
+    print('channel', [round(q.area) for q in chan], 'cells', list(gnd))
     # ---- sports grounds, parks, car parks
     tracks, TS, courts = [], [], []
     for r, g in LU:
@@ -108,12 +134,12 @@ if __name__ == '__main__':
     for r, g in LU:
         if r['class'] == 'pitch' and any(g.centroid.within(site[k]) for k in ('yi', 'shs', 'xin', 'lix', 'yur', 'wuq', 'dux', 'er', 'erz', 'cmu', 'jx', 'ssg', 'lcu', 'zhu', 'gyy', 'qm', 'lrs', 'lrj')) and 90 < g.area < 5000: courts.append(court(g))
     P0 = unary_union([Polygon(p).buffer(0) for p in W['parks'] + [q['p'] for q in WM['parks']] if len(p) > 2]); body = unary_union([g for r, g in B] + list(site.values()))
-    parks = [{'n': name(r), 'p': ps(big(g).simplify(.3))} for r, g in LU if r['class'] in ('park', 'garden', 'grass', 'village_green') and g.centroid.within(PART) and g.area > 40 and not any(s.contains(g.centroid) for s in site.values()) and g.intersection(P0).area < .3 * g.area]
+    parks = [{'n': name(r), 'p': ps(q.simplify(.3))} for r, g in LU if r['class'] in ('park', 'garden', 'grass', 'village_green') and g.centroid.within(PART) and g.area > 40 and not any(s.contains(g.centroid) for s in site.values()) and g.intersection(P0).area < .3 * g.area for q in (simple(big(g).difference(CH)) if g.intersects(CH) else [big(g)]) if q.area > 40]
     L0_ = unary_union([Polygon(q['p']).buffer(0) for f in ('central', 'west') for q in J(f'public/zones/{f}.json')['lots']] + [Polygon(q['p']).buffer(0) for q in W['lots'] if isinstance(q, dict) and 'p' in q]); lots = []
     for r, g in polys(sys.argv[4]):
         if r['class'] not in ('parking', 'motorcycle_parking') or not g.centroid.within(PART) or g.area < 150: continue
         g = g.difference(unary_union([body, L0_, street])).buffer(-1).buffer(1)
         for q in getattr(g, 'geoms', [g]):
             if q.area > 60: lots.append({'t': 'parking', 'p': ps(q.simplify(.4))})
-    save({'district': ps(PART), 'site': {k: ps(g) for k, g in site.items()}, 'hb': hb, 'roads': roads, 'parks': parks, 'lots': lots, 'tracks': tracks, 'courts': courts, 'shops': [], 'b': []})
+    save({'district': ps(PART), 'site': {k: ps(g) for k, g in site.items()}, 'hb': hb, 'roads': roads, 'parks': parks, 'lots': lots, 'tracks': tracks, 'courts': courts, 'chan': [ps(q) for q in chan], 'gnd': gnd, 'och': old_ch, 'shops': [], 'b': []})
     print(len(roads), 'streets', len(parks), 'parks', len(lots), 'lots', len(tracks), 'tracks', len(courts), 'courts', {k: round(g.area) for k, g in site.items()}, len(hb), 'buildings by hand')
