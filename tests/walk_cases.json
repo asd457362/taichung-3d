@@ -1475,5 +1475,11 @@
  {"name": "正德福德祠 走到廟前", "start": [-4514, 0, 112, 1.0], "frames": 360, "yMin": -0.3, "yMax": 0.4, "minMove": 40.2, "maxMove": 60.2, "owner": "南區"},
  {"name": "舞蝶橋 走過麻園頭溪", "start": [-4618, 0, 32, 0.25], "frames": 600, "yMin": -0.3, "yMax": 0.4, "minMove": 67.2, "maxMove": 100.8, "owner": "南區"},
  {"name": "福田一街 走到環中路邊", "start": [-4350, 0, 1538, 1.17], "frames": 600, "yMin": -0.3, "yMax": 0.4, "minMove": 67.2, "maxMove": 100.8, "owner": "南區"},
- {"name": "樹義國小 站上圓拱平台", "start": [-3700, 0, 1396, 1.35], "frames": 380, "yMin": 0.7, "yMax": 1.1, "minMove": 39.5, "maxMove": 62, "owner": "南區"}
+ {"name": "樹義國小 站上圓拱平台", "start": [-3700, 0, 1396, 1.35], "frames": 380, "yMin": 0.7, "yMax": 1.1, "minMove": 39.5, "maxMove": 62, "owner": "南區"},
+ {"name": "臺中一中 走過鏡面頂棚校門", "start": [655, 0, -1208, -0.8], "frames": 300, "yMin": -0.3, "yMax": 1, "minMove": 33, "maxMove": 51, "owner": "北區"},
+ {"name": "一中街 走進徒步巷", "start": [882, 0, -1584.5, -0.75], "frames": 480, "yMin": -0.3, "yMax": 1, "minMove": 53, "maxMove": 81, "owner": "北區"},
+ {"name": "中友百貨 沿著騎樓外走", "start": [652.5, 0, -1526, -0.79], "frames": 480, "yMin": -0.3, "yMax": 1, "minMove": 53, "maxMove": 81, "owner": "北區"},
+ {"name": "臺中科大 走進花園", "start": [486, 0, -1379, 0.94], "frames": 300, "yMin": -0.3, "yMax": 1, "minMove": 33, "maxMove": 51, "owner": "北區"},
+ {"name": "太平國小 走進校門", "start": [220.5, 0, -1383, -0.85], "frames": 200, "yMin": -0.3, "yMax": 1, "minMove": 8, "maxMove": 34, "owner": "北區"},
+ {"name": "太平路 走過女兒館前", "start": [262, 0, -1322, -0.8], "frames": 200, "yMin": -0.3, "yMax": 1, "minMove": 15, "maxMove": 34, "owner": "北區"}
 ]

@@ -84,7 +84,7 @@ try {
   if (want.includes('areas')) {
     const {stops} = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/core/areas.json'), 'utf8')), first = new Map()
     for (const s of stops) if (s.g && !first.has(s.g)) first.set(s.g, s)
-    const only = want.filter(w => ['station', 'central', 'east', 'west', 'south'].includes(w))
+    const only = want.filter(w => ['station', 'central', 'east', 'west', 'south', 'north'].includes(w))
     out.areas = {}
     for (const [g, s] of first) {
       const d = g.replace(/\d+$/, ''); if (only.length && !only.includes(d)) continue

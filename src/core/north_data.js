@@ -6,6 +6,8 @@ if(NMAP&&CENTRAL){const inP=(x,z,p)=>{let c=false;for(let i=0,j=p.length-1;i<p.l
  // the few houses that world.json has here give way to the surveyed ones. They stay in the list as open ground: it feeds the shared random numbers
  for(const b of WORLD.buildings)if(!b.lmk&&inP(...mid(b),D))b.lmk='open';
  CENTRAL.b=CENTRAL.b.filter(b=>!inP(...mid(b),D));CENTRAL.b.push(...NMAP.b);CENTRAL.shops.push(...NMAP.shops);WORLD.lots.push(...NMAP.lots);WORLD.real.push(D);
+ // drives inside 太平國小, paved by zones/north/taiping.js
+ WORLD.roads=WORLD.roads.filter(r=>!(r.t==='service'&&r.p.filter(q=>inP(...q,NMAP.site.tai)).length*2>=r.p.length&&r.p.some(q=>inP(...q,NMAP.site.tai))));
  WORLD.roads.push(...NMAP.roads.map(r=>({...r,late:1})));for(const{p}of NMAP.parks){p.late=1;WORLD.parks.push(p)}
  // running tracks (blue at 臺中一中) and ball courts: kit/school_grounds.js draws them, planting reads WMAP
  for(const k of['tracks','courts'])for(const X of[SCHOOLG,WMAP])if(X)X[k].push(...NMAP[k])}
