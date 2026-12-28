@@ -1470,7 +1470,7 @@
  {"name": "樹仁公園 走到球場", "start": [-4306, 0, 1468, 1.3], "frames": 420, "yMin": -0.3, "yMax": 0.4, "minMove": 47.0, "maxMove": 70.6, "owner": "南區"},
  {"name": "登陽大地悅章 走到大廳前", "start": [-3906, 0, 1642, -0.35], "frames": 360, "yMin": -0.3, "yMax": 0.4, "minMove": 17.8, "maxMove": 26.8, "owner": "南區"},
  {"name": "福田水資源回收中心 走進大門", "start": [-3672, 0, 1732, 2.6], "frames": 420, "yMin": -0.3, "yMax": 0.4, "minMove": 34.3, "maxMove": 51.5, "owner": "南區"},
- {"name": "福田水資源回收中心 圍牆擋人", "start": [-3740, 0, 1706, 3.0], "frames": 110, "yMin": -0.3, "yMax": 0.4, "minMove": 5.2, "maxMove": 7.8, "owner": "南區"},
+ {"name": "福田水資源回收中心 圍牆擋人", "start": [-3740, 0, 1706, 2.74], "frames": 300, "yMin": -0.3, "yMax": 0.4, "minMove": 5.2, "maxMove": 7.8, "owner": "南區"},
  {"name": "福田水資源回收中心 池邊擋人", "start": [-3770, 0, 1768, 0.3], "frames": 300, "yMin": -0.3, "yMax": 0.4, "minMove": 13.0, "maxMove": 19.6, "owner": "南區"},
  {"name": "正德福德祠 走到廟前", "start": [-4514, 0, 112, 1.0], "frames": 360, "yMin": -0.3, "yMax": 0.4, "minMove": 40.2, "maxMove": 60.2, "owner": "南區"},
  {"name": "舞蝶橋 走過麻園頭溪", "start": [-4618, 0, 32, 0.25], "frames": 600, "yMin": -0.3, "yMax": 0.4, "minMove": 67.2, "maxMove": 100.8, "owner": "南區"},

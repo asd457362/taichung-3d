@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Measured heights for all generated houses. Run after zone_real.py (it can run again on its own output).
+"""Measured heights for all generated houses. Run after zone_real.py and before zone_look.py (it can run again on its own output).
 
 data/real_heights.json.gz: [height in m, outline in scene coordinates] of every building part that stands on one of our plots. Source: 內政部國土測繪中心 三維建物模型 (3D building models, about LOD1),
 from the copy at huggingface.co/datasets/yhzkiki/taiwan-nlsc-buildings (harvested October 2026, Government Open Data License 1.0, non-commercial use, credit in index.html).
