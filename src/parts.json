@@ -2,7 +2,7 @@
  "core/setup.js", "core/preload.js", "core/my_hero.js",
  "core/area.js","core/central_data.js",
   "core/central_landmarks.js",
-  "core/west_data.js", "core/green_rail_data.js",
+  "core/west_data.js", "core/north_data.js", "core/green_rail_data.js",
  "core/textures.js",
  "core/geometry.js",
  "core/lifts.js",

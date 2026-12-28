@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Real shop names for 東區 → data/shops_east.json.gz, each checked against its street address.
 
-usage: python3 scripts/zone_shops.py place.parquet [central|west]   (Overture Maps places for the city centre bbox; 'central' writes data/shops_central.json.gz for 中區, 'west' for 西區)
+usage: python3 scripts/zone_shops.py place.parquet [central|west|north]   (Overture Maps places for the city centre bbox; 'central' writes data/shops_central.json.gz for 中區, 'west' for 西區, 'north' for 北區)
 
 A place's map pin is often off, or on the wrong street. Its address is checked against the house numbers of all other
 places on that road: numbers run along a road, so neighbours with close numbers show where a number really is.
@@ -24,8 +24,9 @@ W = json.load(open(os.path.join(ROOT, 'public/world.json')))
 if 'west' in sys.argv[2:3]: W['roads'] += json.load(open(os.path.join(ROOT, 'public/zones/west_map.json')))['roads']
 OSM = json.load(gzip.open(os.path.join(ROOT, 'data/osm.json.gz')))
 OSM = OSM.get('elements', OSM) if isinstance(OSM, dict) else OSM
-PART = next((a for a in sys.argv[2:3] if a in ('central', 'west')), None); CENTRAL = bool(PART)
-_d = [json.load(gzip.open(os.path.join(ROOT, 'data/overture_%s.json.gz' % PART)))['district']] if CENTRAL else W['east']
+if 'north' in sys.argv[2:3]: W['roads'] += json.load(open(os.path.join(ROOT, 'public/zones/north.json')))['roads']
+PART = next((a for a in sys.argv[2:3] if a in ('central', 'west', 'north')), None); CENTRAL = bool(PART)
+_d = [json.load(open(os.path.join(ROOT, 'public/zones/north.json')))['district']] if PART == 'north' else [json.load(gzip.open(os.path.join(ROOT, 'data/overture_%s.json.gz' % PART)))['district']] if CENTRAL else W['east']
 EAST = Polygon(_d if isinstance(_d[0][0], (int, float)) else _d[0]).buffer(0)
 
 # ---- roads: Chinese name → centre-line segments; romanised name → Chinese name

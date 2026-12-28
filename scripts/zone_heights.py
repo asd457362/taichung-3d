@@ -25,7 +25,7 @@ def storeys(h, n=0, hall=False):
 def flat(g):  # the biggest simple outline of a shape, a little inside, so that its walls do not lie in those of the base
     g = g.buffer(-.25, join_style='mitre').simplify(.2); g = max(g.geoms, key=lambda q: q.area) if hasattr(g, 'geoms') and len(g.geoms) else g
     return [[round(x, 1), round(z, 1)] for x, z in g.exterior.coords[:-1]] if g.geom_type == 'Polygon' and not g.is_empty else None
-for path, name in (('public/world.json', 'buildings'), ('public/zones/central.json', 'b'), ('public/zones/west.json', 'b'), ('public/zones/west_map.json', 'buildings')):
+for path, name in (('public/world.json', 'buildings'), ('public/zones/central.json', 'b'), ('public/zones/west.json', 'b'), ('public/zones/west_map.json', 'buildings'), ('public/zones/north.json', 'b')):
     path = os.path.join(ROOT, path); W = json.load(open(path)); n = up = kept = new = 0; dif = []
     for b in W[name]:
         b.pop('up', None)
