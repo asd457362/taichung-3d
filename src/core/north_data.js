@@ -22,5 +22,5 @@ if(AREA.on){const rail=AKEEP,keep=k=>{if(WORLD[k])WORLD[k]=WORLD[k].filter(q=>AR
  if(NMAP)NMAP.b=NMAP.shops=[];if(WEST)WEST.b=WEST.shops=[]}
 // shopping lanes for walkers beside 一中街: the houses along them have their shops there (gen/streethouse.js reads them like the lanes of WORLD.lots)
 const NLANE=[];if(NMAP)for(const r of NMAP.roads)if(r.t==='pedestrian')for(let i=1;i<r.p.length;i++){const a=r.p[i-1],b=r.p[i],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l<.5)continue;const u=[(b[0]-a[0])/l*6,(b[1]-a[1])/l*6],n=[-u[1]*1.35,u[0]*1.35];NLANE.push({t:'lane',p:[[a[0]-u[0]*.3+n[0],a[1]-u[1]*.3+n[1]],[b[0]+u[0]*.3+n[0],b[1]+u[1]*.3+n[1]],[b[0]+u[0]*.3-n[0],b[1]+u[1]*.3-n[1]],[a[0]-u[0]*.3-n[0],a[1]-u[1]*.3-n[1]]]})}
-// northern end of the walkable ground: the far kerb of 漢口路, or the old limit where the city stops earlier
-const NEDGE=x=>{const L=[[-937,-3130],[-936,-3506],[-642,-3680],[-421,-3849],[273,-3547],[751,-3348],[1236,-3130]];if(x<=L[0][0]||x>=L[6][0])return-3130;const i=L.findIndex(p=>p[0]>x),a=L[i-1],b=L[i];return a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0])};
+// northern end of the walkable ground: the edge of the district at 文心路, or the old limit where the city stops earlier. East of 1129 it runs back along 崇德路
+const NEDGE=x=>{const L=[[-937,-3130],[-936,-3506],[-642,-3680],[-422,-3872],[-156,-4191],[-52,-4349],[-10,-4437],[546,-4285],[613,-4257],[1129,-3884],[1455,-3187],[1480,-3130]],n=L.length-1;if(x<=L[0][0]||x>=L[n][0])return-3130;const i=L.findIndex(p=>p[0]>x),a=L[i-1],b=L[i];return a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0])};
