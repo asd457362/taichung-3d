@@ -111,6 +111,13 @@ let last=performance.now(),t0=last;let shX=0,shZ=0,winT=-1e9,winX=1e9,winZ=1e9,w
 if(QN==='high'){const v=QSTORE.get('tc3dStep');TIER.lock=/!$/.test(v||'');/* '0!' in storage holds a tier: used by the tests */TIER.set(v?parseInt(v):gpuQuality(GPU.name)==='high'?0:2,false)}
 // districts built later (core/chunks.js) can bring more items than the buffers were made for
 function winGrow(m,n){m.dispose();m.instanceMatrix=new THREE.InstancedBufferAttribute(new Float32Array(n*16),16);if(m.instanceColor)m.instanceColor=new THREE.InstancedBufferAttribute(new Float32Array(n*3),3)}
+// which small things, details, blocks and cars are on show round a place
+function nearShow(fx,fz,view){if(!SMALL.length)buildSmall();{const base=QN==='high'?320:QN==='mid'?170:110,sb=QN==='high'?140:QN==='mid'?100:70;SMALL.forEach(s=>{const d=cam.position.distanceTo(s.c);s.o.visible=s.sign?d<sb+s.r*6:d<base+s.r*35});TSM.forEach(t=>{t.m.visible=Math.hypot(t.c.x-cam.position.x,t.c.z-cam.position.z)-t.r<base*1.6})}// signs are unreadable beyond ~100 m
+   TILES.forEach(t=>{t.m.visible=Math.hypot(t.c.x-cam.position.x,t.c.z-cam.position.z)-t.r<view+150});trafficWindow(fx,fz,Math.min(view,QP.traffic))}
+// what the first picture of a room needs besides the houses: moving things in their places, and the visitor and both vehicles in front of the camera
+// step 0: people and trains, 1: cars and what is near, 2: the visitor in front of the camera, 3: hidden again
+function rehearse(n){if(n===0){moveTrains(0);moveNPC(.01);return}if(n===1){moveTraffic(.01);nearShow(cam.position.x,cam.position.z,QP.view);cullSets();cullProps();return}const on=n===2,w=[PL.g,PV.car.g,PV.scooter.g];
+ const d=cam.getWorldDirection(new THREE.Vector3());for(const g of w){g.visible=on;if(on){g.position.copy(cam.position).addScaledVector(d,6);g.position.y-=1.4;g.updateMatrixWorld(true)}}}
 function loop(now){const real=Math.min(1,(now-last)/1000),dt=Math.min(.1,real);last=now;
  if(AREA.gone&&ROOMS)return;if(LOAD.done&&ROOM&&ROOM.back){AREA.follow();requestAnimationFrame(loop);return}
  if(ROOMS&&LOAD.done)$('stick').hidden=!(mode==='walk'&&mobile)||MENU.open||MENU.busy||GARAGE.open;
@@ -126,8 +133,7 @@ function loop(now){const real=Math.min(1,(now-last)/1000),dt=Math.min(.1,real);l
  if(CHUNKS.step&&SMALL.length)CHUNKS.step(cam.position.x,cam.position.z,cam.position.y);
  if(now-winT>700){winT=now;if(LOAD.done)AREA.edge();const view=mode==='fly'?Math.max(QP.view,orbit.r*(QN==='high'?1.4:1.05)):QP.view;
   if(Math.hypot(fx-winX,fz-winZ)>25||Math.abs(view-winV)>60){winX=fx;winZ=fz;winV=view;if(!SIM.built){SIM.built=1;buildSIM()}const far=Math.hypot(fx-REPICK.x,fz-REPICK.z)>120||!LOAD.done||mode!=='walk';REPICK.start(fx,fz,view);if(far&&!LOAD.hold)REPICK.run(1e9)}
-  if(!SMALL.length)buildSmall();{const base=QN==='high'?320:QN==='mid'?170:110,sb=QN==='high'?140:QN==='mid'?100:70;SMALL.forEach(s=>{const d=cam.position.distanceTo(s.c);s.o.visible=s.sign?d<sb+s.r*6:d<base+s.r*35});TSM.forEach(t=>{t.m.visible=Math.hypot(t.c.x-cam.position.x,t.c.z-cam.position.z)-t.r<base*1.6})}// signs are unreadable beyond ~100 m
-  TILES.forEach(t=>{t.m.visible=Math.hypot(t.c.x-cam.position.x,t.c.z-cam.position.z)-t.r<view+150});trafficWindow(fx,fz,Math.min(view,QP.traffic))}
+  nearShow(fx,fz,view)}
  if(REPICK.q.length)REPICK.run(2);cullSets();
  if(QP.shEvery&&(now-shT>QP.shEvery*2500*SHB.slow||sx!==shX||sz!==shZ)){shT=now;shX=sx;shZ=sz;R.shadowMap.needsUpdate=true}
  // a window covered by another one is drawn once a second by the browser: that pause, and the seconds counted before it, say nothing about the machine
