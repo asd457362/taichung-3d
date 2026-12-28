@@ -10,7 +10,7 @@ import {launch, ROOT, URL} from './qa/lib.mjs'
 const TMP = '/tmp/bake_hall'; fs.mkdirSync(TMP, {recursive: true})
 const b = await launch(), p = await b.newPage({viewport: {width: 320, height: 180}})
 await p.addInitScript(() => localStorage.setItem('tc3dQ', 'low'))
-await p.goto(URL + '/?hallbake'); await p.waitForFunction(() => window.__hallBake, null, {timeout: 90000})
+await p.goto(URL + '/?hallbake&area=all'); await p.waitForFunction(() => window.__hallBake, null, {timeout: 90000})
 const d = await p.evaluate(() => window.__hallBake); await b.close()
 // 平均反照率：有貼圖的材質乘上貼圖平均亮度
 const TEX = {floor: .5, hfloor: .5, tile: .6, conc: .36, panel: .78, gran: .27, tread: .12, print: .45, nfloor: .5, pave: .27, wood: .1, mfloor: .33, mesh: .22, mosaic: .45, subway: .75, plank: .5, oak: .42, cream2: .7, wcf: .16}

@@ -28,6 +28,7 @@
     - 多個檔案共用的材質（`LMT.名稱`）寫在 `src/gen/shared_looks.js`，不要寫在某一個地標檔裡，因為那個檔案在手機上可能不會執行。
     - 網址加 `?area=one` 讓電腦也分塊載入，`?area=all` 讓手機載入全部。測試：`node tests/qa.mjs areas 區名`。
 - 資料檔（非片段）放在 `zones/*.js`，例如站牌、YouBike、店名，由 `setup.js` import。
+- 電腦和手機都一次只蓋城市的一塊（`src/core/area.js`，外殼在 `index.html` 的 `ROOMS`），電腦那塊比較大（`AREA.K`），走到邊緣會在背後蓋下一塊再接過去。測試和資料腳本用網址 `?area=all` 一次蓋整座城市。電腦換塊測試：`node scripts/qa/rooms_pc.mjs`。
 - 主選單「偉爸爸city」：畫面在 `index.html`（`#menu`），行為在 `src/core/menu.js`。各區的導覽站和順序在 `src/core/districts.js` 的 `DISTRICTS`，用站名對應 `POIS`。
   - 新增一區：在 `DISTRICTS` 加一筆、`index.html` 加一張卡片、`public/menu/` 放一張 640×640 的圖。改了選單文字要重做字型子集（見 `public/menu/SOURCES.md`）。
   - 選單開著時不會畫 3D。測試腳本要先呼叫 `__t.setMode('fly')`（或 `view`、`walkTo`）把選單關掉。
