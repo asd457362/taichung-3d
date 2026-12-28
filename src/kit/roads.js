@@ -150,7 +150,7 @@ await LOAD.each([...JN.values()],j=>{if(j.n<2)return;const R=j.w/2+2.5,jy=Math.m
 // rails at grade / viaducts beyond the hand-made deck
 // the main lines through 東區 have their own deck, tracks and piers (zones/east/viaduct_jingwu.js): rails 0/1 up to the first point past x 2300 / z -1800, rails 4/5 east of x = WXR (core/west_data.js)
 LSR.end();
-{const done=[0,1].map(i=>{const k=WORLD.rails[i].p.findIndex(p=>p[0]>2300||p[1]<-1800);return k<0?1e9:k}),own=(ri,i,a,b)=>ri<2?i<=done[ri]:(ri===4||ri===5)&&Math.min(a[0],b[0])>WXR-1;
+{const done=[0,1].map(i=>{const k=WORLD.rails[i].p.findIndex(p=>p[0]>2300||p[1]<-1800);return k<0?1e9:k}),own=(ri,i,a,b)=>ri<2?i<=done[ri]:(ri===4||ri===5)&&(WXR<-4000||Math.min(a[0],b[0])>WXR-1);
 await LOAD.each(WORLD.rails,(r,ri)=>{const el=+r.l>0||r.b;for(let i=1;i<r.p.length;i++){const a=r.p[i-1],b=r.p[i];if(own(ri,i,a,b))continue;const mid=[(a[0]+b[0])/2,(a[1]+b[1])/2];if(inHand(mid[0],mid[1]))continue;
  if(el){ribbon([a,b],6,14.4,'plain',C(0xbdb8ae));ribbon([a,b],3,14.6,'gravel');const L=Math.hypot(b[0]-a[0],b[1]-a[1]);for(let s=0;s<L;s+=28){const at=q=>[a[0]+(b[0]-a[0])*q/L,a[1]+(b[1]-a[1])*q/L],q=[0,4,-4,8,-8,12,-12].map(d=>s+d).find(q=>q>=0&&q<=L&&!roadsAt(...at(q),1.4));if(q===undefined)continue;/* no pier on a carriageway: the deck spans the street */const[x,z]=at(q);box(x-.9,x+.9,0,14.4,z-.9,z+.9,C(0xbdb8ae),'plain');col(x-.9,x+.9,z-.9,z+.9,0,14)}}
  else{ribbon([a,b],3,.12,'gravel');ribbon([a,b],.12,.3,'plain',C(0x9aa0a6),.72);ribbon([a,b],.12,.3,'plain',C(0x9aa0a6),-.72)}}});}

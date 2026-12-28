@@ -1,7 +1,7 @@
 // QA 自動檢查：頁面錯誤、載入時間、各畫質效能、走路測試、破圖偵測。
 // 用法（先 `npx vite build && npx vite preview --port 3000 &`）：
 //   node tests/qa.mjs              全部
-//   node tests/qa.mjs perf walk    只跑指定項目（trees / errors / perf / drive / train / street / walk / zfight / areas / rooms）
+//   node tests/qa.mjs perf walk    只跑指定項目（trees / errors / perf / drive / train / metro / street / walk / zfight / areas / rooms）
 //   node tests/qa.mjs rooms        手機走出一塊接到下一塊（要指名才會跑，約 2 分鐘）
 //   node tests/qa.mjs areas west   手機分區載入：每一塊都載一次（約 15 分鐘，要指名才會跑；可再加區名只跑一區）
 // 結果寫到 docs/quality/checks/latest.json；最後印出 ok 或失敗清單（exit code 1）。
@@ -216,6 +216,42 @@ try {
       say('坐著的視線高度不對', !far, far); say('座位數不對', n === 96 && Z.SITP.length > 200, [n, Z.SITP.length]); return [...new Set(bad)].slice(0, 20)
     }))
     out.train = r; console.log(`搭火車：問題 ${r.length}`); r.forEach(v => fail('搭火車：' + v)); await page.close()
+  }
+
+  // ---------- 搭捷運：大慶、九張犁兩站各兩個月台，月台門和車門一起開、關著擋人、上車、走動、坐下、站車頭、到站下車 ----------
+  if (on('metro')) {
+    const {page, errors} = await openScene(b, {quality: 'mid', width: 320, height: 180})
+    const r = await page.evaluate(() => {
+      const T = __t.TRAINS, Z = __t.SIT, bad = [], say = (n, ok, x = '') => { if (!ok) bad.push(n + ' ' + x) }, PY = 20.4
+      let time = 3e6; const step = (n, on = () => false) => { for (let i = 0; i < n; i++) { time += 1 / 30; T.moveTrains(time); T.walk(1 / 30); T.trainHUD(); Z.hud(); if (on()) return true } return false }
+      const face = (dx, dz) => Math.atan2(-dx, -dz), K = T.keys; let seats = 0
+      for (const [id, dest] of [['捷運九張犁1', '捷運大慶1'], ['捷運大慶2', '捷運九張犁2']]) {
+        const p = T.TPF.list.find(q => q.id === id), tr = p.tr, k = tr.k, f = p.f, sd = p.st.side, D = k.doors(0)
+        const at = (a, o) => [f.x + f.dx * a - f.dz * o * sd, f.z + f.dz * a + f.dx * o * sd], a0 = k.L / 2 + D[2], [x, z] = at(a0, 3.4), [x1, z1] = at(a0, 0)
+        // 沒有車的時候走不進軌道
+        __t.walkTo(x, PY, z, face(x1 - x, z1 - z)); T.wait(id, 25); step(3); K.KeyW = true; step(60); K.KeyW = false
+        say(id + ' 月台門關著要擋人', Math.abs(__t.POS[1] - PY) < .1 && !T.TRD.tr, __t.POS.join()); __t.walkTo(x, PY, z, face(x1 - x, z1 - z))
+        say(id + ' 停靠', step(30 * 40, () => tr.at === p.st)); K.KeyW = true; step(15); say(id + ' 門沒開不能上車', !T.TRD.tr)
+        say(id + ' 上車', step(200, () => T.TRD.tr === tr), __t.POS.join()); step(12); K.KeyW = false; say(id + ' 月台門打開', p.door() > .9, p.door()); T.TRD.o = 0
+        say(id + ' 開車', step(30 * 60, () => tr.v > 15)); say(id + ' 開車時門都關著', tr.door.every(d => d < .03) && p.door() < .03); say(id + ' 人跟著車走', T.TRD.tr === tr)
+        for (let q = 0; q < 24; q++) { K.KeyW = true; __t.yaw(q * 1.7); step(20); const c = tr.cars[T.TRD.i], [a, o] = T.carL(c, __t.POS[0], __t.POS[2]); if (Math.abs(o) > 1.35 || Math.abs(a) > k.L / 2 + .2 || Math.abs(__t.POS[1] - k.RY - k.F) > .1) { say(id + ' 走出車外', false, [a, o, __t.POS[1]]); break } }
+        K.KeyW = false
+        // 每個座位都坐得到，看得到車內
+        for (const i of [0, 1]) for (const q of k.seats(i)) {
+          const e = i === k.n - 1 ? -1 : 1, c = tr.cars[i]; Object.assign(T.TRD, {tr, i, a: q[0] * e, o: Math.sign(q[1] * e) * .3}); step(1)
+          const [x, z] = T.carP(c, q[0] * e, q[1] * e); __t.yaw(Math.atan2(__t.POS[0] - x, __t.POS[2] - z)); step(1); Z.down(); if (!Z.SIT.s) { say('捷運座位坐不到', false, [i, ...q]); continue }
+          T.walk(.6); const [a, o] = T.carL(tr.cars[i], Z.cam.position.x, Z.cam.position.z); say('坐著時鏡頭跑出車外', Math.abs(o) < 1.45, [i, a, o]); seats++; Z.up(); step(1); say('站起來沒留在車上', T.TRD.tr === tr)
+        }
+        // 站到車頭
+        Object.assign(T.TRD, {tr, i: 0, a: 6, o: 0}); step(1); { const c = tr.cars[0]; __t.yaw(face(c.dx, c.dz)) } K.KeyW = true; step(90); K.KeyW = false; say(id + ' 走得到車頭窗前', T.TRD.i === 0 && T.TRD.a > 8.5, T.TRD.a)
+        const e = T.TPF.list.find(q => q.id === dest); say(id + ' 到 ' + dest, step(30 * 240, () => tr.at === e.st)); step(30 * 50); say(dest + ' 終點站等人下車', tr.at === e.st && T.TRD.tr === tr, tr.u)
+        Object.assign(T.TRD, {i: 1, a: T.trDoors(1, tr) ? tr.k.doors(1)[1] : 0, o: 0}); step(1); const c1 = tr.cars[1], es = e.st.side, [ox, oz] = T.carP(c1, T.TRD.a, 5 * es), [ix, iz] = T.carP(c1, T.TRD.a, 0); __t.yaw(face(ox - ix, oz - iz))
+        K.KeyW = true; say(dest + ' 下車', step(150, () => !T.TRD.tr)); step(20); K.KeyW = false; step(10); say(dest + ' 站在月台上', Math.abs(__t.POS[1] - PY) < .1, __t.POS.join())
+        say(dest + ' 開走', step(30 * 30, () => !tr.at)); step(60); say(dest + ' 開走後月台門關上', e.door() < .03, e.door())
+      }
+      say('座位數不對', seats === 4 * T.list.at(-1).k.seats(0).length && seats > 100, seats); return [...new Set(bad)].slice(0, 20)
+    })
+    r.push(...errors); out.metro = r; console.log(`搭捷運：問題 ${r.length}`); r.forEach(v => fail('搭捷運：' + v)); await page.close()
   }
 
   // ---------- 東區、中區街道設施：紅綠燈照實際位置、路全線有路燈、桿子不站在車道上 ----------
