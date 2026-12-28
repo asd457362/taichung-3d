@@ -137,8 +137,3 @@ for(const[x,z,lv]of[[-681.2,-487.3,4],[-709.4,-464.6,2],[-724.3,-493.2,1],[-665.
 WORLD.plazas=WORLD.plazas.filter(p=>Math.hypot(p[0][0]+771,p[0][1]+394.8)>.3);
 const WCOMIC=WORLD.buildings.some(b=>b.n==='臺中刑務所典獄官舍')?{lawn:[[-1216,-180],[-1195,-203],[-1149,-188],[-1141,-222],[-1123.5,-179],[-1111,-148.5],[-1104.5,-132],[-1090,-94],[-1089.5,-84.5],[-1129.5,-66.5],[-1156,-55],[-1164,-57],[-1179,-86],[-1195.5,-130.5],[-1213.5,-172]],b:[]}:null;
 if(WCOMIC){WORLD.parks.push(WCOMIC.lawn);WORLD.water=WORLD.water.filter(p=>Math.hypot(p[0][0]+1102.1,p[0][1]+125.9)>.3);for(const b of WORLD.buildings){const x=b.p[0][0],z=b.p[0][1];if(x>-1214&&x<-1080&&z>-240&&z<-68&&(b.n&&/^(\d\d|[NSi])$|刑務所/.test(b.n)||[[-1155.2,-187],[-1165.8,-162.4],[-1210.3,-182.3]].some(p=>Math.hypot(p[0]-x,p[1]-z)<.3))){b.lmk='open';WCOMIC.b.push(b)}}}
-// a phone builds one part of the city (core/area.js): lists without what lies far from it. Houses of the first data set stay, marked as open ground, because they feed the shared random numbers.
-// Beside the railway the houses stay as well: they are seen from the train
-if(AREA.on){const rail=p=>p[1]>-260&&p[1]<360&&p[0]<1500||AREA.has(...p),keep=k=>{if(WORLD[k])WORLD[k]=WORLD[k].filter(q=>AREA.near(q.p||[q]))};
- for(const b of WORLD.buildings)if(!b.lmk&&!rail(b.p[0]))b.lmk='open';if(CENTRAL){CENTRAL.b=CENTRAL.b.filter(b=>rail(b.p[0]));CENTRAL.shops=CENTRAL.shops.filter(s=>rail(s))}
- for(const k of['roads','lots','bays','shops','trees','signals'])keep(k);if(SCHOOLG)for(const k of['camp','tracks','courts'])SCHOOLG[k]=SCHOOLG[k].filter(q=>AREA.near(q.p||[q.c]))}
