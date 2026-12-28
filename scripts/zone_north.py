@@ -20,7 +20,9 @@ N1 = Polygon([(-44, -1403), (150, -1445), (375, -1690), (505, -1795), (915, -179
 N2 = Polygon([(548, -933), (1150, -1532), (915, -1795), (925, -2085), (1000, -2243), (1165, -2166), (1165, -2226), (1300, -2230), (1372, -2110), (1537, -1970), (1867, -2246), (1789, -1693), (1642, -1349), (1518, -1095), (1390, -797), (1346, -724), (1267, -770), (1173, -803), (1026, -825), (855, -828), (771, -850), (533, -884)])
 # third part: 五權路 north to 育德園道, west to 英才路 (中國醫藥大學 and its hospital, 中正公園, 中山堂, 北區國民運動中心, 五權國中, 臺中二中, 篤行國小, 光大國宅)
 N3 = Polygon([(-44, -1403), (150, -1445), (375, -1690), (505, -1795), (915, -1795), (925, -2085), (1000, -2243), (760, -2360), (560, -2320), (440, -2345), (-40, -2560), (-330, -2690), (-420, -2650), (-600, -2385), (-573, -2323), (-463, -2273), (-524, -2221), (-474, -2186), (-427, -2058), (-370, -2031), (-397, -1968), (-249, -1860), (-246, -1788), (-364, -1733), (-367, -1669), (-453, -1633), (-466, -1559), (-611, -1485), (-617, -1407), (-547, -1273), (-501, -1236), (-245, -1338), (-209, -1295), (-117, -1385)])
-PART = unary_union([N1, N2, N3]).buffer(1).buffer(-1)
+# fourth part: from there north to 忠明路 and 進化北路, west to 西屯路 (健行國小, 國軍臺中總醫院中清院區, 省三國小, 臺中市監理站)
+N4 = Polygon([(-600, -2385), (-420, -2650), (-330, -2690), (440, -2345), (560, -2320), (760, -2360), (1000, -2243), (1165, -2166), (1165, -2226), (1300, -2230), (1372, -2110), (1537, -1970), (1807, -2198), (1485, -2413), (1498, -2496), (1337, -2572), (1229, -2624), (1000, -2732), (817, -2823), (571, -2941), (408, -3019), (324, -3052), (159, -3095), (0, -3167), (-162, -3242), (-285, -3298), (-396, -3348), (-573, -3430), (-650, -3451), (-789, -3434), (-773, -3324), (-754, -3214), (-727, -3085), (-440, -2955), (-425, -2915), (-520, -2700), (-610, -2680), (-625, -2535)]).buffer(0)
+PART = unary_union([N1, N2, N3, N4]).buffer(1).buffer(-1)
 if __name__ == '__main__':
     save = lambda d: (json.dump(d, open(OUT, 'w'), ensure_ascii=False, separators=(',', ':')), print('north.json', os.path.getsize(OUT) // 1000, 'K'))
     if sys.argv[1] == 'shops':
@@ -68,15 +70,17 @@ if __name__ == '__main__':
     site['cmu'] = unary_union([of('中國醫藥大學', 'university')[0], hos(488, -2191), bl('互助大樓').buffer(1)]).buffer(4).buffer(-4)  # campus and the main block of the hospital
     site.update(cma=hos(612, -1805), cmb=hos(566, -1883), cme=hos(369, -2264), cmf=hos(522, -2300), cmg=hos(658, -2306), wuq=of('五權國中', 'school')[0], dux=of('篤行國小', 'school')[0], gd=of('光大國宅', 'residential')[0])
     er = sorted(of('臺中二中', 'school'), key=lambda g: g.centroid.x); site.update(er=er[0], erz=er[1], zhe=of('中正公園', 'park')[0], zst=unary_union([of('中山堂園地', 'park')[0], bl('中山堂').buffer(2.5)]).buffer(12).buffer(-12), ydz=bl('北區國民運動中心').buffer(3), bsi=bl('寶善寺').buffer(1), shb=bl('聖保祿天主堂').buffer(1))
+    yb = next(g for r, g in LU if r['class'] == 'religious' and g.centroid.distance(Point(334, -3008)) < 20)  # 元保宮, has no name in the data
+    site.update(yb=yb, jx=of('健行國小', 'school')[0], ssg=of('省三國小', 'school')[0], jl=of('臺中市監理站', 'institutional')[0], tq=of('順天謙華', 'residential')[0])
     site = {k: big(big(g.difference(street)).buffer(-.6).buffer(.6)).simplify(.3) for k, g in site.items()}
     hb = [{'k': k, 'n': name(r), 'lv': r['num_floors'] or 0, 'c': r['class'] or '', 'p': ps(g.simplify(.15))} for r, g in B for k, s in site.items() if s.buffer(1.5).contains(g.centroid)]
-    drive = unary_union([site[k] for k in ('yi', 'ke', 'kez', 'tai', 'chung', 'sta', 'gym', 'lib', 'shs', 'fang', 'bao', 'xin', 'lix', 'yur', 'kong', 'shui', 'cmu', 'cma', 'cmb', 'cme', 'cmf', 'wuq', 'dux', 'gd', 'er', 'erz', 'zhe', 'zst', 'ydz')]).buffer(-1); roads = [r for r in roads if not (r['t'] in ('service', 'pedestrian') and LineString(r['p']).intersection(drive).length > .6 * LineString(r['p']).length)]  # drives on a campus are laid by hand
+    drive = unary_union([site[k] for k in ('yi', 'ke', 'kez', 'tai', 'chung', 'sta', 'gym', 'lib', 'shs', 'fang', 'bao', 'xin', 'lix', 'yur', 'kong', 'shui', 'cmu', 'cma', 'cmb', 'cme', 'cmf', 'wuq', 'dux', 'gd', 'er', 'erz', 'zhe', 'zst', 'ydz', 'yb', 'jx', 'ssg', 'jl', 'tq')]).buffer(-1); roads = [r for r in roads if not (r['t'] in ('service', 'pedestrian') and LineString(r['p']).intersection(drive).length > .6 * LineString(r['p']).length)]  # drives on a campus are laid by hand
     # ---- sports grounds, parks, car parks
     tracks, TS, courts = [], [], []
     for r, g in LU:
         if r['class'] == 'track' and g.centroid.within(PART) and g.area > 900: o, st = oval(g); tracks.append(o); TS.append(st)
     for r, g in LU:
-        if r['class'] == 'pitch' and any(g.centroid.within(site[k]) for k in ('yi', 'shs', 'xin', 'lix', 'yur', 'wuq', 'dux', 'er', 'erz', 'cmu')) and 90 < g.area < 5000: courts.append(court(g))
+        if r['class'] == 'pitch' and any(g.centroid.within(site[k]) for k in ('yi', 'shs', 'xin', 'lix', 'yur', 'wuq', 'dux', 'er', 'erz', 'cmu', 'jx', 'ssg')) and 90 < g.area < 5000: courts.append(court(g))
     P0 = unary_union([Polygon(p).buffer(0) for p in W['parks'] + [q['p'] for q in WM['parks']] if len(p) > 2]); body = unary_union([g for r, g in B] + list(site.values()))
     parks = [{'n': name(r), 'p': ps(big(g).simplify(.3))} for r, g in LU if r['class'] in ('park', 'garden', 'grass', 'village_green') and g.centroid.within(PART) and g.area > 40 and not any(s.contains(g.centroid) for s in site.values()) and g.intersection(P0).area < .3 * g.area]
     L0_ = unary_union([Polygon(q['p']).buffer(0) for f in ('central', 'west') for q in J(f'public/zones/{f}.json')['lots']] + [Polygon(q['p']).buffer(0) for q in W['lots'] if isinstance(q, dict) and 'p' in q]); lots = []

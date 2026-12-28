@@ -1511,5 +1511,11 @@
  {"name": "寶善寺 走進塔樓中間", "start": [93, 0, -1473.5, 0.829], "frames": 200, "yMin": -0.3, "yMax": 2, "minMove": 5, "maxMove": 34, "owner": "北區"},
  {"name": "光大國宅 沿著店面走", "start": [-93, 0, -1797, -0.396], "frames": 200, "yMin": -0.3, "yMax": 1, "minMove": 8, "maxMove": 34, "owner": "北區"},
  {"name": "中國醫藥大學 走向大門", "start": [512, 0, -2088, 0.644], "frames": 160, "yMin": -0.3, "yMax": 1, "minMove": 3, "maxMove": 34, "owner": "北區"},
- {"name": "急重症中心 沿著五權路走", "start": [637, 0, -1777, 1.118], "frames": 200, "yMin": -0.3, "yMax": 1, "minMove": 8, "maxMove": 34, "owner": "北區"}
+ {"name": "急重症中心 沿著五權路走", "start": [637, 0, -1777, 1.118], "frames": 200, "yMin": -0.3, "yMax": 1, "minMove": 8, "maxMove": 34, "owner": "北區"},
+ {"name": "元保宮 穿過牌樓走進廟埕", "start": [391, 0, -2988, 1.238], "frames": 240, "yMin": -0.3, "yMax": 1, "minMove": 15, "maxMove": 40, "owner": "北區"},
+ {"name": "元保宮 前殿的門擋人", "start": [345, 0, -3003.8, 1.239], "frames": 240, "yMin": -0.3, "yMax": 1, "minMove": 2, "maxMove": 16, "owner": "北區"},
+ {"name": "健行國小 走進校門", "start": [-42, 0, -2757, 0.142], "frames": 200, "yMin": -0.3, "yMax": 1, "minMove": 8, "maxMove": 34, "owner": "北區"},
+ {"name": "省三國小 走進校門", "start": [1027.5, 0, -2334.6, 1.373], "frames": 200, "yMin": -0.3, "yMax": 1, "minMove": 6, "maxMove": 34, "owner": "北區"},
+ {"name": "臺中市監理站 走向大門", "start": [1662, 0, -2239, 0.755], "frames": 200, "yMin": -0.3, "yMax": 1, "minMove": 5, "maxMove": 34, "owner": "北區"},
+ {"name": "順天謙華 走進花園", "start": [1606, 0, -2026, 1.148], "frames": 200, "yMin": -0.3, "yMax": 1, "minMove": 8, "maxMove": 34, "owner": "北區"}
 ]
