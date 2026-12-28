@@ -1517,5 +1517,15 @@
  {"name": "健行國小 走進校門", "start": [-42, 0, -2757, 0.142], "frames": 200, "yMin": -0.3, "yMax": 1, "minMove": 8, "maxMove": 34, "owner": "北區"},
  {"name": "省三國小 走進校門", "start": [1027.5, 0, -2334.6, 1.373], "frames": 200, "yMin": -0.3, "yMax": 1, "minMove": 6, "maxMove": 34, "owner": "北區"},
  {"name": "臺中市監理站 走向大門", "start": [1662, 0, -2239, 0.755], "frames": 200, "yMin": -0.3, "yMax": 1, "minMove": 5, "maxMove": 34, "owner": "北區"},
- {"name": "順天謙華 走進花園", "start": [1606, 0, -2026, 1.148], "frames": 200, "yMin": -0.3, "yMax": 1, "minMove": 8, "maxMove": 34, "owner": "北區"}
+ {"name": "順天謙華 走進花園", "start": [1606, 0, -2026, 1.148], "frames": 200, "yMin": -0.3, "yMax": 1, "minMove": 8, "maxMove": 34, "owner": "北區"},
+ {"name": "賴厝國小 走進校園", "start": [628, 0, -3195, -0.588], "frames": 200, "yMin": -0.3, "yMax": 1.2, "minMove": 4, "maxMove": 34, "owner": "北區"},
+ {"name": "中華國小 走進校門", "start": [-396, 0, -3818, 2.737], "frames": 200, "yMin": -0.3, "yMax": 1.2, "minMove": 4, "maxMove": 34, "owner": "北區"},
+ {"name": "光音育幼院 走向新大樓", "start": [-668, 0, -3464, -0.322], "frames": 200, "yMin": -0.3, "yMax": 1.2, "minMove": 1, "maxMove": 34, "owner": "北區"},
+ {"name": "明德宮天聖堂 走進午門", "start": [-222.5, 0, -3436.2, 1.157], "frames": 200, "yMin": -0.3, "yMax": 1.2, "minMove": 6, "maxMove": 34, "owner": "北區"},
+ {"name": "臺中市北區行政大樓 走上門廊", "start": [1077, 0, -3041, 0.965], "frames": 200, "yMin": -0.3, "yMax": 1.2, "minMove": 2, "maxMove": 34, "owner": "北區"},
+ {"name": "第二分局 走向走廊", "start": [1016, 0, -2939, 1.166], "frames": 200, "yMin": -0.3, "yMax": 1.2, "minMove": 2, "maxMove": 34, "owner": "北區"},
+ {"name": "衛道新世界 穿過大門", "start": [736.9, 0, -2888, -0.131], "frames": 200, "yMin": -0.3, "yMax": 1.2, "minMove": 4, "maxMove": 34, "owner": "北區"},
+ {"name": "大全聯 台中忠明店 走向入口", "start": [-6, 0, -3183, 0.464], "frames": 200, "yMin": -0.3, "yMax": 1.2, "minMove": 4, "maxMove": 34, "owner": "北區"},
+ {"name": "中德市場 走向騎樓", "start": [-139, 0, -3507, 0.381], "frames": 200, "yMin": -0.3, "yMax": 1.2, "minMove": 2, "maxMove": 34, "owner": "北區"},
+ {"name": "賴厝廍福德祠 走進棚子", "start": [425.5, 0, -3022.5, -0.507], "frames": 200, "yMin": -0.3, "yMax": 1.2, "minMove": 6, "maxMove": 34, "owner": "北區"}
 ]

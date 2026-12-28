@@ -1,0 +1,64 @@
+// ---------- schools between 太原路 and 漢口路: 賴厝國小, 中華國小, and the grounds of 光音育幼院 ----------
+// Known: outlines, roofs, tracks and courts (aerial view of 2024), height of the hall and one wing of 賴厝國小 (3D building model of the land survey); green mansard roofs, arched windows and hedge of 賴厝國小 (street view of 2017 and 2025), gate, pillar, guard house and pink wings of 中華國小 (2022-2024), concrete house with slits on 忠明路, wire fence and royal palms of 光音育幼院 (2025).
+// Estimated: storeys without a measurement, yard sides, planting, the small houses of 光音育幼院 between the trees. The concrete house was still being finished in 2025 and stands here as completed. No interiors.
+if(NSITE&&NSITE.lcu&&AREA.site('zones/north/laicuo.js')){const LO=QN==='low',K=landmarkKit(),N=NCHK(K),Y=YKIT(K,N),G=GKIT(K,N),{AT,put,bx,rod,lathe,sign,text,hx,wf}=K,{under,rect,xz,quad,edges,block}=N,SERIF=K.SERIF,
+ WH=hx(0xe6e1d6),GY=hx(0xa9a69c),PK=hx(0xcfa694),TE=hx(0x4f8574),plant=(S,L,seed,kinds,no=[],tr=[])=>{const add=N.fence(S,tr,no,8,kinds);let k=seed;for(const[x,z,s]of L)add(x,z,k++,s||.85)};
+ // steep green roof with a flat top over a rectangle of frame F
+ const mansard=(F,a0,a1,b0,b1,y,h,c=TE)=>{const e=.5,i=1.7,o=[[a0-e,b0-e],[a1+e,b0-e],[a1+e,b1+e],[a0-e,b1+e]],t=[[a0+i,b0+i],[a1-i,b0+i],[a1-i,b1-i],[a0+i,b1-i]],lo=AT(F,(a0+a1)/2,(b0+b1)/2,y-9);bx('plain',F,a0-e,a1+e,b0-e,b1+e,y-.45,y,WH);for(let k=0;k<4;k++){const j=(k+1)%4,A=o[k],B=o[j],C=t[j],D=t[k];put('rib',AT(F,...A,y),AT(F,...B,y),AT(F,...C,y+h),AT(F,...D,y+h),[0,0,Math.hypot(A[0]-B[0],A[1]-B[1])/4,h/4],c,lo)}bx('plain',F,a0+i-.15,a1-i+.15,b0+i-.15,b1-i+.15,y+h-.1,y+h+.25,c.map(v=>v*.8))},
+ // row of round-headed windows in green frames
+ arched=(X,a0,a1,m,y,r,b=.05)=>{const w=(a1-a0)/m,g=LO?6:10;for(let i=0;i<m;i++){const c=a0+w*(i+.5),f=(k,d,col)=>{const A=[];for(let q=0;q<=g;q++){const t=Math.PI*q/g;A.push([c+Math.cos(t)*k,y+Math.sin(t)*k])}K.poly('plain',X,A,d,col)};f(r+.18,b,WH);f(r,b+.03,hx(0x3f7a72));if(!LO)for(const t of[-.5,0,.5])bx('plain',X,c+t*r-.03,c+t*r+.03,b+.03,b+.06,y,y+r*Math.sqrt(1-t*t)-.04,WH)}};
+ // ==== 賴厝國小
+ {const S=NSITE.lcu,[done,take]=NTAKE('lcu');G.clear(S,'pave');take(717,-3194);
+  // two long wings with a rounded middle; the top storey of the middle is an open colonnade
+  const wing=(P,n,k,door)=>{const h=3.6,h0=4,H=h0+(n-1)*h;block(P,{n,h,h0,w:WH,t:PK,style:'win',bay:4.2,ww:1.6,shade:1,door,name:door?'賴厝國小':0,led:.5,ac:.06},k);
+   for(const X of edges(P)){if(X.L<2.4)continue;bx('plain',X,-.03,X.L+.03,0,.12,.8,h0-.1,PK);if(X.L>9){const m=Math.round(X.L/4.2);for(let i=0;i<=m;i++){const a=Math.min(X.L-.25,Math.max(.25,X.L*i/m));bx('plain',X,a-.25,a+.25,0,1.05,h0-.2,H+.2,i%4?WH:PK)}}else for(let a=.5;a<X.L;a+=1.5)bx('plain',X,a-.17,a+.17,-.05,.3,H+1.1,H+2.5,WH);if(X.L<9)bx('plain',X,-.1,X.L+.1,-.1,.4,H+2.4,H+2.75,PK)}return H};
+  wing(take(733,-3233),5,91400,[731,-3224]);{const P=take(759,-3266);wing(P,6,91500)}
+  Y.solar(Y.long(NSITE.b.find(b=>b.k==='lcu'&&inPoly(733,-3233,b.p)).p),8,46,-10,-2,19.3,.6);
+  for(const[x,z]of[[713,-3267],[788,-3228]]){const P=take(x,z);block(P,{n:5,h:3.6,h0:4,w:WH,t:PK,style:'win',bay:3.6,shade:1},91600+x)}
+  // hall on 太原路: cream blocks at the corners under green mansards, light metal roof between them
+  {const P=take(652,-3235)||take(648,-3229),H=21.6;block(P,{n:5,h:4.2,h0:4.8,w:hx(0xdccfba),t:WH,style:'win',bay:3.4,ww:1.1,shade:0,top:.6},91700);for(const X of edges(P)){bx('plain',X,-.03,X.L+.03,0,.14,.8,4.6,PK);if(X.L>3)arched(X,.3,X.L-.3,Math.max(1,Math.round((X.L-.6)/3.4)),20.2,1.1,.1)}
+   const F={o:[648,-3229],u:[.42,-.908],n:[.908,.42],L:46},[a0,a1,b0,b1]=[-20.5,25,-8.4,11.2],A=a1-a0,B=b1-b0,w=7.6;for(const[p,q]of[[a0,b0],[a1-w,b0],[a0,b1-w],[a1-w,b1-w]]){bx('plain',F,p,p+w,q,q+w,H,H+3,hx(0xdccfba));for(const X of edges(rect(F,p,p+w,q,q+w)))arched(X,.7,X.L-.7,2,H+.9,1.2);mansard(F,p,p+w,q,q+w,H+3,3.8)}
+   const R=[a0+A*.2,a1-A*.2,b0+B*.2,b1-B*.2];bx('plain',F,...R,H,H+1.6,WH);Y.ridge(rect(F,...R),H+1.7,2.2,[.86,.86,.82],.4,0,'corr')}
+  // plum track with three blue courts, lawns at both ends
+  {const c=[708.5,-3200.4],u=[.909,.416],n=[-.416,.909],at=(a,b)=>[c[0]+u[0]*a+n[0]*b,c[1]+u[1]*a+n[1]*b],oval=(l,d)=>{const r=d/2,m=l/2-r,o=[];for(let i=0;i<=12;i++){const t=-Math.PI/2+Math.PI*i/12;o.push(at(m+Math.cos(t)*r,Math.sin(t)*r))}for(let i=0;i<=12;i++){const t=Math.PI/2+Math.PI*i/12;o.push(at(-m+Math.cos(t)*r,Math.sin(t)*r))}return o},RT=C(0x8d4a4c),run=[at(-52,-20.5),at(52,-20.5),at(52,-14.5),at(-52,-14.5)];
+   if(run.every(p=>inPoly(...p,S)&&!inPlan(...p)))fillPoly(run,.09,'plain',RT);fillPoly(oval(96,41),.09,'plain',RT);for(let i=1;i<5;i++){const o=oval(96-i*2.6,41-i*2.6);if(!LO)for(let k=0;k<o.length;k++)G.stripe(o[k],o[(k+1)%o.length],.07,.12,C(0xd9d4cc))}fillPoly(oval(82,28),.13,'grass');
+   for(const[a,k]of[[-19,0],[0,0],[19,0]]){const q=at(a,0);G.court(...q,17.5,26,at(a-5,0),at(a+5,0),k,{pad:0x6f9f6a})}}
+  Y.rest('lcu',WH,PK,done,91800);
+  // name wall and round windows of glass blocks on 太原路, hedge behind posts, gate on 東漢街
+  {const[X,a]=G.at(S,640,-3199);sign(X,a-6,a+6,.9,1.9,.02,text('臺中市北區賴厝國民小學',{bg:'#6f8f7c',fg:'#f3efe2',f:SERIF,sz:.8}),60);bx('ashlar',X,a-6.4,a+6.4,-.5,0,0,2.2,[.7,.66,.6]);ocol(wf(X),a-6.4,a+6.4,-.5,0,0,2.4);const[Z,c]=G.at(S,807,-3228);G.slide(Z,c-4,c+4);for(const s of[-1,1]){bx('ashlar',Z,c+s*4.8-.5,c+s*4.8+.5,-1,0,0,3,PK);ocol(wf(Z),c+s*4.8-.5,c+s*4.8+.5,-1,0,0,3)}}
+  G.rim(S,[[640,-3199,7],[807,-3228,6]],{hw:.35,h:1.25,wall:hx(0xc9b79a)});
+  for(const X of edges(S))for(let a=1.2;a<X.L;a+=LO?2.2:1.15){const p=xz(X,a,-1.1);if(roadsAt(...p,.8)||inPlan(...p)||Math.hypot(p[0]-640,p[1]+3199)<8||Math.hypot(p[0]-807,p[1]+3228)<6||!roadsAt(...xz(X,a,5),5))continue;LEAFY.push(['bush',p[0],.62,p[1],.72,.66,.6,a|0,0x46763a])}
+  plant(S,[[776,-3295,1.1],[762,-3288],[752,-3300,1.1],[734,-3301],[700,-3278,1.1],[690,-3275],[792,-3280,1.1],[797,-3266]],2500,['camphor','luan','banyan'],[[640,-3199,8],[807,-3228,7]]);
+  HZP.push(['賴厝國小','太原路和東漢街口的小學，活動中心四個角戴著綠色斜屋頂，窗戶上緣是半圓形，兩排校舍中間圓弧突出。操場是紫紅色跑道配三個藍色球場。校舍背面和圍牆內的植栽是推估的。',[645,9,-3212],[-14,8,58],95])}
+ // ==== 中華國小
+ {const S=NSITE.zhu,[done,take]=NTAKE('zhu'),h=3.6,h0=4,n=4,H=h0+3*h,LP=hx(0xd3b5a6),SL=hx(0x77797c);G.clear(S,'pave');
+  const main=take(-416,-3784),A=take(-458,-3764),B=take(-407,-3741),mid=[-433,-3752];take(-440,-3729);const cov=take(-442,-3727);
+  for(const[P,k]of[[main,92000],[A,92100],[B,92200]]){solidBlock(P,H);treeBlock(P);under(P);edges(P).forEach((X,j)=>{const p=xz(X,X.L/2,0),inn=(mid[0]-p[0])*X.n[0]+(mid[1]-p[1])*X.n[1]>0;if(X.L>14&&inn)N.gallery(X,{n,h,d:2.3,wall:LP,room:WH,rail:'solid',col:.22,k:k+j*40,bay:4.5});else N.plain(X,{n,h,wall:LP,k:k+500+j*30,top:.9})});K.flat('plain',P,H+.1,3,[.55,.55,.52])}
+  for(const P of[A,B]){const[F,a0,a1,b0,b1]=Y.box(P,-.4);for(let a=a0+1;a<=a1;a+=6)for(const b of[b0+.4,b1-.4])rod('metal',AT(F,a,b,H),AT(F,a,b,b===b0+.4?H+3:H+2.4),.09,[.6,.62,.62],4);Y.solar(F,a0,a1,b0,b1,H+2.5,.6);bx('metal',F,a0,a1,b0,b1,H+2.3,H+2.42,[.5,.52,.53])}
+  // front on 漢口路: portico on columns, blue star panels under the windows, metal canopy along the roof
+  {const X=Y.near(edges(main),-419,-3796,20),L=X.L,c=L/2;bx('plain',X,c-8,c+8,-.1,4.6,h0,h0+.6,WH);for(const a of[c-7.4,c-2.6,c+2.6,c+7.4]){bx('plain',X,a-.35,a+.35,3.8,4.5,0,h0,hx(0x9a7f74));ocol(wf(X),a-.35,a+.35,3.8,4.5,0,3)}quad('metal',X,c-4.2,c+4.2,h0+1.1,h0+4.4,4.7,[.07,.08,.09]);bx('plain',X,c-4.5,c+4.5,4.2,4.66,h0+.6,h0+4.6,SL);treeBlock(rect(X,c-9,c+9,0,6));for(const a of[c-15,c+15])for(let f=1;f<n;f++){const y=h0+(f-1)*h+2.2;K.poly('plain',X,[[a-.8,y],[a,y-.8],[a+.8,y],[a,y+.8]],.09,hx(0x5b88b4))}
+   for(let a=1;a<L;a+=4.4)rod('metal',AT(X,a,-.6,H+.8),AT(X,a,.5,H+3.1),.08,SL,4);put('corr',AT(X,0,1.2,H+3.2),AT(X,L,1.2,H+3.2),AT(X,L,-9.5,H+2.4),AT(X,0,-9.5,H+2.4),[0,0,L/4,2.6],[.45,.47,.49],AT(X,c,-4,0));put('corr',AT(X,0,1.2,H+3.2),AT(X,L,1.2,H+3.2),AT(X,L,-9.5,H+2.4),AT(X,0,-9.5,H+2.4),[0,0,L/4,2.6],[.3,.31,.32],AT(X,c,-4,60))}
+  // open stair tower at the south end, towards 漢口南二街
+  {const c=[-417,-3716.5],F=K.face([-423,-3718],[-412,-3713],[-425,-3760]),p=rect(F,2,8.5,-5.5,0),T=21;solidBlock(p,T);treeBlock(p);under(p);for(let f=0;f<6;f++)bx('plain',F,2,8.5,-5.5,0,f*h+(f?0:-.1),f*h+(f?1.1:.05),f?LP:GY);for(const[a,b]of[[2,-5.5],[2,-.6],[7.9,-5.5],[7.9,-.6]])bx('plain',F,a,a+.6,b,b+.6,0,T,LP);bx('plain',F,2,2.3,-5.5,0,0,T,LP);bx('plain',F,2.3,8.2,-5.3,-4.9,0,T,WH);bx('plain',F,1.7,8.8,-5.8,.3,T,T+.5,WH)}
+  // white roof over the stage in the yard
+  if(cov){const[F,a0,a1,b0,b1]=Y.box(cov);bx('corr',F,a0,a1,b0,b1,7,7.5,[.9,.9,.88]);bx('plain',F,a0-.1,a1+.1,b0-.1,b1+.1,6.6,7,hx(0x5b88b4));for(const a of[a0+.6,(a0+a1)/2,a1-.6])for(const b of[b0+.6,b1-.6]){rod('metal',AT(F,a,b,0),AT(F,a,b,6.7),.16,[.7,.7,.68],7);ocol(wf(F),a-.2,a+.2,b-.2,b+.2,0,3)}treeBlock(cov);bx('plain',F,a0+1,a1-1,b0+1,b0+5,0,.9,hx(0x8a5a44))}
+  Y.rest('zhu',LP,GY,done,92300);
+  // gate: tall pillar with the name, painted sliding gate, wall with metal letters, brick guard house
+  {const[X,a]=G.at(S,-403,-3812),nm=text('臺中市北區中華國民小學',{fg:'#a8322a',v:true,f:SERIF,sz:.72});const s=(-362+425)*X.u[0]>0?1:-1,q=a-s*5.4;bx('ashlar',X,q-.75,q+.75,-1.4,-.2,0,8.4,[.72,.68,.62]);bx('plain',X,q-.42,q+.42,-.2,-.1,2.2,8,hx(0xe6e0d2));sign(X,q-.36,q+.36,2.5,7.6,-.07,nm,40);ocol(wf(X),q-.75,q+.75,-1.4,-.2,0,4);
+   G.slide(X,Math.min(a-s*4.6,a+s*5),Math.max(a-s*4.6,a+s*5),hx(0xa8362c));for(let i=0;i<7;i++){const p=a-s*3.8+s*i*1.25;K.poly('plain',X,[[p-.75,.45],[p+.1,.3],[p+.8,.75],[p,1.15]],-.5,[hx(0x3f7fb8),hx(0xe0a24a),hx(0xd9d6cc)][i%3])}
+   bx('ashlar',X,Math.min(a+s*5.4,a+s*17),Math.max(a+s*5.4,a+s*17),-.8,-.3,0,1.9,[.64,.62,.58]);ocol(wf(X),Math.min(a+s*5.4,a+s*17),Math.max(a+s*5.4,a+s*17),-.8,-.3,0,2);sign(X,a+s*11.2-4.6,a+s*11.2+4.6,.7,1.5,-.27,text('Chung Hua Elementary School',{fg:'#d8a53a',f:SERIF,sz:.72}),60);
+   const g=[Math.min(a-s*6.4,a-s*12.4),Math.max(a-s*6.4,a-s*12.4)],P=rect(X,...g,-6,-1.6);if(P.every(p=>!roadsAt(...p,.4))){solidBlock(P,3.3);treeBlock(P);under(P);bx('brick',X,...g,-6,-1.6,0,3,[1.05,.8,.7]);quad('glass',X,g[0]+.8,g[1]-.8,1.1,2.4,-1.55,[.6,.68,.7]);bx('plain',X,g[0]-.5,g[1]+.5,-6.5,-1,3,3.35,GY)}}
+  G.rim(S,[[-403,-3812,18]],{hw:1.1,h:2.3,wall:hx(0xe2e0d8)});
+  plant(S,[[-372,-3782,1],[-384,-3796],[-440,-3808],[-452,-3806,1.1],[-470,-3785,1.1],[-482,-3768],[-440,-3694,1.1],[-446,-3682]],2540,['camphor','banyan','luan'],[[-403,-3812,18]],WMAP.tracks.filter(t=>inPoly(...t.c,S)));
+  HZP.push(['中華國小','漢口路三段上的小學，粉色校舍排成ㄇ字形，屋頂架滿太陽能板，校門旁有一根寫著校名的高柱。南邊是紅色跑道，靠梅川。樓高和中庭那一面是推估的。',[-405,7,-3805],[14,9,-38],85])}
+ // ==== 光音育幼院: concrete house with slits on 忠明路, small houses under old trees, lawn
+ {const S=NSITE.gyy,[done,take]=NTAKE('gyy'),CO=hx(0xb3ada1),DK=hx(0x25282c);G.clear(S,'grass');
+  {const P=take(-658,-3480),n=5,h=3.8,h0=4.4,H=h0+(n-1)*h;solidBlock(P,H);treeBlock(P);under(P);edges(P).forEach((X,j)=>{const L=X.L;quad('plain',X,0,L,0,H+1.4,0,CO);if(!LO)for(let f=1;f<n;f++)bx('plain',X,0,L,0,.012,h0+(f-1)*h-.04,h0+(f-1)*h+.04,CO.map(v=>v*.8));bx('plain',X,-.02,L+.02,-.3,.06,H+1.2,H+1.45,CO);if(L<3)return;const m=Math.max(1,Math.round(L/4.6));for(let i=0;i<m;i++){const a=L*(i+.5)/m,t=zh(i,j,920),k=t>.75?3:1,w=t>.75?.95:.32;for(let q=0;q<k;q++){const c=a+(q-(k-1)/2)*1.05;quad('glass',X,c-w/2,c+w/2,.6,H-.4,.03,[.38,.45,.52],[.02,0,.23,1]);if(!LO)for(let f=1;f<n;f++)bx('metal',X,c-w/2,c+w/2,.03,.09,h0+(f-1)*h-.12,h0+(f-1)*h+.12,DK)}if(k===1&&zh(i,j,921)>.4&&L>12)for(let f=1;f<n;f++){const y=h0+(f-1)*h;quad('metal',X,a+.6,a+2,y+.1,y+h-.5,.04,DK,MKUV);if(!LO)for(let g=0;g<6;g++)bx('metal',X,a+.7+g*.23,a+.73+g*.23,.05,.09,y+.1,y+1.1,[.7,.7,.68])}}});K.flat('plain',P,H+.1,3,GY);N.crown(P,H+.1,CO,92400);const X=Y.near(edges(P),-667,-3470,8);N.entry(X,X.L/2,{w:5,h:3,d:2})}
+  for(const[x,z]of[[-694,-3524],[-707,-3539]]){const P=take(x,z);if(!P)continue;N.block(P,{n:1,h0:3.4,w:hx(0xc98f72),t:WH,top:.1,bay:3.2},92450+(x|0));Y.ridge(P,3.6,2,[.72,.26,.2],.7,2,'rib')}
+  Y.rest('gyy',WH,GY,done,92500);
+  {const q=G.disc(-744,-3502,7,20);if(q.every(p=>inPoly(...p,S)&&!inPlan(...p))){fillPoly(G.disc(-744,-3502,9.5,24),.09,'pave');fillPoly(G.disc(-744,-3502,5,20),.13,'grass');for(let i=0;i<(LO?6:12);i++){const t=i/12*6.283;LEAFY.push(['bush',-744+Math.cos(t)*4.6,.35,-3502+Math.sin(t)*4.6,.6,.45,.6,i,0x7a9a3a])}}}
+  G.rim(S,[[-690,-3479,6]],{hw:.4,h:1.7,wall:hx(0x8a8478)});
+  plant(S,[[-720,-3520,1.2],[-735,-3515,1.2],[-725,-3535,1.1],[-705,-3505,1.2],[-690,-3545,1.2],[-683,-3562,1.1],[-668,-3530,1.2],[-655,-3540,1.2],[-662,-3520,1.1],[-640,-3551,1.1],[-765,-3510,1.1],[-770,-3525,1.1],[-760,-3495],[-700,-3575]],2580,['banyan','camphor','banyan'],[[-690,-3479,7]]);
+  for(const[x,z]of[[-722,-3497],[-714,-3500],[-770,-3498],[-752,-3490],[-732,-3493]])if(inPoly(x,z,S)&&!inPlan(x,z)&&!roadsAt(x,z,2))TREES.push([x,z,1,'palm']);
+  HZP.push(['光音育幼院','忠明路和梅川之間的大院子，老樹和大王椰子裡散著小屋。靠忠明路這棟清水模大樓 2025 年街景還在收尾，這裡先做成完工的樣子，小屋的外觀是推估的。',[-664,8,-3470],[-6,8,46],90])}
+ K.done(.25)}

@@ -1,0 +1,105 @@
+// ---------- between 進化北路 and 漢口路: 明德宮天聖堂, 北區行政大樓, 第二分局, 衛道新世界, 大全聯, 中德市場, 賴厝廍福德祠 ----------
+// Known: outlines and roofs (aerial view of 2024), heights of 行政大樓 and 第二分局 (3D building model of the land survey); 午門 and side galleries of 明德宮 (street view of October 2025), front of 行政大樓 and 第二分局 (December 2025), iron gate of 衛道新世界 (May 2024), front of 中德市場 (October 2025), front of the hypermarket (November 2024; all shops of the chain changed their name from 大潤發 to 大全聯 in 2025), shed of 福德祠 (May 2024).
+// Estimated: lettering of the new 大全聯 sign, halls and back building of 明德宮, heights of the hypermarket and the market, backs of all buildings, pool side of 衛道新世界. No interiors.
+if(NSITE&&NSITE.mde&&AREA.site('zones/north/weidao.js')){const LO=QN==='low',K=landmarkKit(),N=NCHK(K),Y=YKIT(K,N),T=TKIT(K,N),G=GKIT(K,N),{AT,put,bx,rod,lathe,sign,text,hx,wf}=K,{under,rect,xz,quad,win,edges,block}=N,SERIF=K.SERIF,WH=hx(0xe8e6e0),GY=hx(0xa9a69c),DK=hx(0x3f4245),ST=[.3,.34,.32],RD=hx(0xb3261e),PT=hx(0x466f94);
+ // ==== 明德宮天聖堂: 午門 with five roofs on 忠明七街, court between red columns, two halls, tall back building
+ {const S=NSITE.mde,[done,take]=NTAKE('mde'),n=[.9,.436],F={o:[-226.2,-3438],u:[n[1],-n[0]],n,L:24},R=TKIT(K,N,{roof:'barrel',tint:[1.2,.98,.72],ridge:hx(0xb8562f),edge:hx(0xa85a34)});G.clear(S,'pave');for(const[x,z]of[[-237,-3450],[-260,-3455],[-282,-3463],[-298,-3471]])take(x,z);
+  // gate: carved dark stone piers, black beam with the name, roofs stepping down to both sides
+  {const b=-3,p=[2.7,5.9,10.2],y=[7.6,6.2,4.9];for(let i=0;i<3;i++)bx('ashlar',F,-11.4,11.4,-7,-.1-i*.35,i*.12+.02,i*.12+.14,[.8,.72,.66]);
+   for(const s of[-1,1]){p.forEach((a,i)=>{const w=i<2?.62:.95,q=[s*a-w,s*a+w],h=y[Math.min(2,i)];bx('ashlar',F,q[0]-.4,q[1]+.4,b-1.5,b+1.5,.3,1.15,ST);bx('ashlar',F,...q,b-.62,b+.62,1.15,h,ST);ocol(wf(F),q[0]-.4,q[1]+.4,b-1.5,b+1.5,0,4);if(i<2)sign(F,s*a-.26,s*a+.26,3,5.2,b+.66,text(i?'天聖堂':'明德宮',{fg:'#d8b04a',v:true,f:SERIF,sz:.8}),36);const y0=1.15,c=b+1;if(i){for(const[r,w]of[[.5,.14],[.36,.18]])rod('plain',AT(F,s*a-w,c,y0+.62),AT(F,s*a+w,c,y0+.62),r,r>.4?ST:[.4,.43,.41],LO?8:16);bx('plain',F,s*a-.2,s*a+.2,b+.6,b+1.45,y0,y0+.2,ST)}
+     else{T.blob(F,s*a,c-.15,y0+.5,.36,1.35,1,1.05,ST,12);T.blob(F,s*a,c+.12,y0+1.12,.3,1,1.05,1.05,ST,12);T.blob(F,s*a,c+.36,y0+1.05,.16,.8,1.1,1,ST,8);for(let k=0;k<(LO?0:9);k++){const t=k/8*3.6-.25;T.blob(F,s*a+Math.cos(t)*.29,c+.02,y0+1.12+Math.sin(t)*.29,.1,1,1,1.2,[.36,.4,.38],6)}for(const q of[-.17,.17])rod('plain',AT(F,s*a+q,c+.3,y0),AT(F,s*a+q,c+.1,y0+.75),.085,ST,6)}});
+    bx('plain',F,...[s*2.7,s*5.9].sort((a,b)=>a-b),b-.25,b+.25,y[1]-1,y[1],[.09,.1,.1]);bx('plain',F,...[s*5.9,s*10.2].sort((a,b)=>a-b),b-.25,b+.25,y[2]-.9,y[2],[.09,.1,.1])}
+   bx('plain',F,-2.7,2.7,b-.3,b+.3,y[0]-2.1,y[0]-1.1,[.09,.1,.1]);bx('ashlar',F,-2.7,2.7,b-.22,b+.22,y[0]-1.1,y[0],ST);sign(F,-.42,.42,y[0]-1.1,y[0]-.02,b+.34,text('午門',{bg:'#23282a',fg:'#d8b04a',v:true,f:SERIF,sz:.8}),50);
+   for(const[a0,a1,q]of[[-10.9,-5.9,2],[5.9,10.9,2],[-5.9,-2.7,1],[2.7,5.9,1],[-2.7,2.7,0]]){const w=q?.7:1.2;T.brackets(F,a0,a1,b+.22,y[q],.8,.9);T.brackets(K.sub(F,0,b*2,2),-a1,-a0,b+.22,y[q],.8,.9);R.gable(F,[a0-w,a1+w,b-1.9,b+1.9],y[q]+2.1,y[q]+.8,.6);T.crest(F,a0-w,a1+w,b,y[q]+2.3,q?.8:1.2)}
+   treeBlock(rect(F,-12,12,-6,1))}
+  // red barriers on the pavement line, as in front of the real gate
+  for(const a of[-8,-3,3,8]){for(const q of[-.7,.7])rod('metal',AT(F,a+q,.25,0),AT(F,a+q,.25,1),.035,RD,5);bx('plain',F,a-.7,a+.7,.23,.27,.35,.95,RD)}
+  // side galleries with red columns and orange tiled roofs
+  for(const s of[-1,1]){const q=s>0?[7.4,11]:[-11,-7.4],i=s>0?7.7:-7.7;for(let b=-18.5;b<=-6.8;b+=2.3)T.pole(F,i,b,0,3.5,.24,RD);bx('ashlar',F,...(s>0?[10.7,11]:[-11,-10.7]),-19,-6.4,0,3.5,[.8,.78,.72]);ocol(wf(F),...(s>0?[10.7,11]:[-11,-10.7]),-19,-6.4,0,3);bx('plain',F,...q,-19,-6.4,3.5,3.9,hx(0x3f7f68));R.gable(K.sub(F,(q[0]+q[1])/2,-12.7,1),[-6.3,6.3,-2.3,2.3],5.2,3.9,.3);treeBlock(rect(F,...q,-19,-6))}
+  treeBlock(rect(F,-12,12,-92,-5));
+  const hall=(a0,a1,b0,b1,ye,yr,nd)=>{solidBlock(rect(F,a0,a1,b0,b1),yr);under(rect(F,a0,a1,b0,b1));bx('ashlar',F,a0,a1,b0,b1,.3,ye,[.74,.72,.68]);bx('ashlar',F,a0-.4,a1+.4,b0-.4,b1+2.2,0,.3,[.8,.72,.66]);T.doors(F,a0+1.4,a1-1.4,b1+.02,.35,3.7,nd);T.brackets(F,a0,a1,b1,ye-1.1,1,1.2);for(let i=0;i<6;i++){const a=a0+.7+(a1-a0-1.4)*i/5;T.pole(F,a,b1+1.6,.3,ye-.2,.3,i===2||i===3?[.62,.62,.58]:ST);if(!LO&&(i===2||i===3))for(let k=0;k<5;k++)T.blob(F,a+.22*Math.cos(k*1.7),b1+1.6+.22*Math.sin(k*1.7),1.2+k*.75,.2,1.1,1.1,1,[.7,.7,.66],6)}R.gable(F,[a0-.6,a1+.6,b0-.8,b1+3],yr,ye,1);T.crest(F,a0-.4,a1+.4,(b0+b1+2.2)/2,yr+.35,1.2)};
+  hall(-10.2,10.2,-31,-22,5.8,9,8);hall(-10,10,-45.5,-34,6.8,11.4,8);
+  lathe('gold',F,0,-15.5,[[.5,.3],[.7,.5],[.35,.8],[.8,1.2],[.9,1.8],[.75,1.95]],LO?8:16,hx(0x9a7a3a));ocol(wf(F),-.8,.8,-16.3,-14.7,0,2);
+  // bell and drum pavilions between the hall and the back building
+  for(const s of[-1,1]){const a=s*7.2,q=rect(F,a-2.6,a+2.6,-54.5,-49.3);solidBlock(q,13);under(q);bx('ashlar',F,a-2.6,a+2.6,-54.5,-49.3,0,9,[.74,.72,.68]);bx('plain',F,a-2.9,a+2.9,-54.8,-49,8.8,9.2,WH);T.ringed(F,[a-2.7,a+2.7,-54.6,-49.2],(X,a0,a1,b)=>T.rail(X,a0,a1,b,9.2,.8));for(const i of[-2.2,2.2])for(const j of[-54,-49.8])T.pole(F,a+i,j,9.2,12,.18,RD);R.hip(F,[a-3.5,a+3.5,-55.4,-48.4],14.2,12,2.4,.7)}
+  // back building: four storeys of stone and red wood under two roofs
+  {const q=rect(F,-10,10,-82,-60),h=4;solidBlock(q,17);under(q);for(let f=0;f<4;f++){const y=f*h;bx('ashlar',F,-10,10,-82,-60,y,y+h,f?[.72,.62,.52]:[.6,.6,.57]);bx('plain',F,-11.2,11.2,-83.2,-58.6,y+h-.28,y+h,hx(0xb9482f));T.ringed(F,[-11.1,11.1,-83.1,-58.7],(X,a0,a1,b)=>{const m=Math.round((a1-a0)/4.4);for(let i=0;i<=m;i++)T.pole(X,a0+.2+(a1-a0-.4)*i/m,b-.2,y,y+h-.28,.2,f?RD:ST);if(f)T.rail(X,a0,a1,b,y,.95)});T.doors(F,-9,9,-59.95,y+.05,y+3.2,8);T.doors(K.sub(F,0,-71,2),-9,9,11.05,y+.05,y+3.2,8);for(const r of[1,-1])T.doors(K.sub(F,0,-71,r),-9,9,10.05,y+.05,y+3.2,7)}
+   R.slopes(F,[-7.5,7.5,-79.5,-62.5],[-12.4,12.4,-84.4,-57.4],18.4,16,.9);bx('plain',F,-7.5,7.5,-79.5,-62.5,16,19,hx(0xa8432c));T.ringed(F,[-7.5,7.5,-79.5,-62.5],(X,a0,a1,b)=>T.brackets(X,a0,a1,b,18.2,.8,.9));R.gable(F,[-9.4,9.4,-81.4,-60.6],23.4,19,1.3);T.crest(F,-9.2,9.2,-71,23.7,1.5)}
+  Y.rest('mde',GY,RD,done,93000);
+  // orange-capped garden wall towards 忠明六街
+  bx('ashlar',F,-10.5,10.5,-91.5,-91,0,2,[.5,.53,.5]);R.gable(F,[-10.7,10.7,-91.9,-90.6],2.5,2.05,0);ocol(wf(F),-10.5,10.5,-91.5,-91,0,2);const p=xz(F,-4,-87.5);if(!inPlan(...p))TREES.push([p[0],p[1],.8,'banyan']);
+  HZP.push(['明德宮天聖堂','忠明七街上的大廟。黑石柱撐起的「午門」有五段橘色屋頂，屋脊上擠滿龍鳳剪黏，門裡是兩排紅柱圍起來的廟埕。午門照 2025 年街景，正殿和後面高樓的立面是推估的，柱上的對聯和石雕是簡化的。',[-219,6,-3434],[27,9,20],75])}
+ // ==== 臺中市北區行政大樓: grey granite, round bay over the porch, green glass slots
+ {const S=NSITE.nqx,[done,take]=NTAKE('nqx'),P=take(1055,-3057),GR=hx(0x8d8a87),GD=hx(0x6d6a68),GN=[.3,.55,.5],n=6,h=4,h0=4.6,H=h0+(n-1)*h;take(1066,-3049);solidBlock(P,H);treeBlock(P);under(P);const E=edges(P);
+  E.forEach((X,j)=>{const L=X.L;quad('ashlar',X,0,L,0,H+1.2,0,[.86,.84,.82]);bx('plain',X,-.03,L+.03,-.3,.08,H+.9,H+1.25,GD);if(L<4)return;const m=Math.max(1,Math.round(L/5.2)),w=L/m;for(let i=0;i<m;i++){const c=w*(i+.5);for(let f=0;f<n;f++){const y=f?h0+(f-1)*h:0;for(const s of[-1,1])win(X,c+s*1.05-.62,c+s*1.05+.62,y+1.3,y+2.75,93100+i+f*13+j*7,0,DK);if(!LO)bx('plain',X,c-1.9,c+1.9,0,.1,y+1.05,y+1.18,GD)}if(i){quad('glass',X,w*i-.32,w*i+.32,h0,H-.6,.03,GN,[.02,0,.23,1])}}});
+  K.flat('plain',P,H+.1,3,[.3,.45,.36]);{const[F,a0,a1,b0,b1]=Y.box(P);for(const[p,q]of[[.12,.3],[.36,.5],[.62,.86]])Y.solar(F,a0+(a1-a0)*p,a0+(a1-a0)*q,b0+5,b1-6,H+1.4,.7);bx('plain',F,a0+(a1-a0)*.5,a0+(a1-a0)*.6,b0+6,b1-8,H,H+5.2,WH);solidBlock(rect(F,a0+(a1-a0)*.5,a0+(a1-a0)*.6,b0+6,b1-8),H+5)}
+  const F={o:[1064.6,-3049.9],u:[.556,-.831],n:[.831,.556],L:24};
+  // porch with steps, dark round columns and the name over it
+  for(let i=0;i<5;i++)bx('ashlar',F,-9,9,-1.5,7.4-i*.45,i*.15,i*.15+.15,[.6,.52,.5]);flat5(F);for(const a of[-6.4,6.4]){lathe('plain',F,a,4.6,[[.75,.75],[.62,1.1],[.62,4.2]],LO?8:16,hx(0x3a3230));ocol(wf(F),a-.7,a+.7,3.9,5.3,0,4)}bx('ashlar',F,-8.2,8.2,-1,5.6,4.2,5.9,[.72,.66,.64]);sign(F,-7,7,4.55,5.55,5.64,text('臺中市北區行政大樓',{fg:'#2c2826',f:SERIF,sz:.86}),70);treeBlock(rect(F,-10,10,-1,9));
+  quad('metal',F,-5.4,5.4,.75,4.1,.25,[.05,.055,.06]);for(let i=0;i<6;i++)quad('glass',F,-5.2+i*1.75,-5.2+i*1.75+1.62,.8,3.6,.3,[.7,.8,.82],[i%2?.02:.27,0,i%2?.23:.48,1]);for(let i=0;i<5;i++)quad('glass',F,-5.6+i*2.3,-5.6+i*2.3+1.5,7.2,8.7,.6,[.8,.86,.88],[.02,0,.23,1]);bx('ashlar',F,-9.4,9.4,-1.2,.5,5.9,10.4,[.86,.84,.82]);
+  for(const s of[-1,1]){const a=s*9.9;quad('glass',F,a-.5,a+.5,1,H-.4,.4,GN,[.02,0,.23,1])}
+  // bay of the upper storeys, a shallow arc
+  {const g=LO?8:18,w=9.4,q=i=>{const t=-1+2*i/g;return[w*t,.6+3.6*(1-t*t)]};for(let i=0;i<g;i++){const A=q(i),B=q(i+1),y0=10.4,W=(a,b,y,z,m,c,o=0,uv)=>put(m,AT(F,a[0],a[1]+o,y),AT(F,b[0],b[1]+o,y),AT(F,b[0],b[1]+o,z),AT(F,a[0],a[1]+o,z),uv||[0,0,.7,(z-y)/2],c,AT(F,0,-9,y));W(A,B,y0,H+1.2,'ashlar',[.86,.84,.82]);W(A,B,y0,y0+1,'ashlar',[.7,.67,.65],.12);if(i%2){for(const y of[12.6,16.6,20.4])W(A,B,y,y+1.6,'glass',GN,.05,[.02,0,.23,1])}put('plain',AT(F,A[0],A[1],y0),AT(F,B[0],B[1],y0),AT(F,B[0],.4,y0),AT(F,A[0],.4,y0),MKUV,GD,AT(F,0,0,40));put('plain',AT(F,A[0],A[1],H+1.2),AT(F,B[0],B[1],H+1.2),AT(F,B[0],0,H+1.2),AT(F,A[0],0,H+1.2),MKUV,GR,AT(F,0,0,0))}}
+  // yellow steel frame that strengthens the north wing, flag, palms, stone mosaic
+  {const X=Y.near(E,1079,-3070,12),c=X.L*.42,YL=hx(0xc98a24);for(const a of[c-2,c+2])rod('metal',AT(X,a,.7,0),AT(X,a,.7,17),.16,YL,6);for(let i=0;i<5;i++){const y=.3+i*4;rod('metal',AT(X,c-2,.7,y),AT(X,c+2,.7,y),.12,YL,5);if(i<4){rod('metal',AT(X,c-2,.7,y),AT(X,c+2,.7,y+4),.1,YL,5);rod('metal',AT(X,c+2,.7,y),AT(X,c-2,.7,y+4),.1,YL,5)}}ocol(wf(X),c-2.2,c+2.2,.4,1,0,3)}
+  rod('metal',AT(F,-2,5.4,5.9),AT(F,-2,5.4,14),.05,[.8,.8,.8],6);K.poly('plain',K.sub(F,-2,5.4,1),[[0,12.6],[1.8,12.4],[1.8,13.6],[0,13.8]],0,RD);K.poly('plain',K.sub(F,-2,5.4,1),[[0,13.2],[.85,13.1],[.85,13.7],[0,13.8]],.02,hx(0x26418c));
+  Y.rest('nqx',GR,GD,done,93200);
+  HZP.push(['臺中市北區行政大樓','永興街上的北區區公所所在地，灰色花崗石大樓中間凸出一個圓弧，下面是寫著館名的大門廊，北側有一座黃色的補強鋼架。屋頂架滿太陽能板，背面是推估的。',[1072,9,-3045],[30,7,30],75])}
+ function flat5(F){fillPoly(rect(F,-9,9,-1,7.4),.05,'pave')}
+ // ==== 第二分局: white tiles, five storeys of open galleries on 永興街, red tiles at the south end
+ {const S=NSITE.pol,[done,take]=NTAKE('pol'),P=take(998,-2944),n=5,h=3.8,H=n*h,TL=hx(0xd6cdbf);solidBlock(P,H);treeBlock(P);under(P);const E=edges(P),A=E.filter(X=>X.n[0]>.6&&X.L>12);
+  E.forEach((X,j)=>{const L=X.L;if(A.includes(X)){N.gallery(X,{n,h,d:2.4,wall:WH,room:TL,rail:'bars',col:.32,k:93300+j*40,bay:4.6});for(let f=1;f<n;f++)for(const y of[.55,.8])rod('metal',AT(X,0,.05,f*h+y),AT(X,L,.05,f*h+y),.035,[.85,.85,.85],4);return}
+   N.plain(X,{n,h,wall:TL,k:93400+j*30,top:1.2});if(L<15&&X.n[1]>.5){for(const a of[1.4,2.7,4]){quad('plain',X,a-.35,a+.35,.4,H-.6,.05,hx(0xa83238));for(let f=0;f<n;f++)quad('glass',X,a-.3,a+.3,f*h+1.2,f*h+3.6,.08,[.6,.78,.76],[.02,0,.23,1])}}});K.flat('plain',P,H+.1,3,GY);N.crown(P,H+.1,TL,93500);
+  {const X=E.filter(X=>X.L>4).reduce((r,X)=>X.n[1]<r.n[1]?X:r),c=X.L/2,w=Math.min(5.2,c-.3);sign(X,c-w,c+w,4.3,5.3,.2,text('臺中市政府警察局第二分局',{bg:'#1f3f7a',fg:'#f2f2ee',f:SERIF,sz:.8}),60);N.entry(X,c,{w:4.4,h:3,d:0})}
+  // patrol scooters in marked bays
+  const X=A[0];if(X)for(let i=0;i<(LO?6:14);i++){const p=xz(X,1+i*1.1,3.4);if(roadsAt(...p,1.4)||inPlan(...p)||i*1.1>X.L-2)continue;const W=(a,b,y0,y1,b0,b1,c)=>bx('plain',X,1+i*1.1+a,1+i*1.1+b,b0,b1,y0,y1,c);W(-.16,.16,.35,.62,2.6,3.9,WH);W(-.17,.17,.62,.85,2.6,3.3,DK);W(-.2,.2,.5,1.05,4,4.15,WH);W(-.34,.34,1.02,1.08,3.9,3.98,DK);W(-.13,-.02,.88,1,2.55,2.66,RD);W(.02,.13,.88,1,2.55,2.66,hx(0x2a5fc0));for(const b of[2.75,4.15])rod('plain',AT(X,1.04+i*1.1,b,.27),AT(X,.96+i*1.1,b,.27),.26,[.07,.07,.07],LO?6:12)}
+  Y.rest('pol',TL,GY,done,93550);
+  HZP.push(['第二分局','永興街上的警察局，白色磁磚柱列撐起五層開放走廊，前面停著一整排警用機車。',[1013,8,-2944],[28,6,14],60])}
+ // ==== 衛道新世界: iron gate over the lane, garden with a pool between two rows of banyans
+ {const S=NSITE.wdp,[done,take]=NTAKE('wdp'),IR=[.055,.06,.075],GD=hx(0xb08a3c);G.clear(S,'grass');
+  {const F={o:[738.7,-2904.4],u:[.91,.414],n:[-.414,.91],L:8},w=4.9;for(const s of[-1,1]){bx('metal',F,s*w-.75,s*w+.75,-.5,.5,.35,6.2,IR);bx('brick',F,s*w-.85,s*w+.85,-.6,.6,0,.4,[.9,.62,.5]);ocol(wf(F),s*w-.75,s*w+.75,-.5,.5,0,5);for(let j=0;j<(LO?3:9);j++)for(const b of[-.52,.52])T.blob(F,s*w,b,.9+j*.62,.2,1.2,1.1,.12,GD,6);for(const q of[-.55,0,.55])lathe('gold',F,s*w+q,0,[[.05,6.7],[.13,6.95],[.05,7.2],[0,7.6]],6,GD);
+    // leaves of the gate stand open along the lane
+    bx('metal',F,s*3.95-.05,s*3.95+.05,-2.4,-.4,.2,2.6,IR);for(let j=0;j<(LO?2:6);j++)T.blob(F,s*3.95,-.7-j*.3,1.4,.13,4.5,.6,1,GD,6)}
+   bx('metal',F,-w-.75,w+.75,-.35,.35,5.1,6.7,IR);for(let i=0;i<(LO?10:26);i++)for(const b of[-.37,.37])T.blob(F,-4.6+9.2*(i+.5)/(LO?10:26),b,5.9+(i%2?.3:-.3),.2,1,1.2,.12,GD,6);
+   bx('plain',F,-2.7,2.7,-.45,.45,6.3,7.5,[.045,.05,.06]);for(const d of[1,-1])sign(F,-2.5,2.5,6.45,7.4,d*.49,text('衛道新世界',{fg:'#d8b04a',f:SERIF,sz:.86}),70,d);for(let i=0;i<(LO?6:12);i++){const t=Math.PI*i/(LO?6:12),q=Math.PI*(i+1)/(LO?6:12);rod('metal',AT(F,Math.cos(t)*1.9,0,7.5+Math.sin(t)*1.5),AT(F,Math.cos(q)*1.9,0,7.5+Math.sin(q)*1.5),.09,IR,5)}T.blob(F,0,0,8.9,.62,1,1,.3,GD,14);T.blob(F,0,.05,8.9,.45,1,1,.36,IR,12)}
+  const pool=[[777.8,-2995.2],[787.9,-2990.5],[775,-2962.7],[762.9,-2968.3]],c=[776,-2979];for(const[x,z]of[[760,-2951],[765,-2974]])take(x,z);
+  fillPoly(pool.map(([x,z])=>[c[0]+(x-c[0])*1.18,c[1]+(z-c[1])*1.1]),.09,'plain',C(0xc9c2b2));fillPoly(pool,.13,'plain',C(0x49b4c9));for(let i=1;i<5;i++){const t=i/5,A=pool[0].map((v,k)=>v+(pool[1][k]-v)*t),B=pool[3].map((v,k)=>v+(pool[2][k]-v)*t);G.stripe(A,B,.18,.17,C(0x2c7f9c))}
+  {const F=K.face([762.9,-2968.3],[775,-2962.7],[776,-2990]);bx('plain',F,2,10,3,8,0,3,WH);bx('rib',F,1.4,10.6,2.4,8.6,3,3.25,hx(0x6f8a7a));for(const b of[8.02])for(const a of[3.4,6,8.6])win(F,a-.6,a+.6,1.1,2.3,93600+a|0,b);solidBlock(rect(F,2,10,3,8),3);treeBlock(rect(F,1,11,2,9))}
+  for(const[p,q]of[[0,1],[1,2],[2,3],[3,0]]){const o=pool.map(([x,z])=>[c[0]+(x-c[0])*1.26,c[1]+(z-c[1])*1.13]),X=K.face(o[p],o[q],c),m=Math.round(X.L/(LO?1.2:.35));for(const y of[.2,1.5])bx('metal',X,0,X.L,-.03,.03,y,y+.05,[.25,.4,.36]);for(let i=0;i<=m;i++)bx('metal',X,X.L*i/m-.012,X.L*i/m+.012,-.012,.012,.2,1.5,[.25,.4,.36]);ocol(wf(X),0,X.L,-.06,.06,0,2)}
+  for(const[x0,z0]of[[743,-2939],[762,-2929]])for(let i=0;i<9;i++){const x=x0+i*3.5,z=z0-i*8.4;if(inPoly(x,z,S)&&!inPoly(x,z,pool)&&!roadsAt(x,z,1)&&!inPlan(x,z)&&lineDist(x,z,[...pool,pool[0]])>3.4)TREES.push([x,z,1,'banyan'])}
+  Y.rest('wdp',WH,GY,done,93650);
+  HZP.push(['衛道新世界','進化北路旁的老社區，入口是雕花黑鐵金飾的大門，門裡的中庭公園有兩排大榕樹夾著一座泳池。大門照 2024 年街景，泳池邊的設施是推估的。',[739,6,-2904],[-8,7,30],60])}
+ // ==== 大全聯 台中忠明店: white hall, red band, red front with the glass wall, car park on the roof
+ {const S=NSITE.dql,[done,take]=NTAKE('dql'),P=take(0,-3235),H=18.5,WL=hx(0xe2e2de);solidBlock(P,H);treeBlock(P);under(P);const E=edges(P),A=Y.near(E,-17,-3196,40),L=A.L;
+  for(const X of E){quad('plain',X,0,X.L,0,H+1.2,0,WL);if(X!==A)bx('plain',X,0,X.L,0,.12,H-.9,H+.1,RD);if(X.L>14&&X!==A)for(let i=0;i<Math.round(X.L/12);i++){const a=X.L*(i+.5)/Math.round(X.L/12);win(X,a-.7,a+.7,9.4,10.8,93700+i,0,DK);win(X,a-.7,a+.7,13.6,15,93720+i,0,DK);if(!LO)for(const y of[6,12])bx('plain',X,0,X.L,0,.03,y,y+.08,GY)}}
+  K.flat('plain',P,H+.1,3,[.58,.57,.54]);{const T0=H+5;bx('plain',A,0,L,-11.5,0,H,T0,WL);bx('plain',A,-.1,L+.1,-11.6,.12,T0,T0+.4,GY);solidBlock(rect(A,0,L,-11.5,0),T0);
+   // slanting red band along the top of the front
+   K.poly('plain',A,[[0,H-2.4],[L,H+1.6],[L,H+2.8],[0,H-1.2]],.16,RD);const at=v=>H-2.4+4*v/L;
+   const r0=L*.3,r1=L*.47,g1=L*.7;bx('plain',A,r0,r1,0,.7,0,at(r0),RD);for(let i=0;i<4;i++)win(A,r0+1.6+i*3.1,r0+3+i*3.1,at(r0)-3.6,at(r0)-2.2,93740+i,.72,WH);
+   quad('metal',A,r1,g1,4.4,at(r1),.1,DK);const m=LO?7:14;for(let i=0;i<m;i++)for(let j=0;j<5;j++){const w=(g1-r1)/m,v=(at(r1)-4.6)/5;quad('glass',A,r1+w*i+.06,r1+w*(i+1)-.06,4.5+v*j,4.5+v*(j+1)-.12,.16,j>1?[.72,.8,.84]:[.72,.8,.7],[(i+j)%4/4+.01,0,(i+j)%4/4+.24,1])}
+   sign(A,g1+2,L-6,at(g1)-6.4,at(g1)-1.2,.2,text('大全聯',{bg:'#c8241c',fg:'#ffffff',sz:.78}),50);const hw=(L-6-g1-2)/2,y=at(g1)-9.2;for(const[a,t,b]of[[0,'宜得利家居','#1a8f86'],[1,'DAISO','#c8246a'],[0,'大樹藥局','#4aa83c']]){const i=t==='大樹藥局'?1:0;sign(A,g1+2+a*hw,g1+2+(a+1)*hw-.3,y-i*2.8,y+2.5-i*2.8,.2,text(t,{bg:b,fg:'#ffffff',sz:.7}),44)}
+   // red canopy over the way in, shop windows of the ground floor
+   bx('plain',A,r0-.8,r1+4,0,4.6,3.9,4.5,RD);for(let a=r0;a<=r1+3.6;a+=(r1+3.6-r0)/4){rod('metal',AT(A,a,4.2,0),AT(A,a,4.2,3.9),.09,RD,6);ocol(wf(A),a-.15,a+.15,4.05,4.35,0,3)}treeBlock(rect(A,r0-1,r1+5,0,6));N.entry(A,(r0+r1)/2,{w:11,h:3.4,d:0,y:0});
+   for(const[a,b]of[[2,r0-1.5],[r1+5,L-3]]){const k=Math.round((b-a)/3.4);for(let i=0;i<k;i++)quad('glass',A,a+(b-a)*i/k+.1,a+(b-a)*(i+1)/k-.1,.5,3.3,.06,[.7,.78,.8],[i%4/4+.01,0,i%4/4+.24,1])}bx('plain',A,2,r0-1.5,0,1.2,3.4,4.3,RD);sign(A,4,13,3.5,4.2,1.24,text("McDonald's",{fg:'#f5c02e',sz:.8}),50)}
+  for(let i=0;i<8;i++){const p=xz(A,5+i*11.2,9.5);if(!roadsAt(...p,1.6)&&!inPlan(...p)&&TREES.every(t=>Math.hypot(t[0]-p[0],t[1]-p[1])>4))TREES.push([p[0],p[1],1.05,'palm'])}
+  // cars on the roof
+  if(!LO){const c=['sedan','suv','hatch'],F=A;for(let r=0;r<3;r++)for(let i=0;i<13;i++){if(zh(i,r,930)<.45)continue;const p=[12+i*4.6,-24-r*13],q=xz(F,...p);if(!inPoly(...q,P))continue;const w=[hx(0xe8e8e6),hx(0x2a2c30),hx(0x9a9da0),hx(0x7a2a26)][zh(i,r,931)*4|0];bx('plain',F,p[0]-.9,p[0]+.9,p[1]-2.2,p[1]+2.2,H+.45,H+1.1,w);bx('glass',F,p[0]-.8,p[0]+.8,p[1]-1.3,p[1]+1.2,H+1.1,H+1.6,[.2,.24,.27]);for(const s of[-1,1])for(const b of[-1.4,1.4])rod('plain',AT(F,p[0]+s*.75,p[1]+b,H+.4),AT(F,p[0]+s*.95,p[1]+b,H+.4),.32,[.06,.06,.06],8)}}
+  Y.rest('dql',WL,GY,done,93760);
+  HZP.push(['大全聯 台中忠明店','原本的大潤發忠明店，2025 年全台門市改名大全聯。白色大樓中間是整片紅牆和玻璃，屋頂是停車場。外觀照 2024 年底街景，改名後的新招牌樣式是推估的。',[-16,10,-3194],[-14,8,62],110])}
+ // ==== 中德市場: beige tiles, long blue sign, blue blades between the bays
+ {const S=NSITE.zdm,[done,take]=NTAKE('zdm'),P=take(-139,-3532),BL=hx(0x5f93b4),TL=hx(0xcfc6b2);block(P,{n:2,h:4,h0:4.4,w:TL,t:GY,style:'win',bay:5.6,ww:1.3,ac:.4,top:1.6},93800);const X=Y.near(edges(P),-143,-3517,20),L=X.L,m=7;
+  bx('plain',X,0,L,.1,.9,3.3,5.3,BL);{const s=(a,b,t,o)=>sign(X,a,b,3.55,5.05,.94,text(t,o),50);s(L*.22,L*.62,'台中市中德市場',{fg:'#5a3a5e',sz:.82});s(L*.66,L*.96,'Zhong De Market',{fg:'#f2f2ee',sz:.6})}bx('plain',X,0,L,0,2.8,3,3.3,GY);for(let i=0;i<=m;i++){const a=Math.min(L-.3,Math.max(.3,L*i/m));bx('plain',X,a-.18,a+.18,.1,1.7,5.5,10,BL);for(const d of[-1,1])quad('plain',K.sub(X,a+d*.2,.9,d),-.55,.55,6,9.5,0,hx(0xd8b04a));bx('plain',X,a-.25,a+.25,2.3,2.8,0,3,TL);ocol(wf(X),a-.25,a+.25,2.3,2.8,0,3)}treeBlock(rect(X,0,L,0,3));
+  T.blob(X,L*.17,1.1,5.4,.75,1.5,1,.5,hx(0xd9a07a),10);for(const s of[-1,1])T.blob(X,L*.17+s*.35,1.1,6.5,.28,1.2,1,.6,hx(0xd9a07a),8);
+  for(let i=0;i<m;i++){const a=L*i/m+.6,b=L*(i+1)/m-.6;quad('rib',X,a,b,.1,2.9,.12,i%3===1?hx(0x2f6a52):[.5,.52,.52])}
+  Y.rest('zdm',TL,GY,done,93820);
+  HZP.push(['中德市場','太原北路上的傳統市場，長長一條藍色招牌，上面插著一排藍色直招。攤位和內部沒有做。',[-143,6,-3518],[-10,6,34],60])}
+ // ==== 賴厝廍福德祠: small shrine under a red metal shed by 梅川
+ {const S=NSITE.ftc,[done,take]=NTAKE('ftc'),P=take(436,-3042),n=[-.499,.867],F={o:[426,-3025],u:[.867,.499],n,L:9},R=TKIT(K,N,{roof:'barrel',tint:[1.2,.98,.72],ridge:hx(0xb0562c),edge:hx(0x9a3a2a)}),RF=hx(0x8f2f28);G.clear(S,'pave');treeBlock(P);under(P);
+  const sh=(b0,b1)=>{const g=LO?4:8,w=4.6,y=a=>4+1*(1-(a/w)**2);for(let i=0;i<g;i++){const a=-w+2*w*i/g,b=-w+2*w*(i+1)/g;for(const s of[.1,0])put('rib',AT(F,a,b1,y(a)+s),AT(F,b,b1,y(b)+s),AT(F,b,b0,y(b)+s),AT(F,a,b0,y(a)+s),[0,0,.4,(b1-b0)/4],s?RF:RF.map(v=>v*.6),AT(F,0,(b0+b1)/2,s?-20:60))}};sh(-33,-.5);
+  for(const a of[-4.3,4.3])for(let b=-1;b>=-33;b-=5.3){rod('metal',AT(F,a,b,0),AT(F,a,b,4.1),.1,[.5,.52,.5],6);ocol(wf(F),a-.14,a+.14,b-.14,b+.14,0,3)}
+  const Q=rect(F,-3.2,3.2,-31,-25);solidBlock(Q,4);bx('ashlar',F,-3.2,3.2,-31,-25,0,2.9,[.62,.6,.56]);T.doors(F,-2.2,2.2,-24.97,.1,2.4,4);for(const a of[-2.8,2.8])T.pole(F,a,-24,0,2.9,.18,RD);R.gable(F,[-3.8,3.8,-31.4,-23.4],4,2.9,.4);bx('plain',F,-1,1,-19,-18,0,1,RD);lathe('gold',F,0,-15,[[.3,0],[.45,.3],[.25,.6],[.5,.9],[.55,1.3]],LO?8:14,hx(0x9a7a3a));ocol(wf(F),-.6,.6,-19,-14.4,0,2);
+  // furnace shaped like a small tower, towards the crossing
+  {const a=3,b=1.6,p=xz(F,a,b);if(inPoly(...p,S)&&!roadsAt(...p,1)){lathe('plain',F,a,b,[[.8,0],[.8,2.1]],8,hx(0xd8a24a));lathe('barrel',F,a,b,[[1.2,2.1],[.6,2.7]],8,hx(0xc9753a));lathe('plain',F,a,b,[[.55,2.7],[.55,3.6]],8,RD);lathe('barrel',F,a,b,[[.95,3.6],[.3,4.2],[.12,5.2],[0,5.3]],8,hx(0xc9753a));ocol(wf(F),a-.8,a+.8,b-.8,b+.8,0,3)}}
+  Y.rest('ftc',GY,RF,done,93850);
+  HZP.push(['賴厝廍福德祠','梅川東路旁的土地公廟，廟埕蓋著紅色圓拱鐵皮棚。棚子照 2024 年街景，棚內的小廟是推估的。',[429,4,-3027],[6,5,24],50])}
+ K.done(.25)}
