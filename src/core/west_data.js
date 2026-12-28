@@ -98,7 +98,7 @@ const WXI=WMAP&&WMAP.xi||null,WCSM=WXI?(()=>{const b=(x,z)=>{const i=WMAP.buildi
  for(const d of[-20,0,20]){const u=[.791,.612],n=[-.612,.791],c=[-3764+u[0]*d,-84+u[1]*d],q=(a,b)=>[c[0]+n[0]*a+u[0]*b,c[1]+n[1]*a+u[1]*b];WMAP.courts.push({p:[q(-15,-8.6),q(15,-8.6),q(15,8.6),q(-15,8.6)],k:0,c:[[...c,27,14.2,...n]]})}// under the roof of 風雨球場
  return{dorm:b(-4097.3,65.7),east:b(-3966.1,6.6),north:b(-3975.2,-28.6),main:b(-3930,3.6),ruchuan:b(-3986.7,128.2),zhengxin:b(-3921.5,-32.1),chengai:b(-3910,69.8),lab:b(-3829.1,11.9),research:b(-3718.3,-38.4),zhang:b(-3814.5,-24.2)}})():null;
 // nine storeys and more: zones/west/towers.js
-const WTWR=WMAP&&WMAP.buildings.filter(b=>b.lv>=9);if(WTWR)WMAP.buildings=WMAP.buildings.filter(b=>b.lv<9);
+const WTWR=WMAP&&WMAP.buildings.filter(b=>b.lv>=9);if(WTWR){WMAP.buildings=WMAP.buildings.filter(b=>b.lv<9);for(const b of[...WTWR])for(const[p,h,lv]of b.up||[])WTWR.push({p,h,lv,k:'house',n:''})}
 if(WMAP&&AREA.on){for(const k of['buildings','camp','courts','tracks'])WMAP[k]=WMAP[k].filter(q=>q.n==='五權'||AREA.near(q.p||[q.c]));WMAP.roads=WMAP.roads.filter(r=>AREA.near(r.p));if(WTWR)WTWR.splice(0,1e9,...WTWR.filter(b=>AREA.near(b.p)))}// what lies far away is not built on a phone (core/area.js)
 if(WMAP){WORLD.roads.push(...WMAP.roads.filter(r=>!(WCAM&&r.p.every(q=>q[0]<-940&&q[0]>-994&&q[1]<-1080&&q[1]>-1126))/* the round drive of the campus */).map(r=>({...r,...r.n==='公舘路82巷'?{w:4.5}:{}/* squeezed between the garden wall and a block */,late:1})));
  if(SCHOOLG)for(const k of['camp','tracks','courts'])SCHOOLG[k].push(...WMAP[k]);// drawn by kit/school_grounds.js
