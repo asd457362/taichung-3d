@@ -12,7 +12,7 @@ const TS_NAMES=['camphor','luan','terminalia','banyan'];
 const TS_AW=1024,TS_AH=1280,TS_tex=(()=>{const c=document.createElement('canvas');c.width=TS_AW;c.height=TS_AH;const k=c.getContext('2d',{willReadFrequently:true}),r=TS_rng(4242);
  const leaf=(x,y,a,L,W,fill,vein)=>{k.save();k.translate(x,y);k.rotate(a);k.fillStyle=fill;k.beginPath();k.moveTo(-L,0);k.quadraticCurveTo(-L*.1,-W*1.7,L,0);k.quadraticCurveTo(-L*.1,W*1.7,-L,0);k.fill();if(vein){k.strokeStyle=vein;k.lineWidth=1;k.beginPath();k.moveTo(-L*.85,0);k.lineTo(L*.85,0);k.stroke()}k.restore()};
  // one spray per species: twigs radiate from the tile centre, leaves sit along them; later leaves are lighter, so the spray reads as layered
- const HSL=[[78,46,27],[84,40,24],[80,48,30],[104,34,17]];
+ const HSL=[[78,46,27],[84,40,24],[80,48,30],[98,36,21]];
  const leafAt=(sp,x,y,a,q)=>{const[h,s,l]=HSL[sp],f=(dh,dl)=>`hsl(${h+(r()-.5)*16+dh},${s+(r()-.5)*14}%,${l-9+q*17+r()*6+dl}%)`;
   if(sp===0){const nw=q>.7&&r()<.16;leaf(x,y,a+(r()-.5)*1.3,12+r()*6,5.6+r()*1.6,f(nw?-14:0,nw?13:0),`rgba(255,255,205,${.1+q*.16})`)}
   else if(sp===1){const L=30+r()*14,cx=Math.cos(a),sy=Math.sin(a),col=f(0,0);for(let j=1;j<=6;j++)for(const sd of[-1,1]){const u=j/6.5*L;leaf(x+cx*u-sy*sd*5,y+sy*u+cx*sd*5,a+sd*1.05,7,2.9,col)}}
@@ -51,7 +51,7 @@ function TS_build(sp,lod){const r=TS_rng(101+sp*977),V3=(x,y,z)=>new THREE.Vecto
  const out=(az,el)=>V3(Math.cos(az)*Math.cos(el),Math.sin(el),Math.sin(az)*Math.cos(el));
  let ctr=V3(0,4,0),ext=3,lowY=0,highY=8;
  // shade: darker toward the crown's middle and underside, lighter at the outer top
- const shade=(x,y,z)=>{const d=Math.min(1,Math.hypot(x-ctr.x,(y-ctr.y)*1.25,z-ctr.z)/ext),h=Math.max(0,Math.min(1,(y-lowY)/(highY-lowY)));const s=.34+.42*d*d+.36*h;return[s*1.02,s,s*.94]};
+ const shade=(x,y,z)=>{const d=Math.min(1,Math.hypot(x-ctr.x,(y-ctr.y)*1.25,z-ctr.z)/ext),h=Math.max(0,Math.min(1,(y-lowY)/(highY-lowY)));const s=.44+.36*d*d+.34*h;return[s*1.02,s,s*.94]};
  const blob=(c,R,sy)=>{const g=new THREE.IcosahedronGeometry(R,far?0:1),P=g.attributes.position,N=g.attributes.normal;for(let j=0;j<P.count;j++){const d=V3(P.getX(j),P.getY(j),P.getZ(j)).normalize(),f=(far?1:.74)*(1+(far?.16:.3)*Math.sin(d.x*5+c.x*3)*Math.sin(d.y*6+c.z*2));P.setXYZ(j,c.x+d.x*R*f,c.y+d.y*R*f*sy,c.z+d.z*R*f);const o=V3(c.x+d.x*R-ctr.x,c.y+d.y*R-ctr.y+.5,c.z+d.z*R-ctr.z).normalize();N.setXYZ(j,o.x,o.y,o.z)}
   const du=r()*.4,dv=r()*.3;push(g,(u,v)=>[u0+(.02+((u*2+du)%1)*.96)*.25,vM+(.03+((v+dv)%1)*.94)*hv],(x,y,z)=>shade(x,y,z).map(s=>s*(far?.9:.74)))};
  const card=(c,R,sy,n,s0,s1,flat)=>{for(let q=0;q<n;q++){const d=V3(r()*2-1,r()*1.7-.7,r()*2-1).normalize(),sz=s0+r()*(s1-s0),pl=new THREE.PlaneGeometry(sz,sz),fx=r()<.5,rq=R*(.5+.5*Math.sqrt(r()));
@@ -86,7 +86,10 @@ function TS_species(t){const s=t[3];if(typeof s==='number')return((s|0)%4+4)%4;i
 {seed=99;const rnd0=rnd;
  const trM=new (QN==='low'?THREE.MeshLambertMaterial:THREE.MeshStandardMaterial)({map:TS_tex,vertexColors:true,alphaTest:.42,side:THREE.DoubleSide,alphaToCoverage:!!QP.aa});if(QN!=='low'){trM.roughness=.85;trM.metalness=0}
  // leaves are lit by the direction of the crown surface on both sides of a spray, so the back of a card is not a dark patch
- trM.onBeforeCompile=sh=>{sh.fragmentShader=sh.fragmentShader.replace('#include <normal_fragment_begin>','vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;').replace('#include <lights_physical_fragment>',LEAFSPEC)};trM.customProgramCacheKey=()=>'street tree';
+ // Light comes through a crown: its shaded side keeps a good part of the sky light. Bark (the lowest strip of the atlas) gets furrows, pale lichen and a damp foot. Crowns move a little in the wind.
+ const wind={value:0};trM.onBeforeCompile=sh=>{sh.uniforms.uT=wind;wpos(sh,true);
+  sh.vertexShader=sh.vertexShader.replace('#include <common>','#include <common>\nuniform float uT;varying float vTy;').replace('#include <begin_vertex>','#include <begin_vertex>\nvTy=position.y;{vec3 o=instanceMatrix[3].xyz;float k=smoothstep(2.2,7.,position.y)*.055;transformed.x+=k*(sin(uT*1.1+o.x*.21+position.y*.5)+.5*sin(uT*2.7+position.x*1.7+o.z));transformed.z+=k*.8*cos(uT*.9+o.z*.23+position.x*.6);}');
+  sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vWP;varying float vTy;\n'+ROADN).replace('#include <color_fragment>','#include <color_fragment>\nbool bark=vMapUv.y<.1;if(bark){vec2 q=vec2((vWP.x+vWP.z)*19.,vWP.y*2.6+vWP.x*3.);float f=aV(q)*.6+aV(q*2.3)*.4;diffuseColor.rgb*=.62+.72*f;diffuseColor.rgb=mix(diffuseColor.rgb,diffuseColor.rgb*vec3(1.25,1.32,1.15)+.02,smoothstep(.6,.72,aV(vWP.xy*2.1+vWP.z)));diffuseColor.rgb*=mix(vec3(.62,.68,.5),vec3(1.),smoothstep(.05,.7,vTy));}').replace('#include <lights_fragment_end>','#include <lights_fragment_end>\nif(!bark)reflectedLight.indirectDiffuse*=1.75;');sh.fragmentShader=sh.fragmentShader.replace('#include <normal_fragment_begin>','vec3 normal=normalize(vNormal);vec3 nonPerturbedNormal=normal;').replace('#include <lights_physical_fragment>',LEAFSPEC)};trM.customProgramCacheKey=()=>'street tree';
  // t[4] = height of the ground the tree stands on (綠空鐵道); nothing from street level grows or stands inside that bank
  if(GREENR)for(const[L,m]of[[TREES,2.6],[LAMPS,.6],[PARK,.8],[PCAR,1]]){const k=L.filter(t=>L===TREES&&t[4]||!GREENR.inside(t[0],t[1],m)&&!GREENR.onPath(t[0],t[1],L===TREES?2.3:1.5)||GREENR.keep.has(t));L.length=0;L.push(...k)}
  if(PLATF){const k=TREES.filter(t=>!inPoly(t[0],t[1],PLATF)||t[2]===.8);TREES.length=0;TREES.push(...k)}
@@ -131,13 +134,16 @@ function TS_species(t){const s=t[3];if(typeof s==='number')return((s|0)%4+4)%4;i
   const r=fit(t,sp,e[2],e[5],e[6]);if(r===false){out.add(t);return}if(r){t[0]=e[0]=r.x;t[1]=e[1]=r.z;e[2]*=r.k;e[3]=r.h+(e[3]>3.14?Math.PI:0);const m=Math.max(e[5],e[6]);e[5]=m*r.q;e[6]=m}per[sp].push(e)});
  {const k=TREES.filter(t=>!out.has(t));TREES.length=0;TREES.push(...k)}window.__trees={fit:TFIT,per,bld:BLD,rad:RAD};
  const NEAR={high:105,mid:60,low:0}[QN],set=(t,i,m)=>{Q.setFromAxisAngle(UP,t[3]);M4.compose(V.set(t[0],t[7],t[1]),Q,SC.set(t[2]*t[5],t[2],t[2]*t[6]));m.setMatrixAt(i,M4);m.setColorAt(i,t[4])};
+ {const p=S.onBeforeRender;S.onBeforeRender=function(...a){if(p)p.apply(this,a);wind.value=performance.now()/1000%3600}}
  await LOAD.each(per,(L,sp)=>{if(!L.length)return;if(NEAR)inst(TS_build(sp,0),trM,L,set,true,{r1:NEAR});inst(geo[sp],trM,L,set,false,{r0:NEAR})})}
 // lamps
 // road markings
 const dashG=new THREE.BoxGeometry(1,.04,1),paintG=new THREE.BoxGeometry(1,.008,1);// paintG: road paint, d[6]/d[5] = paint height (bottom 0.4 cm above it)
-inst(paintG,new THREE.MeshLambertMaterial({color:0xffffff}),DASH.filter(d=>d[6]),(d,i,m)=>{M4.compose(V.set(d[0],d[6]+.004,d[1]),Q.setFromAxisAngle(UP,d[4]||0),SC.set(d[2],1,d[3]));m.setMatrixAt(i,M4);m.setColorAt(i,d[5]?C(0xf2c230):C(0xeeeeee))},false,{r1:QN==='high'?500:280});
+// paint wears off: grey shows through in blotches and where the grain stands up
+const paintM=c=>{const m=QN==='low'?new THREE.MeshLambertMaterial({color:c}):new THREE.MeshStandardMaterial({color:C(c).multiplyScalar(.8),roughness:.85});m.onBeforeCompile=sh=>{wpos(sh,true);sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vWP;\n'+ROADN).replace('#include <color_fragment>','#include <color_fragment>\n{float w=aV(vWP.xz*31.)*.45+aV(vWP.xz*9.)*.25+aV(vWP.xz/2.3+3.)*.3;diffuseColor.rgb*=(1.-smoothstep(.56,.68,w)*.42)*(.86+.14*aV(vWP.xz/1.3));}')};m.customProgramCacheKey=()=>'road paint';return m};
+inst(paintG,paintM(0xffffff),DASH.filter(d=>d[6]),(d,i,m)=>{M4.compose(V.set(d[0],d[6]+.004,d[1]),Q.setFromAxisAngle(UP,d[4]||0),SC.set(d[2],1,d[3]));m.setMatrixAt(i,M4);m.setColorAt(i,d[5]?C(0xf2c230):C(0xeeeeee))},false,{r1:QN==='high'?500:280});
 inst(dashG,new THREE.MeshLambertMaterial({color:0xffffff}),DASH.filter(d=>!d[6]),(d,i,m)=>{M4.compose(V.set(d[0],.13,d[1]),Q.setFromAxisAngle(UP,d[4]||0),SC.set(d[2],1,d[3]));m.setMatrixAt(i,M4);m.setColorAt(i,d[5]?C(0xf2c230):C(0xeeeeee))},false,{r1:QN==='high'?500:280});
-inst(paintG,new THREE.MeshLambertMaterial({color:0xeeeeee}),ZEBRA,(d,i,m)=>{M4.compose(V.set(d[0],(d[5]||.121)+.004,d[1]),Q.setFromAxisAngle(UP,d[4]||0),SC.set(d[2],1,d[3]));m.setMatrixAt(i,M4)},false,{r1:QN==='high'?500:280});
+inst(paintG,paintM(0xeeeeee),ZEBRA,(d,i,m)=>{M4.compose(V.set(d[0],(d[5]||.121)+.004,d[1]),Q.setFromAxisAngle(UP,d[4]||0),SC.set(d[2],1,d[3]));m.setMatrixAt(i,M4)},false,{r1:QN==='high'?500:280});
 // white struts (tree columns)
 const stG=new THREE.CylinderGeometry(1,1,1,10);
 inst(stG,new THREE.MeshLambertMaterial({color:0xf6f6f4}),STRUT,(s,i,m)=>{const a=new THREE.Vector3(...s[0]),b=new THREE.Vector3(...s[1]),d=b.clone().sub(a),l=d.length();Q.setFromUnitVectors(UP,d.normalize());M4.compose(a.add(b).multiplyScalar(.5),Q,SC.set(s[2],l,s[2]));m.setMatrixAt(i,M4)});

@@ -9,7 +9,7 @@ float nV(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(nH(i)
 vec3 lawn(vec2 p){vec2 q=mat2(.8,.6,-.6,.8)*p;vec3 a=texture2D(tG,p/2.4).rgb,b=texture2D(tG,q/3.7+.37).rgb;vec3 c=mix(a,b,smoothstep(.35,.65,nV(p/4.)*.6+nV(p/1.1)*.4));
  float m=nV(p/19.)*.6+nV(p/6.5)*.4;c*=mix(vec3(.8,.86,.78),vec3(1.22,1.1,.95),m);return mix(vec3(dot(c,vec3(.3,.6,.1))),c,.82);}
 `,WPV=s=>s.replace('#include <common>','#include <common>\nvarying vec3 vWP;').replace('#include <project_vertex>','#include <project_vertex>\nvWP=(modelMatrix*vec4(transformed,1.)).xyz;');
- if(tG){const old=MAT.grass,m=MK({color:0xcccccc,vertexColors:true});m.onBeforeCompile=sh=>{sh.uniforms.tG={value:tG};sh.vertexShader=WPV(sh.vertexShader);sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vWP;\n'+NOISE+LAWN).replace('#include <map_fragment>','diffuseColor.rgb*=lawn(vWP.xz)*1.25;')};m.customProgramCacheKey=()=>'lawn';
+ if(tG){const old=MAT.grass,m=MK({color:0xcccccc,vertexColors:true});m.onBeforeCompile=sh=>{sh.uniforms.tG={value:tG};sh.uniforms.tN=NOISEU;sh.vertexShader=WPV(sh.vertexShader);sh.fragmentShader=sh.fragmentShader.replace('#include <common>','#include <common>\nvarying vec3 vWP;\n'+ROADN+LAWN.replaceAll('nV(','aV(')).replace('#include <map_fragment>','diffuseColor.rgb*=lawn(vWP.xz)*1.25;')};m.customProgramCacheKey=()=>'lawn';
   S.traverse(o=>{if(o.material===old)o.material=m});MAT.grass=m}
  // ripple normals, tileable
  const nT=ctex(256,256,k=>{const img=k.createImageData(256,256),K=Math.PI*2/256,H=(x,y)=>Math.sin((x*3+y)*K)*.9+Math.sin((x*2-y*5)*K)*.7+Math.sin((x*7+y*4)*K)*.45+Math.sin((x*5-y*9)*K)*.4+Math.sin((x*13+y*11)*K)*.22+Math.sin((x*17-y*6)*K)*.2;

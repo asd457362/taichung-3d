@@ -80,6 +80,7 @@
  "kit/vehicles_build.js",
  "kit/street_dressing_instances.js",
  "kit/lamps_signals.js",
+ "kit/road_marks.js",
  "kit/street_signs.js",
   "kit/street_boxes.js",
  "kit/train_interior.js", "kit/metro_train.js",
