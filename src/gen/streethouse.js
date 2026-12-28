@@ -40,7 +40,11 @@ function ebox(n,f,t0,t1,o0,o1,y0,y1,col,sk='',det=true){
 const ZBG=new Map(),ZBX=new Map(),ZBOF=new Map();WORLD.buildings.forEach(b=>{if(b.s)return;ZBOF.set(b.p,b);const xs=b.p.map(q=>q[0]),zs=b.p.map(q=>q[1]);for(let gx=Math.floor(Math.min(...xs)/30);gx<=Math.floor(Math.max(...xs)/30);gx++)for(let gz=Math.floor(Math.min(...zs)/30);gz<=Math.floor(Math.max(...zs)/30);gz++){const k=gx+','+gz;if(!ZBG.has(k))ZBG.set(k,[]);ZBG.get(k).push(b.p);if(b.x){if(!ZBX.has(k))ZBX.set(k,[]);ZBX.get(k).push(b)}}});
 function zParty(e,self){const x=e.mx+e.nx*.9,z=e.mz+e.nz*.9,L=ZBG.get(Math.floor(x/30)+','+Math.floor(z/30));return!!L&&L.some(p=>p!==self&&inPoly(x,z,p))}
 // plots of one row (scripts/zone_infill.py) that touch along the whole edge: the wall behind an equally tall neighbour is never seen, so it is not built
-function zHidden(e,b){if(!b.x)return false;return[.08,.5,.92].every(t=>{const x=e.a[0]+(e.b[0]-e.a[0])*t+e.nx*.35,z=e.a[1]+(e.b[1]-e.a[1])*t+e.nz*.35,L=ZBX.get(Math.floor(x/30)+','+Math.floor(z/30));return!!L&&L.some(q=>q!==b&&q.lv>=b.lv&&q.lv<6&&b.lv<6&&inPoly(x,z,q.p))})}
+// height of a roof: measured (b.h, scripts/zone_heights.py) or guessed from the storeys
+const zTop=b=>b.h||3.6+(b.lv-1)*3.1,
+// what rises out of a lower base: a tower on its podium. u = where it starts
+ zUps=b=>(b.up||[]).map(([p,h,lv])=>({p,h,lv,u:zTop(b),k:'house',n:'',x:4}));
+function zHidden(e,b){if(!b.x)return false;return[.08,.5,.92].every(t=>{const x=e.a[0]+(e.b[0]-e.a[0])*t+e.nx*.35,z=e.a[1]+(e.b[1]-e.a[1])*t+e.nz*.35,L=ZBX.get(Math.floor(x/30)+','+Math.floor(z/30));return!!L&&L.some(q=>q!==b&&zTop(q)>=zTop(b)-.9/* the parapet covers that much */&&q.lv<6&&b.lv<6&&inPoly(x,z,q.p))})}
 // lanes that OSM lacks (world.json lots 'lane'): a wall is a street front when a lane at least ~5 m wide runs along it
 const ZLG=new Map();(WORLD.lots||[]).forEach(l=>{if(l.t!=='lane')return;const xs=l.p.map(q=>q[0]),zs=l.p.map(q=>q[1]),o={p:l.p,x0:Math.min(...xs),x1:Math.max(...xs),z0:Math.min(...zs),z1:Math.max(...zs)};for(let gx=Math.floor(o.x0/60);gx<=Math.floor(o.x1/60);gx++)for(let gz=Math.floor(o.z0/60);gz<=Math.floor(o.z1/60);gz++){const k=gx+','+gz;(ZLG.get(k)||ZLG.set(k,[]).get(k)).push(o)}});
 function laneAt(x,z){return(ZLG.get(Math.floor(x/60)+','+Math.floor(z/60))||[]).some(o=>x>o.x0&&x<o.x1&&z>o.z0&&z<o.z1&&inPoly(x,z,o.p))}
@@ -177,17 +181,17 @@ const zArcade=(b,A,w)=>b.lv>=3&&b.lv<=5&&A>=45&&w>=((b.r||'')[0]==="R"?12:6.5);
 function zArcNext(f,t,self,w){const q=EP(f,t,-1,0);for(const p of ZBG.get(Math.floor(q[0]/30)+','+Math.floor(q[2]/30))||[])if(p!==self&&inPoly(q[0],q[2],p)){const n=ZBOF.get(p);return!!n&&n.x===4&&zArcade(n,Math.abs(pArea(p)),w)}return false}
 function streetHouse(b,p0,A){b.fu=null;const RL=zReal(b);
  const[cx,cz]=cen(p0),east=inEast(cx,cz),tg0=b.tg||BTAG.get(b.f||b.p[0][0]+','+b.p[0][1])||b.tgs||'',known=tg0.endsWith('*')||!!b.h||!!b.x,tag=tg0.replace('*',''),R=k=>zh(cx,cz,k);let zs=60;const pick=a=>a[Math.floor(zh(cx,cz,zs++)*a.length)];// own random choices: never touches the shared rnd() sequence
- const lv=known||b.lvk?b.lv:zLevels(tag,A,R(1),R(2));
- const E=[];for(let i=0;i<p0.length;i++){const e=edgeOut(p0,i);if(e.L<.2){E.push(null);continue}e.f=EFr(e);e.party=e.L>=2&&zParty(e,b.p);e.front=!e.party&&e.L>=3&&(roadFacing(e)||(!!b.x&&laneFacing(e)));e.hid=e.party&&zHidden(e,b);E.push(e)}
+ const LV=known||b.lvk?b.lv:zLevels(tag,A,R(1),R(2)),lv=b.u?1+Math.max(1,Math.round((b.h-b.u)/3.25)):LV;
+ const E=[];for(let i=0;i<p0.length;i++){const e=edgeOut(p0,i);if(e.L<.2){E.push(null);continue}e.f=EFr(e);e.party=!b.u&&e.L>=2&&zParty(e,b.p);e.front=!e.party&&e.L>=3&&(b.u?e.L>5:roadFacing(e)||(!!b.x&&laneFacing(e)));e.hid=e.party&&zHidden(e,b);E.push(e)}
  const nFront=E.filter(e=>e&&e.front).length;
- let ty;if(lv<=2||A<45)ty='low';else if(ZINST.has(tag))ty='inst';else if((tag==='office'&&lv>=5)||(ZOFF.has(tag)&&lv>=10&&R(3)<.4)||(lv>=16&&A>1500&&R(3)<.3))ty='office';
+ let ty;if(b.u)ty=LV>5?'tower':'apt';else if(lv<=2||A<45)ty='low';else if(ZINST.has(tag))ty='inst';else if((tag==='office'&&lv>=5)||(ZOFF.has(tag)&&lv>=10&&R(3)<.4)||(lv>=16&&A>1500&&R(3)<.3))ty='office';
  else if(lv<=5)ty=nFront&&!(tag==='apartments'&&R(4)<.6)&&!(RL&&RL.u==='R'&&A>230)?'shop':'apt';else ty='tower';
- const FH0=ty==='shop'||ty==='tower'||ty==='office'?3.6:3.3,FF=b.h&&lv>1?Math.max(2.8,(b.h-FH0)/(lv-1)):ty==='office'||ty==='inst'?3.6:ty==='tower'?3.05:3.1,H=lv>1?FH0+(lv-1)*FF:Math.max(3.2,b.h||3.4);
+ const FG=ty==='shop'||ty==='tower'||ty==='office'?3.6:3.3,FH0=b.u||(b.h&&lv>1?Math.max(2.6,Math.min(FG,b.h-(lv-1)*2.75)):FG),FF=b.h&&lv>1?(b.h-FH0)/(lv-1):ty==='office'||ty==='inst'?3.6:ty==='tower'?3.05:3.1,H=lv>1?FH0+(lv-1)*FF:Math.max(3.2,b.h||3.4);
  let wm=ty==='office'||ty==='low'?'zpaint':ty==='inst'?(R(5)<.4?'ztile':R(5)<.6?'zmos':'zpaint'):ty==='apt'?(R(5)<.55?'zmos':'ztile'):ty==='tower'?(R(5)<.75?'ztile':'zmos'):(R(5)<.5?'ztile':R(5)<.8?'zmos':'zpaint');
  const wc=ty==='office'?C(pick([0xcfd3d6,0xb8bec2,0xe4e2dc])):ty==='inst'?C(pick(wm==='ztile'?[0xc99a80,0xd8b496,0xdcc6a6,0xb98d78]:[0xf0ede4,0xe6e4de,0xe9dcc4,0xd6ddda])):zcol(wm,R(6)),sideC=zcol('zpaint',R(7)).multiplyScalar(.95);
  const TS=ty==='tower'?zTower(R,lv,wc):ty==='office'&&R(52)<.6?zOffice(R):null,OG=ty==='office'&&!TS;/* how the tower is dressed */if(TS){wc.copy(TS.wall);wm=TS.m||wm}
  const GC=OG?C(ZGLASS[Math.floor(R(56)*4)]):WHITE;
- let arc=(ty==='shop'||(ty==='apt'&&R(8)<.6)||(ty==='tower'&&R(8)<.75))&&nFront>0&&A<5000,D=ty==='tower'?3:2.6;
+ let arc=(ty==='shop'||(ty==='apt'&&R(8)<.6)||(ty==='tower'&&R(8)<.75))&&nFront>0&&A<5000&&!b.u,D=ty==='tower'?3:2.6;
  // the arcade must leave a real ground floor behind it
  const SW=b.x===4&&nFront?Math.max(...E.map(e=>e&&e.front?zStreetW(e.mx,e.mz,e.nx,e.nz):0)):0;if(b.x===4&&ty!=='tower')arc=ty==='shop'&&zArcade(b,A,SW);
  let IV=p0;if(arc)for(const d of[D,1.9,0]){if(!d){arc=false;IV=p0;break}IV=zInset(p0,E,d);const a=pArea(IV);if(a*pArea(p0)>0&&Math.abs(a)>A*.35&&E.every((e,i)=>{if(!e||!e.front)return true;const q=IV[i],r=IV[(i+1)%p0.length];return(r[0]-q[0])*e.f.ux+(r[1]-q[1])*e.f.uz>.8})){D=d;break}}
@@ -202,7 +206,7 @@ function streetHouse(b,p0,A){b.fu=null;const RL=zReal(b);
   ebox('zpaint',f,t0,t1,0,.25,0,.12,C(0x9d9b95),'e')}};
  E.forEach((e,i)=>{if(!e)return;const f=e.f,L=e.L,u0=cum;cum+=L;if(e.hid)return;const wl=work?'zmetal':wm,wlc=work?wmC:wc;
   // ---------- ground floor ----------
-  if(arc&&e.front){const nu=Math.max(1,Math.round(L/4)),uw=L/nu,i0=IV[i],i1=IV[(i+1)%p0.length],iL=Math.hypot(i1[0]-i0[0],i1[1]-i0[1]),inF={...f,ax:i0[0],az:i0[1],ux:(i1[0]-i0[0])/iL,uz:(i1[1]-i0[1])/iL,L:iL},iu=iL/nu;
+  if(b.u);/* stands on a base */else if(arc&&e.front){const nu=Math.max(1,Math.round(L/4)),uw=L/nu,i0=IV[i],i1=IV[(i+1)%p0.length],iL=Math.hypot(i1[0]-i0[0],i1[1]-i0[1]),inF={...f,ax:i0[0],az:i0[1],ux:(i1[0]-i0[0])/iL,uz:(i1[1]-i0[1])/iL,L:iL},iu=iL/nu;
    quad('plain',EP(f,0,0,FH0-.01),EP(f,L,0,FH0-.01),EP(inF,iL,0,FH0-.01),EP(inF,0,0,FH0-.01),[0,0,1,1],C(0xe2ded6));
    for(let k=0;k<nu;k++){const t0=k*iu,t1=t0+iu,hr=zh(cx+k,cz,9),hm=zh(cx+k,cz,8)<HS;
     zFront(b,inF,t0,t1,FH0,hm?zHome(hr):zShop(hr),hm?wc.clone().lerp(WHITE,.55):WHITE,IV,(k===0&&cnr(i,-1))||(k===nu-1&&cnr(i,1)));ZFU[ZFU.length-1][12]=zh(cx+k,cz,21)<.75?-D:D;
@@ -226,7 +230,7 @@ function streetHouse(b,p0,A){b.fu=null;const RL=zReal(b);
    if(work&&e.front){const n=Math.max(1,Math.round(L/11));for(let k=0;k<n;k++){const tc=(k+.5)*L/n,w=Math.min(4,L/n-.6);zFront(b,{...f,ax:f.ax+f.nx*.03,az:f.az+f.nz*.03},tc-w/2,tc+w/2,FH0,22,WHITE,p0,true);ebox('zmetal',f,tc-w/2-.3,tc+w/2+.3,0,1.1,FH0,FH0+.07,wmC.clone().multiplyScalar(.9))}}
    if(!e.party&&L>3&&lv>=2&&(ty==='apt'||ty==='inst'||ty==='tower'||(ty==='low'&&!work))){const nb=Math.max(1,Math.round(L/3.4)),u=Math.floor(R(i+50)*4)/4,s2=ty==='inst'?2:0;zface('zwin',f,0,L,.02,0,FH0,WHITE,0,[u,.75-s2*.25,u+nb*.25,1-s2*.25])}}
   // ---------- upper storeys ----------
-  if(lv<2){if(!e.party&&!e.front&&L>2.5&&!work){const nb=Math.max(1,Math.round(L/3.6));zface('zwin',f,0,L,.02,0,FH0,WHITE,0,[(R(i)*4|0)/4,.75,(R(i)*4|0)/4+nb*.25,1])}return}
+  if(lv<2){if(H>FH0+.05)zface(wl,f,0,L,0,FH0,H,wlc,u0);if(!e.party&&!e.front&&L>2.5&&!work){const nb=Math.max(1,Math.round(L/3.6));zface('zwin',f,0,L,.02,0,FH0,WHITE,0,[(R(i)*4|0)/4,.75,(R(i)*4|0)/4+nb*.25,1])}return}
   const lowU=ty==='low'&&!work&&e.front,shopUnits=lowU||ty==='shop'&&e.front,nu=shopUnits?Math.max(1,Math.round(L/4.2)):1,uw=L/nu;
   for(let k=0;k<nu;k++){const t0=k*uw,t1=t0+uw,ur=zh(cx+k*3.1,cz+i,11),fs=lowU?(r=>r<.34&&uw>2.6?'balc':r<.46&&uw>2.6?'pier':r<.54&&uw>2.6?'box':'wide')(zh(cx+k*5.3,cz-i,41)):shopUnits?ZSTY(zh(cx+k*5.3,cz-i,41),lv,!east):'',clad=!work&&!shopUnits&&!e.front&&(ty==='shop'||ty==='low')&&zh(cx+i*2.7,cz,47)<.24,m=shopUnits?(ZSTYC[fs]?'zpaint':ur<.45?'ztile':ur<.8?'zmos':'zpaint'):clad?'zmetal':e.party?'zpaint':wm,
     c=work?wmC:shopUnits?(ZSTYC[fs]?C(ZSTYC[fs][Math.floor(zh(cx+k,cz+i,12)*ZSTYC[fs].length)]):zcol(m,zh(cx+k,cz+i,12))):clad?C([0x9fb3bb,0x8fa394,0xb9bfc0,0xa9a08c][Math.floor(zh(cx,cz+i,48)*4)]):e.party?sideC:wc;
@@ -272,7 +276,7 @@ function streetHouse(b,p0,A){b.fu=null;const RL=zReal(b);
   if(OG&&!e.party&&L>4)zGlassDress(f,L,FH0,FF,H,cx,cz);
   if(OG&&e.front){const n=Math.max(1,Math.round(L/7.2));for(let w=0;w<=n;w++){const t=Math.min(L-.1,Math.max(.1,w*L/n));ebox('zpaint',f,t-.1,t+.1,0,.4,FH0+FF,H,C(0xc9ced2),'b')}}
   // horizontal signs on the arcade beam, vertical blade signs on shop units
-  if(e.front&&(ty==='shop'||ty==='apt'||(ty==='tower'&&arc))){const nu2=Math.max(1,Math.round(L/4.2)),uw2=L/nu2;for(let k=0;k<nu2;k++){const r=zh(cx+k*1.7,cz-i,18);if(r<.15||RL&&RL.u==='R')continue;const ii=Math.floor(r*997)%16,cc=ii%2,rr=Math.floor(ii/2),v1=1-(512+rr*64)/1024;
+  if(e.front&&!b.u&&(ty==='shop'||ty==='apt'||(ty==='tower'&&arc))){const nu2=Math.max(1,Math.round(L/4.2)),uw2=L/nu2;for(let k=0;k<nu2;k++){const r=zh(cx+k*1.7,cz-i,18);if(r<.15||RL&&RL.u==='R')continue;const ii=Math.floor(r*997)%16,cc=ii%2,rr=Math.floor(ii/2),v1=1-(512+rr*64)/1024;
     if(!east)quadOut('sign',[EP(f,k*uw2+.15,.26,FH0+.12),EP(f,(k+1)*uw2-.15,.26,FH0+.12),EP(f,(k+1)*uw2-.15,.26,FH0+1.25),EP(f,k*uw2+.15,.26,FH0+1.25)],EP(f,k*uw2+uw2/2,-1,FH0),[cc*.5,v1-.0625,cc*.5+.5,v1],WHITE);
     if(!east&&lv>=2&&r>.25){const t=k*uw2+(r>.6?.35:uw2-.35),sx=EP(f,t,.2,0),kk=Math.floor(r*31)%16,top=Math.min(H-.5,FH0+FF*(r>.9?3:2)+.2),uv=[kk/16,.5,(kk+1)/16,1];if(top>FH0+3){const p0q=[sx[0],FH0+1.5,sx[2]],p1q=[sx[0]+e.nx*1.2,FH0+1.5,sx[2]+e.nz*1.2],p2q=[p1q[0],top,p1q[2]],p3q=[sx[0],top,sx[2]];quad('sign',p0q,p1q,p2q,p3q,uv,WHITE);quad('sign',p1q,p0q,p3q,p2q,uv,WHITE)}}}}
  });
