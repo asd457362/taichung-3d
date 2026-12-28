@@ -44,6 +44,8 @@ LOAD.show(.04,'讀取地圖資料');
 const WORLD=await (await fetch('world.json')).json();
 await LOAD.step(.1,'鋪設道路');
 
+// the captured mouse: with rooms the outer page holds it
+const LOCK={get doc(){return ROOMS?parent.document:document},get on(){return!!this.doc.pointerLockElement},off(){if(this.on)this.doc.exitPointerLock()}};
 const $=id=>ROOMS&&(id==='stick'||id==='knob')?ROOMS.$(id):document.getElementById(id);// the joystick belongs to the outer page
 const mobile='ontouchstart' in window;
 // ---------- quality ----------

@@ -5,7 +5,7 @@ const MENU={el:$('menu'),open:true,started:false,
  // a tour counts as done when its last stop has been reached
  seen(id){const L=this.store('tc3dSeen')||[];if(!L.includes(id))this.store('tc3dSeen',[...L,id])},
  label(){const L=this.store('tc3dSeen')||[];document.querySelectorAll('.zone').forEach(z=>{const d=DISTRICTS.find(d=>d.id===z.dataset.d);z.querySelector('em').textContent=(L.includes(d.id)?'再逛一次':'開始第一次導覽')+'・'+d.list.length+' 站'})},
- show(){if(document.pointerLockElement)document.exitPointerLock();stopAuto();for(const k in keys)keys[k]=false;joy.x=joy.y=0;this.label();this.open=true;this.el.hidden=false;this.el.classList.remove('out','wait');
+ show(){LOCK.off();stopAuto();for(const k in keys)keys[k]=false;joy.x=joy.y=0;this.label();this.open=true;this.el.hidden=false;this.el.classList.remove('out','wait');
   document.querySelectorAll('.zone').forEach(z=>z.classList.remove('on'));$('msub').textContent='接下來想逛哪一區？';$('mback').hidden=!this.started;this.el.querySelector(`[data-d=${TOUR.id}]`).focus({preventScroll:true})},
  shut(){if(!this.open||this.busy)return;this.open=false;this.started=true;this.el.hidden=true},
  // the camera at the far end of the flight to a district's first stop, or to the place `at`; returns the number of the stop. LOAD.finish does this too, so that the houses and shaders there are ready before the menu lifts

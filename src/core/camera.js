@@ -7,7 +7,7 @@ function setOrbitCam(){const o=orbit;cam.position.set(o.tx+o.r*Math.sin(o.ph)*Ma
 function flyTo(p,l,dur=2.6){const o=new THREE.PerspectiveCamera();o.position.set(...p);o.lookAt(...l);tween={fp:cam.position.clone(),fq:cam.quaternion.clone(),tp:o.position.clone(),tq:o.quaternion.clone(),t0:performance.now(),d:dur*1000}}
 function setMode(m){MENU.shut();mode=m;$('bTour').classList.toggle('on',m==='tour');$('bWalk').classList.toggle('on',m==='walk');$('bFly').classList.toggle('on',m==='fly');
  stopAuto();$('card').hidden=m!=='tour';$('help').hidden=m!=='walk';clearTimeout(window._ht);if(m==='walk')window._ht=setTimeout(()=>{$('help').hidden=true},6000);$('stick').hidden=!(m==='walk'&&mobile);$('gbar').hidden=$('mini').hidden=m!=='walk';$('ride').hidden=true;labs.forEach(l=>l.visible=m==='fly');
- if(document.pointerLockElement&&m!=='walk')document.exitPointerLock();
+ if(m!=='walk')LOCK.off();
  if(m==='tour')go(idx);if(m==='walk')walkAt(POIS[TOUR.list[0]].walk);if(m==='fly'){tween=null;syncOrbit()}}
 function walkAt(w){tween=null;if(ride)setRide(null,true);if(SIT.s)sitUp();trainOff();pos.set(w[0],w[1],w[2]);yaw=w[3];heading=w[3];pitch=0;mode='walk'}
 // i = place in POIS. The tour stays inside the district that stop belongs to; after its last stop comes the menu.
