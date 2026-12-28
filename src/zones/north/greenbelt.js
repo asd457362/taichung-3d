@@ -1,0 +1,6 @@
+// ---------- trees of the green belt along 太原路, 梅川 and the small parks between 進化北路 and 漢口路 ----------
+// Known: the parks and how closely their crowns stand (aerial view of 2024), banyans, camphors and lawns with few shrubs (street view of 2024 and 2025). Estimated: the place and kind of every single tree.
+if(NMAP&&NSITE&&NSITE.mde){const kinds=['banyan','camphor','luan','banyan','terminalia'],T=[];let k=0;for(const{p}of NMAP.parks){const c=cen(p);if(c[1]>-2450||c[1]>-2700&&c[0]<1450||Math.abs(pArea(p))<500||!AREA.near(p))continue;const ring=[...p,p[0]],X=p.map(q=>q[0]),Z=p.map(q=>q[1]);
+ let l=[0];for(let i=1;i<ring.length;i++){const d=Math.hypot(ring[i][0]-ring[i-1][0],ring[i][1]-ring[i-1][1]);if(d>l[0])l=[d,(ring[i][0]-ring[i-1][0])/d,(ring[i][1]-ring[i-1][1])/d]}const[,ux,uz]=l,R=Math.hypot(Math.max(...X)-Math.min(...X),Math.max(...Z)-Math.min(...Z))/2,o=[(Math.max(...X)+Math.min(...X))/2,(Math.max(...Z)+Math.min(...Z))/2],g=9.5;
+ for(let a=-R;a<R;a+=g)for(let b=-R;b<R;b+=g){k++;if(zh(k,1,940)<.16)continue;const s=a+(zh(k,2,940)-.5)*3.6,t=b+(zh(k,3,940)-.5)*3.6,x=o[0]+ux*s-uz*t,z=o[1]+uz*s+ux*t;if(!inPoly(x,z,p)||lineDist(x,z,ring)<2.6||roadsAt(x,z,2)||inPlan(x,z))continue;T.push([x,z,.85+zh(k,4,940)*.35,kinds[zh(k,5,940)*5|0]])}}
+ for(const t of T)if(TREES.every(q=>Math.hypot(q[0]-t[0],q[1]-t[1])>6))TREES.push(t)}

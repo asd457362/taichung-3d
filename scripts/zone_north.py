@@ -55,7 +55,16 @@ if __name__ == '__main__':
             elif run: runs.append(run); run = []
         if run: runs.append(run)
         one = any('is_oneway' in (f.get('values') or []) for f in r['road_flags'] or []) or r['class'] == 'primary'
-        for q in runs: roads.append({'p': q, 't': r['class'], 'w': WIDTH[r['class']], 'n': name(r), 'o': int(one), 'l': ''})
+        # a main road without a name is a slip lane for turning right at a large junction
+        for q in runs: roads.append({'p': q, 't': r['class'], 'w': WIDTH[r['class']] if name(r) or r['class'] not in ('primary', 'secondary') else 7, 'n': name(r), 'o': int(one), 'l': ''})
+    # the cut of the map carries no one-way flags: a main street drawn twice, side by side and in opposite directions, is a divided road with one direction on each side
+    main = [(r, LineString(r['p'])) for r in roads if r['t'] in ('primary', 'secondary', 'tertiary') and len(r['p']) > 1]
+    for r, l in main:
+        m = l.interpolate(.5, normalized=True); d = min(2, l.length / 3); a, b = l.interpolate(l.length / 2 - d), l.interpolate(l.length / 2 + d); u = ((b.x - a.x) / (2 * d), (b.y - a.y) / (2 * d))
+        for q, k in main:
+            if q is r or q['n'] != r['n'] or k.distance(m) > 24: continue
+            s = k.project(m); c, e = k.interpolate(max(0, s - 2)), k.interpolate(min(k.length, s + 2)); w = (e.x - c.x, e.y - c.y); g = k.interpolate(s)
+            if u[0] * w[0] + u[1] * w[1] < -.85 * math.hypot(*w) and u[0] * (g.y - m.y) - u[1] * (g.x - m.x) < 0 and 0 < s < k.length: r['o'] = 1; break  # the other side lies on the left
     # ---- sites modelled by hand
     street = unary_union([LineString(r['p']).buffer(r['w'] / 2 + 2.4, cap_style=2) for r in roads + W['roads'] if r['t'] in WIDTH and r['t'] != 'service' and len(r['p']) > 1 and LineString(r['p']).intersects(PART)])
     of = lambda n, c: [g for r, g in LU if name(r) == n and r['class'] == c and g.intersects(PART)]
