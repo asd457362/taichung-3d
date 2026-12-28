@@ -13,7 +13,7 @@ const AREA={on:SLIM,pts:[],at:null,
  // any corner of an outline or a line within reach; lines may have long pieces
  near(p,m=this.DATA){if(!this.on)return true;for(let i=0;i<p.length;i++){if(this.d(p[i][0],p[i][1])<m)return true;if(i){const[a,b]=[p[i-1],p[i]],n=Math.floor(Math.hypot(a[0]-b[0],a[1]-b[1])/300);for(let k=1;k<=n;k++)if(this.d(a[0]+(b[0]-a[0])*k/(n+1),a[1]+(b[1]-a[1])*k/(n+1))<m)return true}}return false},
  // the platforms of 五權 and 大慶 stay: the trains stop there
- always:['zones/west/wuquan.js','zones/south/daqing.js'],
+ always:['zones/west/wuquan.js','zones/south/daqing.js','zones/south/daqing_mrt.js','zones/south/jiuzhangli.js'],// the metro stations look at MRT (core/metro_data.js), which is null far away
  // rooms inside a building (STOPINFO.inner) are left out when the visitor can't come near them without going on to the next part
  site(f){if(!this.on||this.always.includes(f))return true;const q=(STOPINFO.inner||{})[f],b=q||STOPINFO.sites[f],m=q?this.EDGE+150:this.SITE;if(!b)return true;return this.pts.some(([x,z])=>Math.hypot(Math.max(b[0]-x,0,x-b[1]),Math.max(b[2]-z,0,z-b[3]))<m)},
  // which part to build for a place: at = {d: district, n: stop, w: [x,y,z,yaw] when walking, f: [x,z] when flying}
@@ -27,6 +27,8 @@ const AREA={on:SLIM,pts:[],at:null,
   setTimeout(()=>{this.close();location.reload()},120)},
  // the graphics memory goes back first: the browser may hold on to the old page for a while
  close(){LOAD.halt=true;S.clear();R.dispose();R.forceContextLoss()},
+ // after the change the old room gives its graphics memory back bit by bit; all at once is a stop the visitor feels. done = nothing is left but the empty room
+ unload(done){LOAD.halt=true;const Q=new Set();S.traverse(o=>{if(o.geometry)Q.add(o.geometry);for(const m of[].concat(o.material||[]))for(const k in m)if(m[k]&&m[k].isTexture)Q.add(m[k])});let l=performance.now();const L=[...Q],go=()=>{const t=performance.now(),ms=Math.max(3,Math.min(18,(t-l)*.09));l=t;while(L.length&&performance.now()-t<ms)L.pop().dispose();if(L.length)setTimeout(go,30);else done()};go()},
  // the district to build before one is picked: the last one, or the next that has not been toured yet once that tour is done
  guess(){const L=[...document.querySelectorAll('.zone')].map(z=>z.dataset.d),last=QSTORE.get('tc3dLast');let seen=[];try{seen=JSON.parse(localStorage.getItem('tc3dSeen'))||[]}catch(e){}
   const i=L.indexOf(last);if(i<0)return L[0];return seen.includes(last)&&[...L.slice(i+1),...L.slice(0,i)].find(d=>!seen.includes(d))||last},
@@ -60,9 +62,13 @@ const AREA={on:SLIM,pts:[],at:null,
   cam.position.set(x,o.y,z);const more=CHUNKS.step?CHUNKS.step(x,z,o.y,slow,true):false;
   if(!more){if(Math.hypot(x-winX,z-winZ)>25){winX=x;winZ=z;winV=QP.view;REPICK.start(x,z,QP.view)}if(REPICK.q.length)REPICK.run(slow)}gpuFlush(3);
   // then a look round, one picture at a time: what was built last goes to the graphics card now and not at the change
-  if(!more&&!REPICK.q.length&&!GPUQ.length&&!ROOM.ready&&(this.looks=(this.looks||0)+1)<6){cam.rotation.set(0,(o.yaw||0)+this.looks*Math.PI/2,0,'YXZ');if(this.looks===1){sun.target.position.set(x,0,z);R.shadowMap.needsUpdate=true}R.render(S,cam);return}
+  // First the shadows alone (looking up), then all the way round: an upright phone sees only some 35 degrees at once, so the number of looks goes by the width of the picture.
+  // Only a corner of the canvas is painted: what counts is that everything gets uploaded, the pixels are thrown away
+  const n=Math.min(12,Math.ceil(Math.PI*2/(2*Math.atan(Math.tan(cam.fov*Math.PI/360)*cam.aspect)*.95)));
+  if(!more&&!REPICK.q.length&&!GPUQ.length&&!ROOM.ready&&(this.looks=(this.looks||0)+1)<n+5){const k=this.looks-3;if(k<0)return rehearse(k+2);cam.rotation.set(k<2?1.5:0,(o.yaw||0)+(k-1)*Math.PI*2/n,0,'YXZ');if(k===1){sun.target.position.set(x,0,z);R.shadowMap.needsUpdate=true}
+   cam.updateMatrixWorld();if(k===2)rehearse(2);R.setScissorTest(true);R.setScissor(0,0,24,24);R.render(S,cam);R.setScissorTest(false);if(k===2)rehearse(3);return}
   if(!more&&!REPICK.q.length&&!GPUQ.length){if(!ROOM.took)ROOM.took=(performance.now()+performance.timeOrigin-parent.performance.timeOrigin-ROOM.t0)/1000;ROOM.ready=true}}};
-if(ROOM)window.__room={close:()=>AREA.close(),take:s=>AREA.take(s),at:()=>({x:mode==='fly'?orbit.tx:cam.position.x,y:cam.position.y,z:mode==='fly'?orbit.tz:cam.position.z,yaw,TOD})};
+if(ROOM)window.__room={close:()=>AREA.close(),unload:f=>AREA.unload(f),take:s=>AREA.take(s),at:()=>({x:mode==='fly'?orbit.tx:cam.position.x,y:cam.position.y,z:mode==='fly'?orbit.tz:cam.position.z,yaw,TOD})};
 {const q=new URLSearchParams(location.search).get('area');if(q)try{sessionStorage.setItem('tc3dArea',q)}catch(e){}let v=q;try{v=v||sessionStorage.getItem('tc3dArea')}catch(e){}if(v)AREA.on=v!=='all'}
 if(AREA.on){let at=ROOM&&ROOM.at;if(!at)try{at=JSON.parse(sessionStorage.getItem('tc3dAt'))}catch(e){}
  // nobody has picked yet: the menu gets its pictures first, then the likeliest district is built behind it. Not after a load that crashed the page: then nothing is built until a district is picked

@@ -45,15 +45,15 @@ function moveNPC(dt){PEOPLE.begin();if(!PEOPLE.ready)return;const cx=cam.positio
  PEOPLE.end()}
 
 // minimap (pre-rendered, north = up)
-const MM={x0:-5050,z0:-3170,s:.25},mapC=document.createElement('canvas');mapC.width=Math.round(6850*MM.s);mapC.height=Math.round(5260*MM.s);
+const MM={x0:-5450,z0:-3170,s:.25},mapC=document.createElement('canvas');mapC.width=Math.round(7250*MM.s);mapC.height=Math.round(5260*MM.s);
 {const k=mapC.getContext('2d'),X=x=>(x-MM.x0)*MM.s,Z=z=>(z-MM.z0)*MM.s,path=(p,close)=>{k.beginPath();p.forEach(([x,z],i)=>k[i?'lineTo':'moveTo'](X(x),Z(z)));if(close)k.closePath()};
  k.fillStyle='#e9e6dc';k.fillRect(0,0,mapC.width,mapC.height);k.fillStyle='#bfe0a8';[...WORLD.parks,...WXI?WXI.field:[]].forEach(p=>{path(p,1);k.fill()});
  k.strokeStyle='#8ec5e8';k.lineCap='round';WORLD.waterways.forEach(w=>{k.lineWidth=Math.max(2,w.w*MM.s);path(w.p);k.stroke()});k.fillStyle='#8ec5e8';WORLD.water.forEach(p=>{path(p,1);k.fill()});
  k.fillStyle='#d4d0c8';WORLD.buildings.forEach(b=>{path(b.p,1);k.fill()});
  RD.forEach(r=>{k.strokeStyle=r.w>=14?'#f5c86a':'#ffffff';k.lineWidth=Math.max(1.5,r.w*MM.s);path(r.p);k.stroke()});
- k.strokeStyle='#888';k.lineWidth=3;WORLD.rails.forEach(r=>{path(r.p);k.stroke()});
+ k.strokeStyle='#888';k.lineWidth=3;WORLD.rails.forEach(r=>{path(r.p);k.stroke()});if(MRT){k.strokeStyle='#6faa2c';path(MRT.P);k.stroke()}
  const lm=[['臺中驛','#b5553e'],['臺中車站','#9fb3c8'],['帝國製糖廠臺中營業所','#9c9168'],['樂成宮','#c0532d']];lm.forEach(([n,c])=>{const p=WORLD.landmarks[n];if(p){k.fillStyle=c;path(p,1);k.fill()}});
- k.font='bold 13px sans-serif';k.fillStyle='#333';const lab=(t,x,z)=>k.fillText(t,X(x),Z(z));lab('舊站',-20,-20);lab('新站',130,20);lab('轉運中心',190,-160);lab('帝國糖廠',650,180);lab('樂成宮',1340,120);lab('大魯閣/iFG',120,230);}
+ k.font='bold 13px sans-serif';k.fillStyle='#333';const lab=(t,x,z)=>k.fillText(t,X(x),Z(z));lab('舊站',-20,-20);lab('新站',130,20);lab('轉運中心',190,-160);lab('帝國糖廠',650,180);lab('樂成宮',1340,120);lab('大魯閣/iFG',120,230);if(MRT)for(const t of MRT.ST)lab('捷運'+t.n,t.o[0]-100,t.o[1]-50);}
 const mini=$('mini'),mk=mini.getContext('2d');
 function drawMini(){const W=mini.width,H=mini.height,cx=(pos.x-MM.x0)*MM.s,cz=(pos.z-MM.z0)*MM.s;mk.save();mk.clearRect(0,0,W,H);mk.beginPath();mk.arc(W/2,H/2,W/2-2,0,6.28);mk.clip();mk.fillStyle='#2b2f33';mk.fillRect(0,0,W,H);
  mk.translate(W/2,H/2);mk.rotate(yaw);mk.drawImage(mapC,-cx,-cz);mk.restore();

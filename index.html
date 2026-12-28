@@ -22,9 +22,9 @@
   var R=window.ROOMS={live:null,next:null,$:$,joy:{x:0,y:0},
     /* two rooms at once need memory. tc3dBg: 1 while there are two; still 1 at the start = the page crashed then, and from now on this phone gets one after the other (off) */
     two:(nav.deviceMemory||0)>4,
-    ahead:function(at){flag('1');clearTimeout(timer);R.next=room(at,true)},
+    ahead:function(at){if(R.old)return;/* never three rooms: the last one is still handing its memory back */flag('1');clearTimeout(timer);R.next=room(at,true)},
     drop:function(){shut(R.next);R.next=null;flag('');R.say('')},
-    swap:function(){var o=R.live;R.live=R.next;R.next=null;R.live.back=false;R.live.style.zIndex=1;o.style.zIndex=2;o.classList.add('gone');R.say('');R.live.contentWindow.focus();setTimeout(function(){shut(o)},350);timer=setTimeout(function(){flag('')},12000)},
+    swap:function(){var o=R.old=R.live,end=function(){shut(o);if(R.old===o)R.old=null};R.live=R.next;R.next=null;R.live.back=false;R.live.style.zIndex=1;o.style.zIndex=2;o.classList.add('gone');R.say('');R.live.contentWindow.focus();setTimeout(function(){o.style.visibility='hidden';try{o.contentWindow.__room.unload(function(){setTimeout(end,0)})}catch(e){end()}},350);timer=setTimeout(function(){flag('')},12000)},
     /* one after the other. img: the last view, stays up until the new room calls arrived() */
     go:function(at,img,text){if(R.next)R.drop();var s=$('still');if(img){s.src=img;s.hidden=false;s.style.opacity=1;R.wait=text}$('stick').hidden=true;var o=R.live;setTimeout(function(){shut(o);R.live=room(at)},img?60:0)},
     arrived:function(){R.wait='';R.say('');var s=$('still');s.style.opacity=0;setTimeout(function(){if(!R.wait){s.hidden=true;s.removeAttribute('src')}},400)},
@@ -132,7 +132,7 @@ try{var t=window.frameElement&&frameElement.at||JSON.parse(sessionStorage.getIte
   <h2 id="ct"></h2><p id="cx"></p>
   <div class="row"><button id="prev">上一站</button><span id="step"></span><button id="next">下一站</button><button id="auto">自動播放</button><button id="here">走進這裡</button></div>
 </aside>
-<div id="help" hidden>WASD 移動・Shift 跑・拖曳轉視角・2 騎機車・3 開車・4 選車・E 上下車｜手機：左下搖桿、拖曳畫面轉視角｜新站 1、2 月台可以搭火車｜F 坐下、站起來</div>
+<div id="help" hidden>WASD 移動・Shift 跑・拖曳轉視角・2 騎機車・3 開車・4 選車・E 上下車｜手機：左下搖桿、拖曳畫面轉視角｜臺中、五權、大慶、精武車站的 1、2 月台可以搭火車，大慶和九張犁可以搭捷運｜F 坐下、站起來</div>
 <div id="gbar" hidden><button id="bDoor" hidden>開車門 (E)</button><button id="bSit" hidden>坐下 (F)</button><button id="bRide">騎機車</button><button id="bCar">開車</button><button id="bPick">選車</button><button id="bView">第一人稱</button></div>
 <canvas id="mini" width="260" height="260" hidden></canvas>
 <section id="garage" role="dialog" aria-modal="true" aria-label="選車" hidden>

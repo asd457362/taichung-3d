@@ -107,7 +107,10 @@ if(WMAP){WORLD.roads.push(...WMAP.roads.filter(r=>!(WCAM&&r.p.every(q=>q[0]<-940
  for(const{p}of WMAP.parks){p.late=1;WORLD.parks.push(p)}
  if(WCAM)WORLD.parks.forEach((p,i)=>{const x=p.reduce((s,q)=>s+q[0],0)/p.length,z=p.reduce((s,q)=>s+q[1],0)/p.length;if(x>-1010&&x<-840&&z>-1190&&z<-1110)(WORLD.pskip||(WORLD.pskip=[])).push(i)})}// the lawn behind 行政樓 is laid in ntcu.js// late: comes after the first data set and must not shift the shared random numbers (lateSeed in core/textures.js)
 // west end of the hand-made viaduct (zones/east/viaduct_jingwu.js, kit/track_works.js): past 大慶車站. Rails 4 and 5 get a vertex there
-const WXR=WMAP&&WMAP.buildings.some(b=>b.n==='五權')?(WMAP.xi?-4700:-2580):-1400;
+const WXR=WMAP&&WMAP.buildings.some(b=>b.n==='五權')?(WMAP.xi?AREA.near([[-5217,354]],1500)?-5880:-4700:-2580):-1400;
+// past 大慶 the line comes down from its viaduct (OSM: bridge as far as x -4956) and runs on at street level beside 建國路, under 環中路; WDY = how much lower than at the stations it lies (height of the slope: estimated)
+const WDY=x=>{const t=-4310-x;if(!(t>0))return 0;const g=.0235,c=110,L=700;return-(t<c?g*t*t/2/c:t<L-c?g*(t-c/2):t<L?g*(L-c)-g*(L-t)**2/2/c:g*(L-c))};
+if(WXR<-5000){WORLD.rails[4].p.unshift([-5885.2,487.2],[-5822,474.1],[-5788.5,468.8],[-5712.8,457.3],[-5632.8,443],[-5584.1,434.6],[-5463.5,416.8],[-5370.1,403.7],[-5327,398.4],[-5179.6,382],[-5028.1,356.5]);WORLD.rails[5].p.push([-5028.4,360.6],[-5179.4,386.1],[-5327.1,402.8],[-5368.4,408.1],[-5464.8,422.1],[-5599.6,441.1],[-5746.8,466.5],[-5883.7,490.7])}
 if(WXR<-1400)for(const k of[4,5]){const P=WORLD.rails[k].p,i=P.findIndex((p,j)=>j&&(P[j-1][0]-WXR)*(p[0]-WXR)<0);if(i>0){const a=P[i-1],b=P[i];P.splice(i,0,[WXR,a[1]+(b[1]-a[1])*(WXR-a[0])/(b[0]-a[0])])}}
 // 五權車站 (zones/west/wuquan.js) is modelled there: middle, half length of the platforms, half the distance between the two tracks, which run straight through the station (OSM draws them within 15 cm of that)
 const WQS=WXR<-1400?{cx:-2117.5,cz:30.85,L:91.5,T:3.15,u:[1,0]}:null,
