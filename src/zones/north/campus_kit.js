@@ -1,0 +1,28 @@
+// ---------- parts shared by the campuses and sports grounds of 北區: seating tiers, light masts, fences with gaps for gates ----------
+const GKIT=(K,N)=>{const{AT,put,bx,rod,hx}=K,{xz,edges,rect}=N,LO=QN==='low',
+ // open ground: takes trees and lamps of the map off the site and paves it
+ clear=(S,m='yard',c)=>{for(const L of[TREES,LAMPS])for(let i=L.length;i--;)if(inPoly(L[i][0],L[i][1],S))L.splice(i,1);fillPoly(S,.045,m,c)},
+ // stepped seating between an outer line A and an inner line B with the same number of points. o: n rows, y0 first row, y1 last row, col, ris risers, skip segments left open, open = piers and a sloping slab below instead of a wall, wall colour, top parapet
+ tier=(A,B,o)=>{const{n:n0,y0,y1,col,ris=col.map(v=>v*.8),wall=col,skip=[],open=0,top=1,aisle=0}=o,n=LO?Math.max(3,n0>>1):n0,d=(y1-y0)/n,m=A.length-1,P=(e,t,y)=>[B[e][0]+(A[e][0]-B[e][0])*t,y,B[e][1]+(A[e][1]-B[e][1])*t],has=i=>i>=0&&i<m&&!skip.includes(i);
+  for(let i=0;i<m;i++){if(!has(i))continue;const j=i+1,L=Math.hypot(A[i][0]-A[j][0],A[i][1]-A[j][1]),mid=(t,y)=>P(i,t,y).map((v,k)=>(v+P(j,t,y)[k])/2),W=(t,a,b,c,s)=>put('plain',P(i,t,a),P(j,t,a),P(j,t,b),P(i,t,b),[0,a/3,L/3,b/3],c,mid(t-s*.4,(a+b)/2));
+   W(0,0,y0,wall,-1);for(let k=0;k<n;k++){const y=y0+d*(k+1),t=k/n,q=(k+1)/n;W(t,y-d,y,ris,-1);put('plain',P(i,t,y),P(j,t,y),P(j,q,y),P(i,q,y),[0,0,L/3,.3],col,mid(t,y-9))}
+   if(aisle&&i%aisle===0)for(let k=0;k<n;k++){const y=y0+d*(k+1),a=.46,b=.54,Q=(s,t,y)=>P(i,t,y).map((v,g)=>v+(P(j,t,y)[g]-v)*s);put('plain',Q(a,k/n,y+.02),Q(b,k/n,y+.02),Q(b,(k+.5)/n,y+.02),Q(a,(k+.5)/n,y+.02),MKUV,[.28,.28,.28],mid(0,y-9));}
+   W(1,open?y1-.9:0,y1+top,wall,1);W(1,y1,y1+top,wall,-1);put('plain',P(i,1,y1+top),P(j,1,y1+top),P(j,1.02,y1+top),P(i,1.02,y1+top),MKUV,wall,mid(1,-9));
+   if(open){const a=.3,ya=y0+(y1-y0)*a-.9;put('plain',P(i,a,Math.max(0,ya)),P(j,a,Math.max(0,ya)),P(j,1,y1-.9),P(i,1,y1-.9),MKUV,wall.map(v=>v*.62),mid(.6,40));W(a,0,Math.max(.1,ya),wall,1);const c=Math.max(1,Math.round(L/6.5));for(let k=0;k<c;k++){const s=(k+.5)/c,Q=(t,y)=>P(i,t,y).map((v,g)=>v+(P(j,t,y)[g]-v)*s),f=Q(.78,0);rod('plain',f,Q(.8,(y1+y0)*.45),.34,wall,LO?5:8);rod('plain',Q(.8,(y1+y0)*.42),Q(.99,y1-.8),.26,wall,LO?5:8);rod('plain',Q(.8,(y1+y0)*.42),Q(.6,y0+(y1-y0)*.6-.8),.26,wall,LO?5:8);solidBlock([[-.35,-.35],[.35,-.35],[.35,.35],[-.35,.35]].map(q=>[f[0]+q[0],f[2]+q[1]]),3)}}
+   const b=open?.32:1,q=[P(i,0,0),P(j,0,0),P(j,b,0),P(i,b,0)].map(p=>[p[0],p[2]]);solidBlock(q,y1);treeBlock([P(i,0,0),P(j,0,0),P(j,1,0),P(i,1,0)].map(p=>[p[0],p[2]]));
+   for(const[e,s]of[[i,has(i-1)?0:-1],[j,has(j)?0:1]])if(s){const lo=mid(.5,1);for(let k=0;k<n;k++){const y=y0+d*(k+1),t=k/n,u=(k+1)/n,g=v=>open&&v>.3?Math.max(0,y0+(y1-y0)*v-.9):0;put('plain',P(e,t,g(t)),P(e,u,g(u)),P(e,u,y),P(e,t,y),[0,0,1,y/3],wall,lo)}}}},
+ // light mast with a tilted bank of lamps turned to `to`
+ mast=(x,z,h,to,lean=0,c=[.62,.64,.65])=>{const l=Math.hypot(to[0]-x,to[1]-z),n=[(to[0]-x)/l,(to[1]-z)/l],F={o:[x,z],u:[n[1],-n[0]],n},v=(a,b,y)=>AT(F,a,b,y);rod('metal',v(0,0,0),v(0,lean*.5,h*.5),.42,c,LO?6:10);rod('metal',v(0,lean*.5,h*.5),v(0,lean,h),.3,c,LO?6:10);bx('plain',F,-.9,.9,-.9,.9,0,.5,[.5,.5,.48]);ocol(K.wf(F),-.6,.6,-.6,.6,0,5);
+  const r=5,g=LO?4:7;for(let j=0;j<r;j++){const y=h-1.6+j*1.05,b=lean+.5-j*.12;rod('metal',v(-3.3,b,y),v(3.3,b,y),.07,c,4);for(let i=0;i<g;i++){const a=-3+6*i/(g-1);bx('lamp',F,a-.32,a+.32,b,b+.3,y-.3,y+.32,[1,.97,.88])}}for(const a of[-3.2,0,3.2])rod('metal',v(a,lean+.4,h-2),v(a,lean,h+3),.09,c,4)},
+ // wall with bars along the streets, left open at gates [x, z, half width]
+ rim=(S,gates=[],o={})=>{const{wall=[.66,.64,.6],post=wall,bar=[.12,.13,.13],hw=.6,h=1.8,step=3.2,only}=o;for(const X of edges(S)){const l=X.L;if(l<3)continue;const m=Math.max(1,Math.round(l/step));for(let i=0;i<m;i++){const a=l*i/m,b=l*(i+1)/m,c=xz(X,(a+b)/2,0),p=xz(X,(a+b)/2,3.4);if(gates.some(g=>Math.hypot(g[0]-c[0],g[1]-c[1])<g[2]+step/2)||!roadsAt(...p,4)||roadsAt(...c,.2)||only&&!only(...c)||inPlan(...c)||inPlan(...xz(X,(a+b)/2,-.7)))continue;
+   bx('plain',X,a,b,-.32,-.1,0,hw,wall);bx('plain',X,a,b,-.36,-.06,hw,hw+.08,wall.map(v=>v*.86));if(h>hw+.4){bx('plain',X,a-.14,a+.14,-.36,-.06,0,h+.05,post);bx('metal',X,a,b,-.23,-.19,h-.12,h-.06,bar);const k=LO?5:12;for(let j=1;j<k;j++){const q=a+(b-a)*j/k;bx('metal',X,q-.014,q+.014,-.224,-.196,hw+.08,h-.1,bar)}}ocol(K.wf(X),a,b,-.36,-.06,0,2)}}},
+ // small roof on two posts over a sliding gate, bars pushed aside
+ slide=(X,a0,a1,c=[.6,.62,.63])=>{bx('metal',X,a0,a1,-.62,-.56,.12,.2,c);bx('metal',X,a0,a1,-.62,-.56,1.42,1.5,c);const n=Math.round((a1-a0)/(LO?.6:.2));for(let i=0;i<=n;i++){const a=a0+(a1-a0)*i/n;bx('metal',X,a-.015,a+.015,-.6,-.57,.2,1.45,c)}ocol(K.wf(X),a0,a1,-.65,-.5,0,1.6)},
+ // edge of the site nearest to a point, and the distance along it
+ at=(S,x,z)=>edges(S).reduce((r,X)=>{const a=(x-X.o[0])*X.u[0]+(z-X.o[1])*X.u[1],d=Math.abs((x-X.o[0])*X.n[0]+(z-X.o[1])*X.n[1])+Math.max(0,-a,a-X.L);return d<r[0]?[d,X,a]:r},[1e9]).slice(1),
+ disc=(x,z,r,n=24)=>Array.from({length:n},(_,i)=>[x+Math.cos(i/n*6.2832)*r,z+Math.sin(i/n*6.2832)*r]),
+ stripe=(p,q,w,y,c,g='plain')=>{const l=Math.hypot(q[0]-p[0],q[1]-p[1]),m=[-(q[1]-p[1])/l*w/2,(q[0]-p[0])/l*w/2];fillPoly([[p[0]-m[0],p[1]-m[1]],[q[0]-m[0],q[1]-m[1]],[q[0]+m[0],q[1]+m[1]],[p[0]+m[0],p[1]+m[1]]],y,g,c)},
+ // court with its own ground plate
+ court=(x,z,l,d,p,q,k,o={})=>{const r=Math.hypot(q[0]-p[0],q[1]-p[1]),u=[(q[0]-p[0])/r,(q[1]-p[1])/r];ballCourt({p:rect({o:[x,z],u,n:[-u[1],u[0]]},-l/2-.5,l/2+.5,-d/2-.5,d/2+.5),k,blue:1,...o,c:[[x,z,l,d,...u]]})};
+ return{clear,tier,mast,rim,slide,at,disc,stripe,court}};
