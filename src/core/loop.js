@@ -51,8 +51,8 @@ const SMALL=[];function buildSmall(){S.updateMatrixWorld(true);const skip=new Se
 //    The shadow casters come first, so the shadow pass draws just the first `near` rows. Without this, nine out of ten trees sent to the card were behind the camera.
 // Sets with other per-instance attributes, and sets that something else rewrites (signals, traffic, people), are left alone; if another writer is detected the set is handed back whole.
 // VIEW: the wedge the camera sees, on the map. sees(x,z,r) = a thing of radius r there may be on screen
-const VIEW={n:0,jump:false,x:1e9,z:1e9,a:0,h:9,all:true,l:[0,0],r:[0,0],upd(){const q=cam.quaternion,dx=-2*(q.x*q.z+q.w*q.y),dy=-2*(q.y*q.z-q.w*q.x),dz=-(1-2*(q.x*q.x+q.y*q.y)),tv=Math.tan(cam.fov*Math.PI/360),den=Math.hypot(dx,dz)-Math.abs(dy)*tv,h=den>.05?Math.atan2(tv*cam.aspect,den):9,a=Math.atan2(dx,dz),p=cam.position;
-  let da=Math.abs(a-this.a);if(da>Math.PI)da=2*Math.PI-da;const dp=Math.max(Math.abs(p.x-this.x),Math.abs(p.z-this.z));if(da<.157&&Math.abs(h-this.h)<.035&&dp<3)return;this.jump=da>.185||dp>8;/* turning too fast to spread the work */
+const VIEW={n:0,jump:false,pa:0,x:1e9,z:1e9,a:0,h:9,all:true,l:[0,0],r:[0,0],upd(){const q=cam.quaternion,dx=-2*(q.x*q.z+q.w*q.y),dy=-2*(q.y*q.z-q.w*q.x),dz=-(1-2*(q.x*q.x+q.y*q.y)),tv=Math.tan(cam.fov*Math.PI/360),den=Math.hypot(dx,dz)-Math.abs(dy)*tv,h=den>.05?Math.atan2(tv*cam.aspect,den):9,a=Math.atan2(dx,dz),p=cam.position;
+  const v=Math.abs(a-this.pa);this.pa=a;let da=Math.abs(a-this.a);if(da>Math.PI)da=2*Math.PI-da;const dp=Math.max(Math.abs(p.x-this.x),Math.abs(p.z-this.z));if(da<.157&&Math.abs(h-this.h)<.035&&dp<3)return;this.jump=v>.04||da>.3||dp>8;/* turning too fast to spread the work */
   this.n++;this.a=a;this.h=h;this.x=p.x;this.z=p.z;const w=h+.27;this.all=w>1.5;/* inward normals of the two sides */this.l=[-Math.cos(a+w),Math.sin(a+w)];this.r=[Math.cos(a-w),-Math.sin(a-w)]},
  sees(x,z,r){if(this.all)return true;x-=this.x;z-=this.z;r=-r-5;return x*this.l[0]+z*this.l[1]>r&&x*this.r[0]+z*this.r[1]>r}};
 // SHB: the shadow box, seen along the sunlight. has(x,y,z,r) = a thing there may throw a shadow into it
