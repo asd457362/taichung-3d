@@ -47,7 +47,7 @@ T.shop=ctex(2048,512,(k)=>{const W=256,r=zr,box=(x,y,w,h,c)=>{k.fillStyle=c;k.fi
   box(x,0,3,512,'#5f6266');box(x+W-3,0,3,512,'#5f6266')}});
 const SB=['#c62828','#1565c0','#2e7d32','#f9a825','#6a1b9a','#ef6c00','#00838f','#fafafa','#ad1457','#283593']; // shop colour palette (also used by the concourse shops)
 // sign atlas (2048²): 16 vertical blade signs in the top half, 16 horizontal shop signs (2 × 8) in the bottom half — names, colours and styles from zones/shops.js
-T.sign=ctex(2048,2048,(k)=>{k.textAlign='center';k.textBaseline='middle';const F=(s)=>`bold ${s}px "Noto Sans TC",sans-serif`,fit=(t,s,w)=>{k.font=F(s);while(k.measureText(t).width>w&&s>10){s-=2;k.font=F(s)}return s};
+T.sign=ctex(2048,2048,(k)=>{k.textAlign='center';k.textBaseline='middle';const F=(s)=>`bold ${s}px "Noto Sans TC",sans-serif`,fit=(t,s,w)=>{k.font=F(s);const m=k.measureText(t).width/s;if(m*s>w&&s>10){while(m*s>w&&s>10)s-=2;k.font=F(s)}return s};
  SHOPS.v.forEach((s,i)=>{const x=i*128,W=128,H=1024;k.fillStyle=s.bg;k.fillRect(x,0,W,H);k.strokeStyle=s.neon?s.fg:'#ffffff';k.lineWidth=s.neon?6:5;k.strokeRect(x+7,7,W-14,H-14);
   const ch=[...s.name],st=(H-60)/ch.length,fs=Math.min(92,st*.86);k.font=F(fs);k.fillStyle=s.fg;if(s.neon){k.shadowColor=s.fg;k.shadowBlur=18}ch.forEach((c,j)=>k.fillText(c,x+W/2,34+st*(j+.5)));k.shadowBlur=0});
  SHOPS.h.forEach((s,i)=>{const x=(i%2)*1024,y=1024+Math.floor(i/2)*128,W=1024,H=128;k.fillStyle=s.bg;k.fillRect(x,y,W,H);

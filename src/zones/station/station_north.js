@@ -187,7 +187,7 @@ function stationNorth(K){const{Y,CH,M,MT,UNLIT,cv,speck,rr,Q4,B,up,down,post,pri
   plate([['4 出口','Exit 4',YEL,1],['售票處・剪票口・月台','Tickets / Gates / Platforms',WHT,1.9]],LX+.2,3.75,60.6,5.2,.7,'px')}
  fillPoly([[308.2,66.6],[344,66.6],[344,33],[308.2,33]],.072,'asph');
  {const bay=(x,z,s)=>{fillPoly([[x-.05,z],[x+.05,z],[x+.05,z+5.2*s],[x-.05,z+5.2*s]],.085,'plain')},car=(x,z,r)=>PCAR.push([x,z,r]);
-  for(const[z,s]of[[66.4,-1],[51,1],[51,-1],[33.2,1]]){let i=0;for(let x=312;x<=342;x+=2.5,i++){bay(x,z,s);if(x<342&&(i*7+Math.round(z))%5<3)car(x+1.25,z+2.6*s,Math.PI/2*((i%3)?1:-1))}}
+  for(const[z,s]of[[66.4,-1],[51,1],[51,-1],[33.2,1]]){let i=0;for(let x=312;x<=342;x+=2.5,i++){bay(x,z,s);if(x<342&&(i*7+Math.round(z))%5<3)car(x+1.25,z+2.6*s,(i%3)?0:Math.PI)}}
   // lot sign and ticket machine by the walk to the door
   const bx=(a,b,c,d,e,f,h)=>box(a,b,c,d,e,f,C(h),'plain');bx(308.6,308.75,0,3.6,56.1,56.25,0x9aa0a6);bx(308.6,308.75,2.2,3.6,54.7,56.1,0x1c4fa8);{const m=textPlane('P 4A',1.3,.62,'#1c4fa8','#ffffff',308.58,2.95,55.4,-Math.PI/2);textPlane('P 4A',1.3,.62,'#1c4fa8','#ffffff',308.77,2.95,55.4,Math.PI/2)}
   bx(308.7,309.2,0,1.5,57.6,58.2,0xe0a92a);bx(308.69,308.7,.9,1.3,57.7,58.1,0x20262b);col(308.5,309.3,55.9,58.3,0,1.6);

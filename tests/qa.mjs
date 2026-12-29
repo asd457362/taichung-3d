@@ -1,7 +1,7 @@
 // QA 自動檢查：頁面錯誤、載入時間、各畫質效能、走路測試、破圖偵測。
 // 用法（先 `npx vite build && npx vite preview --port 3000 &`）：
 //   node tests/qa.mjs              全部
-//   node tests/qa.mjs perf walk    只跑指定項目（trees / errors / perf / drive / train / metro / street / walk / zfight / areas / rooms）
+//   node tests/qa.mjs perf walk    只跑指定項目（trees / errors / perf / drive / train / metro / street / parked / walk / zfight / areas / rooms）
 //   node tests/qa.mjs rooms        手機走出一塊接到下一塊（要指名才會跑，約 2 分鐘）；電腦版：node scripts/qa/rooms_pc.mjs
 //   node tests/qa.mjs areas west   手機分區載入：每一塊都載一次（約 15 分鐘，要指名才會跑；可再加區名只跑一區）
 // 結果寫到 docs/quality/checks/latest.json；最後印出 ok 或失敗清單（exit code 1）。
@@ -270,6 +270,34 @@ try {
     r.dark.forEach(p => fail(`街道設施：${p.join(',')} 有號誌但沒有燈桿`))
     r.poles.forEach(p => fail(`街道設施：${p.join(',')} 的桿子站在車道上`))
     if (r.unlit.length > 5) fail(`街道設施：${r.unlit.length} 個路段點 40 m 內沒有路燈`)
+    await page.close()
+  }
+
+  // ---------- 停著的車：路上的要順著車道、停在路邊，不可橫在路中、卡進房子或疊在一起 ----------
+  if (on('parked')) {
+    const {page} = await openScene(b, {quality: 'mid', width: 800, height: 450, wait: 500})
+    const r = await page.evaluate(() => {
+      const T = __t.STREET, inP = (x, z, P) => { let c = false; for (let i = 0, j = P.length - 1; i < P.length; j = i++) if ((P[i][1] > z) !== (P[j][1] > z) && x < (P[j][0] - P[i][0]) * (z - P[i][1]) / (P[j][1] - P[i][1]) + P[i][0]) c = !c; return c }
+      const seg = new Map(), bl = new Map(), cars = new Map(), k = (x, z, s) => Math.floor(x / s) * 8192 + Math.floor(z / s), put = (M, q, v) => (M.get(q) || M.set(q, []).get(q)).push(v)
+      for (const r of T.RD) if (T.CARROAD.has(r.t)) for (let i = 1; i < r.p.length; i++) { const a = r.p[i - 1], c = r.p[i], L = Math.hypot(c[0] - a[0], c[1] - a[1]); for (let s = 0; s <= L; s += 15) put(seg, k(a[0] + (c[0] - a[0]) * s / L, a[1] + (c[1] - a[1]) * s / L, 30), [a, c, r]) }
+      for (const B of T.BLD) for (let i = Math.floor(B.bb[0] / 30); i <= Math.floor(B.bb[1] / 30); i++) for (let j = Math.floor(B.bb[2] / 30); j <= Math.floor(B.bb[3] / 30); j++) put(bl, i * 8192 + j, B)
+      const out = {n: 0, across: [], wall: [], stacked: []}
+      for (const [x, z, h, t] of T.PCAR) {
+        if (t === 'taxi') continue; out.n++
+        const s = Math.sin(h), c = Math.cos(h), pts = [-1.8, 0, 1.8].map(d => [x + s * d, z + c * d]); let best = null
+        for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const [a, q, r] of seg.get(k(x + i * 30, z + j * 30, 30)) || []) { const dx = q[0] - a[0], dz = q[1] - a[1], L = Math.hypot(dx, dz) || 1, u = Math.max(0, Math.min(1, ((x - a[0]) * dx + (z - a[1]) * dz) / L / L)), d = Math.hypot(x - a[0] - dx * u, z - a[1] - dz * u) - r.w / 2; if (!best || d < best[0]) best = [d, Math.abs(dx * s + dz * c) / L, r.n] }
+        const at = [x, z].map(v => +v.toFixed(1))
+        if (best && best[0] < 0 && (best[1] < .96 || best[0] < -2.4)) out.across.push([...at, best[2]])
+        if (pts.some(p => (bl.get(k(...p, 30)) || []).some(B => inP(...p, B.poly)))) out.wall.push(at)
+        for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) for (const o of cars.get(k(x + i * 6, z + j * 6, 6)) || []) if (pts.some(p => o.some(q => Math.hypot(p[0] - q[0], p[1] - q[1]) < 1.4))) out.stacked.push(at)
+        put(cars, k(x, z, 6), pts)
+      }
+      return out
+    })
+    out.parked = {n: r.n, across: r.across.length, wall: r.wall.length, stacked: r.stacked.length}
+    console.log(`停著的車 ${r.n} 台：橫在路上 ${r.across.length}、卡進房子 ${r.wall.length}、疊在一起 ${r.stacked.length}`)
+    for (const [k, t] of [['across', '橫在路上或離路邊太遠'], ['wall', '卡進房子'], ['stacked', '和別台疊在一起']]) if (r[k].length) fail(`停著的車：${r[k].length} 台${t}，例如 ${r[k].slice(0, 4).map(p => p.join(',')).join('｜')}`)
+    if (r.n < 1500) fail(`停著的車只有 ${r.n} 台`)
     await page.close()
   }
 

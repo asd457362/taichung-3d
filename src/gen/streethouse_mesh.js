@@ -43,7 +43,7 @@ function zBoxMesh(key,L0,{g,cnt,b}=zBoxGeo(L0)){const M=zBoxMat(key.split('#')[0
   // benchmark grade: Taichung facades read warm (beige / salmon tile, yellowed render), not neutral grey
   if(hi&&k!=='zmetal')ZMAT[k].color.setRGB(...(k==='zpaint'?[1,.94,.85]:[1,.91,.79]))}
  // windows: alpha-cut atlas in front of the wall; at dusk/night a separate emissive atlas lights about half the rooms
- if(ZX.win){ZX.win.wrapT=THREE.ClampToEdgeWrapping;ZX.win.generateMipmaps=true}
+ if(ZX.win){ZX.win.wrapT=THREE.ClampToEdgeWrapping}
  ZMAT.zwin=hi?new THREE.MeshStandardMaterial({map:ZX.win,alphaTest:.5,roughness:.22,metalness:.25,vertexColors:true,emissive:0}):new THREE.MeshLambertMaterial({map:ZX.win,alphaTest:.5,vertexColors:true});
  if(ZX.wine){ZX.wine.wrapT=THREE.ClampToEdgeWrapping;ZMAT.zwin.emissiveMap=ZX.wine;ZMAT.zwin.emissive=new THREE.Color(0)}
  // street fronts: shops lit from inside after dark, homes mostly dark

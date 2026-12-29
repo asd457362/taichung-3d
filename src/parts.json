@@ -69,7 +69,7 @@
  "core/ph_materials.js",
  "kit/sidewalks.js",
  "gen/shopfront_shader.js", "gen/streethouse_mesh.js",
- "kit/trees.js", "gen/shopfront_models.js", "gen/shopfronts.js", "kit/leafy.js",
+ "kit/parking.js", "kit/trees.js", "gen/shopfront_models.js", "gen/shopfronts.js", "kit/leafy.js",
   "kit/street_beds.js",
  "kit/nature.js",
  "kit/vehicle_models.js",
