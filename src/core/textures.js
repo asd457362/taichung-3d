@@ -46,17 +46,6 @@ T.shop=ctex(2048,512,(k)=>{const W=256,r=zr,box=(x,y,w,h,c)=>{k.fillStyle=c;k.fi
   else{fascia(x,'#1565c0');box(x+6,70,W-12,442,'#3a3c3f');box(x+12,80,W-24,432,'#55585c');for(let i=0;i<3;i++){const cx=x+50+i*70;box(cx-24,420,48,14,'#222');k.fillStyle='#222';k.beginPath();k.arc(cx-20,450,16,0,6.3);k.arc(cx+20,450,16,0,6.3);k.fill();box(cx-20,360,40,60,hue())}for(let i=0;i<14;i++)box(x+20+r()*200,120+r()*120,6,20+r()*30,'#9aa0a6')}
   box(x,0,3,512,'#5f6266');box(x+W-3,0,3,512,'#5f6266')}});
 const SB=['#c62828','#1565c0','#2e7d32','#f9a825','#6a1b9a','#ef6c00','#00838f','#fafafa','#ad1457','#283593']; // shop colour palette (also used by the concourse shops)
-// sign atlas (2048²): 16 vertical blade signs in the top half, 16 horizontal shop signs (2 × 8) in the bottom half — names, colours and styles from zones/shops.js
-T.sign=ctex(2048,2048,(k)=>{k.textAlign='center';k.textBaseline='middle';const F=(s)=>`bold ${s}px "Noto Sans TC",sans-serif`,fit=(t,s,w)=>{k.font=F(s);while(k.measureText(t).width>w&&s>10){s-=2;k.font=F(s)}return s};
- SHOPS.v.forEach((s,i)=>{const x=i*128,W=128,H=1024;k.fillStyle=s.bg;k.fillRect(x,0,W,H);k.strokeStyle=s.neon?s.fg:'#ffffff';k.lineWidth=s.neon?6:5;k.strokeRect(x+7,7,W-14,H-14);
-  const ch=[...s.name],st=(H-60)/ch.length,fs=Math.min(92,st*.86);k.font=F(fs);k.fillStyle=s.fg;if(s.neon){k.shadowColor=s.fg;k.shadowBlur=18}ch.forEach((c,j)=>k.fillText(c,x+W/2,34+st*(j+.5)));k.shadowBlur=0});
- SHOPS.h.forEach((s,i)=>{const x=(i%2)*1024,y=1024+Math.floor(i/2)*128,W=1024,H=128;k.fillStyle=s.bg;k.fillRect(x,y,W,H);
-  if(s.style==='stripe')s.stripes.forEach((c,j)=>{k.fillStyle=c;k.fillRect(x,y+H-30+j*9,W,8)});
-  if(s.style==='band'){k.fillStyle=s.bands[0];k.fillRect(x,y,W,14);k.fillStyle=s.bands[1];k.fillRect(x,y+H-14,W,14)}
-  if(s.style==='classic'){k.strokeStyle=s.fg;k.lineWidth=4;k.strokeRect(x+10,y+10,W-20,H-20);k.fillStyle='#c62828';k.fillRect(x+W-110,y+28,72,72);k.fillStyle='#fff3e0';k.font=F(30);k.fillText(s.name[0],x+W-74,y+66)}
-  const cl=s.style==='classic',nx=x+(cl?340:W/2-110),fs=fit(s.name,82,cl?520:560);k.fillStyle=s.fg;if(s.style==='neon'){k.shadowColor=s.fg;k.shadowBlur=22}k.font=F(fs);k.fillText(s.name,nx,y+62);k.shadowBlur=0;
-  if(s.sub){k.font=F(fit(s.sub,34,cl?240:300));k.fillStyle=s.style==='neon'?'#ffffff':s.fg;k.globalAlpha=.85;k.fillText(s.sub,x+(cl?W-264:W-170),y+66);k.globalAlpha=1}
-  if(s.style!=='classic'){k.fillStyle=s.fg;k.globalAlpha=.9;k.beginPath();k.arc(x+70,y+62,38,0,6.3);k.fill();k.globalAlpha=1;k.fillStyle=s.bg;k.font=F(40);k.fillText([...s.name][0],x+70,y+64)}})});
 T.asph=ctex(256,256,(k)=>{k.fillStyle='#45484c';k.fillRect(0,0,256,256);for(let i=0;i<3000;i++){const v=50+rnd()*40;k.fillStyle=`rgb(${v},${v},${v+3})`;k.fillRect(rnd()*256,rnd()*256,2,2)}});
 T.side=ctex(256,256,(k)=>{k.fillStyle='#cfc6bc';k.fillRect(0,0,256,256);for(let r=0;r<16;r++)for(let c=-1;c<9;c++){const l=34+rnd()*10;k.fillStyle=`hsl(${8+rnd()*8},${42+rnd()*14}%,${l}%)`;k.fillRect(c*32+(r%2)*16+1.5,r*16+1.5,29,13)}for(let i=0;i<500;i++){k.fillStyle=`rgba(0,0,0,${rnd()*.08})`;k.fillRect(rnd()*256,rnd()*256,3,3)}});
 T.yard=ctex(256,256,(k)=>{k.fillStyle='#8f8c85';k.fillRect(0,0,256,256);for(let i=0;i<4000;i++){const v=110+rnd()*50;k.fillStyle=`rgba(${v},${v-3},${v-8},.5)`;k.fillRect(rnd()*256,rnd()*256,2,2)}k.strokeStyle='rgba(0,0,0,.12)';k.beginPath();k.moveTo(0,0);k.lineTo(256,0);k.moveTo(0,0);k.lineTo(0,256);k.stroke()});

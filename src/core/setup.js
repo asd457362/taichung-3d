@@ -7,11 +7,11 @@ import {HDRLoader} from 'three/examples/jsm/loaders/HDRLoader.js'
 import {N8AOPass} from 'n8ao'
 import {RoundedBoxGeometry} from 'three/examples/jsm/geometries/RoundedBoxGeometry.js'
 import {GLTFLoader} from 'three/examples/jsm/loaders/GLTFLoader.js'
+import {KTX2Loader} from 'three/examples/jsm/loaders/KTX2Loader.js'
 import {Water} from 'three/examples/jsm/objects/Water.js'
 import {mergeGeometries,mergeVertices} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import ZONE from './zones/station.js'
 import EAST from './zones/east.js'
-import SHOPS from './zones/shops.js'
 import STOPINFO from './src/core/areas.json'
 // the room this page is in, when it is one (index.html): {at: what to build, back: underneath another one, still being walked in}. ROOMS: what holds them
 const ROOM=(()=>{try{const f=window.frameElement;return f&&f.className==='room'?f:null}catch(e){return null}})(),ROOMS=ROOM&&parent.ROOMS;
@@ -94,4 +94,18 @@ const texHalf=(t,max)=>{const c=t.image,w=c.width,h=c.height;if(w*h<=max||c.halv
  texSend=()=>{let px=LOAD.back?1.2e6:6e6;while(TEXQ.length&&px>0){const t=TEXQ.shift();if(!t.image||!t.image.width||t.source.shared)continue;texHalf(t,CVMAX);px-=t.image.width*t.image.height;R.initTexture(t)}};
 {const P=THREE.Texture.prototype,copy=P.copy;P.copy=function(s){if(s.source.gone)console.warn('copy of a texture whose canvas is gone');s.source.shared=true;return copy.call(this,s)};
  if(SLIM){const L=THREE.TextureLoader.prototype,load=L.load;L.load=function(u,ok,...a){const h=halfOf(u);return load.call(this,h,t=>{if(h===u&&!u.startsWith('sky/')){texHalf(t,/_(n|r|h|nor\w*|rough|arm)(_s)?\.\w+$/.test(u)?3e5:1.1e6);texFree(t);if(t.image.getContext)TEXQ.push(t)}if(ok)ok(t)},...a)}}}
+// Pictures that scripts/ktx.mjs has packed (KTXF: vite.config.js lists the ones whose original has not changed since) stay packed on the graphics card and take a quarter of the room there.
+// Every TextureLoader does this by itself, so the parts keep asking for the original file. A phone leaves out the largest size, as texHalf does. When it fails the original is loaded.
+const KTXF=new Set(KTX_LIST),ktxOf=u=>KTXF.has(u)?'ktx/'+u.replace(/\.\w+$/,'.ktx2'):u;
+// have: the files core/preload.js has fetched or is about to fetch (address → promise). Asking the browser for each once more cost 20 ms a time, a second in all. done: unpacked pictures; a second part that wants one gets the same (one copy on the card)
+const KTX={k:null,have:new Map(),done:new Map(),
+ get(f){const u=ktxOf(f),d=this.done.get(u),max=!SLIM||/_h\.\w+$/.test(f)?1/0:/_(n|r)(_s)?\.\w+$/.test(f)?3e5:1.1e6;if(d)return d;if(!this.k){this.k=new KTX2Loader().setTranscoderPath('basis/').setWorkerLimit(SLIM?2:3);this.k.detectSupport(R)}
+  const p=(this.have.get(u)||Promise.resolve()).then(b=>b||fetch(u).then(r=>{if(!r.ok)throw new Error(u+' '+r.status);return r.arrayBuffer()})).then(b=>new Promise((ok,no)=>this.k.parse(b,ok,no)))
+   .then(c=>{const m=c.mipmaps;if(m.length>1&&m[0].width*m[0].height>max)m.shift();c.image={width:m[0].width,height:m[0].height};return c});this.have.delete(u);this.done.set(u,p);return LOAD.track(p)},
+ rest(){this.have.clear();this.done.clear();if(this.k){this.k.dispose();this.k=null}}};// the unpackers keep memory of their own: LOAD.finish sends them away
+{const L=THREE.TextureLoader.prototype,load=L.load;L.load=function(u,ok,pr,no){const f=halfOf(u);if(!KTXF.has(f))return load.call(this,u,ok,pr,no);const t=new THREE.CompressedTexture([],1,1);
+  KTX.get(f).then(c=>{const m=t.mipmaps=c.mipmaps;t.source=c.source;t.format=c.format;t.type=c.type;t.minFilter=m.length>1?THREE.LinearMipmapLinearFilter:THREE.LinearFilter;t.magFilter=THREE.LinearFilter;t.needsUpdate=true;
+   // once on the card the copy here goes, so it can't be sent twice or cloned
+   t.onUpdate=()=>{t.onUpdate=null;t.mipmaps=[];t.source.gone=true;Object.defineProperty(t,'needsUpdate',{set(){}})};if(ok)ok(t)},
+   e=>{console.warn(e);KTXF.delete(f);load.call(this,u,q=>{t.isCompressedTexture=false;t.image=q.image;t.generateMipmaps=t.flipY=true;t.minFilter=THREE.LinearMipmapLinearFilter;t.needsUpdate=true;if(ok)ok(t)},pr,no)});return t}}
 

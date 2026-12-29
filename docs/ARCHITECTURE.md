@@ -16,6 +16,7 @@
   - 手機給一個網頁的記憶體不多，超過就會「分頁已故障」。模型的座標請用 `gBufs()`／`meshKit()`（每個數字 4 bytes，做完就送進顯示卡），不要自己用一般陣列累積到最後；畫完就不再改的 canvas 貼圖用 `cvTex(canvas)`（在 `src/core/setup.js`），之後還要重畫的才用 `new THREE.CanvasTexture`。畫布用 `const [c, k] = cvNew(寬, 高)` 開：手機會直接用一半大小畫，畫圖的程式照原尺寸寫就好（不要讀 `c.width`，也不要用 `k.filter` 或 `getImageData`）。
   - 用 `inst()` 或一般 InstancedMesh 放的東西，`core/loop.js` 只把鏡頭看得到的、和影子會落進陰影範圍的幾個送去畫（`VIEW`、`SHB`、`fillSet`）。所以畫面上的 `count` 和順序會一直變，不要拿來當清單；要自己每格改寫的組，請用 `DynamicDrawUsage`。
   - 查「這個點附近有沒有房子或物件」要用 `inPlan(x,z)`、`BNEAR(x,z,…)` 或 `growGrid`（`src/core/map_base.js`），不要用 `BLD.some`，那會讓載入多好幾秒。
+  - **貼圖壓縮**：`node scripts/ktx.mjs` 把 `public/tex/` 的圖壓成 `public/ktx/*.ktx2`，在顯示卡裡只佔四分之一。程式照舊讀原圖的檔名（`THREE.TextureLoader`），`src/core/setup.js` 的 `KTX` 會自動換成壓縮檔。原圖改了就再跑一次；忘了跑也沒關係，建置時會提醒，遊戲改讀原圖。新圖要壓的話，把檔名加進腳本裡的 `FILES`；近看有色階的圖加進 `FINE`。壓過的貼圖上傳後不能 `clone()`，也不能畫到 canvas 上。
   - 新的大圖或模型要加進 `src/core/preload.js` 的清單，才會一開始就下載。改了 `scripts/load_pack.py` 裡列出的圖、`ns_facades.glb` 或重新烘焙大廳後，要再跑一次 `python3 scripts/load_pack.py`，否則手機會看到舊圖。
   - 載入後，不會動的物件不再每格重算位置（`MOVERS`）。會移動、但不常動的物件，請設 `userData.dynamic=true`，或移動後自己呼叫 `updateMatrixWorld(true)`。
   - 碰撞框用 8 公尺的格子查（`core/walking.js`），一樣用 `col()`、`ocol()` 加；加進去以後不要再改它的水平位置。
@@ -108,6 +109,7 @@
 - 柏油的樣子在 `src/kit/road_surface.js`（`asphC`）：一張照片用世界座標鋪，靠雜訊扭開，裂縫只留在老舊的路段。地面著色器的雜訊都從小圖 `NOISEU` 讀（`aV`），不要再寫 `sin` 雜湊。`textureGrad` 很慢，少用。
 - 人行道鋪面 `PAVE`（`src/kit/roads.js`）：紅磚、灰磚、米色磚、灰石板，同一條路名用同一種。頂點顏色的藍色是 0 就代表鋪面代號，由 `src/kit/sidewalks.js` 的著色器解讀；騎樓地坪也用它。哪條路用哪種是推定。
 - 車道箭頭、慢、停、速限、機車格、補丁、分隔島頭的靠右標誌都在 `src/kit/road_marks.js`，每種一次繪製、只畫鏡頭附近。箭頭依路口真正通往的方向，哪一道可轉彎、補丁位置是推定。
+- 停著的車：清單 `PCAR` 是 `[x, z, 方向, 車種, 1＝自己畫停車格]`，方向是車頭朝向 `Math.atan2(dx, dz)`，和行駛中的車相同。路邊停車格在 `src/kit/parking.js`（哪條街有格子、停幾台是推定），`r.pk` 讓車流避開格子。壓到車道、卡進牆或疊在一起的車會自動拿掉。檢查：`node tests/qa.mjs parked`。
 - 巷弄兩側的水溝蓋和邊線在 `roads.js`（`DITCH`），路口 9 公尺內是紅線。
 
 ## 路人與街上小物件

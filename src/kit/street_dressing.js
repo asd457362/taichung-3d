@@ -31,7 +31,7 @@ const ZB={bollard:[],bench:[],planter:[],pit:[],dock:[],bike:[],shelter:[],stopE
  Z.lamps.forEach(([x,z])=>{if(blocked(x,z))return;LAMPS.push([x,z,0]);col(x-.2,x+.2,z-.2,z+.2,0,8)});
  // signs: multi-line canvas panels that light up at night (TXTM)
  const panel=(lines,w,h,bg,fg,big=1)=>{const W=Math.min(2048,Math.round(256*w/h*Math.max(1,lines.length/2))),H=Math.round(W*h/w),[c,k]=cvNew(W,H);k.fillStyle=bg;k.fillRect(0,0,W,H);k.fillStyle=fg;k.textAlign='center';k.textBaseline='middle';
-   const lh=H/lines.length;lines.forEach((t,i)=>{let fs=lh*(i===0?.62*big:.5);k.font=`bold ${fs}px "Noto Sans TC",sans-serif`;while(k.measureText(t).width>W*.92&&fs>8){fs*=.92;k.font=`bold ${fs}px "Noto Sans TC",sans-serif`}k.fillText(t,W/2,lh*(i+.54))});
+   const lh=H/lines.length;lines.forEach((t,i)=>{let fs=lh*(i===0?.62*big:.5);k.font=`bold ${fs}px "Noto Sans TC",sans-serif`;let m=k.measureText(t).width;if(m>W*.92&&fs>8){while(m>W*.92&&fs>8){fs*=.92;m*=.92}/* width follows size: measured once */k.font=`bold ${fs}px "Noto Sans TC",sans-serif`}k.fillText(t,W/2,lh*(i+.54))});
    const t=cvTex(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=ANISO;const m=new THREE.MeshLambertMaterial({map:t,emissiveMap:t,side:THREE.DoubleSide});TXTM.push(m);return new THREE.Mesh(new THREE.PlaneGeometry(w,h),m)};
  const steel=new THREE.MeshStandardMaterial({color:0x6c7378,metalness:.6,roughness:.45}),dark=new THREE.MeshStandardMaterial({color:0x2d3236,metalness:.4,roughness:.6}),
    glassM=new THREE.MeshStandardMaterial({color:0xbfd8e4,metalness:.1,roughness:.08,transparent:true,opacity:.28,depthWrite:false,side:THREE.DoubleSide});

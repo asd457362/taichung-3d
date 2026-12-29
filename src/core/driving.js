@@ -29,7 +29,7 @@ function solidPush(P,x,z,h){nearSolids(x,z);const sx=pos.x,sy=pos.y,sz=pos.z,fx=
 // nearest place in a lane to put the vehicle: kerb lane, right direction, clear of other vehicles, with room ahead
 function nearLane(kind,x,z,yw){const P=PV[kind],sc=kind==='scooter',C=[],fx=-Math.sin(yw),fz=-Math.cos(yw);
  for(const r of RD){if(!CARROAD.has(r.t)||r.w<(sc?4:5.5))continue;for(let i=1;i<r.p.length;i++){const a=r.p[i-1],b=r.p[i],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<1)continue;const ux=(b[0]-a[0])/L,uz=(b[1]-a[1])/L,t0=Math.max(0,Math.min(L,(x-a[0])*ux+(z-a[1])*uz)),d0=Math.hypot(x-a[0]-ux*t0,z-a[1]-uz*t0);if(d0>700)continue;
-  for(let k=-8;k<=8;k++){const t=t0+k*3;if(t<0||t>L)continue;for(const d of r.o?[1]:[1,-1]){const o=laneOff(r,sc,sc?.3:.99)[0],px=a[0]+ux*t-uz*d*o,pz=a[1]+uz*t+ux*d*o,dot=ux*d*fx+uz*d*fz;C.push([Math.hypot(px-x,pz-z)+(1-dot)*3,px,pz,Math.atan2(-ux*d,-uz*d),r])}}}}
+  for(let k=-8;k<=8;k++){const t=t0+k*3;if(t<0||t>L)continue;for(const d of r.o?[1]:[1,-1]){const o=laneOff(r,sc,sc?.3:.99,d)[0],px=a[0]+ux*t-uz*d*o,pz=a[1]+uz*t+ux*d*o,dot=ux*d*fx+uz*d*fz;C.push([Math.hypot(px-x,pz-z)+(1-dot)*3,px,pz,Math.atan2(-ux*d,-uz*d),r])}}}}
  C.sort((p,q)=>p[0]-q[0]);let n=0;for(const[,px,pz,h,r]of C){if(++n>4000)break;if(!poseOK(P,px,pz,h)||!poseOK(P,px-Math.sin(h)*7,pz-Math.cos(h)*7,h))continue;const s=solidPush(P,px,pz,h);if(s[0]||s[1])continue;const O=others(px,pz,12);if(hits(P,px,pz,h,O,.9)||hits(P,px-Math.sin(h)*3,pz-Math.cos(h)*3,h,O,.5))continue;return{x:px,z:pz,h,r}}
  return null}
 // a spot beside the vehicle that is not on any carriageway and not inside something; right side (kerb) first

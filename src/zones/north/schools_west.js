@@ -16,7 +16,7 @@ if(NSITE&&NSITE.wuq&&AREA.site('zones/north/schools_west.js')){const LO=QN==='lo
   Y.rest('er',WH,GY,done,85700);
   // garden court, green yard with parked cars, red walk to the side gate
   {const g=[[-271,-2137],[-215,-2110],[-207,-2128],[-262,-2154]];if(g.every(p=>inPoly(...p,S)))fillPoly(g,.055,'grass')}
-  {const g=[[-281,-2074],[-207,-2040],[-222,-2013],[-296,-2049]];if(g.every(p=>inPoly(...p,S))){fillPoly(g,.055,'plain',C(0x5f8f6a));const u=[.909,.417],n=[-.417,.909];for(const b of[4,21])for(let i=0;i<(LO?8:17);i++){const a=6+i*(LO?8:4),p=[-281+u[0]*a+n[0]*b,-2074+u[1]*a+n[1]*b];if(inPoly(...p,g)&&zh(i,b,851)>.25)PCAR.push([...p,Math.atan2(n[0],n[1]),['sedan','suv','hatch'][i%3]])}}}
+  {const g=[[-281,-2074],[-207,-2040],[-222,-2013],[-296,-2049]];if(g.every(p=>inPoly(...p,S))){fillPoly(g,.055,'plain',C(0x5f8f6a));const u=[.909,.417],n=[-.417,.909];for(const b of[4,21])for(let i=0;i<(LO?8:17);i++){const a=6+i*(LO?8:4),p=[-281+u[0]*a+n[0]*b,-2074+u[1]*a+n[1]*b];if(inPoly(...p,g)&&zh(i,b,851)>.25)PCAR.push([...p,Math.atan2(n[0],n[1]),['sedan','suv','hatch'][i%3],1])}}}
   // steel gate between tiled posts on 梅川東路
   {const[X,a]=G.at(S,-206,-2158);for(const s of[-3.6,3.6]){bx('ashlar',X,a+s-.6,a+s+.6,-.9,.1,0,2.7,[.82,.84,.86]);ocol(wf(X),a+s-.6,a+s+.6,-.9,.1,0,3)}bx('metal',X,a-3,a+3,-.5,-.42,.15,1.9,[.68,.69,.7]);ocol(wf(X),a-3,a+3,-.5,-.4,0,2);const[Z,b]=G.at(S,-164,-2076);G.slide(Z,b-7,b-4.5);G.rim(S,[[-206,-2158,3.2],[-164,-2076,5]],{hw:1.1,h:1.9,wall:hx(0xd9d5c8)})}
   plant(S,[[-262,-2140],[-250,-2134],[-238,-2129],[-226,-2122],[-246,-2142],[-232,-2116],[-256,-2128],[-221,-2130]],[],2000);
