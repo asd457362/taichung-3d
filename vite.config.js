@@ -3,6 +3,7 @@
 // Between two parts the page gets a moment to answer touches (LOAD.breathe, core/setup.js).
 import fs from 'fs'
 import path from 'path'
+import crypto from 'crypto'
 import zlib from 'zlib'
 import {parseAst} from 'vite'
 const ROOT=path.dirname(new URL(import.meta.url).pathname),SRC=path.join(ROOT,'src'),MAIN=path.join(ROOT,'main.js')
@@ -19,4 +20,6 @@ function scene(){
 // gzip copies of the models, read by packed() in src/core/preload.js
 function packModels(){let out;return{name:'pack-models',apply:'build',configResolved(c){out=path.resolve(c.root,c.build.outDir)},
  closeBundle(){const d=path.join(out,'models');for(const f of fs.readdirSync(d))if(/\.(glb|bin)$/.test(f))fs.writeFileSync(path.join(d,f+'.pack'),zlib.gzipSync(fs.readFileSync(path.join(d,f)),{level:9}))}}}
-export default {base:'./',plugins:[scene(),packModels()],build:{target:'es2022'},preview:{allowedHosts:[".preview.chatgpt.site"]}}
+// Packed pictures (scripts/ktx.mjs). One whose original has changed since is left out: the game then loads the original.
+const PUB=path.join(ROOT,'public'),KTX=Object.entries(JSON.parse(fs.readFileSync(path.join(PUB,'ktx/list.json'),'utf8'))).filter(([f,h])=>{const ok=fs.existsSync(path.join(PUB,f))&&crypto.createHash('sha1').update(fs.readFileSync(path.join(PUB,f))).digest('hex').slice(0,12)===h;if(!ok)console.warn('貼圖改過，還沒重新壓縮（node scripts/ktx.mjs）：'+f);return ok}).map(e=>e[0]);
+export default {base:'./',define:{KTX_LIST:JSON.stringify(KTX)},plugins:[scene(),packModels()],build:{target:'es2022'},preview:{allowedHosts:[".preview.chatgpt.site"]}}

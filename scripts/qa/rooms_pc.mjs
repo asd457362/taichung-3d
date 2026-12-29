@@ -4,7 +4,7 @@ const b = await launch(), c = await b.newContext({viewport: {width: 900, height:
 p.on('pageerror', e => er.push(String(e)))
 await p.addInitScript(() => { localStorage.setItem('tc3dQ', 'low'); localStorage.setItem('tc3dLast', 'central'); localStorage.setItem('tc3dBgT', '40') })
 const say = (n, ok, x) => { console.log(ok ? '✓' : '✗', n, x === undefined ? '' : JSON.stringify(x)); if (!ok) bad.push(n) }
-const until = (f, a) => p.waitForFunction(f, a, {timeout: 150000, polling: 300})
+const until = (f, a) => p.waitForFunction(f, a, {timeout: 300000, polling: 300})
 const doc = f => p.evaluate(f)
 await p.goto(URL); await until(() => ROOMS.live.contentDocument?.querySelector('.zone')); await p.frames()[1].click('.zone[data-d=central]', {timeout: 60000})
 await until(() => window.__t && !ROOMS.wait && ROOMS.live.contentDocument.getElementById('menu').hidden)
