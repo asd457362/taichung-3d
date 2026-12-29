@@ -36,6 +36,15 @@ for r in pq.read_table(sys.argv[2]).to_pylist():
     if d not in ('中區', '東區', '西區', '南區', '北區', '南屯區', '太平區', '大里區', '北屯區', '西屯區'): continue
     q = re.match(r'(.*?(?:[路街道巷]|段))(?:(\d+)巷)?(?:(\d+)弄)?$', sec(half(r['street'] or ''))); n = re.match(r'(\d+)(?:-(\d+))?號', num(half(r['number'] or '')))
     if q and n: b = r['bbox']; PL[q[1], int(q[2] or 0), int(q[3] or 0), int(n[1]), int(n[2] or 0)].append((*fr((b['xmin'] + b['xmax']) / 2, (b['ymin'] + b['ymax']) / 2), d))
+# romanised addresses (meicunsouthroad, section1xiangshangroad …, as zone_shops.py leaves them) → Chinese road names
+from pypinyin import lazy_pinyin
+DIR = {'東': 'east', '西': 'west', '南': 'south', '北': 'north'}; ROMAN = {}
+for n in {k[0] for k, v in PL.items() if any(p[2] in ('中區', '東區', '西區', '南區', '北區') for p in v)}:
+    m = re.fullmatch(r'([\u4e00-\u9fff]+?)([東西南北]?)([一二三四五六七八九]|十[一二三四五六七八九]?)?([東西南北]?)([路街])(?:([一二三四五六])段)?', n)
+    if not m or len(m[1]) < 2 and not m[2]: continue
+    s = ''.join(lazy_pinyin(m[1])) + (DIR[m[2]] if m[2] else '') + (str((10 if m[3][0] == '十' else CN.index(m[3][0])) + (CN.index(m[3][1]) if len(m[3]) > 1 else 0)) if m[3] else '') + (DIR[m[4]] if m[4] else '') + {'路': 'road', '街': 'street'}[m[5]]
+    for v in ([s] if not m[6] else ['section%d' % CN.index(m[6]) + s, s + 'section%d' % CN.index(m[6])]): ROMAN[v.replace('ü', 'u')] = n
+road = lambda a: ROMAN.get(a, a)
 # ---- the register
 # trade code → (kind of shop, category for the colours, front). Only trades with a shop front on the street.
 T = [('4711', 'cvs', 1, 2), ('471', 'gro', 1, 2), ('472922', 'food', 0, 8), ('472112', 'fruit', 0, 14), ('472111', 'fruit', 0, 14), ('472936', 'fruit', 0, 14), ('472', 'gro', 1, 2), ('4731', 'gro', 1, 9), ('473', 'cloth', 1, 9), ('4744', 'glass', 3, 4),
@@ -107,11 +116,11 @@ MALL = {('復興路四段', 186), ('進德路', 600), ('南京路', 66), ('五�
 for part in sys.argv[4:] or list(F):
     sys.argv[:] = ['zone_shops.py', sys.argv[1]] + ([part] if part != 'east' else []); Z = runpy.run_path(os.path.join(ROOT, 'scripts/zone_shops.py')); AREA = Z['EAST']; Pt = Z['Point']; stat = collections.Counter(); OUT = []; used = {}; LOG = []; ADR = collections.defaultdict(list)
     for p in Z['P']:
-        if p['ad'] and p['n'] and not p.get('osm') and not p['shut']: ADR[p['ad'][:2]].append(p)
+        if p['ad'] and p['n'] and not p.get('osm') and not p['shut']: ADR[road(p['ad'][0]), p['ad'][1]].append(p)
     for s, p, how, c in Z['KEPT']:
         x, z, n, cat = s; ad = p['ad']; k = None
         if ad:
-            sub = re.search(r'%d[-之]\s?(\d+)\s*[號号]' % ad[1], half(p['raw'])); al = re.search(r'(\d+)弄', half(p['raw'])); k = (ad[0], ad[2] or 0, int(al[1]) if al else 0, ad[1], int(sub[1]) if sub else 0)
+            sub = re.search(r'%d[-之]\s?(\d+)\s*[號号]' % ad[1], half(p['raw'])); al = re.search(r'(\d+)弄', half(p['raw'])); k = (road(ad[0]), ad[2] or 0, int(al[1]) if al else 0, ad[1], int(sub[1]) if sub else 0)
         q = k and door(k, (p['x'], p['z']))
         if q and math.dist(q[:2], (p['x'], p['z'])) < (900 if c >= .7 else 250): x, z = q[:2]
         elif q: q = None
