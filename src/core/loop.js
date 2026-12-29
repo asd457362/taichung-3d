@@ -47,14 +47,14 @@ await(async()=>{const keep=new Set([PL.g,PV.car.g,PV.scooter.g,skyDome,glowPts,.
 const SMALL=[];function buildSmall(){S.updateMatrixWorld(true);const skip=new Set([...TILES,...TSM].map(t=>t.m));skip.add(skyDome);/* it follows the camera, and is only shown when there is no photographed sky */const keep=[PL.g,PV.car.g,PV.scooter.g,...trains.map(t=>t.g)];S.traverse(o=>{if(!o.isMesh||o.isInstancedMesh||skip.has(o)||o.userData.far)return;for(let p=o;p;p=p.parent)if(keep.includes(p))return;if(!o.geometry.boundingSphere)o.geometry.computeBoundingSphere();const sp=o.geometry.boundingSphere.clone().applyMatrix4(o.matrixWorld);if(sp.radius>45)return;SMALL.push({o,c:sp.center,r:sp.radius,sign:o.geometry.type==='PlaneGeometry'&&!!o.material.map})})}
 // ---- instanced sets (trees, windows, parked scooters...): two steps, both on the CPU, so that the card only gets what can be seen
 // 1. every 25 m: the instances near the camera are picked (REPICK), into arrays of the set's own (the candidates)
-// 2. whenever the camera has turned 3 degrees or moved 2 m: of those, the ones inside the view, and the ones whose shadow falls into the shadow box, are copied into the buffer that is drawn (fillSet).
+// 2. whenever the camera has turned 9 degrees or moved 3 m, a quarter of the sets per frame (all at once is 60 buffers, which on a GT 1030 costs 4 ms and drops a picture): of those, the ones inside the view, and the ones whose shadow falls into the shadow box, are copied into the buffer that is drawn (fillSet).
 //    The shadow casters come first, so the shadow pass draws just the first `near` rows. Without this, nine out of ten trees sent to the card were behind the camera.
 // Sets with other per-instance attributes, and sets that something else rewrites (signals, traffic, people), are left alone; if another writer is detected the set is handed back whole.
 // VIEW: the wedge the camera sees, on the map. sees(x,z,r) = a thing of radius r there may be on screen
-const VIEW={n:0,x:1e9,z:1e9,a:0,h:9,all:true,l:[0,0],r:[0,0],upd(){const q=cam.quaternion,dx=-2*(q.x*q.z+q.w*q.y),dy=-2*(q.y*q.z-q.w*q.x),dz=-(1-2*(q.x*q.x+q.y*q.y)),tv=Math.tan(cam.fov*Math.PI/360),den=Math.hypot(dx,dz)-Math.abs(dy)*tv,h=den>.05?Math.atan2(tv*cam.aspect,den):9,a=Math.atan2(dx,dz),p=cam.position;
-  let da=Math.abs(a-this.a);if(da>Math.PI)da=2*Math.PI-da;if(da<.052&&Math.abs(h-this.h)<.035&&Math.abs(p.x-this.x)<2&&Math.abs(p.z-this.z)<2)return;
-  this.n++;this.a=a;this.h=h;this.x=p.x;this.z=p.z;const w=h+.1;this.all=w>1.5;/* inward normals of the two sides */this.l=[-Math.cos(a+w),Math.sin(a+w)];this.r=[Math.cos(a-w),-Math.sin(a-w)]},
- sees(x,z,r){if(this.all)return true;x-=this.x;z-=this.z;r=-r-3;return x*this.l[0]+z*this.l[1]>r&&x*this.r[0]+z*this.r[1]>r}};
+const VIEW={n:0,jump:false,pa:0,x:1e9,z:1e9,a:0,h:9,all:true,l:[0,0],r:[0,0],upd(){const q=cam.quaternion,dx=-2*(q.x*q.z+q.w*q.y),dy=-2*(q.y*q.z-q.w*q.x),dz=-(1-2*(q.x*q.x+q.y*q.y)),tv=Math.tan(cam.fov*Math.PI/360),den=Math.hypot(dx,dz)-Math.abs(dy)*tv,h=den>.05?Math.atan2(tv*cam.aspect,den):9,a=Math.atan2(dx,dz),p=cam.position;
+  const v=Math.abs(a-this.pa);this.pa=a;let da=Math.abs(a-this.a);if(da>Math.PI)da=2*Math.PI-da;const dp=Math.max(Math.abs(p.x-this.x),Math.abs(p.z-this.z));if(da<.157&&Math.abs(h-this.h)<.035&&dp<3)return;this.jump=v>.04||da>.3||dp>8;/* turning too fast to spread the work */
+  this.n++;this.a=a;this.h=h;this.x=p.x;this.z=p.z;const w=h+.27;this.all=w>1.5;/* inward normals of the two sides */this.l=[-Math.cos(a+w),Math.sin(a+w)];this.r=[Math.cos(a-w),-Math.sin(a-w)]},
+ sees(x,z,r){if(this.all)return true;x-=this.x;z-=this.z;r=-r-5;return x*this.l[0]+z*this.l[1]>r&&x*this.r[0]+z*this.r[1]>r}};
 // SHB: the shadow box, seen along the sunlight. has(x,y,z,r) = a thing there may throw a shadow into it
 const SHB={slow:1,n:0,k:'',on:false,upd(x,z,sr){const on=R.shadowMap.enabled&&sun.castShadow,k=[on,x,z,sr,SUN.x,SUN.y,SUN.z].join();if(k===this.k)return;this.k=k;this.n++;this.on=on;const d=V.copy(SUN).normalize(),l=Math.hypot(d.x,d.z)||1;this.X=[d.z/l,-d.x/l];/* sideways */this.Y=[-d.y*d.x/l,l,-d.y*d.z/l];/* up */this.x=x;this.z=z;this.r=sr},
  has(x,y,z,r){x-=this.x;z-=this.z;r+=this.r;return Math.abs(x*this.X[0]+z*this.X[1])<r&&Math.abs(x*this.Y[0]+y*this.Y[1]+z*this.Y[2])<r}};
@@ -84,7 +84,8 @@ const REACH=r=>Math.max(140,r*400);
 function pickSim(s,fx,fz,D){if(taken(s))return;D=Math.min(D,REACH(s.r));const P=s.P;let k=0;for(let i=0;i<s.all;i++)if(Math.abs(P[i*3]-fx)<D&&Math.abs(P[i*3+2]-fz)<D)s.idx[k++]=i;s.n=k;
  if(s.cull)fillSet(s,true);else{const o=s.m,A=o.instanceMatrix.array,C=s.Cc&&o.instanceColor.array;for(let i=0;i<k;i++){const j=s.idx[i];for(let a=i*16,b=j*16,e=b+16;b<e;)A[a++]=s.M[b++];if(C)for(let a=0;a<3;a++)C[i*3+a]=s.Cc[j*3+a]}o.count=k;sendRows(o,k)}
  s.ver=s.m.instanceMatrix.version}
-let culV=-1,culS=-1;function cullSets(){if(culV===VIEW.n&&culS===SHB.n)return;const sh=culS!==SHB.n,vw=culV!==VIEW.n;culV=VIEW.n;culS=SHB.n;for(const s of CUL)if((vw||sh&&s.m.castShadow)&&(!s.idx||!taken(s))){fillSet(s);s.ver=s.m.instanceMatrix.version}}
+let culV=-1,culS=-1;const CULQ=[];function cullSets(now){if(culV!==VIEW.n||culS!==SHB.n){const sh=culS!==SHB.n,vw=culV!==VIEW.n;if(vw&&VIEW.jump)now=true;culV=VIEW.n;culS=SHB.n;for(const s of CUL)if(!s.wait&&(vw||sh&&s.m.castShadow)){s.wait=true;CULQ.push(s)}cullSets.k=Math.ceil(CULQ.length/4)}
+ for(let k=now?1e9:cullSets.k;k>0&&CULQ.length;k--){const s=CULQ.shift();s.wait=false;if(!s.idx||!taken(s)){fillSet(s);s.ver=s.m.instanceMatrix.version}}}
 // Which instances are near enough to draw is picked again every 25 m. On a train that is once a second and all sets together take 30-50 ms, which showed as a
 // jerk: so the sets are worked through a few per frame. After a jump (tour, teleport, first frame) everything is done at once.
 const sendRows=(m,n)=>{for(const[a,k]of[[m.instanceMatrix,16],[m.instanceColor,3]])if(a){a.clearUpdateRanges();if(n)a.addUpdateRange(0,n*k);a.needsUpdate=true}};// only the rows in use go to the card
@@ -109,7 +110,7 @@ S.updateMatrixWorld=function(force){if(MOVERS.on&&!force)MOVERS.run();else THREE
 const TIER={n:0,up:0,lock:false,set(n,save=true){n=Math.max(0,Math.min(3,n));this.n=n;QP.shEvery=n?.4:.016;const o=n>1&&!!FXAA;if(FXAA)FXAA.on=o;QP.view=n>2?700:1100;QP.traffic=n>2?450:900;winV=0;shT=-1e9;
   PR=Math.min(devicePixelRatio,n>2?.85:n>1?1:n?1.25:QP.pr);R.setPixelRatio(PR);if(COMP)COMP.setPixelRatio(PR);if(save)QSTORE.set('tc3dStep',String(n))},
  // on the last tier a full 60 can still be just out of reach: a card that needs 17 ms instead of 16 drops pictures in bursts, which is felt more than a lower number. Two bad spells in a row (one picture in 25 late) take a little resolution, 40 s without any give it back, once
- bad:0,good:0,drop(q){if(this.n<3)return;this.bad=q>.04?this.bad+1:0;this.good=q<.005?this.good+1:0;let v=PR;if(this.bad>1&&PR>.7){v=Math.max(.7,PR-.075);this.bad=0}else if(this.good>20&&PR<.85&&!this.back){v=Math.min(devicePixelRatio,.85);this.back=1;this.good=0}if(v!==PR){PR=v;R.setPixelRatio(PR)}}};
+ bad:0,good:0,drop(q){if(this.n<3){this.bad=q>.06?this.bad+1:0;if(this.bad>1){this.bad=this.ok=0;this.set(this.n+1)}return}this.bad=q>.04?this.bad+1:0;this.good=q<.005?this.good+1:0;let v=PR;if(this.bad>1&&PR>.7){v=Math.max(.7,PR-.075);this.bad=0}else if(this.good>20&&PR<.85&&!this.back){v=Math.min(devicePixelRatio,.85);this.back=1;this.good=0}if(v!==PR){PR=v;R.setPixelRatio(PR)}}};
 let last=performance.now(),t0=last;let shX=0,shZ=0,winT=-1e9,winX=1e9,winZ=1e9,winV=0,shT=0,fpsN=0,fpsT=0,fpsD=0,slowN=0,slowF=0,slowT=0;setOrbitCam();
 // (stored as tc3dStep since 2026-12-28: what the older name tc3dTier holds may come from a covered window)
 if(QN==='high'){const v=QSTORE.get('tc3dStep');TIER.lock=/!$/.test(v||'');/* '0!' in storage holds a tier: used by the tests */TIER.set(v?parseInt(v):gpuQuality(GPU.name)==='high'?0:2,false)}
@@ -129,7 +130,7 @@ function nearShow(fx,fz,view){if(!SMALL.length)buildSmall();{const hq=QN==='high
    TILES.forEach(t=>{t.m.visible=Math.hypot(t.c.x-cam.position.x,t.c.z-cam.position.z)-t.r<view+150});if(LOAD.done)farShow(view);trafficWindow(fx,fz,Math.min(view,QP.traffic))}
 // what the first picture of a room needs besides the houses: moving things in their places, and the visitor and both vehicles in front of the camera
 // step 0: people and trains, 1: cars and what is near, 2: the visitor in front of the camera, 3: hidden again
-function rehearse(n){if(n===0){moveTrains(0);moveNPC(.01);return}if(n===1){moveTraffic(.01);nearShow(cam.position.x,cam.position.z,QP.view);cullSets();cullProps();return}const on=n===2,w=[PL.g,PV.car.g,PV.scooter.g];
+function rehearse(n){if(n===0){moveTrains(0);moveNPC(.01);return}if(n===1){moveTraffic(.01);nearShow(cam.position.x,cam.position.z,QP.view);cullSets(true);cullProps();return}const on=n===2,w=[PL.g,PV.car.g,PV.scooter.g];
  const d=cam.getWorldDirection(new THREE.Vector3());for(const g of w){g.visible=on;if(on){g.position.copy(cam.position).addScaledVector(d,6);g.position.y-=1.4;g.updateMatrixWorld(true)}}}
 function loop(now){const real=Math.min(1,(now-last)/1000),dt=Math.min(.1,real);last=now;
  if(AREA.gone&&ROOMS)return;if(LOAD.done&&ROOM&&ROOM.back){AREA.follow();requestAnimationFrame(loop);return}
@@ -147,8 +148,8 @@ function loop(now){const real=Math.min(1,(now-last)/1000),dt=Math.min(.1,real);l
  if(now-winT>700){winT=now;if(LOAD.done)AREA.edge();const view=mode==='fly'?Math.max(QP.view,orbit.r*(QN==='high'?1.4:1.05)):QP.view;
   if(Math.hypot(fx-winX,fz-winZ)>25||Math.abs(view-winV)>60){winX=fx;winZ=fz;winV=view;if(!SIM.built){SIM.built=1;buildSIM()}const far=Math.hypot(fx-REPICK.x,fz-REPICK.z)>120||!LOAD.done||mode!=='walk';REPICK.start(fx,fz,view);if(far&&!LOAD.hold)REPICK.run(1e9)}
   nearShow(fx,fz,view)}
- if(REPICK.q.length)REPICK.run(2);cullSets();
- if(QP.shEvery&&(now-shT>QP.shEvery*2500*SHB.slow||sx!==shX||sz!==shZ)){shT=now;shX=sx;shZ=sz;R.shadowMap.needsUpdate=true}
+ if(REPICK.q.length)REPICK.run(2);cullSets(!LOAD.done||mode!=='walk');
+ if(QP.shEvery&&!CULQ.length&&(now-shT>QP.shEvery*2500*SHB.slow||sx!==shX||sz!==shZ)){shT=now;shX=sx;shZ=sz;R.shadowMap.needsUpdate=true}
  // a window covered by another one is drawn once a second by the browser: that pause, and the seconds counted before it, say nothing about the machine
  const covered=real>.7;if(covered)slowF=slowT=fpsN=fpsT=0;
  if(ROOMS&&ROOMS.next)slowF=slowT=fpsN=fpsT=0;// building underneath: says nothing about this machine
