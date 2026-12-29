@@ -13,5 +13,7 @@
  let side=1;await LOAD.each(RD,r=>{if(!CARROAD.has(r.t)||!r.p.some(p=>kitArea(...p)))return;const big=MAJOR.has(r.t);for(let i=1;i<r.p.length;i++){const a=r.p[i-1],b=r.p[i],L=Math.hypot(b[0]-a[0],b[1]-a[1]);if(L<.5)continue;const ux=(b[0]-a[0])/L,uz=(b[1]-a[1])/L;
   for(let s=1;s<L;s+=2){const x=a[0]+ux*s,z=a[1]+uz*s,d=nearest(x,z);if(d<26){s+=Math.max(0,24-d);continue}// still lit for the next 26 - d metres
    if(!kitArea(x,z)||hall(x,z))continue;
-   for(const sd of[side,-side]){const o=sd*(r.w/2+(big?.8:.45)),px=x-uz*o,pz=z+ux*o;if(hit(px,pz)||bld(px,pz))continue;
-    const l=[px,pz,Math.atan2(uz*sd,-ux*sd),big?1:.78];LAMPS.push(l);put(['l',l],px,pz);side=-sd;break}}}})}
+   // further back on the pavement where both kerbs are taken
+   // and, where houses stand on both kerbs for a long way, against the house wall with the arm over the lane
+   place:for(const e of d<34?[0,.9,1.8]:[0,.9,1.8,-1])for(const sd of[side,-side]){const wall=e<0,o=sd*(r.w/2+(wall?.25:(big?.8:.45)+e)),px=x-uz*o,pz=z+ux*o;if(hit(px,pz)||!wall&&bld(px,pz))continue;
+    const l=[px,pz,Math.atan2(uz*sd,-ux*sd),big?1:.78];LAMPS.push(l);put(['l',l],px,pz);side=-sd;break place}}}})}
