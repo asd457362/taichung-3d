@@ -42,7 +42,7 @@ vTi=aP<.5?vec3(iB.w):aP<1.5?iT.rgb*1.75:aP<2.5?iB.rgb*1.75:vec3(1.);}vec3 object
  const M1=new THREE.Matrix4(),M2=new THREE.Matrix4(),q=new THREE.Quaternion(),v=new THREE.Vector3(),s=new THREE.Vector3(),fw=new THREE.Vector3();let cx=0,cz=0,cy=0;
  o.begin=()=>{for(const m of o.ims)m.count=0;cx=cam.position.x;cy=cam.position.y;cz=cam.position.z;cam.getWorldDirection(fw)};
  // p: k 哪個人、sc 大小、top/bot 衣服顏色、tone 膚色深淺、bag 背包顏色；row 動作格（可帶小數）
- o.put=(p,x,y,z,h,row)=>{if(!o.ready)return;const dx=x-cx,dy=y-cy,dz=z-cz,d=Math.hypot(dx,dy,dz);if(d>FAR||d>4&&dx*fw.x+dy*fw.y+dz*fw.z<-1.5)return;let m=d<NEAR?near[p.k]:far[p.k];if(d<NEAR&&m.count>=16)m=far[p.k];if(m.count>=m.instanceMatrix.count)return;
+ o.put=(p,x,y,z,h,row)=>{if(!o.ready||DECK.under(x,y,z))return;const dx=x-cx,dy=y-cy,dz=z-cz,d=Math.hypot(dx,dy,dz);if(d>FAR||d>4&&dx*fw.x+dy*fw.y+dz*fw.z<-1.5)return;let m=d<NEAR?near[p.k]:far[p.k];if(d<NEAR&&m.count>=16)m=far[p.k];if(m.count>=m.instanceMatrix.count)return;
   M1.compose(v.set(x,y,z),q.setFromAxisAngle(UP,h),s.set(p.sc,p.sc,p.sc));const i=m.count++,A=m.geometry.attributes;m.setMatrixAt(i,M1);A.iT.setXYZW(i,p.top.r,p.top.g,p.top.b,p.k*ROWS+(d<NEAR?row:Math.round(row)));A.iB.setXYZW(i,p.bot.r,p.bot.g,p.bot.b,p.tone);
   if(blob.count<blob.instanceMatrix.count)blob.setMatrixAt(blob.count++,M2.compose(v.set(x,y+.025,z),q,s.set(.75,1,.62)));
   if(p.bag&&d<60&&bag.count<CAP){bag.setMatrixAt(bag.count,M2.multiplyMatrices(M1,M2.makeTranslation(0,o.h[p.k]*.735,o.h[p.k]*.112)));bag.setColorAt(bag.count++,p.bag)}};
