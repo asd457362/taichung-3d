@@ -40,7 +40,7 @@ const LSB=lateSeed();await LOAD.each(RD,r=>{LSB.at(r);const big=['primary','trun
  for(let s=4;s<L-3;s+=big?11:mid?15:40){const t=s/L,x=x0+(x1-x0)*t,z=z0+(z1-z0)*t;if(inHand(x,z))continue;const o=r.w/2+(big||mid?1.5:.8);
   if(big||mid||rnd()<.25)for(const sd of[-1,1])if(sd!==med)TREES.push([x+nx*o*sd,z+nz*o*sd,big?1.1:.9]);
   if((big||mid)&&Math.round(s/11)%3===0)for(const sd of[-1,1])if(sd!==med)LAMPS.push([x+nx*(o-.7)*sd,z+nz*(o-.7)*sd,Math.atan2(-nx*sd,-nz*sd)]);
-  if(!big&&r.w>=6&&rnd()<(mid?.28:.18)){const cx=x-nx*(r.w/2-1.15),cz=z-nz*(r.w/2-1.15);if(!inHand(cx,cz))PCAR.push([cx,cz,Math.atan2(-(z1-z0),x1-x0)+(rnd()<.5?0:Math.PI)])}
+  if(!big&&r.w>=6&&rnd()<(mid?.28:.18)&&!inHand(x-nx*(r.w/2-1.15),z-nz*(r.w/2-1.15)))rnd();// cars at the kerb: kit/parking.js; the draws stay, so that everything after them stays
   if(!big&&rnd()<.5)for(let k=0;k<3;k++){const q=[x+nx*(r.w/2+.6)+(x1-x0)/L*k*.9,z+nz*(r.w/2+.6)+(z1-z0)/L*k*.9,Math.atan2(nx,nz)];if(!BUSY(q[0],q[1]))PARK.push(q)}}}});LSB.end();
 MEDTREE.forEach(t=>TREES.push(t));
 // collision with real building footprints
