@@ -1,26 +1,67 @@
-// ---------- 臺中捷運綠線 round 大慶站: middle line between the two tracks, and the stops where trains call ----------
+// ---------- 臺中捷運綠線 from 高鐵臺中站 to 北屯總站: middle line between the two tracks, and the stops where trains call ----------
 // Line and stop places from OpenStreetMap (Overture 2026-12); its two tracks are drawn 7 m apart, here they lie 4.1 m apart as in the cab view films. Heights: zones/south/metro_kit.js, DY(z) for the part that is lower
-// stop: middle of the platforms, u = east along the track. null on a phone that is nowhere near (core/area.js)
-const MRT=(()=>{const ST=[{n:'九張犁',en:'Jiuzhangli',code:'116',o:[-5217,354.4],u:[Math.cos(-.1645),Math.sin(-.1645)]},...WDQ?[{n:'大慶',en:'Daqing',code:'115',o:[WDQ.cx-125*WDQ.u[0]+35*WDQ.u[1],WDQ.cz-125*WDQ.u[1]-35*WDQ.u[0]],u:WDQ.u}]:[],{n:'豐樂公園',en:'Feng-le Park',code:'114',o:[-3783.8,-1207],u:[.4285,-.9035],d:-7.4,up:true}];// d: this much lower than the others; up: the way to the other platform is a floor higher
- if(!WDQ||!AREA.near(ST.map(s=>s.o),1500))return null;const E=(s,a)=>[s.o[0]+a*s.u[0],s.o[1]+a*s.u[1]],[J,D]=ST,Q=ST[ST.length-1];
- // west → east → north
- const C0=[[-6014,482.5],[-5903,466.4],[-5624,421.3],[-5543,407.6],[-5461.6,393.8],[-5412.7,386.3],E(J,-48),J.o,E(J,48),[-5038.5,327.1],[-4664,265.3],[-4520,240.9],[-4420,224.6],E(D,-40),D.o,E(D,37),[-4237,194.7],[-4212,189.3],[-4190,181],[-4170,167.5],[-4155.5,149.5],[-4143,126.5],[-4132,97.5],[-4105,0],[-4079,-93.5],[-4067,-144],[-4062.6,-172],[-4062.8,-195],[-4065,-214],[-4107.4,-490],[-4108.4,-510],[-4106.5,-532],[-4099,-560],[-4090,-580],E(Q,-45),Q.o,E(Q,45),[-3547.7,-1689],[-3471.8,-1822.5],[-3442.4,-1879.8]];
+// stop: middle of the platforms, u = along the track towards 北屯總站
+const MCON={RY:19.42,PY:20.4,CY:15.3,T:2.05,EDGE:3.66,DOORS:[-18.7,-14.7,-10.7,-6.7,-2.7,2.7,6.7,10.7,14.7,18.7]};// rail top, platform, concourse; half the distance between the tracks; platform edge; doors along the platform, from its middle
+// a line through C0 (points on the way to 北屯總站): P its middle, N its direction, DY(x, z) how much lower than MCON it lies there
+const MLINE=(ST,C0,DY)=>{
  const C1=[C0[0]];for(let i=1;i<C0.length;i++){const a=C0[i-1],b=C0[i],n=Math.max(1,Math.round(Math.hypot(b[0]-a[0],b[1]-a[1])/70));for(let k=1;k<=n;k++)C1.push([a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n])}
  const LO=QN==='low',P=[];for(let i=0;i+1<C1.length;i++){const p1=C1[i],p2=C1[i+1],L=Math.hypot(p2[0]-p1[0],p2[1]-p1[1]),q=(a,b)=>{const l=Math.hypot(b[0]-a[0],b[1]-a[1])||1;return[(b[0]-a[0])/l*L,(b[1]-a[1])/l*L]},t1=q(C1[Math.max(0,i-1)],p2),t2=q(p1,C1[Math.min(C1.length-1,i+2)]),n=Math.max(1,Math.round(L/(LO?12:7)));
   for(let k=0;k<n;k++){const t=k/n,u=t*t,v=u*t,h=j=>(2*v-3*u+1)*p1[j]+(v-2*u+t)*t1[j]+(3*u-2*v)*p2[j]+(v-u)*t2[j];P.push([h(0),h(1)])}}P.push(C1[C1.length-1]);
  const N=P.map((p,i)=>{const a=P[Math.max(0,i-1)],b=P[Math.min(P.length-1,i+1)],l=Math.hypot(b[0]-a[0],b[1]-a[1]);return[(b[0]-a[0])/l,(b[1]-a[1])/l]});
- // track centreline at offset o (+ = right of the way east, the south side)
+ // track centreline at offset o (+ = right of the way to 北屯總站)
  const off=o=>P.map((p,i)=>[p[0]-N[i][1]*o,p[1]+N[i][0]*o]);
- const loc=(s,x,z)=>[(x-s.o[0])*s.u[0]+(z-s.o[1])*s.u[1],(z-s.o[1])*s.u[0]-(x-s.o[0])*s.u[1]];
- // rail top, platform, concourse; half the distance between the tracks; platform edge; doors along the platform, from its middle
- // the line comes down between 三民西路 and 豐樂公園站, where it stands lower (ESTIMATED from the entrance building, 29.3 m high, and street views)
- const DY=z=>{const t=Math.max(0,Math.min(1,(-600-z)/520));return -7.4*t*t*(3-2*t)};
- return{ST,P,N,off,loc,DY,RY:19.42,PY:20.4,CY:15.3,T:2.05,EDGE:3.66,DOORS:[-18.7,-14.7,-10.7,-6.7,-2.7,2.7,6.7,10.7,14.7,18.7]}})();
+ return{ST,P,N,off,DY}},
+ MLOC=(s,x,z)=>[(x-s.o[0])*s.u[0]+(z-s.o[1])*s.u[1],(z-s.o[1])*s.u[0]-(x-s.o[0])*s.u[1]],MEND=(s,a)=>[s.o[0]+a*s.u[0],s.o[1]+a*s.u[1]],MSM=t=>(t=Math.max(0,Math.min(1,t)),t*t*(3-2*t)),
+ // even slope, rounded off at both ends
+ MEASE=(t,e=.12)=>(t=Math.max(0,Math.min(1,t)),t<e?t*t/2/e/(1-e):t>1-e?1-(1-t)*(1-t)/2/e/(1-e):(t-e/2)/(1-e));
+// d: this much lower than the others; up: the way to the other platform is a floor higher (kit: zones/south/metro_median.js). In up: A half the length of the platforms, foot and top of the stairs, gap / gapB: openings to the bridge on the side of platform 1 / 2,
+// roof: where the arched roof is; rev: the stairs lie the other way round (all of this counted from 北屯總站 backwards)
+// the three stops west of 九張犁 stand last in the list, so that the others keep their numbers
+// one line: (高鐵臺中站, 烏日, 九德) 九張犁, 大慶, 豐樂公園 | 南屯 … 文心中清 along 文心路 | 文心崇德, 四維國小, 松竹 | 舊社, 北屯總站
+const MSTA=(()=>{if(!WDQ)return null;const R=(A,foot,top)=>({A,foot,top,roof:[[foot-5.2,A],[-A,top-18.4]]}),AR=(A,top)=>({A,foot:top+11,top,roof:[[top+6.1,A+1.5]],arch:true}),S=(n,en,code,o,ux,uz,up)=>({n,en,code,o,u:[ux,uz],d:-10,up});
+ return[{n:'九張犁',en:'Jiuzhangli',code:'116',o:[-5217,354.4],u:[Math.cos(-.1645),Math.sin(-.1645)]},{n:'大慶',en:'Daqing',code:'115',o:[WDQ.cx-125*WDQ.u[0]+35*WDQ.u[1],WDQ.cz-125*WDQ.u[1]-35*WDQ.u[0]],u:WDQ.u},{n:'豐樂公園',en:'Feng-le Park',code:'114',o:[-3783.8,-1207],u:[.4285,-.9035],d:-7.4,up:{}},
+  S('南屯','Nantun','113',[-3391.5,-2004.8],0.4194,-0.9078,{...AR(42.4,-25.4),gap:[-41.8,-27.9]}),
+  S('文心森林公園','Wenxin Forest Park','112',[-3168.7,-2486.2],0.4218,-0.9067,{...AR(38.2,-21.2),gapB:[-37.4,-19.6]}),
+  S('水安宮','Shui-an Temple','111',[-2799.3,-3275.8],0.4233,-0.9060,{...AR(39.6,-22.6),gap:[-27.1,-8.5],rev:true}),
+  S('市政府','Taichung City Hall','110',[-2210.4,-4035.5],0.8314,-0.5556,{...R(62.4,0,-11),gap:[13.1,26.9],gapB:[24,48]}),
+  S('文心櫻花','Wenxin Yinghua','109',[-1506.6,-4429.3],0.9568,-0.2908,{...R(50.7,2,-9),gapB:[10.7,28.4]}),
+  S('文華高中','Wenhua Senior High School','108',[-723.6,-4533.9],0.9949,0.1007,{...R(53.8,5,-6),gapB:[14.2,34.4]}),
+  S('文心中清','Wenxin Zhongqing','107',[341.5,-4331.3],0.9674,0.2534,{...R(40.2,16,5),gap:[-19.8,-2.6]}),
+  {n:'文心崇德',en:'Wenxin Chongde',code:'106',o:[1578.3,-3584.3],u:[.8592,.5117],d:-10,up:{A:51.5,foot:9,top:-2,gap:[17.9,33.9],roof:[[3.8,51.5],[-51.5,-20.4]]}},{n:'四維國小',en:'Sihwei Elementary School',code:'105',o:[2314.6,-3129],u:[.8448,.5351],d:-10,up:{A:52.5,foot:4,top:-7,gap:[13,29],roof:[[-1.2,52.5],[-52.5,-25.4]]}},{n:'松竹',en:'Songzhu',code:'104',o:[3516.8,-3740.9],u:[.7253,-.6884],d:-4},
+  // over 松竹路一段 like 松竹站; the last stop lies on the ground (rail top .3 m above the street)
+  {n:'舊社',en:'Jiushe',code:'103',o:[4122,-3650.6],u:[.933,.3599],d:-4},{n:'北屯總站',en:'Beitun Main',code:'103a',o:[4570.8,-4241.9],u:[.2062,-.9785],d:-19.1,up:{A:34,foot:27,top:16,gapB:[-16,-3],roof:[]}},
+  // 九德 and 烏日 stand lower beside 建國路; 高鐵臺中站 lies on the ground like 北屯總站. Heights ESTIMATED from street views
+  {n:'九德',en:'Jiude',code:'117',o:[-5891.8,464.6],u:[.98721,-.15941],d:-7},{n:'烏日',en:'Wuri',code:'118',o:[-6874.3,272.9],u:[.83877,.54448],d:-10,up:{A:36,foot:9,top:-2,roof:[]}},{n:'高鐵臺中',en:'HSR Taichung Station',code:'119',o:[-7812.5,-302.4],u:[.85697,.51537],d:-19.1,up:{A:34,foot:9,top:-2,roof:[]}}]})();
+// far: the stop is out of reach on foot in this part of the city; it gets its platforms and nothing else, for the trains that pass
+// west of 九張犁: down to 九德 and 烏日, up again over the expressway 74, down over 筏子溪 to the ground. ESTIMATED from street views
+const WMDY=x=>-7*MEASE((-5300-x)/480)-3*MEASE((-6200-x)/350)+6.1*MEASE((-6960-x)/420)-15.2*MEASE((-7430-x)/330);
+const MLIN=(()=>{if(!MSTA||!RWEST&&!AREA.near(MSTA.map(s=>s.o),1500))return null;const E=MEND,K=Object.fromEntries(MSTA.map(s=>[s.code,s])),a=(c,l=45)=>[E(K[c],-l),K[c].o,E(K[c],l)];if(AREA.on)for(const s of MSTA)s.far=AREA.d(...s.o)>AREA.EDGE+800;
+ // west → east → north → 文心路 → 北屯路. The line comes down between 三民西路 and 豐樂公園站, where it stands lower (ESTIMATED from the entrance building, 29.3 m high, and street views), and once more before 南屯. Heights along 文心路 ESTIMATED from street views of 2021–2025:
+ // the underside of the stations is some 7 m above the street; 松竹站 has its ticket hall below the platforms and stands higher. East of it the line climbs on, over the railway
+ return MLINE(MSTA,[// tail tracks behind 高鐵臺中站, 筏子溪, 光日路, 楓樹腳溪
+  [-8184,-516],[-8083,-458],[-7966,-392],[-7884,-344.7],...a('119',40),[-7711,-240.6],[-7664,-214.7],[-7625,-193],[-7600,-178.7],[-7584.5,-168.5],[-7553.7,-146.7],[-7438.5,-63.7],[-7422.8,-52.6],[-7405,-40.5],[-7377,-23.2],[-7347,-6.7],[-7307,14.5],[-7265.5,37.9],[-7200,78.3],[-6955,221],...a('118',36),[-6827,303.7],[-6780,334],[-6746,352.1],[-6708,370.9],[-6691,379],[-6662,391.5],[-6636,402],[-6581,421.2],[-6551,430.2],[-6510,439.3],[-6477,445.2],[-6425,453.3],[-6220,482.4],[-6177,486.7],[-6142,489.1],[-6118,489.7],[-6093,489.3],[-6065,488],[-6013,482.5],...a('117',44),[-5624,421.3],[-5543,407.6],[-5461.6,393.8],[-5412.7,386.3],...a('116',48),[-5038.5,327.1],[-4664,265.3],[-4520,240.9],[-4420,224.6],E(K[115],-40),K[115].o,E(K[115],37),[-4237,194.7],[-4212,189.3],[-4190,181],[-4170,167.5],[-4155.5,149.5],[-4143,126.5],[-4132,97.5],[-4105,0],[-4079,-93.5],[-4067,-144],[-4062.6,-172],[-4062.8,-195],[-4065,-214],[-4107.4,-490],[-4108.4,-510],[-4106.5,-532],[-4099,-560],[-4090,-580],...a('114'),[-3547.7,-1689],[-3471.8,-1822.5],[-3448.1,-1882.1],
+  ...a('113',50),...a('112'),...a('111'),[-2574.3,-3757.9],[-2568.5,-3770],[-2561.4,-3783.2],[-2549,-3799.3],[-2531.9,-3813.6],[-2474.3,-3853.3],[-2341.9,-3946],[-2280.8,-3988.1],...a('110',50),[-2074.8,-4125.8],[-1975.1,-4193.9],[-1868.1,-4264.9],[-1807.1,-4302.8],[-1770.8,-4322.3],[-1731,-4341.2],[-1652.4,-4374.7],[-1586.5,-4402.6],...a('109'),[-1435,-4450.8],[-1211.3,-4509.9],[-1105,-4533.5],[-1067.5,-4539.7],[-974,-4549.5],[-849.1,-4546.5],...a('108'),[-624.2,-4522.8],[-425,-4499.5],[-265.1,-4477.9],[-145,-4454.8],[-75.4,-4438.1],[67.3,-4405],[201.2,-4366.7],...a('107'),
+  [445,-4303],[558,-4268],[590,-4255],[624,-4238.5],[666,-4210.5],[852,-4071],[1134.5,-3870.5],[1356.5,-3721.5],[1460,-3657],...a('106',60),[1812.5,-3439.5],[1922.5,-3372],[2102.5,-3261.5],[2180,-3214],...a('105',60),[2469.5,-3035],[2520.5,-3004],[2566,-2973],[2593.5,-2951],[2625,-2925],[2657,-2903.5],[2682.5,-2894],[2710,-2892],[2731.5,-2896.5],[2750,-2902.5],[2774.5,-2915.5],[2800.5,-2943.5],[2814,-2967.5],[2846,-3040],[2878.5,-3113],[2890.5,-3136.5],[2915,-3166],[2993,-3248],[3082,-3327],[3320.5,-3554],
+  ...a('104',44),[3569.5,-3792.5],[3589,-3806],[3608,-3819.5],[3630,-3826.5],[3658.5,-3833],[3691.5,-3830.5],[3727,-3819],[3900,-3743.5],[4040,-3682.5],...a('103',44),[4207,-3618.5],[4303,-3576.5],[4339,-3566],[4363,-3563],[4389,-3564],[4412,-3571.5],[4434,-3586],[4452,-3608],[4465,-3633],[4473,-3672],[4479,-3706.5],[4487,-3781],[4503,-3897],[4515.5,-3961],[4529.5,-4030],[4541,-4100],...a('103a',60),
+  // behind the last stop the trains go on under the long roof of the depot
+  [4592.5,-4344.6],[4604,-4395],[4622,-4450],[4646,-4510],[4655,-4527],[4668,-4544],[4684,-4558],[4703,-4568],[4723,-4575]],(x,z)=>x<-5250?WMDY(x):-7.4*MSM((-600-z)/520)-2.6*MSM((-1350-z)/450)+(x>2400?6*MSM((x-2420)/900)+3.6*MSM((x-3549)/84)*(1-MSM((x-3730)/280)):0)-(x>4400?15.1*MEASE((-3600-z)/460):0))})();
+// pieces of it, for what belongs to one side of the city: null when that side is far away
+const MPART=(i,j,k)=>MLIN&&(k||AREA.near(MSTA.slice(i,j).map(s=>s.o),1500))?{...MLIN,ST:MSTA.slice(i,j)}:null,MRS=MPART(0,3,RWEST),MRM=MPART(3,10),MRN=MPART(10,13),MRE=MPART(13,15),MRW=MPART(15,18,RWEST);
+// the medians of 文心路四段 and 北屯路 carry the piers: the map's guessed widths leave them no room (used in core/north_data.js)
+const MROADW=r=>r.o&&/^文心路.段/.test(r.n)?10.2:r.o&&r.n==='北屯路'&&r.p[0][0]>2690?12.4:r.w,MOVER=(x,z,m=6)=>!!MLIN&&z<-1900&&MLIN.P.some(p=>Math.abs(p[0]-x)<m&&Math.abs(p[1]-z)<m);
+const MRT=MLIN?{...MCON,lines:[MLIN],ST:MSTA,loc:MLOC}:null;if(MRT)for(const s of MSTA)s.line=MLIN;
 // 九張犁 lies among fields outside the districts built so far: its roads and the few farmhouses near it (OpenStreetMap; storeys estimated)
-if(MRT){const R=(t,w,n,...p)=>WORLD.roads.push({p,t,w,n,l:'',o:0,late:1});
+if(MRS){const R=(t,w,n,...p)=>WORLD.roads.push({p,t,w,n,l:'',o:0,late:1});
  R('secondary',7.5,'建國路',[-4511.5,233.6],[-4765,275.5],[-5035,319.5],[-5088.6,329.4],[-5114,333.5],[-5255.9,356.2],[-5310.6,364.9],[-5386,378]);R('secondary',7.5,'建國路',[-5459,401.5],[-5364.4,385.7],[-5253.9,367.4],[-5118.4,346.8],[-5003.1,328.4],[-4765,289.7],[-4556.6,253.4]);
  R('residential',7,'大忠南街',[-5494.7,255.9],[-5410.5,231.7],[-5323.7,207.7],[-5096.5,151.6]);R('service',4.5,'',[-5275.9,290],[-5258.5,341.1],[-5255.9,356.2]);R('service',4.5,'',[-5275.9,290],[-5269,222]);R('service',4.5,'',[-5064.7,230.4],[-5222.3,264.5]);
  for(const[lv,...p]of[[1,[-5343.2,351],[-5343.9,344.7],[-5354.3,345.9],[-5353.6,352.1]],[1,[-5337.1,337.5],[-5337.8,327.1],[-5408.9,331.4],[-5407.1,361.8],[-5362.1,359],[-5362.7,348.6],[-5356.5,348.2],[-5357,338.7]],[2,[-5213.6,249.6],[-5201.7,245.3],[-5203.9,238.3],[-5215.9,242.5]],[1,[-5224.3,225],[-5214.5,221.7],[-5224.4,192.1],[-5234.2,195.4]],[2,[-5251.9,226.7],[-5250.8,243.5],[-5229.9,242.1],[-5230.9,225.4]],[2,[-5293.5,260.3],[-5300.7,262.1],[-5295.4,283.7],[-5288.2,281.9]],[1,[-5386.6,286.6],[-5376.2,287.6],[-5375,275],[-5385.4,274.1]]])CENTRAL.b.push({p,lv,k:'house',n:'',h:lv*3.3})}
 // 文心南路 between the railway and 永春東路 (scripts/zone_wenxin.py): streets, houses, 南苑公園, shop names
-const MWX=MRT&&AREA.near(MRT.ST.slice(-1).map(s=>s.o),1500)?await fetch('zones/wenxin.json').then(r=>r.ok?r.json():null).catch(()=>null):null;
-if(MWX&&CENTRAL){WORLD.roads.push(...MWX.roads.map(r=>({...r,late:1})));CENTRAL.b.push(...MWX.b);CENTRAL.shops.push(...MWX.shops);WORLD.lots.push(...MWX.lots);WORLD.real.push(MWX.district);for(const{p}of MWX.parks){p.late=1;WORLD.parks.push(p)}}
+// the same for 文心路 up to 中清路, public/zones/wenxin_mid.json, and for 松竹路一段 and 敦富東街 from the railway to 北屯總站, public/zones/songzhu_east.json; along the railway on to 頭家厝車站, public/zones/toujia.json
+const TJWAY=[];for(const[a,b]of[[[3600,-3750],[3900,-4249]],[[3900,-4249],[4158,-4675]],[[4158,-4675],[4424,-5101]],[[4424,-5101],[4590,-5376]]])for(let i=0;i<16;i++)TJWAY.push([a[0]+(b[0]-a[0])*i/16,a[1]+(b[1]-a[1])*i/16]);// the railway from 松竹 to 頭家厝
+let MWX=null,MWR=null;// MWR: also the ground, public/zones/wuri.json for 烏日區 (zones/wuri/ground.js)
+const MWXS=[(AREA.metro||MRS&&AREA.near([MSTA[2].o],1500))&&'wenxin',(AREA.metro||MRM)&&'wenxin_mid',(AREA.metro||MRE)&&'songzhu_east',(AREA.metro||AREA.near([[4425,-5101]],1500))&&'toujia',MRW&&'wuri'].filter(Boolean);
+for(const f of MWXS){const D=await fetch(`zones/${f}.json`).then(r=>r.ok?r.json():null).catch(()=>null);if(!D||!CENTRAL)continue;if(f==='wenxin')MWX=D;if(f==='wuri')MWR=D;if(f==='toujia'&&SLIM)D.b=D.b.filter(b=>b.lv>7||TJWAY.some(q=>Math.hypot(q[0]-b.p[0][0],q[1]-b.p[0][1])<85));/* a phone builds the first rows of the dense houses there */WORLD.roads.push(...D.roads.map(r=>({...r,late:1})));CENTRAL.b.push(...D.b);CENTRAL.shops.push(...D.shops);WORLD.lots.push(...D.lots);WORLD.real.push(D.district);for(const{p}of D.parks){p.late=1;WORLD.parks.push(p)}}
+// the ground along 文心路, and from the railway to 北屯總站, is open for walking 140 m to both sides of the line. Where the city's own limit has moved (x, z) to p, this gives the place to stand instead, or null
+const MCORR=(x,z,p)=>{if(!MRM&&!MRE&&!MRW)return null;let b=null,d=1e9;for(const q of MLIN.P)if(q[1]<-1600&&(q[0]<700||q[0]>3600)||MRW&&q[0]<-5230){const e=Math.hypot(q[0]-x,q[1]-z);if(e<d)d=e,b=q}if(z<-3600&&x>3400)for(const q of TJWAY){const e=Math.hypot(q[0]-x,q[1]-z);if(e<d)d=e,b=q}if(d<140)return[x,z];return d-140<Math.hypot(p.x-x,p.z-z)?[b[0]+(x-b[0])*140/d,b[1]+(z-b[1])*140/d]:null};
+// 北區's map (zones/north.json) has a house where the entrance of 文心中清站 stands, and one side of 文心路三段 with traffic both ways. Used in core/north_data.js
+const MHAND=(x,z)=>{if(!MSTA)return false;const[a,b]=MLOC(MSTA[9],x,z);return a>-43&&a<43&&b>-14&&b<40},MONEW=r=>r.n==='文心路三段'?{...r,o:1}:r;

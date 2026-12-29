@@ -25,7 +25,7 @@ const SWK=(()=>{const r=TS_rng(77),N=QN==='high'?54:QN==='mid'?36:14;
  // a clear stretch of pavement 45 m or more from the camera (nearer on the first call of a new place)
  const find=(cx,cz,near)=>{for(let t=0;t<14;t++){const a=r()*6.283,d=(near?8:50)+r()*(near?60:55),L=RSEG.get(Math.floor((cx+Math.cos(a)*d)/30)+','+Math.floor((cz+Math.sin(a)*d)/30));if(!L||!L.length)continue;const s=L[Math.floor(r()*L.length)];if(s.r.t==='service'||s.w<5||s.r.b)continue;
   const ex=s.b[0]-s.a[0],ez=s.b[1]-s.a[1],l=Math.hypot(ex,ez);if(l<14)continue;const sd=r()<.5?-1:1,big=MAJOR.has?MAJOR.has(s.r.t):[...MAJOR].includes(s.r.t),o=s.w/2+(big?1.5+r()*1.1:.45+r()*.4),nx=-ez/l*sd*o,nz=ex/l*sd*o,at=u=>[s.a[0]+ex*u/l+nx,s.a[1]+ez*u/l+nz];
-  let u0=Math.max(1,Math.min(l-1,(cx-s.a[0])*ex/l+(cz-s.a[1])*ez/l+(r()-.5)*90)),lo=u0,hi=u0;if(hit(...at(u0)))continue;while(lo>1.2&&u0-lo<60&&!hit(...at(lo-.7)))lo-=.7;while(hi<l-1.2&&hi-u0<60&&!hit(...at(hi+.7)))hi+=.7;if(hi-lo<9)continue;const A=at(lo),B=at(hi),M=at(u0);if(Math.hypot(M[0]-cx,M[1]-cz)<(near?4:45)||NPC.some(n=>n.st&&n.x!==undefined&&Math.hypot(n.x-M[0],n.z-M[1])<5))continue;return{p:[...A,...B,0],t:(u0-lo)/(hi-lo),h:Math.atan2(nx,nz)}}return null};
+  let u0=Math.max(1,Math.min(l-1,(cx-s.a[0])*ex/l+(cz-s.a[1])*ez/l+(r()-.5)*90)),lo=u0,hi=u0;if(hit(...at(u0))||MRT&&MLIN.P.some(p=>Math.hypot(p[0]-at(u0)[0],p[1]-at(u0)[1])<11.5))continue;/* not on the median under the green line */while(lo>1.2&&u0-lo<60&&!hit(...at(lo-.7)))lo-=.7;while(hi<l-1.2&&hi-u0<60&&!hit(...at(hi+.7)))hi+=.7;if(hi-lo<9)continue;const A=at(lo),B=at(hi),M=at(u0);if(Math.hypot(M[0]-cx,M[1]-cz)<(near?4:45)||NPC.some(n=>n.st&&n.x!==undefined&&Math.hypot(n.x-M[0],n.z-M[1])<5))continue;return{p:[...A,...B,0],t:(u0-lo)/(hi-lo),h:Math.atan2(nx,nz)}}return null};
  return{N,find}})();
 window.__npc={NPC,PEOPLE,SWK,STILL};
 let npT=0,npX=1e9,npZ=1e9;
@@ -45,13 +45,13 @@ function moveNPC(dt){PEOPLE.begin();if(!PEOPLE.ready)return;const cx=cam.positio
  PEOPLE.end()}
 
 // minimap (pre-rendered, north = up)
-const MM={x0:-5450,z0:-3170,s:.25},mapC=document.createElement('canvas');mapC.width=Math.round(7250*MM.s);mapC.height=Math.round(5260*MM.s);
+const MM={x0:-8450,z0:-5700,s:.25},mapC=document.createElement("canvas");mapC.width=Math.round(13450*MM.s);mapC.height=Math.round(7790*MM.s);
 {const k=mapC.getContext('2d'),X=x=>(x-MM.x0)*MM.s,Z=z=>(z-MM.z0)*MM.s,path=(p,close)=>{k.beginPath();p.forEach(([x,z],i)=>k[i?'lineTo':'moveTo'](X(x),Z(z)));if(close)k.closePath()};
  k.fillStyle='#e9e6dc';k.fillRect(0,0,mapC.width,mapC.height);k.fillStyle='#bfe0a8';[...WORLD.parks,...WXI?WXI.field:[]].forEach(p=>{path(p,1);k.fill()});
- k.strokeStyle='#8ec5e8';k.lineCap='round';WORLD.waterways.forEach(w=>{k.lineWidth=Math.max(2,w.w*MM.s);path(w.p);k.stroke()});k.fillStyle='#8ec5e8';WORLD.water.forEach(p=>{path(p,1);k.fill()});
+ k.strokeStyle='#8ec5e8';k.lineCap='round';WORLD.waterways.forEach(w=>{k.lineWidth=Math.max(2,w.w*MM.s);path(w.p);k.stroke()});k.fillStyle='#8ec5e8';WORLD.water.forEach(p=>{path(p,1);k.fill()});if(MWR)MWR.river.forEach(p=>{path(p,1);k.fill()});
  k.fillStyle='#d4d0c8';WORLD.buildings.forEach(b=>{path(b.p,1);k.fill()});
  RD.forEach(r=>{k.strokeStyle=r.w>=14?'#f5c86a':'#ffffff';k.lineWidth=Math.max(1.5,r.w*MM.s);path(r.p);k.stroke()});
- k.strokeStyle='#888';k.lineWidth=3;WORLD.rails.forEach(r=>{path(r.p);k.stroke()});if(MRT){k.strokeStyle='#6faa2c';path(MRT.P);k.stroke()}
+ k.strokeStyle='#888';k.lineWidth=3;WORLD.rails.forEach(r=>{path(r.p);k.stroke()});if(MRT){k.strokeStyle='#6faa2c';for(const l of MRT.lines){path(l.P);k.stroke()}}
  const lm=[['臺中驛','#b5553e'],['臺中車站','#9fb3c8'],['帝國製糖廠臺中營業所','#9c9168'],['樂成宮','#c0532d']];lm.forEach(([n,c])=>{const p=WORLD.landmarks[n];if(p){k.fillStyle=c;path(p,1);k.fill()}});
  k.font='bold 13px sans-serif';k.fillStyle='#333';const lab=(t,x,z)=>k.fillText(t,X(x),Z(z));lab('舊站',-20,-20);lab('新站',130,20);lab('轉運中心',190,-160);lab('帝國糖廠',650,180);lab('樂成宮',1340,120);lab('大魯閣/iFG',120,230);if(MRT)for(const t of MRT.ST)lab('捷運'+t.n,t.o[0]-100,t.o[1]-50);}
 const mini=$('mini'),mk=mini.getContext('2d');
