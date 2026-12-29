@@ -143,4 +143,6 @@ MRING=(x,y,rx,ry=rx,n=20)=>Array.from({length:n},(_,i)=>[x+Math.cos(i/n*Math.PI*
 MFIN=(q,f,x0,x1,y0,y1,st,c,d=.35,w=.07)=>{for(let x=x0;x<=x1+.01;x+=st*(q.LO?2:1))q.bx('plain',f,x-w,x+w,0,d,y0,y1,c)};
 
 // ==== the viaduct of the whole line, and nothing taller than a hedge below it on 文心路 and 北屯路
-if(MRT){const K=landmarkKit();MTRP.viaduct(K,MLIN);K.done(.35);const{P,N}=MLIN;for(let i=1;i<P.length;i++){const p=P[i-1],q=P[i],n=N[i];if(q[1]<-1600)treeBlock([[p[0]-n[1]*5,p[1]+n[0]*5],[q[0]-n[1]*5,q[1]+n[0]*5],[q[0]+n[1]*5,q[1]-n[0]*5],[p[0]+n[1]*5,p[1]-n[0]*5]])}if(MLIN.skip)console.log('metro: no room for piers near',JSON.stringify(MLIN.skip))}
+// one kit for every 500 m, so that what is behind the camera or far away is not drawn
+if(MRT){const L=[landmarkKit()],K={...L[0]},{P,N}=MLIN;let cur=L[0],len=0;const D=P.map((p,i)=>len+=i?Math.hypot(p[0]-P[i-1][0],p[1]-P[i-1][1]):0);for(const f of['put','rod','ext','bx','lathe'])K[f]=(...a)=>cur[f](...a);K.at=i=>{const j=Math.floor(D[i]/500);cur=L[j]||(L[j]=landmarkKit())};
+ MTRP.viaduct(K,MLIN);for(const k of L)if(k)k.done(.35);for(let i=1;i<P.length;i++){const p=P[i-1],q=P[i],n=N[i];if(q[1]<-1600)treeBlock([[p[0]-n[1]*5,p[1]+n[0]*5],[q[0]-n[1]*5,q[1]+n[0]*5],[q[0]+n[1]*5,q[1]-n[0]*5],[p[0]+n[1]*5,p[1]-n[0]*5]])}if(MLIN.skip)console.log('metro: no room for piers near',JSON.stringify(MLIN.skip))}
