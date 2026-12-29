@@ -1538,5 +1538,12 @@
  {"name": "衛道新世界 穿過大門", "start": [736.9, 0, -2888, -0.131], "frames": 200, "yMin": -0.3, "yMax": 1.2, "minMove": 4, "maxMove": 34, "owner": "北區"},
  {"name": "大全聯 台中忠明店 走向入口", "start": [-6, 0, -3183, 0.464], "frames": 200, "yMin": -0.3, "yMax": 1.2, "minMove": 4, "maxMove": 34, "owner": "北區"},
  {"name": "中德市場 走向騎樓", "start": [-139, 0, -3507, 0.381], "frames": 200, "yMin": -0.3, "yMax": 1.2, "minMove": 2, "maxMove": 34, "owner": "北區"},
- {"name": "賴厝廍福德祠 走進棚子", "start": [425.5, 0, -3022.5, -0.507], "frames": 200, "yMin": -0.3, "yMax": 1.2, "minMove": 6, "maxMove": 34, "owner": "北區"}
+ {"name": "賴厝廍福德祠 走進棚子", "start": [425.5, 0, -3022.5, -0.507], "frames": 200, "yMin": -0.3, "yMax": 1.2, "minMove": 6, "maxMove": 34, "owner": "北區"},
+ {"name": "捷運大慶站 大廳走到一號出口", "start": [-4330.51, 15.3, 201.87, 0.1723], "frames": 120, "yMin": 15.1, "yMax": 15.5, "minMove": 14, "maxMove": 18, "owner": "捷運"},
+ {"name": "捷運大慶站 一號出口樓梯下樓", "start": [-4326.23, 15.3, 185.6, -1.3985], "frames": 330, "yMin": -0.07, "yMax": 0.33, "minMove": 30, "maxMove": 48, "owner": "捷運"},
+ {"name": "捷運大慶站 一號出口電扶梯上樓", "start": [-4295.17, 0, 177.45, 1.7431], "frames": 250, "yMin": 15.1, "yMax": 15.5, "minMove": 30, "maxMove": 37, "owner": "捷運"},
+ {"name": "捷運大慶站 大廳走到二號出口", "start": [-4332.64, 15.3, 216.45, -2.9693], "frames": 95, "yMin": 15.1, "yMax": 15.5, "minMove": 11, "maxMove": 14.5, "owner": "捷運"},
+ {"name": "捷運大慶站 二號出口樓梯下樓", "start": [-4328.98, 15.3, 231.04, -1.3985], "frames": 330, "yMin": -0.07, "yMax": 0.33, "minMove": 29, "maxMove": 48, "owner": "捷運"},
+ {"name": "捷運大慶站 二號出口電扶梯上樓", "start": [-4297.44, 0, 222.71, 1.7431], "frames": 250, "yMin": 15.1, "yMax": 15.5, "minMove": 30, "maxMove": 37, "owner": "捷運"},
+ {"name": "捷運大慶站 大廳轉角不會掉下去", "start": [-4337.5, 15.3, 199.03, 0.1723], "frames": 80, "yMin": 15.1, "yMax": 15.5, "minMove": 1.5, "maxMove": 3, "owner": "捷運"}
 ]
