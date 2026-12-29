@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Shops of 中、東、西、南區 checked door by door → data/shops_{east,central,west}.json.gz
+"""Shops of 中、東、西、南、北區 checked door by door → data/shops_{east,central,west,north}.json.gz
 
-usage: python3 scripts/zone_register.py place.parquet address.parquet BGMOPEN1.csv [east|central|west …]
+usage: python3 scripts/zone_register.py place.parquet address.parquet BGMOPEN1.csv [east|central|west|north …]
   place / address: Overture Maps themes places and addresses for the city; the addresses are the official door plates.
   BGMOPEN1.csv: 全國營業(稅籍)登記資料集, every business trading today with address, name and trade (財政部財政資訊中心, eip.fia.gov.tw,
   政府資料開放授權條款第1版). Only name, trade and position of ground-floor shops go into the data; no numbers or owners.
@@ -12,13 +12,18 @@ A shop from the place data stands on its own door plate. Then the register is as
  - nobody                                           → kept only when the place data is sure of it (small stalls and clinics are not in the register)
 Doors with a registered shop but no name so far get the registered name, without the legal ending (what the board really says can differ).
 Entry: [x, z, name, category 0–5, front 0–15 of gen/shopfront_models.js]; chains are recognised by name in zones/east/shop_signs.js.
-Afterwards copy the lists into world.json / central.json / west.json: python3 scripts/zone_register.py put
+A list without the fifth value still works: shop_signs.js then picks a front by the words of the name.
+north: the area is 'district' in public/zones/north.json, which zone_north.py writes (nothing is fixed here). The register is read for 北區 and 北屯區;
+ for a district beyond those add its name at NORTH below, and take place.parquet and address.parquet wide enough. 'zone_north.py shops' would drop the
+ fifth value: use 'zone_register.py put north' instead, then zone_look.py.
+Afterwards copy the lists into world.json / central.json / west.json: python3 scripts/zone_register.py put [part …]
 """
 import collections, csv, gzip, json, math, os, re, runpy, sys
-ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'); F = {'east': 'world.json', 'central': 'zones/central.json', 'west': 'zones/west.json'}
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..'); F = {'east': 'world.json', 'central': 'zones/central.json', 'west': 'zones/west.json', 'north': 'zones/north.json'}
 SH = lambda k: os.path.join(ROOT, 'data/shops_%s.json.gz' % k)
 if sys.argv[1] == 'put':
     for k, f in F.items():
+        if sys.argv[2:] and k not in sys.argv[2:]: continue
         f = os.path.join(ROOT, 'public', f); d = json.load(open(f)); d['shops'] = json.load(gzip.open(SH(k)))['places']; json.dump(d, open(f, 'w'), ensure_ascii=False, separators=(',', ':')); print(k, len(d['shops']))
     sys.exit()
 CN = '零一二三四五六七八九十'
@@ -39,7 +44,7 @@ for r in pq.read_table(sys.argv[2]).to_pylist():
 # romanised addresses (meicunsouthroad, section1xiangshangroad …, as zone_shops.py leaves them) → Chinese road names
 from pypinyin import lazy_pinyin
 DIR = {'東': 'east', '西': 'west', '南': 'south', '北': 'north'}; ROMAN = {}
-for n in {k[0] for k, v in PL.items() if any(p[2] in ('中區', '東區', '西區', '南區', '北區') for p in v)}:
+for n in {k[0] for k, v in PL.items() if any(p[2] in ('中區', '東區', '西區', '南區', '北區', '北屯區') for p in v)}:
     m = re.fullmatch(r'([\u4e00-\u9fff]+?)([東西南北]?)([一二三四五六七八九]|十[一二三四五六七八九]?)?([東西南北]?)([路街])(?:([一二三四五六])段)?', n)
     if not m or len(m[1]) < 2 and not m[2]: continue
     s = ''.join(lazy_pinyin(m[1])) + (DIR[m[2]] if m[2] else '') + (str((10 if m[3][0] == '十' else CN.index(m[3][0])) + (CN.index(m[3][1]) if len(m[3]) > 1 else 0)) if m[3] else '') + (DIR[m[4]] if m[4] else '') + {'路': 'road', '街': 'street'}[m[5]]
@@ -70,9 +75,10 @@ def sign(n):
     if brand(n): return brand(n)
     n = re.sub(r'[(（].*?[)）]', '', n); n = re.sub(r'(股份|有限)*公司(.*(分公司|營業所|門市部?|店|分行))?$', '', n); n = re.sub(r'(企業社|商業股份.*|實業|國際|企業)$', '', n) or n
     return re.sub(r'^(台灣)(?=[^\s]{4,})', '', n) if n.startswith('台灣') and '銀行' not in n else n
+NORTH = 'north' in sys.argv[4:]  # north.json reaches into 北屯區: read its businesses too
 G = collections.defaultdict(list); lost = 0
 for r in csv.reader(open(sys.argv[3], encoding='utf-8', errors='replace')):
-    a = num(half(r[0])) if r else ''; m = re.match(r'台中市([中東西南北])區(.*)$', a)
+    a = num(half(r[0])) if r else ''; m = re.match(r'台中市(%s)區(.*)$' % ('[中東西南北]' + ('|北屯' if NORTH else '')), a)
     if not m or '攤位' in a: continue
     t = sec(re.sub(r'^\d+鄰', '', re.sub(r'^\D{1,4}?里', '', m[2]))); q = re.match(r'(\D*?(?:路|街|道|巷)(?:[一二三四五六七八九]段)?)(?:(\d+)巷)?(?:(\d+)弄)?(\d+)(?:-(\d+))?(?:[、,]\d+(?:-\d+)?)*號(.*)$', t)
     if not q: lost += 1; continue
@@ -80,8 +86,9 @@ for r in csv.reader(open(sys.argv[3], encoding='utf-8', errors='replace')):
     up = not re.search(r'(?<!\d)1樓|(?<![二三四五六七八九十])一樓', fl) and bool(re.search(r'樓|[Bb]\d|地下|室', fl))
     G[k].append(dict(d=m[1], n=half(r[3]), up=up, codes=[r[i] for i in (8, 10, 12, 14) if r[i]], since=int(r[5]) if r[5].isdigit() else 0))
 print(sum(map(len, G.values())), 'businesses,', lost, 'addresses not read;', sum(map(len, PL.values())), 'door plates')
-def door(k, near=None):
+def door(k, near=None, d=None):
     L = PL.get(k) or (PL.get(k[:4] + (0,)) if k[4] else None)
+    if L and d: L = [p for p in L if p[2] == d] or L
     if not L: return None
     return min(L, key=lambda p: math.dist(p[:2], near)) if near else next((p for p in L if p[2] in ('中區', '東區', '西區', '南區', '北區')), L[0])
 def at(k): return [g for j in (range(0, 12) if not k[4] else (k[4], 0)) for g in G.get(k[:4] + (j,), [])]  # any sub-number of the door
@@ -146,7 +153,7 @@ for part in sys.argv[4:] or list(F):
         C = [(g, trade(g['codes'][0])) for g in L if not g['up'] and g['codes'] and trade(g['codes'][0])]; C = [(g, t) for g, t in C if not (k[1] and t[1] not in LANE)]
         if not C: continue
         if not k[4] and k[:4] in have: continue
-        q = door(k)
+        q = door(k, d=C[0][0]['d'] + '區')
         if not q or q[2] != C[0][0]['d'] + '區' or not AREA.contains(Pt(q[0], q[1])): continue
         # one board per door: a chain, then a place to eat, then the newest
         C.sort(key=lambda c: (not any(re.search(a, c[0]['n']) for a, _ in CH), c[1][1] not in ('food', 'cvs', 'pharm'), -c[0]['since'])); g, t = C[0]; n = sign(g['n'])
