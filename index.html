@@ -67,7 +67,9 @@ button:focus-visible{outline:2px solid #fff}
 #stick{position:fixed;left:22px;bottom:22px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.2);z-index:6;touch-action:none}
 #knob{position:absolute;left:40px;top:40px;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.75)}
 #gbar{position:fixed;right:12px;bottom:26px;display:flex;flex-direction:column;gap:8px;z-index:6}#gbar button{background:rgba(22,26,30,.86)}#gbar button.on{background:#e8a33d}
-@media (max-width:520px){#bar{gap:4px;padding:6px}#bar b{display:none}#bar button{padding:0 6px;min-height:36px;font-size:14px;flex:1 1 auto}#help{top:58px!important;font-size:12px}#mini{top:58px!important;width:110px!important;height:110px!important}}
+@media (max-width:520px){#bar{gap:3px;padding:5px}#bar b{display:none}#bar button{padding:0 3px;min-height:36px;font-size:13px;flex:1 1 auto}#help{top:58px!important;font-size:12px}#mini{top:58px!important;width:110px!important;height:110px!important}}
+#fps{position:fixed;left:8px;bottom:8px;z-index:6;padding:3px 9px;border-radius:6px;background:rgba(0,0,0,.72);color:#8df59a;font:15px/1.4 "Noto Sans TC",system-ui,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap;pointer-events:none}
+@media (max-width:520px),(pointer:coarse){#fps{bottom:148px;left:6px;font-size:11px;padding:2px 6px;white-space:normal;max-width:128px}}
 #mini{position:fixed;right:8px;top:66px;width:130px;height:130px;z-index:5}
 #note{position:fixed;right:8px;bottom:4px;font-size:12px;color:#223;z-index:4;text-shadow:0 0 4px #fff}
 #ride{position:fixed;left:50%;bottom:30px;transform:translateX(-50%);background:rgba(22,26,30,.82);color:#fff;padding:7px 16px;border-radius:9px;font-size:17px;font-variant-numeric:tabular-nums;white-space:nowrap;z-index:5}
@@ -132,7 +134,7 @@ try{var t=window.frameElement&&frameElement.at||JSON.parse(sessionStorage.getIte
 </script>
 <header id="bar">
   <b>偉爸爸city</b>
-  <button id="bMenu">選單</button><button id="bTour">導覽</button><button id="bWalk">下去走走</button><button id="bFly" class="on">空拍</button><button id="bNight">夜景</button><button id="bQ">畫質</button>
+  <button id="bMenu">選單</button><button id="bTour">導覽</button><button id="bWalk">下去走走</button><button id="bFly" class="on">空拍</button><button id="bNight">夜景</button><button id="bQ">畫質</button><button id="bFps" title="左下角顯示每秒畫面數">FPS</button>
 </header>
 <aside id="card" hidden>
   <h2 id="ct"></h2><p id="cx"></p>
@@ -140,6 +142,7 @@ try{var t=window.frameElement&&frameElement.at||JSON.parse(sessionStorage.getIte
 </aside>
 <div id="help" hidden>WASD 移動・Shift 跑・拖曳轉視角・2 騎機車・3 開車・4 選車・E 上下車｜手機：左下搖桿、拖曳畫面轉視角｜臺中、五權、大慶、精武車站的 1、2 月台可以搭火車，九張犁、大慶、豐樂公園可以搭捷運｜F 坐下、站起來</div>
 <div id="gbar" hidden><button id="bDoor" hidden>開車門 (E)</button><button id="bSit" hidden>坐下 (F)</button><button id="bRide">騎機車</button><button id="bCar">開車</button><button id="bPick">選車</button><button id="bView">第一人稱</button></div>
+<div id="fps" hidden></div>
 <canvas id="mini" width="260" height="260" hidden></canvas>
 <section id="garage" role="dialog" aria-modal="true" aria-label="選車" hidden>
   <div id="gview"></div>

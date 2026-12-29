@@ -6,9 +6,9 @@
 // places to sit in the station, for kit/sitting.js: {x,y,z,yaw (the seat faces +z at 0),sh seat height,free: no back, any direction}
 const SITP=[],SITK={chair:[.44,-.04],seatG:[.43,-.06],seatR:[.43,-.06],bench:[.455,0,1],stool:[.7,0,'round'],metal:[.735,0,'round'],low:[.48,0,'round']};
 const PROPSETS=[],PROPR={pack:26,bott:26,cup:18,drink:18,bowl:20,loaf:18,pot:26,pos:30,brew:30,dryer:30,grab:30,bulb:60,shade:60,blob:45,spray:80,arm:50,basin:40,wc:40,urinal:40,pole:220,'pack@':40},propC=new THREE.Vector3(1e9,0,0),propD=new THREE.Vector3(),propE=new THREE.Vector3();
-function cullProps(){if(!PROPSETS.length)return;cam.getWorldDirection(propE);const p=cam.position;if(p.distanceToSquared(propC)<.64&&propE.dot(propD)>.992)return;propC.copy(p);propD.copy(propE);
- const t=Math.tan(cam.fov*Math.PI/360),co=Math.cos(Math.min(1.5,Math.atan(t*Math.hypot(1,cam.aspect))+.2));
- for(const s of PROPSETS){let k=0;const r2=s.r*s.r;for(let i=0;i<s.n;i++){const x=s.X[i]-p.x,y=s.YY[i]-p.y,z=s.Z[i]-p.z,d=x*x+y*y+z*z;if(d>r2||(d>16&&x*propD.x+y*propD.y+z*propD.z<co*Math.sqrt(d)-1.2))continue;
+let propI=0,propS=1e9;function cullProps(){if(!PROPSETS.length)return;cam.getWorldDirection(propE);const p=cam.position,m2=p.distanceToSquared(propC),c=propE.dot(propD);if(m2>1.4||c<.985){propC.copy(p);propD.copy(propE);propI=0;propS=m2>25||c<.97?1e9:Math.ceil(PROPSETS.length/4)}/* a quarter of the sets per picture: together they are 100 buffers */if(propI>=PROPSETS.length)return;
+ const t=Math.tan(cam.fov*Math.PI/360),co=Math.cos(Math.min(1.5,Math.atan(t*Math.hypot(1,cam.aspect))+.32)),e=Math.min(PROPSETS.length,propI+propS);
+ for(;propI<e;propI++){const s=PROPSETS[propI];let k=0;const r2=s.r*s.r;for(let i=0;i<s.n;i++){const x=s.X[i]-p.x,y=s.YY[i]-p.y,z=s.Z[i]-p.z,d=x*x+y*y+z*z;if(d>r2||DECK.on&&s.YY[i]<12.5||(d>16&&x*propD.x+y*propD.y+z*propD.z<co*Math.sqrt(d)-1.2))continue;
    for(const{a,full}of s.at){const w=a.itemSize;for(let j=0;j<w;j++)a.array[k*w+j]=full[i*w+j]}k++}
   s.o.count=k;s.o.visible=k>0;if(k)for(const{a}of s.at){a.clearUpdateRanges();a.addUpdateRange(0,k*a.itemSize);a.needsUpdate=true}}}
 function stationProps({M,lowQ}){
