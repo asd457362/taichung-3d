@@ -312,10 +312,6 @@ if(b.x===4&&ty!=='tower')arc=ty==='shop'&&zArcade(b,A,SW);
   // office: vertical aluminium fins
   if(OG&&!e.party&&L>4)zGlassDress(f,L,FH0,FF,H,cx,cz);
   if(OG&&e.front){const n=Math.max(1,Math.round(L/7.2));for(let w=0;w<=n;w++){const t=Math.min(L-.1,Math.max(.1,w*L/n));ebox('zpaint',f,t-.1,t+.1,0,.4,FH0+FF,H,C(0xc9ced2),'b')}}
-  // horizontal signs on the arcade beam, vertical blade signs on shop units
-  if(e.front&&!b.u&&(ty==='shop'||ty==='apt'||(ty==='tower'&&arc))){const nu2=Math.max(1,Math.round(L/4.2)),uw2=L/nu2;for(let k=0;k<nu2;k++){const r=zh(cx+k*1.7,cz-i,18);if(r<.15||RL&&RL.u==='R')continue;const ii=Math.floor(r*997)%16,cc=ii%2,rr=Math.floor(ii/2),v1=1-(512+rr*64)/1024;
-    if(!east)quadOut('sign',[EP(f,k*uw2+.15,.26,FH0+.12),EP(f,(k+1)*uw2-.15,.26,FH0+.12),EP(f,(k+1)*uw2-.15,.26,FH0+1.25),EP(f,k*uw2+.15,.26,FH0+1.25)],EP(f,k*uw2+uw2/2,-1,FH0),[cc*.5,v1-.0625,cc*.5+.5,v1],WHITE);
-    if(!east&&lv>=2&&r>.25){const t=k*uw2+(r>.6?.35:uw2-.35),sx=EP(f,t,.2,0),kk=Math.floor(r*31)%16,top=Math.min(H-.5,FH0+FF*(r>.9?3:2)+.2),uv=[kk/16,.5,(kk+1)/16,1];if(top>FH0+3){const p0q=[sx[0],FH0+1.5,sx[2]],p1q=[sx[0]+e.nx*1.2,FH0+1.5,sx[2]+e.nz*1.2],p2q=[p1q[0],top,p1q[2]],p3q=[sx[0],top,sx[2]];quad('sign',p0q,p1q,p2q,p3q,uv,WHITE);quad('sign',p1q,p0q,p3q,p2q,uv,WHITE)}}}}
  });
  // ---------- roof: parapet with coping, roof slab, sheds, tanks, machine rooms ----------
  // workshops with a plain four-sided plan get a low gable roof of coloured sheet

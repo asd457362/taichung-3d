@@ -12,7 +12,6 @@ import {Water} from 'three/examples/jsm/objects/Water.js'
 import {mergeGeometries,mergeVertices} from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import ZONE from './zones/station.js'
 import EAST from './zones/east.js'
-import SHOPS from './zones/shops.js'
 import STOPINFO from './src/core/areas.json'
 // the room this page is in, when it is one (index.html): {at: what to build, back: underneath another one, still being walked in}. ROOMS: what holds them
 const ROOM=(()=>{try{const f=window.frameElement;return f&&f.className==='room'?f:null}catch(e){return null}})(),ROOMS=ROOM&&parent.ROOMS;

@@ -19,7 +19,7 @@ def fr(p):  # same world frame as osm2world.py (which rewrites world.json when i
     E, N = (p['lon'] - 120.68527) * KE, (p['lat'] - 24.136915) * KN
     return E * math.cos(TH) + N * math.sin(TH), E * math.sin(TH) - N * math.cos(TH)
 
-ROOT = os.path.join(os.path.dirname(__file__), '..')
+ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
 W = json.load(open(os.path.join(ROOT, 'public/world.json')))
 if 'west' in sys.argv[2:3]: W['roads'] += json.load(open(os.path.join(ROOT, 'public/zones/west_map.json')))['roads']
 OSM = json.load(gzip.open(os.path.join(ROOT, 'data/osm.json.gz')))
@@ -189,13 +189,13 @@ for p in P:
         nx, nz = -s[5], s[4]; v = side(p, s[1], s[2]); cr = (X - s[1]) * nx + (Z - s[2]) * nz
         sg = (1 if v > 0 else -1) if abs(v) >= 3 or how == 'moved' and v else (1 if cr > 0 else -1)
         o = s[3] / 2 + 3; X, Z = s[1] + nx * o * sg, s[2] + nz * o * sg
-    if EAST.contains(Point(X, Z)): out.append((p['c'], [round(X, 1), round(Z, 1), p['n'], p['cat']], p['phone'], how))
+    if EAST.contains(Point(X, Z)): out.append((p['c'], [round(X, 1), round(Z, 1), p['n'], p['cat']], p['phone'], how, p))
 # one sign per shop: same phone or same name close by
-out.sort(key=lambda o: -o[0]); keep = []; seenp = set()
+out.sort(key=lambda o: -o[0]); keep = []; KEPT = []; seenp = set()
 key = lambda n: re.sub(r'(台中|臺中|店|分店|門市|總店|\W)', '', n.lower())
-for c, s, ph, how in out:
+for c, s, ph, how, p in out:
     if any(math.hypot(s[0] - k[0], s[1] - k[1]) < 70 and (key(s[2])[:3] == key(k[2])[:3]) for k in keep) or ph and (ph, key(s[2])[:2]) in seenp: stat['dup'] += 1; continue
-    keep.append(s); seenp.add((ph, key(s[2])[:2]))
+    keep.append(s); KEPT.append((s, p, how, c)); seenp.add((ph, key(s[2])[:2]))
 print(stat); print(len(keep), 'shops')
 json.dump({'release': '2026-12-16.0', 'places': keep}, gzip.open(os.path.join(ROOT, 'data/shops_%s.json.gz' % (PART or 'east')), 'wt'), ensure_ascii=False, separators=(',', ':'))
 if os.path.isdir('/tmp/sh'): json.dump(LOG, open('/tmp/sh/log.json', 'w'), ensure_ascii=False)
