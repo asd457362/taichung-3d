@@ -22,7 +22,9 @@ N2 = Polygon([(548, -933), (1150, -1532), (915, -1795), (925, -2085), (1000, -22
 N3 = Polygon([(-44, -1403), (150, -1445), (375, -1690), (505, -1795), (915, -1795), (925, -2085), (1000, -2243), (760, -2360), (560, -2320), (440, -2345), (-40, -2560), (-330, -2690), (-420, -2650), (-600, -2385), (-573, -2323), (-463, -2273), (-524, -2221), (-474, -2186), (-427, -2058), (-370, -2031), (-397, -1968), (-249, -1860), (-246, -1788), (-364, -1733), (-367, -1669), (-453, -1633), (-466, -1559), (-611, -1485), (-617, -1407), (-547, -1273), (-501, -1236), (-245, -1338), (-209, -1295), (-117, -1385)])
 # fourth part: from there north to 忠明路 and 進化北路, west to 西屯路 (健行國小, 國軍臺中總醫院中清院區, 省三國小, 臺中市監理站)
 N4 = Polygon([(-600, -2385), (-420, -2650), (-330, -2690), (440, -2345), (560, -2320), (760, -2360), (1000, -2243), (1165, -2166), (1165, -2226), (1300, -2230), (1372, -2110), (1537, -1970), (1807, -2198), (1485, -2413), (1498, -2496), (1337, -2572), (1229, -2624), (1000, -2732), (817, -2823), (571, -2941), (408, -3019), (324, -3052), (159, -3095), (0, -3167), (-162, -3242), (-285, -3298), (-396, -3348), (-573, -3430), (-650, -3451), (-789, -3434), (-773, -3324), (-754, -3214), (-727, -3085), (-440, -2955), (-425, -2915), (-520, -2700), (-610, -2680), (-625, -2535)]).buffer(0)
-PART = unary_union([N1, N2, N3, N4]).buffer(1).buffer(-1)
+# fifth part: from there north to 漢口路 (衛道新世界, 賴厝國小, 北區行政大樓, 洛克菲勒)
+N5 = Polygon([(-789, -3434), (-650, -3451), (-573, -3430), (-396, -3348), (-285, -3298), (-162, -3242), (0, -3167), (159, -3095), (324, -3052), (408, -3019), (571, -2941), (817, -2823), (1000, -2732), (1229, -2624), (1337, -2572), (1498, -2496), (1485, -2413), (1493, -2427), (1512, -2445), (1525, -2514), (1517, -2522), (1532, -2549), (1627, -2613), (1615, -2795), (1670, -2818), (1712, -2868), (1628, -2923), (1380, -3034), (751, -3336), (273, -3535), (-421, -3837), (-642, -3668), (-937, -3494)]).buffer(0)
+PART = unary_union([N1, N2, N3, N4, N5]).buffer(1).buffer(-1)
 if __name__ == '__main__':
     save = lambda d: (json.dump(d, open(OUT, 'w'), ensure_ascii=False, separators=(',', ':')), print('north.json', os.path.getsize(OUT) // 1000, 'K'))
     if sys.argv[1] == 'shops':
@@ -53,7 +55,16 @@ if __name__ == '__main__':
             elif run: runs.append(run); run = []
         if run: runs.append(run)
         one = any('is_oneway' in (f.get('values') or []) for f in r['road_flags'] or []) or r['class'] == 'primary'
-        for q in runs: roads.append({'p': q, 't': r['class'], 'w': WIDTH[r['class']], 'n': name(r), 'o': int(one), 'l': ''})
+        # a main road without a name is a slip lane for turning right at a large junction
+        for q in runs: roads.append({'p': q, 't': r['class'], 'w': WIDTH[r['class']] if name(r) or r['class'] not in ('primary', 'secondary') else 7, 'n': name(r), 'o': int(one), 'l': ''})
+    # the cut of the map carries no one-way flags: a main street drawn twice, side by side and in opposite directions, is a divided road with one direction on each side
+    main = [(r, LineString(r['p'])) for r in roads if r['t'] in ('primary', 'secondary', 'tertiary') and len(r['p']) > 1]
+    for r, l in main:
+        m = l.interpolate(.5, normalized=True); d = min(2, l.length / 3); a, b = l.interpolate(l.length / 2 - d), l.interpolate(l.length / 2 + d); u = ((b.x - a.x) / (2 * d), (b.y - a.y) / (2 * d))
+        for q, k in main:
+            if q is r or q['n'] != r['n'] or k.distance(m) > 24: continue
+            s = k.project(m); c, e = k.interpolate(max(0, s - 2)), k.interpolate(min(k.length, s + 2)); w = (e.x - c.x, e.y - c.y); g = k.interpolate(s)
+            if u[0] * w[0] + u[1] * w[1] < -.85 * math.hypot(*w) and u[0] * (g.y - m.y) - u[1] * (g.x - m.x) < 0 and 0 < s < k.length: r['o'] = 1; break  # the other side lies on the left
     # ---- sites modelled by hand
     street = unary_union([LineString(r['p']).buffer(r['w'] / 2 + 2.4, cap_style=2) for r in roads + W['roads'] if r['t'] in WIDTH and r['t'] != 'service' and len(r['p']) > 1 and LineString(r['p']).intersects(PART)])
     of = lambda n, c: [g for r, g in LU if name(r) == n and r['class'] == c and g.intersects(PART)]
@@ -72,15 +83,17 @@ if __name__ == '__main__':
     er = sorted(of('臺中二中', 'school'), key=lambda g: g.centroid.x); site.update(er=er[0], erz=er[1], zhe=of('中正公園', 'park')[0], zst=unary_union([of('中山堂園地', 'park')[0], bl('中山堂').buffer(2.5)]).buffer(12).buffer(-12), ydz=bl('北區國民運動中心').buffer(3), bsi=bl('寶善寺').buffer(1), shb=bl('聖保祿天主堂').buffer(1))
     yb = next(g for r, g in LU if r['class'] == 'religious' and g.centroid.distance(Point(334, -3008)) < 20)  # 元保宮, has no name in the data
     site.update(yb=yb, jx=of('健行國小', 'school')[0], ssg=of('省三國小', 'school')[0], jl=of('臺中市監理站', 'institutional')[0], tq=of('順天謙華', 'residential')[0])
+    mde = next(g for r, g in LU if r['class'] == 'religious' and g.centroid.distance(Point(-271, -3459)) < 20)  # 明德宮天聖堂, has no name in the data either
+    site.update(mde=mde, lcu=of('賴厝國小', 'school')[0], zhu=of('中華國小', 'school')[0], gyy=of('台中光音育幼院', 'school')[0], nqx=bl('臺中市北區行政大樓').buffer(1), pol=bl('臺中市政府警察局第二分局').buffer(1), ftc=next(g for r, g in LU if r['class'] == 'religious' and g.centroid.distance(Point(433, -3042)) < 20), dql=bl('大全聯').buffer(1), zdm=bl('中德市場').buffer(1), wdp=Polygon([(762.7, -3013), (808, -2991.5), (772.9, -2917), (731, -2936.5)]))  # wdp: garden and pool of 衛道新世界, by eye from the aerial view
     site = {k: big(big(g.difference(street)).buffer(-.6).buffer(.6)).simplify(.3) for k, g in site.items()}
     hb = [{'k': k, 'n': name(r), 'lv': r['num_floors'] or 0, 'c': r['class'] or '', 'p': ps(g.simplify(.15))} for r, g in B for k, s in site.items() if s.buffer(1.5).contains(g.centroid)]
-    drive = unary_union([site[k] for k in ('yi', 'ke', 'kez', 'tai', 'chung', 'sta', 'gym', 'lib', 'shs', 'fang', 'bao', 'xin', 'lix', 'yur', 'kong', 'shui', 'cmu', 'cma', 'cmb', 'cme', 'cmf', 'wuq', 'dux', 'gd', 'er', 'erz', 'zhe', 'zst', 'ydz', 'yb', 'jx', 'ssg', 'jl', 'tq')]).buffer(-1); roads = [r for r in roads if not (r['t'] in ('service', 'pedestrian') and LineString(r['p']).intersection(drive).length > .6 * LineString(r['p']).length)]  # drives on a campus are laid by hand
+    drive = unary_union([site[k] for k in ('yi', 'ke', 'kez', 'tai', 'chung', 'sta', 'gym', 'lib', 'shs', 'fang', 'bao', 'xin', 'lix', 'yur', 'kong', 'shui', 'cmu', 'cma', 'cmb', 'cme', 'cmf', 'wuq', 'dux', 'gd', 'er', 'erz', 'zhe', 'zst', 'ydz', 'yb', 'jx', 'ssg', 'jl', 'tq', 'mde', 'lcu', 'zhu', 'gyy', 'nqx', 'pol', 'ftc', 'dql', 'zdm', 'wdp')]).buffer(-1); roads = [r for r in roads if not (r['t'] in ('service', 'pedestrian') and LineString(r['p']).intersection(drive).length > .6 * LineString(r['p']).length)]  # drives on a campus are laid by hand
     # ---- sports grounds, parks, car parks
     tracks, TS, courts = [], [], []
     for r, g in LU:
         if r['class'] == 'track' and g.centroid.within(PART) and g.area > 900: o, st = oval(g); tracks.append(o); TS.append(st)
     for r, g in LU:
-        if r['class'] == 'pitch' and any(g.centroid.within(site[k]) for k in ('yi', 'shs', 'xin', 'lix', 'yur', 'wuq', 'dux', 'er', 'erz', 'cmu', 'jx', 'ssg')) and 90 < g.area < 5000: courts.append(court(g))
+        if r['class'] == 'pitch' and any(g.centroid.within(site[k]) for k in ('yi', 'shs', 'xin', 'lix', 'yur', 'wuq', 'dux', 'er', 'erz', 'cmu', 'jx', 'ssg', 'lcu', 'zhu', 'gyy')) and 90 < g.area < 5000: courts.append(court(g))
     P0 = unary_union([Polygon(p).buffer(0) for p in W['parks'] + [q['p'] for q in WM['parks']] if len(p) > 2]); body = unary_union([g for r, g in B] + list(site.values()))
     parks = [{'n': name(r), 'p': ps(big(g).simplify(.3))} for r, g in LU if r['class'] in ('park', 'garden', 'grass', 'village_green') and g.centroid.within(PART) and g.area > 40 and not any(s.contains(g.centroid) for s in site.values()) and g.intersection(P0).area < .3 * g.area]
     L0_ = unary_union([Polygon(q['p']).buffer(0) for f in ('central', 'west') for q in J(f'public/zones/{f}.json')['lots']] + [Polygon(q['p']).buffer(0) for q in W['lots'] if isinstance(q, dict) and 'p' in q]); lots = []

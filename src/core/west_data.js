@@ -1,5 +1,7 @@
 // ---------- 西區, the part beside 中區 (scripts/zone_central.py west → public/zones/west.json): same plots as 中區, built near the player by core/chunks.js ----------
 const WEST=await fetch('zones/west.json').then(r=>r.ok?r.json():null).catch(()=>null);
+// a phone builds one part of the city: the houses it can never reach go as soon as a list is loaded, so that the lists of all districts are never in memory together. Beside the railway they stay, for the view from the train
+const AKEEP=p=>p[1]>-260&&p[1]<360&&p[0]<1500||AREA.has(...p);if(AREA.on&&WEST)WEST.b=WEST.b.filter(b=>AKEEP(b.p[0]));
 // side streets, parks and mapped buildings that world.json lacks (scripts/zone_west_map.py). The buildings join the plots: WORLD.buildings feeds the shared random numbers and must not grow
 const WMAP=WEST&&await fetch('zones/west_map.json').then(r=>r.ok?r.json():null).catch(()=>null);
 // 臺中文學館 and 第五市場 (zones/west/literature.js, fifth_market.js): park outline, footprints of the six houses, market outline

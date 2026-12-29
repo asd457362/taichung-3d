@@ -6,8 +6,7 @@ if(NSITE&&NSITE.yb&&AREA.site('zones/north/meiting.js')){const LO=QN==='low',K=l
  // ==== 元保宮: painted gate on 梅川西路, white canopy over the forecourt, two halls round a court, tall back hall
  {const S=NSITE.yb,[done,take]=NTAKE('yb'),n=[.945,.327],F={o:[367.5,-2996],u:[n[1],-n[0]],n,L:24},RD=hx(0xa8281f),RT={roof:'barrel',tint:[1.25,.62,.42],ridge:hx(0x8f3626),edge:hx(0xc98a4a)},R=TKIT(K,N,RT),OR=TKIT(K,N,{roof:'barrel',tint:[1.18,1,.82],ridge:hx(0xb8562f)}),PT=[hx(0x3f7f68),hx(0xc7a052),hx(0x466f94),hx(0xa84a3c)];G.clear(S,'pave');
   for(const[x,z]of[[355,-3001],[323,-3009],[291,-3024]])take(x,z);
-  // ridge that bends up at the ends, with coloured figures on it
-  const crest=(X,a0,a1,b,y,h)=>{const c=(a0+a1)/2,w=(a1-a0)/2,P=t=>AT(X,c+w*t,b,y+Math.pow(Math.abs(t),3)*h);for(let i=0;i<(LO?6:12);i++){const t=-1+2*i/(LO?6:12),q=-1+2*(i+1)/(LO?6:12);rod('plain',P(t),P(q),.2,hx(0xb04a34),5)}if(!LO){const m=Math.round(w*5);for(let i=0;i<m;i++){const t=-.92+1.84*(i+.5)/m,g=Math.abs(t)<.08;T.blob(X,c+w*t,b,y+Math.pow(Math.abs(t),3)*h+.24+.1*Math.sin(i*1.7),.15+(g?.16:0)+.05*(i%3),1.3,1.1,.8,PT[(i*7+(i>>2))%4],6)}}for(const s of[-1,1])rod('plain',P(s),AT(X,c+w*s*1.08,b,y+h*1.5),.1,PT[1],5)};
+  const crest=T.crest;
   // street gate: four red columns, three roofs
   {const b=9.5,p=[-5.6,-2.7,2.7,5.6];for(const a of p){T.pole(F,a,b,0,a*a>16?5.4:6.6,.36,RD);bx('ashlar',F,a-.6,a+.6,b-.6,b+.6,0,.5,[.6,.6,.58])}
    for(const[a0,a1,y]of[[-5.6,-2.7,5.4],[2.7,5.6,5.4],[-2.7,2.7,6.6]]){bx('plain',F,a0,a1,b-.22,b+.22,y-.7,y,PT[2]);bx('plain',F,a0,a1,b-.26,b+.26,y-.95,y-.7,RD);T.brackets(F,a0,a1,b+.2,y,.8,.8);T.brackets(K.sub(F,0,b*2,2),-a1,-a0,b+.2,y,.8,.8);R.gable(F,[a0-.9,a1+.9,b-1.7,b+1.7],y+2,y+.8,.5);crest(F,a0-.8,a1+.8,b,y+2.2,a1-a0>4?.9:.6)}
