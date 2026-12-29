@@ -1635,5 +1635,21 @@
  {"name": "東光路 不會走到鐵路高架外面", "start": [3408, 0, -3496, -2.118], "frames": 600, "yMin": -0.3, "yMax": 1.2, "minMove": 1, "maxMove": 110, "owner": "北屯區"},
  {"name": "松竹路 不會走出去", "start": [3386, 0, -3936, -0.215], "frames": 600, "yMin": -0.3, "yMax": 1.2, "minMove": 0, "maxMove": 60, "owner": "北屯區"},
  {"name": "柳陽西街 不會走出去", "start": [3150, 0, -3884, 0.0], "frames": 600, "yMin": -0.3, "yMax": 1.2, "minMove": 1, "maxMove": 60, "owner": "北屯區"},
- {"name": "松安街北邊 不會走出去", "start": [2700, 0, -4205, -0.349], "frames": 600, "yMin": -0.3, "yMax": 1.2, "minMove": 1, "maxMove": 80, "owner": "北屯區"}
+ {"name": "松安街北邊 不會走出去", "start": [2700, 0, -4205, -0.349], "frames": 600, "yMin": -0.3, "yMax": 1.2, "minMove": 1, "maxMove": 80, "owner": "北屯區"},
+ {"name": "中興網球場 走進紅土球場", "start": [840, 0, -4270, -2.246], "frames": 200, "yMin": -0.3, "yMax": 1.2, "minMove": 4, "maxMove": 40, "owner": "北屯區"},
+ {"name": "慎齋小學 沿旅順路走", "start": [1019, 0, -4238, -2.15], "frames": 300, "yMin": -0.3, "yMax": 1.2, "minMove": 12, "maxMove": 60, "owner": "北屯區"},
+ {"name": "慎齋堂 圍牆擋人", "start": [1040, 0, -4350, -2.034], "frames": 300, "yMin": -0.3, "yMax": 1.2, "minMove": 0.3, "maxMove": 16, "owner": "北屯區"},
+ {"name": "慎齋堂 沿山西路走", "start": [1034, 0, -4336, -0.611], "frames": 200, "yMin": -0.3, "yMax": 1.2, "minMove": 5, "maxMove": 40, "owner": "北屯區"},
+ {"name": "永和巷公園 走進噴水廣場", "start": [1115, 0, -4535, 2.257], "frames": 200, "yMin": -0.3, "yMax": 1.2, "minMove": 4, "maxMove": 30, "owner": "北屯區"},
+ {"name": "二分埔生態公園 走過拱橋", "start": [1222, 0, -4393, 2.554], "frames": 300, "yMin": -0.3, "yMax": 1.2, "minMove": 8, "maxMove": 60, "owner": "北屯區"},
+ {"name": "水湳生態公園 溪邊石頭擋人", "start": [1308.5, 0, -4512.4, -2.147], "frames": 300, "yMin": -0.3, "yMax": 1.2, "minMove": 0.3, "maxMove": 24, "owner": "北屯區"},
+ {"name": "水湳生態公園 走過拱橋", "start": [1318, 0, -4514, 1.661], "frames": 400, "yMin": -0.3, "yMax": 1.2, "minMove": 12, "maxMove": 60, "owner": "北屯區"},
+ {"name": "水湳生態公園 走過圓形廣場", "start": [1362, 0, -4494, 1.107], "frames": 300, "yMin": -0.3, "yMax": 1.2, "minMove": 4, "maxMove": 60, "owner": "北屯區"},
+ {"name": "惠宇 MY PARK 工地 圍籬擋人", "start": [1190, 0, -4522, -0.716], "frames": 300, "yMin": -0.3, "yMax": 1.2, "minMove": 0.3, "maxMove": 30, "owner": "北屯區"},
+ {"name": "豐謙HOME+ 沿永和巷走", "start": [1040, 0, -4640, -0.1], "frames": 200, "yMin": -0.3, "yMax": 1.2, "minMove": 5, "maxMove": 40, "owner": "北屯區"},
+ {"name": "全聯福利中心 走過停車場", "start": [1520, 0, -4262, 2.266], "frames": 200, "yMin": -0.3, "yMax": 1.2, "minMove": 4, "maxMove": 40, "owner": "北屯區"},
+ {"name": "東新公園 走進樹下", "start": [1322, 0, -4070.5, -1.433], "frames": 300, "yMin": -0.3, "yMax": 1.2, "minMove": 6, "maxMove": 50, "owner": "北屯區"},
+ {"name": "麻園頭溪 欄杆擋人", "start": [770, 0, -4326, -0.395], "frames": 300, "yMin": -0.3, "yMax": 1.2, "minMove": 0.3, "maxMove": 40, "owner": "北屯區"},
+ {"name": "中清路北邊 不會走出去", "start": [700, 0, -4440, 0.0], "frames": 600, "yMin": -0.3, "yMax": 1.2, "minMove": 0, "maxMove": 60, "owner": "北屯區"},
+ {"name": "水湳 不會走到還沒蓋的北邊", "start": [1300, 0, -4690, -0.266], "frames": 600, "yMin": -0.3, "yMax": 1.2, "minMove": 0, "maxMove": 90, "owner": "北屯區"}
 ]

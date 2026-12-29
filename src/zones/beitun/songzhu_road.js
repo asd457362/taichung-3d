@@ -3,8 +3,7 @@
 // Estimated: storey heights, backs of the buildings, steps inside the porch of 帝國大樓, works behind the hoarding, inner paths of 東光公園. No interiors.
 if(NSITE&&NSITE.dmj&&AREA.site('zones/beitun/songzhu_road.js')){const LO=QN==='low',X_=c=>MKHX(c),
  site=(key,m,f)=>{if(!NSITE[key])return;const K=landmarkKit(),N=NCHK(K),Y=YKIT(K,N),G=GKIT(K,N),S=NSITE[key],[done,take]=NTAKE(key);G.clear(S,m);f({...K,...N,K,N,Y,G,B:BKIT(K,N,G),S,take,done});K.done(.25)},
- // hoarding of sheet steel along the edges of S; gates [x, z, half width]
- hoard=({K,N,S},c,h,gates=[],only)=>{const{bx,rod,hx,wf,AT}=K,{edges,xz}=N;for(const X of edges(S)){const m=Math.max(1,Math.round(X.L/2.4)),w=X.L/m;for(let i=0;i<m;i++){const p=xz(X,w*(i+.5),0);if(gates.some(g=>Math.hypot(g[0]-p[0],g[1]-p[1])<g[2])||roadsAt(...p,.2)||only&&!only(...p))continue;K.put('corr',AT(X,w*i,.04,.12),AT(X,w*(i+1),.04,.12),AT(X,w*(i+1),.04,h),AT(X,w*i,.04,h),[0,0,1.2,1],c,AT(X,w*(i+.5),-3,1));K.put('corr',AT(X,w*i,-.04,.12),AT(X,w*(i+1),-.04,.12),AT(X,w*(i+1),-.04,h),AT(X,w*i,-.04,h),[0,0,1.2,1],c.map(v=>v*.8),AT(X,w*(i+.5),3,1));bx('plain',X,w*i,w*(i+1),-.08,.08,h,h+.07,c.map(v=>v*.7));bx('ashlar',X,w*i,w*(i+1),-.15,.15,0,.14,[.6,.59,.56]);if(!LO)rod('metal',AT(X,w*i,-.1,h),AT(X,w*i,-1.1,.1),.03,[.5,.5,.5],4);ocol(wf(X),w*i,w*(i+1),-.12,.12,0,3)}}};
+ hoard=({K,N,S},...r)=>BKIT(K,N,GKIT(K,N)).hoard(S,...r);
  // ==== 大買家
  site('dmj','yard',({K,N,Y,G,B,S,take,done,AT,put,bx,rod,lathe,sign,text,hx,wf,rect,quad,win,edges,xz,flat,under,poly})=>{const P=take(3190,-3350);if(!P)return;
   const WH=hx(0xdcdcd8),GY=hx(0xb4b7b9),DS=hx(0x7d8285),DK=hx(0x2c3032),GN=hx(0x1f7a4a),H=16.6,TOP=21.4,E=edges(P),F=Y.near(E,3169.6,-3372.4,60),L=F.L,W=Y.near(E,3143.8,-3309.5,20),f0=62,f1=L-13,rel=(x,z)=>[(x-F.o[0])*F.u[0]+(z-F.o[1])*F.u[1],(x-F.o[0])*F.n[0]+(z-F.o[1])*F.n[1]];solidBlock(P,H);treeBlock(P);under(P);

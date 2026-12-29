@@ -1,5 +1,5 @@
-// ---------- 柳川 upstream in 北屯區: open channel between 柳陽東街 and 柳陽西街 ----------
-// Known: line (OpenStreetMap), width (aerial view of 2024), sloping stone banks, pale bed, teal railing with orange-brown posts, brown railing and stone posts at the bridges (street view of July and December 2025).
+// ---------- open channels in 北屯區: 柳川 between 柳陽東街 and 柳陽西街, 梅川 between 梅川東路 and 梅川西路, 麻園頭溪 north of 文心路 ----------
+// Known: line (OpenStreetMap), width (aerial view of 2024), sloping stone banks, pale bed, teal railing with orange-brown posts, brown railing and stone posts at the bridges (street view of July and December 2025); the same railing along 梅川 (June 2024), cobbled walls along 麻園頭溪 (October 2025).
 // Estimated: depth, width of the water, spots of the trees along the edge. The ground is cut round it (core/materials.js).
 if(NMAP&&NMAP.lch&&NMAP.lch.length){const K=landmarkKit(),N=NCHK(K),{put,bx,rod,lathe,AT,flat,wf,hx}=K,LO=QN==='low',D=3,TL=hx(0x3f9a8a),OR=hx(0xb8662f),BR=hx(0x4a3428),ST=[.3,.29,.25],CO=[.36,.35,.31];
  for(const P of NMAP.lch){if(!AREA.near(P))continue;for(const T of[TREES,LAMPS])for(let i=T.length;i--;)if(inPoly(T[i][0],T[i][1],P))T.splice(i,1);
@@ -19,4 +19,4 @@ if(NMAP&&NMAP.lch&&NMAP.lch.length){const K=landmarkKit(),N=NCHK(K),{put,bx,rod,
    ocol(wf(X),0,L,-.1,.35,0,2);
    // trees on the pavement strip
    if(!e.end)for(let a=4;a<L-2;a+=8.5){const x=X.o[0]+X.u[0]*a+X.n[0]*1.5,z=X.o[1]+X.u[1]*a+X.n[1]*1.5;if(!roadsAt(x,z,.5)&&!inPlan(x,z)&&!inPlan(x+X.n[0]*4,z+X.n[1]*4)&&TREES.every(t=>Math.hypot(t[0]-x,t[1]-z)>6))TREES.push([x,z,.75+.3*zh(a|0,x|0,1637),['camphor','banyan','luan'][(a/8.5|0)%3]])}})}
- K.done(.25);HZP.push(['柳川上游','柳川穿過北屯區的一段，夾在柳陽東街和柳陽西街中間，兩邊是石砌斜坡、大樹和藍綠色欄杆。河道照地圖和空拍，欄杆照 2025 年街景，深度是推估的。',[2330,0,-3384],[-16,8,26],70])}
+ K.done(.25);HZP.push(['柳川上游','柳川穿過北屯區的一段，夾在柳陽東街和柳陽西街中間，兩邊是石砌斜坡、大樹和藍綠色欄杆。河道照地圖和空拍，欄杆照 2025 年街景，深度是推估的。',[2330,0,-3384],[-16,8,26],70],['梅川西路四段的梅川','梅川在崇德路西邊露出來的一段，兩旁是停車格、成排大樹和藍綠色欄杆。河道照地圖和空拍，欄杆照 2024 年街景，深度是推估的。',[1330,0,-4095],[-14,8,26],60],['麻園頭溪上游','文心路北邊的麻園頭溪，兩岸是石砌護岸和大樹，旁邊就是中興網球場。河道照地圖和空拍，護岸照 2025 年街景，深度是推估的。',[800,0,-4366],[-22,9,24],70])}

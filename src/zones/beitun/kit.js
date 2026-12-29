@@ -1,4 +1,4 @@
-// ---------- parts shared by the parks and schools of 北屯區: footpaths, planting, play equipment, round benches ----------
+// ---------- parts shared by the parks, schools and building sites of 北屯區: footpaths, planting, play equipment, round benches, hoardings ----------
 const BKIT=(K,N,G)=>{const{AT,put,bx,rod,lathe,hx,wf}=K,{rect}=N,LO=QN==='low',
  at=(x,z,r=0)=>({o:[x,z],u:[Math.cos(r),Math.sin(r)],n:[-Math.sin(r),Math.cos(r)]}),
  // footpath along L, w wide; `no` keeps it out of what is built
@@ -19,4 +19,6 @@ const BKIT=(K,N,G)=>{const{AT,put,bx,rod,lathe,hx,wf}=K,{rect}=N,LO=QN==='low',
   for(let i=0;i<4;i++)bx('metal',F,-.45,.45,-w-.75+i*.22,-w-.6+i*.22,h*(i+.6)/4,h*(i+.6)/4+.05,post);ocol(wf(F),-w,w,-w-.7,w,0,h+2);ocol(wf(F),-.5,.5,w,w+len,0,1.2)},
  // seat on a round or oval base, table with stools
  table=(F,a,b,c=[.62,.6,.56])=>{lathe('ashlar',F,a,b,[[.18,0],[.14,.66],[.62,.68],[.62,.76],[0,.77]],LO?8:14,c);for(let i=0;i<4;i++){const t=i*1.571+.5;lathe('ashlar',F,a+Math.cos(t)*1.05,b+Math.sin(t)*1.05,[[.2,0],[.24,.2],[.2,.42],[0,.43]],LO?6:10,c)}ocol(wf(F),a-1.2,a+1.2,b-1.2,b+1.2,0,.9)};
- return{at,walk,off,tree,grove,along,swings,tower,table}};
+ // hoarding of sheet steel along the edges of S; gates [x, z, half width]
+ const hoard=(S,c,h,gates=[],only)=>{const{edges,xz}=N;for(const X of edges(S)){const m=Math.max(1,Math.round(X.L/2.4)),w=X.L/m;for(let i=0;i<m;i++){const p=xz(X,w*(i+.5),0);if(gates.some(g=>Math.hypot(g[0]-p[0],g[1]-p[1])<g[2])||roadsAt(...p,.2)||only&&!only(...p))continue;K.put('corr',AT(X,w*i,.04,.12),AT(X,w*(i+1),.04,.12),AT(X,w*(i+1),.04,h),AT(X,w*i,.04,h),[0,0,1.2,1],c,AT(X,w*(i+.5),-3,1));K.put('corr',AT(X,w*i,-.04,.12),AT(X,w*(i+1),-.04,.12),AT(X,w*(i+1),-.04,h),AT(X,w*i,-.04,h),[0,0,1.2,1],c.map(v=>v*.8),AT(X,w*(i+.5),3,1));bx('plain',X,w*i,w*(i+1),-.08,.08,h,h+.07,c.map(v=>v*.7));bx('ashlar',X,w*i,w*(i+1),-.15,.15,0,.14,[.6,.59,.56]);if(!LO)rod('metal',AT(X,w*i,-.1,h),AT(X,w*i,-1.1,.1),.03,[.5,.5,.5],4);ocol(wf(X),w*i,w*(i+1),-.12,.12,0,3)}}};
+ return{hoard,at,walk,off,tree,grove,along,swings,tower,table}};
