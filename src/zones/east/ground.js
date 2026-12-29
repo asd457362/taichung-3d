@@ -18,7 +18,7 @@
    if(A>500){const e=edgeOut(p,longest(p)),x=e.mx-e.nx*1.2,z=e.mz-e.nz*1.2;box(x-.07,x+.07,0,3.1,z-.07,z+.07,C(0x8d9396),'plain');textPlane('P 停車場',1.5,.62,'#0b4f9e','#ffffff',x+e.nx*.1,2.75,z+e.nz*.1,e.ry);col(x-.1,x+.1,z-.1,z+.1,0,3)}
    // lots whose bays nobody mapped: rows of 2.5 x 5.2 m bays either side of 6 m aisles, laid out along the longest side
    if(!bays.some(b=>inPoly(b[0],b[1],p))){const f=FR(p,longest(p)),D=depth(p,f),[s0,s1]=span(p,f);let row=0;for(let t=1;t<D-4;t+=row++%2?5.4:11.4)for(let s=s0+1;s<s1-1;s+=2.5){const ok=[[s+.2,t+.2],[s+2.3,t+.2],[s+.2,t+5],[s+2.3,t+5]].every(([a,b])=>{const q=AT(f,a,b);return inPoly(q[0],q[1],p)});if(!ok)continue;flat(f,s,s+.1,t,t+5.2,.062,LINE);
-     const c=AT(f,s+1.25,t+2.6),r=h(c[0],c[1]);if(r<.1)PCAR.push([c[0],c[1],Math.atan2(-f.v[1],f.v[0])+(r<.05?Math.PI:0)])}}}
+     const c=AT(f,s+1.25,t+2.6),r=h(c[0],c[1]);if(r<.1)PCAR.push([c[0],c[1],Math.atan2(f.v[0],f.v[1])+(r<.05?Math.PI:0)])}}}
   else if(l.t==='farm'){// raised beds of earth with rows of leafy vegetables, each bed its own crop and age
    const f=FR(p,longest(p)),D=depth(p,f),[s0,s1]=span(p,f),SOIL=C(0x5f4c38);let bed=0;
    for(let t=1;t<D;t+=1.9,bed++){let a=null;const crop=[0x5f7f3e,0x6d8747,0x4f6f38,0x7f8f55,0][Math.floor(h(cx+bed*3.1,cz)*5)];for(let s=s0;s<=s1+3;s+=3){const q=AT(f,s,t+1.2),r=AT(f,s,t-.1),i=s<=s1&&inPoly(q[0],q[1],p)&&inPoly(r[0],r[1],p);if(i&&a===null)a=s;if(!i&&a!==null){const e=s-3;if(e-a>2){rbox(f,a,e,t,t+1.15,0,.16,SOIL);if(crop)for(let x=a+.4;x<e-.3;x+=1.15)for(const w of[.32,.84]){const g=AT(f,x+(h(x,t)-.5)*.2,t+w),z=.17+h(t,x)*.13;LEAFY.push(['veg',g[0],.13,g[1],z*1.15,z,z*1.15,h(x,w)*6,crop])}}a=null}}}}
@@ -34,10 +34,10 @@
    const f=FR(p,longest(p)),D=depth(p,f),[s0,s1]=span(p,f),Y=C(0xe8c33a),ln=(s,t,s2,t2,c)=>{const n=Math.max(1,Math.round(Math.hypot(s2-s,t2-t)/4));for(let i=0;i<n;i++){const a=AT(f,s+(s2-s)*i/n,t+(t2-t)*i/n),b=AT(f,s+(s2-s)*(i+1)/n,t+(t2-t)*(i+1)/n);if(!inPoly(a[0],a[1],p)||!inPoly(b[0],b[1],p))continue;const L=Math.hypot(b[0]-a[0],b[1]-a[1])||1,g={o:a,u:[(b[0]-a[0])/L,(b[1]-a[1])/L],v:[-(b[1]-a[1])/L,(b[0]-a[0])/L]};flat(g,0,L,-.07,.07,.062,c)}};
    for(const m of[3,7.5]){ln(s0+m,m,s1-m,m,LINE);ln(s1-m,m,s1-m,D-m,LINE);ln(s1-m,D-m,s0+m,D-m,LINE);ln(s0+m,D-m,s0+m,m,LINE)}
    for(let t=16;t<D-22;t+=24){for(let k=0;k<5;k++){const s=s0+14+k*6;ln(s,t,s,t+6,Y);ln(s,t,s+3,t,Y);ln(s+3,t,s+3,t+6,Y)}for(const o of[0,3.6])for(let k=0;k<14;k++){const x=k=>s0+52+k*2.6,w=k=>t+4+o+Math.sin(k*.9)*3.2;if(x(k+1)<s1-10)ln(x(k),w(k),x(k+1),w(k+1),Y)}}
-   for(let k=0;k<7;k++){const q=AT(f,s0+20+k*9,10.5+(k%3));if(inPoly(q[0],q[1],p))PCAR.push([q[0],q[1],Math.atan2(-f.u[1],f.u[0])])}}}
+   for(let k=0;k<7;k++){const q=AT(f,s0+20+k*9,10.5+(k%3));if(inPoly(q[0],q[1],p))PCAR.push([q[0],q[1],Math.atan2(f.u[0],f.u[1])])}}}
  // trees at the crowns seen from the air
  for(const[x,z,s]of WORLD.trees||[])if(!inHand(x,z))TREES.push([x,z,s]);
  // mapped bays: [x, z, length, width, heading]; painted lines on three sides, and cars in about a third of them
  for(const[x,z,L,W,a]of bays){const f={o:[x,z],u:[Math.cos(a),-Math.sin(a)],v:[Math.sin(a),Math.cos(a)]};
   for(const s of[-1,1])flat(f,-L/2,L/2,s*W/2-.05,s*W/2+.05,.065,LINE);flat(f,-L/2,-L/2+.1,-W/2,W/2,.065,LINE);
-  const r=h(x,z);if(L>4&&W>1.9&&r<.3)PCAR.push([x,z,a+(r<.1?Math.PI:0)])}}
+  const r=h(x,z);if(L>4&&W>1.9&&r<.3)PCAR.push([x,z,a+Math.PI/2+(r<.1?Math.PI:0)])}}

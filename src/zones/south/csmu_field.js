@@ -31,7 +31,7 @@ if(WSE&&WSE.g.csm){const K=landmarkKit(),N=NCHK(K),{AT,put,bx,rod,lathe,flat,sig
   for(let i=0;i<14;i++){const c=N.xz(main,5+zh(i,1,722)*(main.L-10),-8-zh(i,2,722)*40);if(inPoly(...c,Q))bx('metal',{...G,o:c},-.6,.6,-.6,.6,H+.3,H+1.2,AL)}
   HZP.push(['愛買復興店','復興路和文心南路口的量販店，一、二樓是商店街，三樓以上是健身房和停車場。樓高和外牆是推估的。',[-3885,12,850],[60,26,120],130])}}
  // showroom at the corner of 復興路 and 文心南路, only its outline and roof are known
- {const q=[[-3846,886],[-3804,873],[-3796,910],[-3835,925]];N.block(q,{n:2,h0:4.6,h:3.8,w:hx(0xdedcd4),top:1},53700);for(let i=0;i<9;i++){const p=[-3842+i*3.1,880.5-i*.95];if(!roadsAt(...p,2))PCAR.push([...p,1.27,'sedan'])}}
+ {const q=[[-3846,886],[-3804,873],[-3796,910],[-3835,925]];N.block(q,{n:2,h0:4.6,h:3.8,w:hx(0xdedcd4),top:1},53700);for(let i=0;i<9;i++){const p=[-3842+i*3.1,880.5-i*.95];if(!roadsAt(...p,2))PCAR.push([...p,2.84,'sedan'])}}
  // ==== 曜精銳: ground cleared behind the hoarding, piling just begun
  if(WSE.g.yao){const S=WSE.g.yao,c=cen(S);fillPoly(S,.045,'gravel',C(0x94785a));for(let i=TREES.length;i--;)if(inPoly(TREES[i][0],TREES[i][1],S))TREES.splice(i,1);hoard(K,N,S,'曜精銳　新建工程');dig(K,[c[0]-8,c[1]+4],.7,hx(0xe0a81c),.05);dig(K,[c[0]+20,c[1]-14],2.9,hx(0xd86a2a),.05);const R={o:[c[0]+4,c[1]-10],u:[1,0],n:[0,1]};bx('plain',R,-2.4,2.4,-1.5,1.5,.4,1.9,hx(0x2f6f9a));rod('metal',AT(R,2.2,0,1),AT(R,2.6,0,17),.32,hx(0xe0a81c),7);rod('metal',AT(R,-1.6,0,1.9),AT(R,2.4,0,12),.12,[.3,.3,.3],5);ocol(K.wf(R),-2.6,3,-1.6,1.6,0,3);for(let i=0;i<6;i++)rod('metal',AT(R,-14,6+i*.5,.35),AT(R,-3,6+i*.5,.35),.2,hx(0x7d5a43),6);HZP.push(['曜精銳工地','大慶街二段9巷裡的新大樓，預計蓋 14 層和 23 層，2029 年完工。工地裡的樣子是推估的。',[c[0],3,c[1]],[30,24,40],80])}
  HZP.push(['中山醫大大慶運動場','文心南路旁的球場和田徑場，有籃球、網球和排球場。',[-4010,1,430],[-46,34,60],100]);K.done(.25)}
