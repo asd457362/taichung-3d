@@ -1,5 +1,5 @@
 {
- "date": "2026-12-29T07:56:35.310Z",
+ "date": "2026-12-29T09:27:02.673Z",
  "walk": [
   {
    "name": "新站 1F→2F 西側手扶梯",
@@ -1391,11 +1391,11 @@
   }
  ],
  "trees": {
-  "count": 27329,
+  "count": 27811,
   "inBuildings": 0
  },
  "street": {
-  "signals": 1022,
+  "signals": 1041,
   "dark": [],
   "poles": [],
   "unlit": [
@@ -1409,20 +1409,20 @@
    ]
   ],
   "signs": {
-   "stop": 57,
-   "yield": 140,
-   "nopark": 4154,
-   "slow": 1342,
-   "cross": 575,
-   "sp50": 661,
+   "stop": 58,
+   "yield": 142,
+   "nopark": 4265,
+   "slow": 1382,
+   "cross": 587,
+   "sp50": 673,
    "school": 54,
-   "moto": 178,
-   "sp40": 591,
-   "oneway": 66,
-   "noentry": 44
+   "moto": 181,
+   "sp40": 622,
+   "oneway": 72,
+   "noentry": 49
   },
-  "stops": 443,
-  "hydrants": 1469
+  "stops": 456,
+  "hydrants": 1516
  },
  "drive": {
   "steps": 13500,
@@ -1465,12 +1465,7 @@
   }
  },
  "areas": {
-  "north0": 20229,
-  "north1": 13836,
-  "north2": 14425,
-  "north3": 16659,
-  "north4": 12282,
-  "north5": 12637
+  "station0": 16448
  },
  "parked": {
   "n": 4692,

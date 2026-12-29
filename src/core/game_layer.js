@@ -82,7 +82,7 @@ const LT={day:{bg:1,env:1,hemi:.3,sun:3.6,exp:1},dusk:{bg:1,env:.9,hemi:.45,sun:
 function setTime(t){TOD=t;if(LOAD.done)skyNeed(t);if(BAKECTL)BAKECTL.set(t==='day');const P=TODS[t],K=SKY[t];night=t==='night';$('bNight').textContent=P.lab;
  skyU.top.value.set(K.top);skyU.mid.value.set(K.mid);skyU.hor.value.set(K.hor);skyU.gnd.value.set(K.gnd);skyU.sunC.value.set(K.sun);skyU.glow.value=K.glow;skyU.sunD.value.set(...P.sun).normalize();
  S.background=new THREE.Color(K.fog);S.fog.color.set(K.fog);hemi.intensity=SKYH[t].env?LT[t].hemi:P.hi;hemi.color.set(P.hc);hemi.groundColor.set(P.hg);sun.intensity=SKYH[t].env?LT[t].sun:P.si;sun.color.set(P.sc);SUN.set(...(SKYH[t].bg?skySun(t,P.sun):P.sun));R.toneMappingExposure=LT[t].exp;glowPts.visible=P.lamps;
- const on=P.win>0,w=P.win,em=(m,map,c)=>{m.emissive.set(on?c:0x000000).multiplyScalar(w);m.emissiveMap=on?map:null;m.needsUpdate=true};em(MAT.sign,T.sign,0xffffff);em(MAT.shop,PX.shop_e,0xcccccc);em(MAT.res,T.resN,0xffffff);em(MAT.office,PX.office_e,0xcccccc);em(MAT.fac,PX.fac_e,0xffffff);
+ const on=P.win>0,w=P.win,em=(m,map,c)=>{m.emissive.set(on?c:0x000000).multiplyScalar(w);m.emissiveMap=on?map:null;m.needsUpdate=true};em(MAT.shop,PX.shop_e,0xcccccc);em(MAT.res,T.resN,0xffffff);em(MAT.office,PX.office_e,0xcccccc);em(MAT.fac,PX.fac_e,0xffffff);
  underM.emissive.set(on?0x555a60:0).multiplyScalar(w);em(MAT.fins,T.fins,0x556677);TXTM.forEach(m=>{m.emissive.set(on?0x999999:0).multiplyScalar(w);m.emissiveMap=on?m.map:null;m.needsUpdate=true});if(R.shadowMap.autoUpdate===false)R.shadowMap.needsUpdate=true;updEnv(t)}
 function setNight(on){setTime(on?'night':'dusk')}
 $('bNight').onclick=()=>setTime({dusk:'night',night:'day',day:'dusk'}[TOD]);setTime('day');
