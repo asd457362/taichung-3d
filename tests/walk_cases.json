@@ -560,7 +560,7 @@
  {"name": "全聯福利中心 走過停車場", "start": [1520, 0, -4262, 2.266], "frames": 200, "yMin": -0.3, "yMax": 1.2, "minMove": 4, "maxMove": 40, "owner": "北屯區"},
  {"name": "東新公園 走進樹下", "start": [1322, 0, -4070.5, -1.433], "frames": 300, "yMin": -0.3, "yMax": 1.2, "minMove": 6, "maxMove": 50, "owner": "北屯區"},
  {"name": "麻園頭溪 欄杆擋人", "start": [770, 0, -4326, -0.395], "frames": 300, "yMin": -0.3, "yMax": 1.2, "minMove": 0.3, "maxMove": 40, "owner": "北屯區"},
- {"name": "中清路北邊 不會走出去", "start": [700, 0, -4440, 0.0], "frames": 600, "yMin": -0.3, "yMax": 1.2, "minMove": 0, "maxMove": 60, "owner": "北屯區"},
+ {"name": "仁愛公園北邊 不會走出去", "start": [1010, 0, -4975, 0.0], "frames": 600, "yMin": -0.3, "yMax": 1.2, "minMove": 0, "maxMove": 45, "owner": "北屯區"},
  {"name": "水湳 不會走到還沒蓋的北邊", "start": [1300, 0, -4690, -0.266], "frames": 600, "yMin": -0.3, "yMax": 1.2, "minMove": 0, "maxMove": 90, "owner": "北屯區"},
  {"name": "捷運大慶站 大廳走到一號出口", "start": [-4330.51, 15.3, 201.87, 0.1723], "frames": 120, "yMin": 15.1, "yMax": 15.5, "minMove": 14, "maxMove": 18, "owner": "捷運"},
  {"name": "捷運大慶站 一號出口樓梯下樓", "start": [-4326.23, 15.3, 185.6, -1.3985], "frames": 330, "yMin": -0.07, "yMax": 0.33, "minMove": 30, "maxMove": 48, "owner": "捷運"},
