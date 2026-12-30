@@ -12,18 +12,26 @@ const AREA={on:true,pts:[],at:null,
  // how much further a PC reaches: it sees further on high (QP.view) and has the memory
  K:SLIM?1:{high:1.5,mid:1.25,low:1}[QN],reach(o){for(const k in o)this[k]=o[k]*this.K},
  // a PC also keeps the houses and streets along the whole railway when a station is near: the train leaves the part, and the next one is built only after getting off
- RAIL:[-5900,1500,-200,360],rail:false,track(x,z){const b=this.RAIL;return this.rail&&x>b[0]&&x<b[1]&&z>b[2]&&z<b[3]},
+ RAIL:[-5900,1500,-200,360],NORTH:[[1420,-60],[1660,-640],[2490,-1950],[3560,-3680],[3900,-4249],[4158,-4675],[4424,-5101],[4660,-5490]],rail:false,
+ // on the railway (m metres more on every side): a box from the west to the main station, a band of 170 m on both sides from there to 頭家厝
+ // from 九張犁 on to 新烏日
+ WEST:[[-5000,335],[-5460,410],[-5900,488],[-6100,512],[-6500,462],[-6780,352],[-7113,155],[-7600,-140],[-8060,-420]],
+ onRail(x,z,m=0){if(x<-4900+m){const N=this.WEST;for(let i=1;i<N.length;i++){const a=N[i-1],e=N[i],dx=e[0]-a[0],dz=e[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz)));if(Math.hypot(x-a[0]-dx*t,z-a[1]-dz*t)<150+m)return true}}const b=this.RAIL;if(x>b[0]-m&&x<b[1]+m&&z>b[2]-m&&z<b[3]+m)return true;if(x<1200-m)return false;const N=this.NORTH;for(let i=1;i<N.length;i++){const a=N[i-1],e=N[i],dx=e[0]-a[0],dz=e[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz)));if(Math.hypot(x-a[0]-dx*t,z-a[1]-dz*t)<170+m)return true}return false},
+ // the same for the green line of the metro (core/metro_data.js), 130 m on both sides
+ METRO:[[-8000,-411],[-7812,-302],[-7554,-147],[-7405,-41],[-6955,221],[-6746,352],[-6510,439],[-6220,482],[-6093,489],[-5903,466],[-5217,354],[-4520,241],[-4190,181],[-4105,0],[-4063,-195],[-4107,-490],[-4090,-580],[-3784,-1207],[-3448,-1882],[-2574,-3758],[-2474,-3853],[-1807,-4303],[-1435,-4451],[-974,-4549],[-425,-4500],[342,-4331],[624,-4238],[1356,-3721],[2682,-2894],[2750,-2902],[2890,-3136],[3570,-3793],[3727,-3819],[4122,-3650],[4389,-3564],[4452,-3608],[4487,-3781],[4545,-4092],[4604,-4395],[4668,-4544]],metro:false,
+ onMetro(x,z,m=0){const N=this.METRO;for(let i=1;i<N.length;i++){const a=N[i-1],e=N[i],dx=e[0]-a[0],dz=e[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*dx+(z-a[1])*dz)/(dx*dx+dz*dz)));if(Math.hypot(x-a[0]-dx*t,z-a[1]-dz*t)<130+m)return true}return false},
+ track(x,z){return this.rail&&this.onRail(x,z)||this.metro&&this.onMetro(x,z)},
  d(x,z){let d=1e9;for(const p of this.pts)d=Math.min(d,Math.hypot(p[0]-x,p[1]-z));return d},
  has(x,z,m=this.DATA){return!this.on||this.d(x,z)<m||m===this.DATA&&this.track(x,z)},
  // any corner of an outline or a line within reach; lines may have long pieces
  near(p,m=this.DATA){if(!this.on)return true;for(let i=0;i<p.length;i++){if(this.d(p[i][0],p[i][1])<m||m===this.DATA&&this.track(p[i][0],p[i][1]))return true;if(i){const[a,b]=[p[i-1],p[i]],n=Math.floor(Math.hypot(a[0]-b[0],a[1]-b[1])/300);for(let k=1;k<=n;k++)if(this.d(a[0]+(b[0]-a[0])*k/(n+1),a[1]+(b[1]-a[1])*k/(n+1))<m)return true}}return false},
  // the platforms of 五權 and 大慶 stay: the trains stop there
- always:['zones/west/wuquan.js','zones/south/daqing.js','zones/south/daqing_mrt.js','zones/south/jiuzhangli.js','zones/south/fengle.js'],// the metro stations look at MRT (core/metro_data.js), which is null far away
+ always:['zones/west/wuquan.js','zones/south/daqing.js','zones/south/daqing_mrt.js','zones/south/jiuzhangli.js','zones/wuri/ground.js','zones/wuri/metro_jiude.js','zones/wuri/metro_wuri.js','zones/wuri/metro_hsr.js','zones/wuri/tra_xinwuri.js','zones/wuri/tra_wuri.js','zones/south/fengle.js','zones/wenxin/metro_nantun.js','zones/wenxin/metro_xitun.js','zones/beitun/metro_wenxin.js','zones/beitun/metro_songzhu.js','zones/beitun/metro_jiushe.js','zones/beitun/metro_main.js','zones/beitun/taiyuan.js','zones/beitun/songzhu_tra.js','zones/beitun/toujiacuo.js'],// the metro stations look at MRT (core/metro_data.js), which is null far away
  // rooms inside a building (STOPINFO.inner) are left out when the visitor can't come near them without going on to the next part
  site(f){if(!this.on||this.always.includes(f))return true;const q=(STOPINFO.inner||{})[f],b=q||STOPINFO.sites[f],m=q?this.EDGE+150:this.SITE;if(!b)return true;return this.pts.some(([x,z])=>Math.hypot(Math.max(b[0]-x,0,x-b[1]),Math.max(b[2]-z,0,z-b[3]))<m)},
  // which part to build for a place: at = {d: district, n: stop, w: [x,y,z,yaw] when walking, f: [x,z] when flying}
  aim(at){this.at=at;const S=STOPINFO.stops,s=S.find(s=>s.n===at.n)||S.find(s=>s.g===at.d+'0'),P=q=>[[q.look[0],q.look[2]],[q.walk[0],q.walk[2]]],free=at.w?[at.w[0],at.w[2]]:at.f;
-  this.reach(free?{SITE:850,DATA:1150,EDGE:620,NEXT:550}:{SITE:500,DATA:900,EDGE:400,NEXT:300});this.pts=free?[free]:S.filter(q=>q.g===s.g).flatMap(P);const b=this.RAIL;this.rail=!SLIM&&this.pts.some(([x,z])=>x>b[0]-this.EDGE&&x<b[1]+this.EDGE&&z>b[2]-this.EDGE&&z<b[3]+this.EDGE)},
+  this.reach(free?{SITE:850,DATA:1150,EDGE:620,NEXT:550}:{SITE:500,DATA:900,EDGE:400,NEXT:300});this.pts=free?[free]:S.filter(q=>q.g===s.g).flatMap(P);this.rail=!SLIM&&this.pts.some(([x,z])=>this.onRail(x,z,this.EDGE));this.metro=!SLIM&&this.pts.some(([x,z])=>this.onMetro(x,z,this.EDGE*.6))},
  stop(n){if(!this.on)return true;const s=STOPINFO.stops.find(s=>s.n===n);return!s||this.d(s.look[0],s.look[2])<this.NEXT},
  // to another part of the city, for a stop or a district: the view stays up as a picture while the new part is built; from the menu, the menu stays. Without rooms the page starts again
  move(at,st){if(this.gone)return;this.gone=LOAD.halt=true;QSTORE.set('tc3dTry','');

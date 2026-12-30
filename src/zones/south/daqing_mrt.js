@@ -3,7 +3,7 @@
 // exit 2 (south, stair, escalator and lift in its corner) and exit 3 by a corridor of its own to platform 2 of the railway station, platforms on 3F (metro_kit.js); grey panelled walls, mullioned glass.
 // Estimated: all heights (the concourse is set level with the railway platform), piers, sizes of rooms, the sculpture's exact place.
 // frame: a east along the station, b south; origin in the middle of the tracks
-if(WDQ&&MRT){const K=landmarkKit(),{AT,bx,put,rod,lathe,sub,sign,text,hx,ext}=K,LO=QN==='low',F={o:MRT.ST[1].o,u:WDQ.u,n:[-WDQ.u[1],WDQ.u[0]],L:66},WF=K.wf(F),A=(a,b,y)=>AT(F,a,b,y),xz=(a,b)=>{const p=A(a,b,0);return[p[0],p[2]]},W=[1,1,1],
+if(MRT&&MSTA[1].far)MFAR(MSTA[1]);else if(MRT){const K=landmarkKit(),{AT,bx,put,rod,lathe,sub,sign,text,hx,ext}=K,LO=QN==='low',F={o:MSTA[1].o,u:WDQ.u,n:[-WDQ.u[1],WDQ.u[0]],L:66},WF=K.wf(F),A=(a,b,y)=>AT(F,a,b,y),xz=(a,b)=>{const p=A(a,b,0);return[p[0],p[2]]},W=[1,1,1],
  CY=15.3,DY=18.9,GY=.13,AL=[.6,.62,.62],DK=[.13,.14,.15],WH=[.8,.81,.8],CC1=[.42,.415,.395],SS=[.48,.5,.51],GRN=hx(0x8fb548),GRD=hx(0x3f7a4a),STL=[.16,.18,.19],GL=[.8,.93,.93],PUR=hx(0x8a5a9c),FL=[.34,.345,.345],
  {hit,both,box,cells,lid,rail,glaze,flight,escal,shaft}=STNK(K,F),
  at=(a,b)=>({o:xz(a,b),u:F.n.map(v=>-v),n:F.u}),bk=(a,b)=>({o:xz(a,b),u:F.n,n:F.u.map(v=>-v)}),so=(a,b)=>({o:xz(a,b),u:F.u,n:F.n}),no=(a,b)=>({o:xz(a,b),u:F.u.map(v=>-v),n:F.n.map(v=>-v)}),
@@ -66,7 +66,7 @@ if(WDQ&&MRT){const K=landmarkKit(),{AT,bx,put,rod,lathe,sub,sign,text,hx,ext}=K,
  bx('plain',F,37.6,42.3,24.3,25,14.7,CY-.02,CC1);lid([38.1,42.3,24.3,24.95],CY,'floorL',FL);walkFloor(WF,38.1,42.3,24.2,25,CY);
  hit(42.2,42.45,17.8,24.4,CY,18);put('glz',A(42.2,17.8,CY),A(42.2,24.4,CY),A(42.2,24.4,18.6),A(42.2,17.8,18.6),MKUV,GL,A(0,20,CY));
  // ==== platforms, and the viaduct
- MTRP.level(K,F,MRT.ST[1]);MTRP.viaduct(K);
+ MTRP.level(K,F,MSTA[1]);
  {const a=xz(-33,-11),b=xz(-24,10);NMPATHS.push([a[0],a[1],b[0],b[1],CY]);const c=xz(22,20),d=xz(41,22);NMPATHS.push([c[0],c[1],d[0],d[1],CY])}
  // ==== ground: paving under the station, bicycle racks, ring sculpture on its lawn
  {const PV=[.28,.272,.255];for(let a=-35;a<35;a+=4)for(const[b0,b1]of[[13,30],[-40,-13.5]])for(let b=b0;b<b1-1;b+=4){const e=Math.min(b1,b+4);if([[0,0],[4,0],[0,e-b],[4,e-b],[2,(e-b)/2]].some(([p,q])=>{const w=xz(a+p,b+q);return roadsAt(w[0],w[1],2)}))continue;lid([a,a+4,b,e],.137,'pavr',PV,1.6)}

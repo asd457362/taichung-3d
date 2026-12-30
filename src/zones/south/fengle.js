@@ -2,7 +2,7 @@
 // Known: outlines of the station, of the bridge and of the entrance building, whose roof is 29.3 m high (OpenStreetMap, 國土測繪中心); from street views of 2024–2025 and films of 2021–2025: the building on columns, blue panels, a band of glass, on top a green box with a
 // leaf cut out of it, the glazed bridge at its south end, the round glass hall over the tracks, single columns on the planted strip. One exit; ticket hall and platforms on the 3rd floor, the way to the other platform on the 4th (the operator's station page).
 // Estimated: heights of the floors, where stairs, lifts and rooms are. Frame F as in metro_kit.js: a north along the line, b east. Platform 1 (to 北屯總站) is on the side of the entrance
-if(MRT){const st=MRT.ST[MRT.ST.length-1],K=landmarkKit(),{AT,bx,put,rod,lathe,sign,text,hx,ext,flat}=K,LO=QN==='low',F={o:st.o,u:st.u,n:[-st.u[1],st.u[0]],L:66},WF=K.wf(F),A=(a,b,y)=>AT(F,a,b,y),xz=(a,b)=>{const p=A(a,b,0);return[p[0],p[2]]},{nav}=MTRP,
+if(MRT&&MSTA[2].far)MFAR(MSTA[2]);else if(MRT){const st=MSTA[2],K=landmarkKit(),{AT,bx,put,rod,lathe,sign,text,hx,ext,flat}=K,LO=QN==='low',F={o:st.o,u:st.u,n:[-st.u[1],st.u[0]],L:66},WF=K.wf(F),A=(a,b,y)=>AT(F,a,b,y),xz=(a,b)=>{const p=A(a,b,0);return[p[0],p[2]]},{nav}=MTRP,
  GY=.13,PY=20.4+st.d,Y2=6.5,Y4=PY+5.6,AL=[.6,.62,.62],DK=[.13,.14,.15],CC1=[.42,.415,.395],SS=[.48,.5,.51],WH=[.8,.81,.8],PALE=[.66,.665,.65],STL=[.16,.18,.19],GL=[.8,.93,.93],FL=[.2,.205,.21],BLU=hx(0x1f5fa8),BLD_=hx(0x0f3a70),GRN=hx(0x7dbb4a),GRJ=hx(0x6aa53c),
  {hit,cells,lid,rail,glaze,flight,escal,shaft}=STNK(K,F),so=(a,b)=>({o:xz(a,b),u:F.u,n:F.n}),no=(a,b)=>({o:xz(a,b),u:F.u.map(v=>-v),n:F.n.map(v=>-v)}),at=(a,b)=>({o:xz(a,b),u:F.n.map(v=>-v),n:F.u}),bk=(a,b)=>({o:xz(a,b),u:F.n,n:F.u.map(v=>-v)}),
  // upright glass across the frame, at a
@@ -27,25 +27,8 @@ if(MRT){const st=MRT.ST[MRT.ST.length-1],K=landmarkKit(),{AT,bx,put,rod,lathe,si
   // where the bridge meets the platform: 2nd platform is up the stairs
   bx('metal',F,-23.2,-17.2,12.2,12.5,PY+2.6,PY+3.1,DK);sign(so(-20.2,12.51),-2.9,2.9,PY+2.62,PY+3.08,.01,nav('月台 1・2','2 月台請上 4 樓穿越層'),60)}
 
- // ==== 4th floor: glass hall over the tracks, round towards the south
- const T0=-34,T1=-16,OUT=[[T1,13.2],[-24,13.9],[-29,13.4],[-33,11.2],[-35.6,7.4],[-36.7,2.5],[-36.7,-2.5],[-35.6,-7.4],[-33,-11.2],[-29,-13.4],[-24,-13.9],[T1,-13.2]],LFT=[-1,1].map(s=>s>0?[-20.6,-18,9,11.6]:[-20.6,-18,-11.6,-9]);
- floor([T0,T1,-12.6,12.6],Y4,LFT,.7);walkFloor(WF,-36.7,T0+.05,-10.4,10.4,Y4);for(const s of[-1,1])walkFloor(WF,T0,T1,...(s>0?[12.55,13.9]:[-13.9,-12.55]),Y4);
- for(let i=1;i<OUT.length;i++){const p=OUT[i-1],q=OUT[i],cl=v=>[Math.max(T0,Math.min(T1,v[0])),Math.max(-12.6,Math.min(12.6,v[1]))],P=[p,q,cl(q),cl(p)].map(v=>xz(...v)),L=Math.hypot(q[0]-p[0],q[1]-p[1]),n=Math.max(1,Math.round(L/1.7)),M=t=>[p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t];
-  if(Math.abs(p[0]-cl(p)[0])+Math.abs(p[1]-cl(p)[1])+Math.abs(q[0]-cl(q)[0])+Math.abs(q[1]-cl(q)[1])>.1){flat('floorL',P,Y4,2.4,FL,1);flat('plain',P,Y4-.7,3,[.42,.43,.43],-1)}
-  put('alu',A(...p,Y4-.9),A(...q,Y4-.9),A(...q,Y4+.25),A(...p,Y4+.25),[0,0,L/2,.5],AL,A(-25,0,Y4));put('alu',A(...p,Y4),A(...q,Y4),A(...q,Y4+.25),A(...p,Y4+.25),[0,0,L/2,.1],AL,A((p[0]+q[0])*2+75,(p[1]+q[1])*2,Y4));
-  put('glz',A(...p,Y4+.25),A(...q,Y4+.25),A(...q,Y4+4.4),A(...p,Y4+4.4),MKUV,[.62,.88,.86],A(-25,0,Y4+2));for(let k=0;k<n;k++)rod('metal',A(...M(k/n),Y4+.2),A(...M(k/n),Y4+4.5),k?.035:.09,k?SS:WH,k?4:8);for(let y=Y4+1.3;y<Y4+4.3;y+=1.05)rod('metal',A(...p,y),A(...q,y),.035,SS,4);
-  const a=xz(...p),b=xz(...q);ocol({cx:a[0],cz:a[1],ax:(b[0]-a[0])/L,az:(b[1]-a[1])/L},0,L,-.12,.12,Y4,Y4+4)}
- // over the tracks and beside the stairs
- rail([T1,-6.8],[T1,6.8],Y4);for(const s of[-1,1]){rail([T1,s*8],[T1,s*8.4],Y4);rail([T1,s*11.4],[T1,s*13.2],Y4)}cross(T1,-6.6,6.6,Y4+1.2,Y4+4.4,2.2);
- // roof in two steps with white ribs over the edge, carried by the white columns
- {const big=(k,d,e)=>{const p=OUT.map(([a,b])=>[-24+(a+24)*k-d,b*k]);return[...p.map(([a,b],i)=>[i===0||i===p.length-1?e:a,b])]},R1=big(1.13,.5,-8.6),R2=big(.82,0,-10);for(const[R,y0,y1]of[[R1,Y4+4.4,Y4+4.75],[R2,Y4+5.7,Y4+6]]){const P=R.map(p=>xz(...p));flat('rib',P,y1,2,[.55,.57,.57],1);flat('plainL',P,y0,2,[.5,.51,.51],-1);for(let i=0;i<R.length;i++){const p=R[i],q=R[(i+1)%R.length],L=Math.hypot(q[0]-p[0],q[1]-p[1]);put('alu',A(...p,y0),A(...q,y0),A(...q,y1),A(...p,y1),[0,0,L/2,.2],WH,A(-22,0,y0))}}
-  for(let i=0;i<R2.length;i++){const p=R2[i],q=R2[(i+1)%R2.length];put('glz',A(...p,Y4+4.75),A(...q,Y4+4.75),A(...q,Y4+5.7),A(...p,Y4+5.7),MKUV,GL,A(-22,0,Y4+5));rod('metal',A(...p,Y4+4.75),A(...p,Y4+5.7),.06,WH,5)}
-  if(!LO)for(let i=1;i<R1.length;i++){const p=R1[i-1],q=R1[i],n=Math.max(1,Math.round(Math.hypot(q[0]-p[0],q[1]-p[1])/2.4));for(let k=0;k<n;k++){const a=p[0]+(q[0]-p[0])*k/n,b=p[1]+(q[1]-p[1])*k/n;rod('plain',A(-24+(a+24)*.86,b*.86,Y4+4.9),A(a,b,Y4+4.85),.07,WH,4)}}
-  for(let b=-10.5;b<11;b+=4.2)for(let a=-33;a<-11;a+=5.5)bx('lamp',F,a-1.1,a+1.1,b-.07,b+.07,Y4+4.33,Y4+4.4,[1,.97,.9])}
- for(const s of[-1,1])for(const a of[-33,-26.4,-22.2,-13.2]){rod('plain',A(a,s*11.95,PY),A(a,s*11.95,Y4+4.4),.24,WH,LO?6:10);hit(a-.25,a+.25,...(s>0?[11.7,12.2]:[-12.2,-11.7]),PY,PY+3);if(a>-30&&a<T1)hit(a-.25,a+.25,...(s>0?[11.7,12.2]:[-12.2,-11.7]),Y4,Y4+3)}
- for(const s of[-1,1]){for(const b of[3.4,13.4]){const y=PY+(b<5?7.1:4);put('glz',A(-9.9,s*b,y),A(-9.9,s*(b<5?8.4:8.4),y),A(-9.9,s*8.4,Y4+4.4),A(-9.9,s*b,Y4+4.4),MKUV,GL,A(-20,s*b,y))}}
- {const N=nav('月台 1','往 北屯總站 Beitun Main'),M=nav('月台 2','往 高鐵臺中站 HSR Taichung');for(const[b,d]of[[7.4,N],[-7.4,M]]){bx('metal',F,-17.6,-17.3,b-1.9,b+1.9,Y4+2.7,Y4+3.25,DK);sign(bk(-17.61,b),-1.85,1.85,Y4+2.72,Y4+3.22,.01,d,60);for(const e of[-1.6,1.6])rod('metal',A(-17.45,b+e,Y4+3.25),A(-17.45,b+e,Y4+4.4),.025,STL,4)}
-  const f=at(-28,0);sign(f,-3,3,Y4+3,Y4+3.5,0,nav('豐樂公園','穿越層　Crossover'),60);for(const e of[-2.6,2.6])rod('metal',A(-28,e,Y4+3.5),A(-28,e,Y4+4.4),.025,STL,4)}
+ // ==== 4th floor: glass hall over the tracks (zones/south/metro_median.js)
+ MHALL(MSTT(K,F),st,1);
 
  // ==== entrance building, on columns: a -27…10, b 26…49
  const E0=-27,E1=10,W0=26,W1=49,BOT=4.4,TOPG=PY+3.7;for(const a of[E0+.6,-14.5,-2,E1-.6])for(const b of[W0+.6,37.4,W1-.6]){bx('plain',F,a-.5,a+.5,b-.5,b+.5,0,PY-.8,[.5,.5,.48]);hit(a-.55,a+.55,b-.55,b+.55,0,Y2)}
@@ -108,7 +91,7 @@ if(MRT){const st=MRT.ST[MRT.ST.length-1],K=landmarkKit(),{AT,bx,put,rod,lathe,si
  // 南苑公園 is a grove of old trees
  if(MWX&&!LO)for(const{p}of MWX.parks)for(let i=0,n=0;i<400&&n<55;i++){const x=-3790+200*zh(i,1,617),z=-1270+180*zh(i,2,617);if(!inPoly(x,z,p)||roadsAt(x,z,2.5)||TREES.some(t=>Math.hypot(t[0]-x,t[1]-z)<5.5))continue;n++;const t=[x,z,.95+.3*zh(i,3,617)];TREES.push(t);XTREE.add(t)}
  // nothing taller than the hedge grows under the viaduct
- for(let i=1;i<MRT.P.length;i++){const p=MRT.P[i-1],q=MRT.P[i],n=MRT.N[i];if(q[1]<-560)treeBlock([[p[0]-n[1]*4.6,p[1]+n[0]*4.6],[q[0]-n[1]*4.6,q[1]+n[0]*4.6],[q[0]+n[1]*4.6,q[1]-n[0]*4.6],[p[0]+n[1]*4.6,p[1]-n[0]*4.6]])}
+ for(let i=1;i<MRT.lines[0].P.length;i++){const{P,N}=MRT.lines[0],p=P[i-1],q=P[i],n=N[i];if(q[1]<-560&&q[1]>-2300)treeBlock([[p[0]-n[1]*4.6,p[1]+n[0]*4.6],[q[0]-n[1]*4.6,q[1]+n[0]*4.6],[q[0]+n[1]*4.6,q[1]-n[0]*4.6],[p[0]+n[1]*4.6,p[1]-n[0]*4.6]])}
  // no street trees or houses through the building, the square and the station
  for(const r of[[-37,37,-15,15],[-28,11,25,50],[B0,B1,12,26]])treeBlock([[r[0],r[2]],[r[1],r[2]],[r[1],r[3]],[r[0],r[3]]].map(p=>xz(...p)));
  {const n=(a,b,c,d,y)=>{const p=xz(a,b),q=xz(c,d);NMPATHS.push([p[0],p[1],q[0],q[1],y])};n(-24,30,-20,40,PY);n(-54,28,-30,34,GY)}
