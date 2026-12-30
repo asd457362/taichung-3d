@@ -57,7 +57,7 @@ if(WDQ){const K=landmarkKit(),{AT,bx,put,rod,lathe,sub,sign,text,hx,ext}=K,LO=QN
   for(let a=EY[0]+5;a<EY[1];a+=8)rod('metal',A(a,13.25,sag(et(a))),A(a,HB,sag(et(a))+.3),.06,GRY,5)}
  // ==== hall, raised above the street
  {const FL=[.33,.335,.335],SN=[-74.4,-65.6];// entrances towards both streets
-  lid([H0,H1,-HB,HB],HY,'floorL',FL,2.4);walkFloor(WF,H0-.3,H1,-HB-.2,HB+.2,HY,[],CC-HY-.3);
+  lid([H0,H1,-HB,HB],HY,'floorL',FL,2.4);walkFloor(WF,H0-.3,H1,-HB-.2,HB+.2,HY,[],CC-.3);
   for(const s of[-1,1])box('ashlar',H0,H1,HB-.3,HB+.2,s,0,HY-.02,CC2);for(const a of[H0,H1])bx('ashlar',F,a-.2,a+.2,-HB,HB,0,HY-.02,CC2);
   // ceiling: dark deck with bands of white lighted panels; open over the stairs
   for(const r of cells(H0,H1,-HB,HB,[[-51,-17,-HB,-6.1],[-51,-17,6.1,HB]])){lid(r,CC,'plainL',[.16,.165,.17],2,-1);lid(r,CC+.3,'plain',[.3,.31,.31])}

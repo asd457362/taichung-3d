@@ -2,7 +2,7 @@
 // Known: outlines of the platform building and of the wing with the way down to the north (Overture, OpenStreetMap); from films of 2022–2026: half-open concourse with barred railings, slatted grey ceiling, a pair of escalators in the middle,
 // steel-clad walls with the ticket machines, farmland all round. Estimated: heights (as at 大慶), where rooms and stairs are, piers, what grows in the fields.
 // A second way out on the south side has been under construction since 2026 and is left out. frame as in metro_kit.js
-if(MRT){const st=MRT.ST[0],K=landmarkKit(),{AT,bx,put,rod,lathe,sign,text,hx,ext,sub}=K,LO=QN==='low',F={o:st.o,u:st.u,n:[-st.u[1],st.u[0]],L:66},WF=K.wf(F),A=(a,b,y)=>AT(F,a,b,y),xz=(a,b)=>{const p=A(a,b,0);return[p[0],p[2]]},{nav}=MTRP,
+if(MRT&&MSTA[0].far)MFAR(MSTA[0]);else if(MRT){const st=MSTA[0],K=landmarkKit(),{AT,bx,put,rod,lathe,sign,text,hx,ext,sub}=K,LO=QN==='low',F={o:st.o,u:st.u,n:[-st.u[1],st.u[0]],L:66},WF=K.wf(F),A=(a,b,y)=>AT(F,a,b,y),xz=(a,b)=>{const p=A(a,b,0);return[p[0],p[2]]},{nav}=MTRP,
  CY=15.3,DY=18.9,GY=.13,AL=[.6,.62,.62],DK=[.13,.14,.15],CC1=[.42,.415,.395],SS=[.48,.5,.51],WH=[.8,.81,.8],STL=[.16,.18,.19],GL=[.8,.93,.93],FL=[.34,.345,.345],
  {hit,cells,lid,rail}=STNK(K,F),so=(a,b)=>({o:xz(a,b),u:F.u,n:F.n}),no=(a,b)=>({o:xz(a,b),u:F.u.map(v=>-v),n:F.n.map(v=>-v)}),at=(a,b)=>({o:xz(a,b),u:F.n.map(v=>-v),n:F.u}),
  // wing: G runs north from the concourse (a = metres north of its edge, b = metres east of the west wall)
@@ -39,11 +39,11 @@ if(MRT){const st=MRT.ST[0],K=landmarkKit(),{AT,bx,put,rod,lathe,sign,text,hx,ext
  pave(-38,-14,-66,-12);pave(-38,34,-15,-9);
  {const L=[];for(let a=-190;a<190;a+=34)for(let b=-150;b<-12;b+=22){const c=[[a+.8,b+.6],[a+33,b+.6],[a+33,b+21.2],[a+.8,b+21.2]].map(p=>xz(...p));if(a+34>-39&&a<-13&&b+22>-67||b+22>-15)continue;const M=[];for(let i=0;i<4;i++)for(let k=0;k<6;k++)M.push([c[i][0]+(c[(i+1)%4][0]-c[i][0])*k/6,c[i][1]+(c[(i+1)%4][1]-c[i][1])*k/6]);if(M.some(p=>roadsAt(p[0],p[1],2.2)||inPlan(p[0],p[1]))||inPlan(...xz(a+17,b+11)))continue;L.push([c,zh(a,b,171)])}
   // the open land round the station and north of the railway: grass under everything else; core/materials.js leaves the paved ground out there
-  for(let x=-7000;x<-4500;x+=80)for(let z=-3480;z<3480;z+=80){if(x>=-5000&&z>200)continue;const x1=Math.min(x+80,-4500);fillPoly([[x,z],[x1,z],[x1,z+80],[x,z+80]],.012,'grass',C([0xe6e2bc,0xd4d6a4,0xf0eed0,0xc6cb98][zh(Math.floor(x/160),Math.floor(z/160),172)*4|0]))}
+  for(let x=-7000;x<-4500;x+=80)for(let z=-3480;z<3480;z+=80){if(x>=-5000&&z>200||MWR&&x<-5480&&z>=-2080&&z<2400/* zones/wuri/ground.js */)continue;const x1=Math.min(x+80,-4500);fillPoly([[x,z],[x1,z],[x1,z+80],[x,z+80]],.012,'grass',C([0xe6e2bc,0xd4d6a4,0xf0eed0,0xc6cb98][zh(Math.floor(x/160),Math.floor(z/160),172)*4|0]))}
   fillPoly([[-5000,200],[-4500,200],[-4500,230],[-5000,309]],.03,'grass',C(0xe6e2bc));
   for(const[c,r]of L){fillPoly(c,.1,r<.72?'grass':'plain',r<.25?C(0xb9c47a):r<.72?C(0xffffff):C(0x6e5a42));treeBlock(c)}
   // rows of vegetables on some of the plots
   if(!LO)for(const[c,r]of L)if(r>.8)for(let i=1;i<12;i++){const t=i/12,p=c[0].map((v,k)=>v+(c[3][k]-v)*t),q=c[1].map((v,k)=>v+(c[2][k]-v)*t),l=Math.hypot(q[0]-p[0],q[1]-p[1]),R={o:p,u:[(q[0]-p[0])/l,(q[1]-p[1])/l]};bx('plain',R,1,l-1,-.32,.32,.1,.38,hx(i%4?0x5f7f3a:0x7c9a4a))}}
  for(const r of[[-36,35,-16,14],[-36,-15,-68,-14]])treeBlock([[r[0],r[2]],[r[1],r[2]],[r[1],r[3]],[r[0],r[3]]].map(p=>xz(...p)));
  {const a=xz(-32,-4),b=xz(31,-4);NMPATHS.push([a[0],a[1],b[0],b[1],CY])}
- HZP.push(['捷運九張犁站','臺中捷運綠線在大慶站西邊的下一站，四周都是農田，曾經是全線最少人搭的車站。半開放的大廳吹得到風，可以上第一月台搭車回大慶站，站在車頭窗前看前面的軌道。',[...((p)=>[p[0],14,p[1]])(xz(-20,-8))],[-46,14,-74],46]);K.done(.35)}
+ HZP.push(['捷運九張犁站','臺中捷運綠線在大慶站西邊的下一站，四周都是農田，曾經是全線最少人搭的車站。半開放的大廳吹得到風，第一月台往大慶、北屯總站，第二月台往九德、烏日、高鐵臺中站。',[...((p)=>[p[0],14,p[1]])(xz(-20,-8))],[-46,14,-74],46]);K.done(.35)}

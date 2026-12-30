@@ -6,12 +6,12 @@ const NSITE=NMAP&&NMAP.site?{...NMAP.site,b:NMAP.hb,of:(k,n)=>{const b=NMAP.hb.f
 if(NMAP&&CENTRAL){const inP=(x,z,p)=>{let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++)if(p[i][1]>z!==p[j][1]>z&&x<(p[j][0]-p[i][0])*(z-p[i][1])/(p[j][1]-p[i][1])+p[i][0])c=!c;return c},mid=b=>[b.p.reduce((s,q)=>s+q[0],0)/b.p.length,b.p.reduce((s,q)=>s+q[1],0)/b.p.length],D=NMAP.district;
  // the few houses that world.json has here give way to the surveyed ones. They stay in the list as open ground: it feeds the shared random numbers
  for(const b of WORLD.buildings)if(!b.lmk&&inP(...mid(b),D))b.lmk='open';
- CENTRAL.b=CENTRAL.b.filter(b=>!inP(...mid(b),D));CENTRAL.b.push(...NMAP.b);CENTRAL.shops.push(...NMAP.shops);WORLD.lots.push(...NMAP.lots);WORLD.real.push(D);
+ CENTRAL.b=CENTRAL.b.filter(b=>!inP(...mid(b),D));CENTRAL.b.push(...NMAP.b.filter(b=>!MHAND(...mid(b))));CENTRAL.shops.push(...NMAP.shops.filter(q=>!MHAND(q[0],q[1])));WORLD.lots.push(...NMAP.lots);WORLD.real.push(D);
  // drives inside 太平國小, paved by zones/north/taiping.js
  WORLD.roads=WORLD.roads.filter(r=>!(r.t==='service'&&r.p.filter(q=>inP(...q,NMAP.site.tai)).length*2>=r.p.length&&r.p.some(q=>inP(...q,NMAP.site.tai))));
  // car park, pitches and paving of the first data set inside sites made by hand (lawns stay)
  {const own=['sta','shs','lix','gym','lib'].map(k=>NMAP.site[k]).filter(Boolean);WORLD.lots=WORLD.lots.filter(l=>l.t==='grass'||!own.some(s=>inP(...mid(l),s)))}
- WORLD.roads.push(...NMAP.roads.map(r=>({...r,late:1})));for(const{p}of NMAP.parks){p.late=1;WORLD.parks.push(p)}
+ WORLD.roads.push(...NMAP.roads.map(MONEW).map(r=>({...r,w:MROADW(r),late:1})));for(const{p}of NMAP.parks){p.late=1;WORLD.parks.push(p)}
  // 北屯圳 upstream of 東光五街: the ground is cut round the channel of zones/north/pigpark.js. Below that it belongs to zones/east/river.js
  if(WORLD.riv&&NMAP.gnd){const V=WORLD.riv,g=NMAP.och;Object.assign(V.gnd,NMAP.gnd);/* cut where streets cross it */V.chan=V.chan.flatMap(c=>c.length===g.n&&Math.hypot(c[0][0]-g.key[0],c[0][1]-g.key[1])<.01?g.chan:[c])}
  // running tracks (blue at 臺中一中) and ball courts: kit/school_grounds.js draws them, planting reads WMAP

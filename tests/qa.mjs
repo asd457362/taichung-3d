@@ -84,7 +84,7 @@ try {
   if (want.includes('areas')) {
     const {stops} = JSON.parse(fs.readFileSync(path.join(ROOT, 'src/core/areas.json'), 'utf8')), first = new Map()
     for (const s of stops) if (s.g && !first.has(s.g)) first.set(s.g, s)
-    const only = want.filter(w => ['station', 'central', 'east', 'west', 'south', 'north', 'beitun'].includes(w))
+    const only = want.filter(w => ['station', 'central', 'east', 'west', 'south', 'north', 'beitun', 'metro'].includes(w))
     out.areas = {}
     for (const [g, s] of first) {
       const d = g.replace(/\d+$/, ''); if (only.length && !only.includes(d)) continue
@@ -168,15 +168,15 @@ try {
       const T = __t.TRAINS, bad = [], say = (n, ok, x = '') => { if (!ok) bad.push(n + ' ' + x) }
       let time = 1e6; const step = (n, on = () => false) => { for (let i = 0; i < n; i++) { time += 1 / 30; T.moveTrains(time); T.walk(1 / 30); T.trainHUD(); if (on()) return true } return false }
       const face = (dx, dz) => Math.atan2(-dx, -dz), K = T.keys, log = []
-      for (const [id, dest] of [['臺中2', '精武2'], ['精武1', '大慶1'], ['大慶2', '精武2']]) {
-        const p = T.TPF.list.find(q => q.id === id), tr = p.tr, c = tr.cars[2], f = p.f
+      for (const [id, dest] of [['太原2', '頭家厝2'], ['頭家厝1', '新烏日1'], ['烏日2', '頭家厝2'], ['松竹2', '頭家厝2'], ['大慶1', '新烏日1'], ['新烏日2', '頭家厝2']]) {
+        const p = T.TPF.list.find(q => q.id === id), tr = p.tr, c = tr.cars[2], f = p.f, PY = 15.3 + (p.dy || 0)
         const at = (a, o) => [f.x + f.dx * a - f.dz * o * p.sd, f.z + f.dz * a + f.dx * o * p.sd]
         // 站在第 3 車中門的位置等車，先試著在車門還沒開時走進去
         const a0 = 20.7 * 1.5, [x, z] = at(a0, 3), [x1, z1] = at(a0, 0)
-        __t.walkTo(x, 15.3, z, face(x1 - x, z1 - z)); step(3)
+        __t.walkTo(x, PY, z, face(x1 - x, z1 - z)); step(3)
         T.wait(id, 12); step(30); say(id + ' 進站警示燈', p.warn)
         step(30 * 30, () => tr.at === p.st); say(id + ' 停靠', tr.at === p.st)
-        K.KeyW = true; step(20); say(id + ' 車門沒開不能上車', !T.TRD.tr); say(id + ' 沒掉到軌道', __t.POS[1] > 15, __t.POS[1])
+        K.KeyW = true; step(20); say(id + ' 車門沒開不能上車', !T.TRD.tr); say(id + ' 沒掉到軌道', __t.POS[1] > PY - .3, __t.POS[1])
         say(id + ' 上車', step(150, () => T.TRD.tr === tr)); step(8); K.KeyW = false
         // 開關身邊的車門
         const j = T.btn() && T.btn().j; T.useDoor(); step(70); say(id + ' 關車門', j >= 0 && tr.door[j] < .1, tr.door[j]); T.useDoor(); step(70); say(id + ' 開車門', tr.door[j] > .9, tr.door[j])
@@ -184,11 +184,11 @@ try {
         step(30 * 40, () => tr.v > 20); say(id + ' 開車時車門都關著', tr.door.every(d => d < .03)); say(id + ' 人跟著車走', T.TRD.tr === tr)
         // 車廂裡亂走，不能走出車外
         for (let q = 0; q < 24; q++) { K.KeyW = true; __t.look ? __t.look(q * 1.7) : 0; step(20); const c = tr.cars[T.TRD.i], [a, o] = T.carL(c, __t.POS[0], __t.POS[2]); if (Math.abs(o) > 1.12 || Math.abs(a) > 10.5) { say(id + ' 走出車外', false, [a, o]); break } }
-        K.KeyW = false
-        const e = T.TPF.list.find(q => q.id === dest); say(id + ' 到 ' + dest, step(30 * 480, () => tr.at === e.st))
+        K.KeyW = false; T.TRD.o = 0 // out of the doorway, or the doors stay open for us
+        const e = T.TPF.list.find(q => q.id === dest); say(id + ' 到 ' + dest, step(30 * 1700, () => tr.at === e.st))
         step(30 * 60); say(dest + ' 終點站等人下車', tr.at === e.st && T.TRD.tr === tr, tr.u)
         Object.assign(T.TRD, {i: 3, a: T.trDoors(3)[1], o: 0}); const c3 = tr.cars[3], [ox, oz] = T.carP(c3, T.TRD.a, 5 * e.sd); const [ix, iz] = T.carP(c3, T.TRD.a, 0); __t.yaw(face(ox - ix, oz - iz))
-        K.KeyW = true; say(dest + ' 下車', step(120, () => !T.TRD.tr)); step(12); K.KeyW = false; step(20); say(dest + ' 站在月台上', Math.abs(__t.POS[1] - 15.3) < .1, __t.POS.join())
+        K.KeyW = true; say(dest + ' 下車', step(120, () => !T.TRD.tr)); step(12); K.KeyW = false; step(20); say(dest + ' 站在月台上', Math.abs(__t.POS[1] - 15.3 - (e.dy || 0)) < .1, __t.POS.join())
         step(30 * 20, () => !tr.at); say(dest + ' 開走', !tr.at)
       }
       return bad
@@ -208,7 +208,7 @@ try {
       }
       // 坐到終點站，車門等人；坐著不能卡住車門
       T.TRD.i = 3; T.TRD.a = 1; T.TRD.o = 1.05; T.TRD.tr = tr; tr.t = tr.st[0].t + 5; step(2); Z.down(); say('門邊座位', !!Z.SIT.s); step(30 * 45); say('坐著時火車照常開走', !tr.at && T.TRD.tr === tr)
-      step(30 * 480); say('終點站等坐著的人', tr.at === tr.st.at(-1) && !!Z.SIT.s && T.TRD.tr === tr); step(2); K.KeyW = true; step(2); K.KeyW = false; say('走動就站起來', !Z.SIT.s)
+      step(30 * 1700); say('終點站等坐著的人', tr.at === tr.st.at(-1) && !!Z.SIT.s && T.TRD.tr === tr); step(2); K.KeyW = true; step(2); K.KeyW = false; say('走動就站起來', !Z.SIT.s)
       let far = 0; for (const q of Z.SITP) {
         const f = [Math.sin(q.yaw), Math.cos(q.yaw)]; __t.walkTo(q.x + f[0] * .7, q.y, q.z + f[1] * .7, q.yaw); Z.hud(); Z.down(); if (!Z.SIT.s) { say('車站椅子坐不到', false, [q.x, q.y, q.z]); continue }
         T.walk(.03); T.walk(.6); const p = Z.cam.position; if (Math.abs(p.y - q.y - q.sh - .79) > .05) far++; Z.up(); say('站起來回到原位', Math.hypot(__t.POS[0] - q.x - f[0] * .7, __t.POS[2] - q.z - f[1] * .7) < .01)
@@ -218,18 +218,19 @@ try {
     out.train = r; console.log(`搭火車：問題 ${r.length}`); r.forEach(v => fail('搭火車：' + v)); await page.close()
   }
 
-  // ---------- 搭捷運：九張犁、大慶、豐樂公園三站各兩個月台，月台門和車門一起開、關著擋人、上車、走動、坐下、站車頭、到站下車 ----------
+  // ---------- 搭捷運：高鐵臺中到北屯總站十八站，月台門和車門一起開、關著擋人、上車、走動、坐下、站車頭、到站下車 ----------
   if (on('metro')) {
     const {page, errors} = await openScene(b, {quality: 'mid', width: 320, height: 180})
     const r = await page.evaluate(() => {
-      const T = __t.TRAINS, Z = __t.SIT, bad = [], say = (n, ok, x = '') => { if (!ok) bad.push(n + ' ' + x) }, PH = st => st.n === '豐樂公園' ? 13 : 20.4
+      const T = __t.TRAINS, Z = __t.SIT, bad = [], say = (n, ok, x = '') => { if (!ok) bad.push(n + ' ' + x) }, PH = p => 20.4 + p.dy
       let time = 3e6; const step = (n, on = () => false) => { for (let i = 0; i < n; i++) { time += 1 / 30; T.moveTrains(time); T.walk(1 / 30); T.trainHUD(); Z.hud(); if (on()) return true } return false }
       const face = (dx, dz) => Math.atan2(-dx, -dz), K = T.keys; let seats = 0
-      for (const [id, dest] of [['捷運九張犁1', '捷運豐樂公園1'], ['捷運豐樂公園2', '捷運九張犁2'], ['捷運大慶1', '捷運豐樂公園1']]) {
-        const p = T.TPF.list.find(q => q.id === id), tr = p.tr, k = tr.k, f = p.f, sd = p.st.side, PY = PH(p.st), D = k.doors(0)
+const PAIRS = [['捷運高鐵臺中1', '捷運北屯總站1'], ['捷運北屯總站2', '捷運高鐵臺中2'], ['捷運烏日1', '捷運九德1'], ['捷運九德1', '捷運大慶1'], ['捷運九張犁2', '捷運烏日2'], ['捷運烏日2', '捷運高鐵臺中2'], ['捷運大慶1', '捷運南屯1'], ['捷運豐樂公園2', '捷運九張犁2'], ['捷運南屯1', '捷運文心森林公園1'], ['捷運文心森林公園2', '捷運豐樂公園2'], ['捷運水安宮1', '捷運市政府1'], ['捷運市政府2', '捷運水安宮2'], ['捷運文心櫻花1', '捷運文華高中1'], ['捷運文華高中2', '捷運市政府2'], ['捷運文心中清1', '捷運文心崇德1'], ['捷運文心崇德2', '捷運文心中清2'], ['捷運四維國小1', '捷運松竹1'], ['捷運松竹1', '捷運舊社1'], ['捷運舊社2', '捷運松竹2']], END = ['捷運北屯總站1', '捷運高鐵臺中2']
+      for (const [id, dest] of PAIRS) {
+        const p = T.TPF.list.find(q => q.id === id), tr = p.tr, k = tr.k, f = p.f, sd = p.st.side, PY = PH(p), D = k.doors(0)
         const at = (a, o) => [f.x + f.dx * a - f.dz * o * sd, f.z + f.dz * a + f.dx * o * sd], a0 = k.L / 2 + D[2], [x, z] = at(a0, 3.4), [x1, z1] = at(a0, 0)
         // 沒有車的時候走不進軌道
-        __t.walkTo(x, PY, z, face(x1 - x, z1 - z)); T.wait(id, 25); step(3); K.KeyW = true; step(60); K.KeyW = false
+        __t.walkTo(x, PY, z, face(x1 - x, z1 - z)); T.wait(id, 25); step(60); K.KeyW = true; step(60); K.KeyW = false // 時間跳過去後，先讓前一班車的月台門關好
         say(id + ' 月台門關著要擋人', Math.abs(__t.POS[1] - PY) < .1 && !T.TRD.tr, __t.POS.join()); __t.walkTo(x, PY, z, face(x1 - x, z1 - z))
         say(id + ' 停靠', step(30 * 40, () => tr.at === p.st)); K.KeyW = true; step(15); say(id + ' 門沒開不能上車', !T.TRD.tr)
         say(id + ' 上車', step(200, () => T.TRD.tr === tr), __t.POS.join()); step(12); K.KeyW = false; say(id + ' 月台門打開', p.door() > .9, p.door()); T.TRD.o = 0
@@ -244,12 +245,12 @@ try {
         }
         // 站到車頭
         Object.assign(T.TRD, {tr, i: 0, a: 6, o: 0}); step(1); { const c = tr.cars[0]; __t.yaw(face(c.dx, c.dz)) } K.KeyW = true; step(90); K.KeyW = false; say(id + ' 走得到車頭窗前', T.TRD.i === 0 && T.TRD.a > 8.5, T.TRD.a)
-        const e = T.TPF.list.find(q => q.id === dest); say(id + ' 到 ' + dest, step(30 * 400, () => tr.at === e.st)); step(30 * 50); say(dest + ' 終點站等人下車', tr.at === e.st && T.TRD.tr === tr, tr.u)
+        const e = T.TPF.list.find(q => q.id === dest); say(id + ' 到 ' + dest, step(30 * 1900, () => tr.at === e.st)); step(END.includes(dest) ? 30 * 50 : 45); say(dest + ' 等人下車', tr.at === e.st && T.TRD.tr === tr, tr.u)
         Object.assign(T.TRD, {i: 1, a: T.trDoors(1, tr) ? tr.k.doors(1)[1] : 0, o: 0}); step(1); const c1 = tr.cars[1], es = e.st.side, [ox, oz] = T.carP(c1, T.TRD.a, 5 * es), [ix, iz] = T.carP(c1, T.TRD.a, 0); __t.yaw(face(ox - ix, oz - iz))
-        K.KeyW = true; say(dest + ' 下車', step(150, () => !T.TRD.tr)); step(20); K.KeyW = false; step(10); say(dest + ' 站在月台上', Math.abs(__t.POS[1] - PH(e.st)) < .1, __t.POS.join())
+        K.KeyW = true; say(dest + ' 下車', step(150, () => !T.TRD.tr)); step(20); K.KeyW = false; step(10); say(dest + ' 站在月台上', Math.abs(__t.POS[1] - PH(e)) < .1, __t.POS.join())
         say(dest + ' 開走', step(30 * 30, () => !tr.at)); step(60); say(dest + ' 開走後月台門關上', e.door() < .03, e.door())
       }
-      say('座位數不對', seats === 6 * T.list.at(-1).k.seats(0).length && seats > 100, seats); return [...new Set(bad)].slice(0, 20)
+      say('座位數不對', seats === 2 * PAIRS.length * T.list.at(-1).k.seats(0).length && seats > 100, seats); return [...new Set(bad)].slice(0, 20)
     })
     r.push(...errors); out.metro = r; console.log(`搭捷運：問題 ${r.length}`); r.forEach(v => fail('搭捷運：' + v)); await page.close()
   }

@@ -7,11 +7,11 @@ if(NSITE&&NSITE.lkd&&AREA.site('zones/beitun/blocks.js')){const LO=QN==='low',X_
   const base=(P,y0,c,g,at)=>{for(const X of edges(P)){const L=X.L,m=Math.max(1,Math.round(L/3.6));quad('ashlar',X,0,L,0,y0,0,c);if(L<4)continue;for(let i=0;i<m;i++)quad('glass',X,L*i/m+.3,L*(i+1)/m-.3,.2,y0-.7,.04,g,[(i%4)/4+.02,0,(i%4)/4+.23,1])}const X=Y.near(edges(P).filter(X=>X.L>9),...at,9);N.entry(X,X.L/2,{w:7,h:3.8,d:2.2,col:[.36,.36,.36]});return X},
    box=(P,F,y,h,w,c)=>{for(const X of edges(F)){quad('plain',X,0,X.L,y,y+h,0,w);bx('plain',X,-.05,X.L+.05,-.1,.12,y+h-.4,y+h,c)}flat('plain',F,y+h-.1,3,c)},
    big=(P,H)=>{solidBlock(P,H);treeBlock(P);N.under(P)};
-  // ---- office tower: bands of glass between pale fins, open crown; the way over to the station is a closed bridge
-  {const S=NSITE.lkd,[done,take]=NTAKE('lkd');G.clear(S,'pave');const W=hx(0xdcdcd6),D=hx(0x55595c),P=take(2320,-3078),h=3.9,n=21,y0=5.4,H=y0+n*h;if(P){big(P,H);base(P,y0,[.3,.31,.32],[.55,.62,.64],[2346,-3058]);Y.stack(P,y0,n,h,{w:W,t:D,style:'bay',bay:3.5,g:[.52,.62,.66],top:2.4},135000);
+  // ---- office tower: bands of glass between pale fins, open crown. Its foot is the entrance of the metro station, with the bridge: zones/beitun/metro_wenxin.js
+  {const S=NSITE.lkd,[done,take]=NTAKE('lkd');G.clear(S,'pave');const W=hx(0xdcdcd6),D=hx(0x55595c),P=take(2320,-3078),h=3.9,n=18,y0=15.3,H=y0+n*h;if(P){treeBlock(P);N.under(P);Y.stack(P,y0,n,h,{w:W,t:D,style:'bay',bay:3.5,g:[.52,.62,.66],top:2.4},135000);
     for(const X of edges(P)){if(X.L<12)continue;const m=Math.round(X.L/7);for(let i=0;i<=m;i++){const a=Math.min(X.L-.3,Math.max(.3,X.L*i/m));bx('plain',X,a-.22,a+.22,0,.75,y0,H+2.6,W)}}
     const F=K.face([2312,-3100],[2338,-3083],[2318,-3078]);box(P,rect(F,8,24,-22,-9),H,5,W,D)}
-   const Q=take(2323,-3102);if(Q){const y0=5.6,y1=10.4;solidBlock(Q,1);flat('plain',Q,y1,3,[.72,.72,.7]);flat('plain',Q,y0,3,[.4,.4,.39],-1);for(const X of edges(Q)){quad('plain',X,0,X.L,y0,y1,0,W);quad('glass',X,.4,X.L-.4,y0+1.1,y1-.9,.03,[.45,.54,.57],[.02,0,.24,1]);for(const a of[.5,X.L-.5]){const p=xz(X,a,-.5);if(!roadsAt(...p,.4)){bx('ashlar',X,a-.35,a+.35,-.8,-.1,0,y0,[.6,.59,.56]);ocol(wf(X),a-.35,a+.35,-.8,-.1,0,4)}}}treeBlock(Q)}
+   take(2323,-3102);
    // open ground beside the tower
    for(const[x,z]of[[2353,-3060],[2358,-3068],[2347,-3051],[2350,-3077]])if(inPoly(x,z,S)&&!inPlan(x,z)&&TREES.every(t=>Math.hypot(t[0]-x,t[1]-z)>5))TREES.push([x,z,.62,'luan'])}
   // ---- 德鑫一璟: two stepped towers of 24 storeys, low garden wing towards the street corner

@@ -18,7 +18,7 @@ function liftStep(dt){for(const L of LIFTS){const[t,o]=fLoc(L.f,pos.x,pos.z),far
     if(L.y===s.y){L.at=L.to;L.rode=L.rider;L.side=0;L.rider=false;L.wait=0}}}
   else{const near=inside||at(L.at,2.6)||liftIn(L,pos.x,pos.z)&&Math.abs(pos.y-L.y)<.9;L.open=Math.max(0,Math.min(1,L.open+(near?dt:-dt)/.6));if(!inside)L.rode=false;if(L.open<.5&&!inside&&at(L.at,2.6))L.side=Math.sign(t);// a lift with doors at both ends opens the one you come from, and both on arrival
    
-   if(inside&&!L.rode){L.wait+=dt;if(L.wait>1){L.to=(L.at+1)%L.stops.length;L.rider=true}}else L.wait=0;
+   if(inside&&(!L.rode||L.at&&L.at<L.stops.length-1)){L.wait+=dt;/* at a floor in between it goes on after a while */if(L.wait>(L.rode?3:1)){L.to=(L.at+1)%L.stops.length;L.rider=true}}else L.wait=0;
    if(!near)for(let i=0;i<L.stops.length;i++)if(i!==L.at&&at(i,4))L.to=i}
   for(const d of L.doors)d.c.y0=d.i===L.at&&L.open>.6&&(!L.side||L.side===d.e)?1e6:d.y0}
  liftDraw()}
