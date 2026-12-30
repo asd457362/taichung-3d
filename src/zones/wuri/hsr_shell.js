@@ -5,7 +5,7 @@ if(MWR&&MRT&&!MSTA[17].far){const st=MSTA[17],K=landmarkKit(),{AT,bx,put,rod,sig
  // glass front between white posts: x0…x1 along f, y0…y1; floors behind it as light strips
  const front=(f,L,y0,y1,step=3.4)=>{put('glz',AT(f,0,0,y0),AT(f,L,0,y0),AT(f,L,0,y1),AT(f,0,0,y1),MKUV,[.5,.62,.64],AT(f,L/2,-9,y0));const n=Math.max(1,Math.round(L/step));for(let i=0;i<=n;i++)bx('metal',f,L*i/n-.07,L*i/n+.07,-.1,.12,y0,y1,WH);for(let y=y0+1.7;y<y1-.4;y+=LO?3.4:1.7)bx('metal',f,0,L,-.05,.06,y-.04,y+.04,SS)};
  // ==== 高鐵台中站: a 122 to 189, b -365 to -12; 高鐵一路 passes under its south end
- {const a0=122,a1=189,B=-365,E=-13,W0=a0+2,W1=a1-2,G0=-49,rd=(a,b,m=1)=>[[0,0],[m,m],[m,-m],[-m,m],[-m,-m]].some(([p,q])=>roadsAt(...xz(a+p,b+q),.2));
+ {const a0=122,a1=189,B=-365,E=-13,W0=a0+2,W1=a1-2,G0=-49,rd=(a,b,m=1)=>MLIN.P.some(q=>{const c=xz(a,b);return Math.hypot(q[0]-c[0],q[1]-c[1])<9})||[[0,0],[m,m],[m,-m],[-m,m],[-m,-m]].some(([p,q])=>roadsAt(...xz(a+p,b+q),.2));
   lid([a0+1,a1+3,B,G0],.16,'floorL',[.42,.42,.4],3);bx('plain',F,a0,a1,B,E,6,7.2,WM);bx('plain',F,a0,a1,B,E,Y3-1.5,Y3-.2,WM);lid([a0,a1,B,E],7.22,'floorL',[.5,.5,.48],3);
   front(at(W1,G0),G0-B,.2,6);front(bk(W0,B),G0-B,.2,6);front(at(a1,E),E-B,7.2,Y3-1.5);front(bk(a0,B),E-B,7.2,Y3-1.5);front(so(W0,G0),W1-W0,.2,6);front(so(a0,E),a1-a0,7.2,Y3-1.5);front(no(a1,B),a1-a0,.2,Y3-1.5);hit(W0,W1,B,G0,0,Y3);bx('plainL',F,a0,a1,G0,E,5.94,5.99,[.55,.55,.53]);for(const a of[126,146,166,186])for(const b of[-15,-31.5,-47])if(!rd(a,b)){rod('plain',A(a,b,0),A(a,b,6),.6,CON,LO?6:12);hit(a-.6,a+.6,b-.6,b+.6,0,5)}
   for(let b=E-4;b>B;b-=LO?18:9){for(const a of[140,155.5,171])bx('lamp',F,a-3,a+3,b-.1,b+.1,Y3-1.62,Y3-1.55,[1,.97,.9]);if(b>-170&&b<G0)for(const a of[135,160,178])bx('lamp',F,a-3,a+3,b-.1,b+.1,5.9,5.98,[1,.97,.9])}

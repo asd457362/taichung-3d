@@ -12,10 +12,10 @@ const METC=MRT&&(()=>{const{Geo,loft,curve,cell,poly,line,rect,text,own}=VEH.kit
     // shoulders: green running up into the white front
     {const g=k.createLinearGradient(8.7,0,HL-.1,0);g.addColorStop(0,'rgba(118,184,42,0)');g.addColorStop(.35,'rgba(118,184,42,1)');g.addColorStop(.62,'#4f8f22');g.addColorStop(.8,WHT);k.fillStyle=g;k.beginPath();k.moveTo(8.6,3.4);k.lineTo(8.9,1.02);k.lineTo(HL+.2,.82);k.lineTo(HL+.2,3.9);k.lineTo(8.6,3.9);k.fill();rect(k,8.35,1.72,.62,1.18,NAVY,.2);rect(k,HL-1.1,.3,1.3,.6,'#e3e6e6',.1);poly(k,[[HL-.62,1.1],[HL+.1,1.02],[HL+.1,1.72],[HL-.42,1.62]],'#1b222b')}
     mark(k,8.72,2.32,.3);
-    for(const[a,b]of WIN){rect(k,a-.05,WY[0]-.05,b-a+.1,WY[1]-WY[0]+.1,'#0a0d10',.12);rect(k,a,WY[0],b-a,WY[1]-WY[0],G,.09);line(k,[[a+.04,2.2],[b-.04,2.2]],.0,'#000')}
+    for(const[a,b]of WIN){rect(k,a-.05,WY[0]-.05,b-a+.1,WY[1]-WY[0]+.1,'#0a0d10',.12);rect(k,a,WY[0],b-a,WY[1]-WY[0],G,.09);}
     for(const d of D){if(near)rect(k,d-DW,F-.02,DW*2,DT-F+.02,KEY);else{rect(k,d-DW,F-.02,DW*2,DT-F+.02,'#a7acaf');for(const s of[-1,1])rect(k,d+s*DW/2-.21,1.72,.42,1.06,'#121c26',.06);line(k,[[d,F],[d,DT]],.02,'#22272b')}
      line(k,[[d-DW-.03,F-.06],[d-DW-.03,DT+.03],[d+DW+.03,DT+.03],[d+DW+.03,F-.06]],.055,'#14181b');rect(k,d-DW-.05,F-.1,DW*2+.1,.07,'#d2d6d7');rect(k,d-.06,DT+.05,.12,.05,'#5a2a12',.02)}
-    line(k,[[-HL,2.42],[8.2,2.42]],.0,'#e6c62a');text(k,'2',8.62,1.95,.2,'#cfd6da');rect(k,-9.6,1.3,.3,.3,'#1f65ae',.03);text(k,'♿',-9.45,1.45,.2,'#fff')};
+    text(k,'2',8.62,1.95,.2,'#cfd6da');rect(k,-9.6,1.3,.3,.3,'#1f65ae',.03);text(k,'♿',-9.45,1.45,.2,'#fff')};
   const UV={};for(const near of[0,1])for(const s of['R','L'])UV[s+near]=cell(L+.3,3.6,64,-HL-.15,.25,side(near),s==='L');
   const front=near=>k=>{rect(k,-1.6,.2,3.2,3.9,WHT);for(const s of[-1,1]){const g=k.createLinearGradient(s*1.49,0,s*1.2,0);g.addColorStop(0,GRN);g.addColorStop(1,WHT);k.fillStyle=g;k.fillRect(Math.min(s*1.49,s*1.2),1.7,.29,1.6)}
     // black mask, a U that narrows downward
@@ -61,7 +61,7 @@ const METC=MRT&&(()=>{const{Geo,loft,curve,cell,poly,line,rect,text,own}=VEH.kit
  const G=TRIN.collector(U.w,F),WX=1.38,CE=3.16,OW=1.47,X0=-HL,X1=10,PAN=0xeceee9,ST=0xc5cacc,LIME=0xa9d62c,PINK=0xdc8db4,GR=0x8d9497,seats=[];
  const g=new G(),pic=(s,x,y,w,h,uv,z=WX-.012,lit=0)=>{const e=s*w/2;g.quad([x+e,y-h/2,s*z],[x-e,y-h/2,s*z],[x-e,y+h/2,s*z],[x+e,y+h/2,s*z],0xffffff,uv,lit)},tube=(P,r,c,n=12)=>g.geo(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(P.map(p=>new THREE.Vector3(...p))),LO?6:n,r,LO?4:6),c),
   bxs=(a,b,y0,y1,u,v,s,c,l)=>g.box(a,b,y0,y1,Math.min(s*u,s*v),Math.max(s*u,s*v),c,l);
- for(let x=X0;x<X1-.01;){const b=Math.min(X1,x+1.4);for(const[z0,z1]of[[-WX,0],[0,WX]])g.quad([x,F,z1],[b,F,z1],[b,F,z0],[x,F,z0],0xffffff,U.floor);x=b}
+ for(let x=X0;x<X1-.01;){const b=Math.min(X1,x+1.4);for(const[z0,z1,l]of[[-WX,-1.02,.62],[-1.02,-.8,.86],[-.8,-.36,1.1],[-.36,.36,1],[.36,.8,1.1],[.8,1.02,.86],[1.02,WX,.62]]){const u=U.floor,v=z=>u[1]+(u[3]-u[1])*((z+WX)/2.8);/* lighter under the lamps, dark below the benches */g.quad([x,F,z1],[b,F,z1],[b,F,z0],[x,F,z0],0xffffff,[u[0],v(z1),u[2],v(z0)],l)}x=b}
  g.quad([X0,F-.015,OW],[X1+1,F-.015,OW],[X1+1,F-.015,-OW],[X0,F-.015,-OW],0x6a7073);
  const cols=[...new Set([X0,X1,...WIN.flat(),...D.flatMap(d=>[d-DW,d+DW])])].sort((a,b)=>a-b);
  for(const s of[-1,1]){const pan=(a,b,y0,y1,c=PAN)=>{if(b-a<.005)return;const e=s>0?[b,a]:[a,b];g.quad([e[0],y0,s*WX],[e[1],y0,s*WX],[e[1],y1,s*WX],[e[0],y1,s*WX],c);g.quad([e[1],y0,s*(OW-.03)],[e[0],y0,s*(OW-.03)],[e[0],y1,s*(OW-.03)],[e[1],y1,s*(OW-.03)],0x15181a)};

@@ -77,7 +77,7 @@ if(MRT&&MSTA[2].far)MFAR(MSTA[2]);else if(MRT){const st=MSTA[2],K=landmarkKit(),
   bx('metal',F,-19,-18.7,38.2,44.8,PY+2.5,PY+3.02,DK);sign(bk(-19.01,41.5),-3.1,3.1,PY+2.52,PY+3,.01,nav('出口 1','文心南五路一段・南苑公園'),60);
   m.tact(-25,-24.4,21.6,41.5,PY+.013);m.tact(-24.4,-18.5,41,41.6,PY+.013);m.clock(-20,24.2,PY+2.7,PY+3.4);m.help(-26.3,36,PY,'a');
   // platforms: posters, extinguishers, vending machines against the glass
-  for(const s of[-1,1]){const I=s>0?'B':'b';m.vend(14,s*12.4,PY,I,2);m.fire(21.4,s*12.45,PY,I);m.help(2,s*12.45,PY,I);m.clock(8,s*7.8,PY+2.6,PY+3.3);m.tact(-26,32,s*4.75,s*5.05,PY+.013)}
+  for(const s of[-1,1]){const I=s>0?'B':'b';m.vend(14,s*12.4,PY,I,2);m.fire(21.4,s*12.45,PY,I);m.help(2,s*12.45,PY,I);m.clock(8,s*7.8,PY+2.6,PY+3.3)}
  }
  // ==== the corner square: round planters with small trees, bollards, green pillar of the station, name over the way in
  const pot=(a,b,ra,rb,n)=>{const P=[],m=LO?12:20;for(let i=0;i<m;i++){const t=i/m*Math.PI*2;P.push([a+Math.cos(t)*ra,b+Math.sin(t)*rb])}const I=P.map(([x,y])=>[a+(x-a)*.86,b+(y-b)*.86]);for(let i=0;i<m;i++){const j=(i+1)%m;put('ashlar',A(...P[i],GY),A(...P[j],GY),A(...P[j],GY+.48),A(...P[i],GY+.48),[0,0,.6,.24],[.5,.49,.46],A(a,b,.3));put('plain',A(...P[i],GY+.48),A(...P[j],GY+.48),A(...I[j],GY+.48),A(...I[i],GY+.48),MKUV,[.5,.49,.46],A(a,b,-9))}flat('plain',I.map(p=>xz(...p)),GY+.42,1,[.11,.15,.05],1);hit(a-ra*.8,a+ra*.8,b-rb*.8,b+rb*.8,0,GY+.6);

@@ -8,7 +8,7 @@ const sitInput=()=>Math.hypot((keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.Arr
 // nearest place within reach, preferring what the player looks at
 function seatNear(){let best=null,bs=1e9;const fx=-Math.sin(yaw),fz=-Math.cos(yaw);
  const see=(x,z,mk)=>{const dx=x-pos.x,dz=z-pos.z,d=Math.hypot(dx,dz);if(d>1.3)return;const s=d-(dx*fx+dz*fz)*.6;if(s<bs){bs=s;best=mk}};
- if(TRD.tr){const{tr,i}=TRD,c=tr.cars[i],e=i===tr.k.n-1?-1:1;for(const q of tr.k.seats(i)){const a=q[0]*e,o=q[1]*e;if(Math.abs(a-TRD.a)>1.3)continue;const[x,z]=carP(c,a,o);see(x,z,()=>({tr,i,a,o,ph:q[2]+(e<0?Math.PI:0),look:q[3],sh:.44}))}}
+ if(TRD.tr){const{tr,i}=TRD,c=tr.cars[i],e=i===tr.k.n-1?-1:1;for(const[n,q]of tr.k.seats(i).entries()){if(!RIDER.free(tr,i,n))continue;const a=q[0]*e,o=q[1]*e;if(Math.abs(a-TRD.a)>1.3)continue;const[x,z]=carP(c,a,o);see(x,z,()=>({tr,i,a,o,ph:q[2]+(e<0?Math.PI:0),look:q[3],sh:.44}))}}
  else for(const q of SITP){if(Math.abs(q.x-pos.x)>1.3||Math.abs(q.z-pos.z)>1.3||Math.abs(q.y-pos.y)>.5)continue;
   see(q.x,q.z,()=>{let h=q.yaw+Math.PI;if(q.free==='round')h=yaw;else if(q.free&&Math.cos(h-yaw)>0)h+=Math.PI;return{x:q.x,y:q.y,z:q.z,h,look:0,sh:q.sh}})}
  return best}

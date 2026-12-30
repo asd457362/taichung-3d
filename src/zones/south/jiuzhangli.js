@@ -15,7 +15,7 @@ if(MRT&&MSTA[0].far)MFAR(MSTA[0]);else if(MRT){const st=MSTA[0],K=landmarkKit(),
  // ==== concourse, open at the sides behind barred railings
  const slab=(r,H=[])=>{for(const q of cells(...r,H)){lid(q,CY,'floorL',FL,2.4);lid(q,14.7,'plain',[.3,.31,.31],3,-1)}walkFloor(WF,...r,CY,H)},band=(a0,a1,b0,b1,y0,y1)=>bx('alu',F,a0,a1,b0,b1,y0,y1,AL);
  slab([-35,34,-15,13]);slab([-34,-17,-28,-15],[[-34+WL[2],-34+WL[3],-15-WL[1],-15-WL[0]]]);
- for(const[y0,y1]of[[14.5,15.4],[18.7,20.7]]){band(-35.2,34.2,-15.25,-14.95,y0,y1);band(-35.2,34.2,12.95,13.25,y0,y1);band(-35.25,-34.95,-15,13,y0,y1);band(33.95,34.25,-15,13,y0,y1)}
+ for(const[y0,y1]of[[14.5,15.4],[18.7,20.7]]){band(-35.2,34.2,-15.25,-14.95,y0,y1);band(-35.2,34.2,12.95,13.25,y0,y1);for(const[p,q]of[[-35.25,-34.95],[33.95,34.25]])MTRP.gate(bx,'alu',F,p,q,-15,13,y0,y1,AL,18.9)}
  const bars=(p,q)=>{const L=Math.hypot(q[0]-p[0],q[1]-p[1]),n=Math.round(L/(LO?.5:.16)),P=t=>[p[0]+(q[0]-p[0])*t,p[1]+(q[1]-p[1])*t],V=(t,y)=>A(...P(t),CY+y),e=xz(...p),f=xz(...q);for(let i=0;i<=n;i++)rod('metal',V(i/n,.1),V(i/n,1.25),i%10?.011:.03,SS,i%10?3:4);for(const y of[.1,1.25])rod('metal',V(0,y),V(1,y),.028,SS,4);ocol({cx:e[0],cz:e[1],ax:(f[0]-e[0])/L,az:(f[1]-e[1])/L},0,L,-.08,.08,CY,CY+3)},
   posts=(p,q,n)=>{for(let i=0;i<=n;i++){const a=p[0]+(q[0]-p[0])*i/n,b=p[1]+(q[1]-p[1])*i/n;bx('plain',F,a-.2,a+.2,b-.2,b+.2,CY,DY,WH);hit(a-.25,a+.25,b-.25,b+.25,CY,DY)}};
  for(const[p,q,n]of[[[-17,-14.9],[34,-14.9],8],[[-35,12.9],[34,12.9],11],[[-34.9,-15],[-34.9,12.9],5],[[33.9,-15],[33.9,12.9],5],[[-33.9,-15],[-33.9,-28],2],[[-17.1,-15],[-17.1,-28],2]]){bars(p,q);posts(p,q,n)}
