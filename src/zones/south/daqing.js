@@ -6,17 +6,17 @@
 if(WDQ){const K=landmarkKit(),{AT,bx,put,rod,lathe,sub,sign,text,hx,ext}=K,LO=QN==='low',F={o:[WDQ.cx,WDQ.cz],u:WDQ.u,n:[-WDQ.u[1],WDQ.u[0]],L:176},WF=K.wf(F),LP=WDQ.L,{B0,B1}=WDQ,A=(a,b,y)=>AT(F,a,b,y),xz=(a,b)=>{const p=A(a,b,0);return[p[0],p[2]]},W=[1,1,1],
  PY=15.3,HY=1.2,CC=6.4,H0=-76,H1=-13,HB=10.6,RA=84,BAY=8.4,ST=[-46,-18,7.9,10.2],ES=[-46,-18,6.35,7.55],LF=[-50.6,-48,7.4,10],
  CC1=[.42,.415,.395],CC2=[.27,.265,.25],BRN=[.4,.29,.225],BRD=[.2,.145,.115],STL=[.1,.115,.125],GRY=[.26,.285,.3],OR=[.46,.125,.05],ORD=[.25,.065,.028],SS=[.48,.5,.51],WH=[.8,.81,.8],GL=[.8,.93,.93],
- {hit,both,box,cells,lid,rail,glaze}=STNK(K,F),
+ {HI,hit,both,box,cells,lid,rail,glaze}=STNK(K,F),
  HOLE=s=>[ST,ES,LF].map(h=>[h[0],h[1],...both(h[2],h[3],s)]);
  // copies lit by the station's own lamps at night
  {const lit=(m,k)=>{const q=MKSTD({map:LMT[m].map,roughness:.85});q.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <emissivemap_fragment>',`#include <emissivemap_fragment>\n totalEmissiveRadiance*=vColor.rgb*${k};`)};q.customProgramCacheKey=()=>'lit'+k;TXTM.push(q);return q};for(const[n,m,k]of[['plainL','plain','.9'],['ribL','rib','1.3'],['floorL','ashlar','.8']])if(!LMT[n])LMT[n]=lit(m,k)}
  // ==== piers, clear of 大慶街 and of the stairs
  const free=a=>[-4.6,4.6].every(b=>[[0,0],[1.3,1.3],[1.3,-1.3],[-1.3,1.3],[-1.3,-1.3]].every(([p,q])=>!roadsAt(...xz(a+p,b+q),.3))),PT=[],NECK=[[3.6,0],[5.6,0],[5.6,8.4],[5.75,9.4],[6.3,10.4],[7.3,11.2],[8.4,11.75],[9.9,12.1],[9.9,13.38],[3.6,13.38]];
  for(const a0 of[-85,-68,-53.6,-13.6,5,24,44,64,84]){const a=[0,1,-1,3,-3,6].map(d=>a0+d).find(free);if(a!==undefined)PT.push(a)}
- for(const a of PT)for(const s of[-1,1]){const G=sub(F,a,0,1);ext('plain',G,NECK.map(([b,y])=>[b*s,y]),-.95,.95,CC1);box('plain',a-1.25,a+1.25,3.3,5.9,s,0,.35,CC2);hit(a-1,a+1,...both(3.5,5.7,s),0,12.4);if(!LO)box('plain',a-.962,a+.962,3.6,5.6,s,8.36,8.42,CC2)}
+ for(const a of PT)for(const s of[-1,1]){const G=sub(F,a,0,1);ext('mcon',G,NECK.map(([b,y])=>[b*s,y]),-.95,.95,CC1);box('mcon',a-1.25,a+1.25,3.3,5.9,s,0,.35,CC2);hit(a-1,a+1,...both(3.5,5.7,s),0,12.4);if(!LO)box('mcon',a-.962,a+.962,3.6,5.6,s,8.36,8.42,CC2)}
  const DT=STDT(K,F);
  // ==== platforms
- for(const s of[-1,1]){for(const r of cells(-LP,LP,...both(B0,B1,s),HOLE(s))){lid(r,PY,'floorL',[.35,.355,.35],2.4);if(r[3]-r[2]>.01)lid(r,15.04,'plain',ORD,3,-1)}
+ for(const s of[-1,1]){for(const r of cells(-LP,LP,...both(B0,B1,s),HOLE(s))){lid(r,PY,'mflr',[.35,.355,.35],2.4);if(r[3]-r[2]>.01)lid(r,15.04,'plain',ORD,3,-1)}
   const G=(p,q,y0,y1,c=OR)=>box('plain',-LP,LP,p,q,s,y0,y1,c);G(B1,B1+.1,13.3,15.34);G(B1-.1,B1+.34,15.18,15.28);G(B1-.1,B1+.34,13.22,13.32);G(B0-.02,B0+.03,14.25,15.29,ORD);G(B0,B0+.24,PY,PY+.006,[.68,.67,.6]);DT.platform({a0:-LP,a1:LP,tac:[4.5,4.82],s,y:PY,bw:9.95,tray:[5.1,19.1],off:[[-53,-45]],p:{vend:[0,50.4],board:[8.6,-10.9],fire:[16,-58.2],help:[17.3,79],post:[['p2',-69.4],['p4',22.9],['p1',40.2],['p3',61.2]],clock:[-13,30]}});
   for(let a=-LP+1.5;a<LP;a+=LO?6:3){box('plain',a-.025,a+.025,B1+.1,B1+.3,s,13.32,15.18,OR);box('plain',a-.13,a+.13,5.4,a>LF[0]-.3&&a<ST[1]+.3?6.3:B1,s,14.1,15.04,ORD)}
   for(const h of HOLE(s)){for(const e of[0,1]){bx('plain',F,h[e]-(e?0:.06),h[e]+(e?.06:0),h[2],h[3],14.7,PY,ORD);bx('plain',F,h[0],h[1],h[2+e]-(e?0:.06),h[2+e]+(e?.06:0),14.7,PY,ORD)}}
@@ -36,7 +36,7 @@ if(WDQ){const K=landmarkKit(),{AT,bx,put,rod,lathe,sub,sign,text,hx,ext}=K,LO=QN
   for(const s of[-1,1]){rod('metal',A(-RA,s*RB,19.25),A(RA,s*RB,19.25),.22,GRY,7);rod('metal',R(-RA,s*(SKY+.2),-.3),R(RA,s*(SKY+.2),-.3),.12,STL,5);
    // struts leaning out of a common foot, against the outer edge of the platform
    for(let i=0;i<NB;i++){const c=-RA+(i+.5)*BAY;if(s<0&&c<-80)continue;const b=s*(c>LF[0]-2&&c<ST[1]+1?10.62:9.7);for(const e of[-1,1])rod('metal',A(c+e*.35,b,PY),A(c+e*3.4,s*(RB-.35),19.15),.22,GRY,8);if(Math.abs(b)<10){bx('plain',F,c-.8,c+.8,b-.35,b+.35,PY,PY+.14,STL);hit(c-.8,c+.8,b-.35,b+.35,PY,PY+2)}}
-   box('plain',-RA+1,RA-1,4.9,5.3,s,19.1,19.3,[.4,.42,.42]);for(let a=-RA+4;a<RA-3;a+=6){box('lamp',a-1.4,a+1.4,5.02,5.18,s,19.04,19.1,[1,.95,.85]);if(a%12<6)rod('metal',A(a,s*5.1,19.3),R(a,s*5.1,-.1),.03,STL,4)}
+   box('plain',-RA+1,RA-1,4.9,5.3,s,19.1,19.3,[.4,.42,.42]);for(let a=-RA+4;a<RA-3;a+=6){box('mlit',a-1.4,a+1.4,5.02,5.18,s,19.04,19.1,[1,.95,.85]);if(a%12<6)rod('metal',A(a,s*5.1,19.3),R(a,s*5.1,-.1),.03,STL,4)}
    // flat canopy where the platforms run on past the roof
    for(const e of[-1,1])box('rib',Math.min(e*RA,e*(LP+1)),Math.max(e*RA,e*(LP+1)),4,B1+.6,s,20,20.2,RC)}}
  // ==== screen of white tubes from the edge of the roof down over the girders; towards 建國南路 it opens in the shape of an eye
@@ -57,12 +57,12 @@ if(WDQ){const K=landmarkKit(),{AT,bx,put,rod,lathe,sub,sign,text,hx,ext}=K,LO=QN
   for(let a=EY[0]+5;a<EY[1];a+=8)rod('metal',A(a,13.25,sag(et(a))),A(a,HB,sag(et(a))+.3),.06,GRY,5)}
  // ==== hall, raised above the street
  {const FL=[.33,.335,.335],SN=[-74.4,-65.6];// entrances towards both streets
-  lid([H0,H1,-HB,HB],HY,'floorL',FL,2.4);walkFloor(WF,H0-.3,H1,-HB-.2,HB+.2,HY,[],CC-.3);
+  lid([H0,H1,-HB,HB],HY,'mflr',FL,2.4);walkFloor(WF,H0-.3,H1,-HB-.2,HB+.2,HY,[],CC-.3);
   for(const s of[-1,1])box('ashlar',H0,H1,HB-.3,HB+.2,s,0,HY-.02,CC2);for(const a of[H0,H1])bx('ashlar',F,a-.2,a+.2,-HB,HB,0,HY-.02,CC2);
   // ceiling: dark deck with bands of white lighted panels; open over the stairs
-  for(const r of cells(H0,H1,-HB,HB,[[-51,-17,-HB,-6.1],[-51,-17,6.1,HB]])){lid(r,CC,'plainL',[.16,.165,.17],2,-1);lid(r,CC+.3,'plain',[.3,.31,.31])}
-  for(let a=H0+1.4;a<H1-1;a+=2.4){const w=a>-52&&a<-16?5.6:9.8;bx('plainL',F,a,a+1.2,-w,w,CC-.3,CC-.22,WH);bx('lamp',F,a+1.3,a+1.44,-w,w,CC-.24,CC-.2,[1,.97,.88])}
-  for(const s of[-1,1])for(let a=-49;a<-18;a+=5)box('lamp',a-.8,a+.8,8.7,8.9,s,13.9,13.96,[1,.96,.88]);
+  for(const r of cells(H0,H1,-HB,HB,[[-51,-17,-HB,-6.1],[-51,-17,6.1,HB]])){lid(r,CC,'mcl',[.16,.165,.17],2,-1);lid(r,CC+.3,'plain',[.3,.31,.31])}
+  for(let a=H0+1.4;a<H1-1;a+=2.4){const w=a>-52&&a<-16?5.6:9.8;bx('mcl',F,a,a+1.2,-w,w,CC-.3,CC-.22,WH);bx('mlit',F,a+1.3,a+1.44,-w,w,CC-.24,CC-.2,[1,.97,.88])}
+  for(const s of[-1,1])for(let a=-49;a<-18;a+=5)box('mlit',a-.8,a+.8,8.7,8.9,s,13.9,13.96,[1,.96,.88]);
   // long sides: glass up to the platforms behind the eye, brown stone and glass towards 建國北路
   glaze(SN[1],H1,HB,HY,13.2,1,2.1,[3.4,6.4,9.8]);glaze(H0,SN[0],HB,HY,13.2,1,1.6,[3.4,6.4,9.8]);glaze(SN[0],SN[1],HB,3.9,13.2,1,2.2,[6.4,9.8]);
   bx('ashlar',F,SN[1],-52,-HB-.12,-HB+.12,HY,CC,BRN);hit(SN[1],-52,-HB-.2,-HB+.2,HY,CC);glaze(-52,H1,-HB,HY,13.2,-1,2.1,[3.4,6.4,9.8]);bx('ashlar',F,H0,SN[0],-HB-.12,-HB+.12,HY,CC,BRN);hit(H0,SN[0],-HB-.2,-HB+.2,HY,CC);glaze(SN[0],SN[1],-HB,3.9,CC,-1,2.2);bx('alu',F,H0,-52,-HB-.2,-HB+.2,CC,CC+.45,GRY);
@@ -80,12 +80,12 @@ if(WDQ){const K=landmarkKit(),{AT,bx,put,rod,lathe,sub,sign,text,hx,ext}=K,LO=QN
    for(const s of[-1,1]){box('ashlar',a0+3,H0-.2,2.75,3.35,s,0,1.75,[.2,.205,.21]);hit(a0+3,H0-.2,...both(2.75,3.35,s),0,2.4);box('plain',a0+3.1,H0-.3,2.85,3.25,s,1.72,1.77,hx(0x3f3a28));for(let a=a0+4;a<H0-1;a+=LO?2.4:1.2){const p=xz(a,s*3.05);LEAFY.push(['bush',p[0],1.72,p[1],.62,.42,.42,a|0,[0x4f7a34,0x5f8a3a][(a|0)&1]])}rail([a0+3,s*2.6],[H0-.3,s*2.6],.3,HY,.95,false)}}
   // gates, staffed counter, ticket machines
   const at=a=>({o:xz(a,0),u:[-F.n[0],-F.n[1]],n:[F.u[0],F.u[1]]}),bk=a=>({o:xz(a,0),u:F.n,n:[-F.u[0],-F.u[1]]}),GA=-57;
-  for(const b of[-2.6,-1.3,0,1.3,2.6])DT.gate(GA-.7,GA+.7,b,HY,b>0?1:-1);for(const b of[-2.6,-1.3,0,1.3,2.6]){bx('metal',F,GA-.7,GA+.7,b-.14,b+.14,HY,HY+1.02,SS);bx('plain',F,GA-.72,GA+.72,b-.16,b+.16,HY+1.02,HY+1.07,STL);bx('plain',F,GA-.5,GA-.2,b-.1,b+.1,HY+1.07,HY+1.1,hx(0x2f7fc4));for(const s of[-1,1])put('plain',A(GA,b+s*.15,HY+.45),A(GA,b+s*.55,HY+.6),A(GA,b+s*.55,HY+.9),A(GA,b+s*.15,HY+1),MKUV,hx(0xb8232c),A(GA-5,b,HY+.5));hit(GA-.7,GA+.7,b-.2,b+.2,HY,HY+1.2)}
+  for(const b of[-2.6,-1.3,0,1.3,2.6])HI.gate({o:xz(GA,b),u:F.n,n:F.u.map(v=>-v)},HY,{tra:1,no:b>0?1:-1,size:[1,.7],reach:.58});
   for(const s of[-1,1]){box('metal',GA-.05,GA+.05,2.8,HB-.1,s,HY+.1,HY+1.15,SS);hit(GA-.1,GA+.1,...both(2.8,HB,s),HY,HY+1.3)}
-  bx('plainL',F,-64.4,-58,-HB+.2,-7.4,HY,CC-.02,[.52,.5,.46]);hit(-64.4,-58,-HB,-7.3,HY,CC);{const G=sub(F,0,-7.4);for(const a of[-63,-60]){put('glass',AT(G,a-1.1,.01,HY+1.05),AT(G,a+1.1,.01,HY+1.05),AT(G,a+1.1,.01,HY+2.3),AT(G,a-1.1,.01,HY+2.3),[.27,.1,.48,.9],W,AT(G,a,-5,HY+1));bx('metal',G,a-1.2,a+1.2,0,.4,HY+.98,HY+1.04,SS)}sign(G,-64,-58.4,HY+2.7,HY+3.3,.03,text('售票處 Tickets',{bg:'#51575b',sz:.6}),60)}
+  bx('mcl',F,-64.4,-58,-HB+.2,-7.4,HY,CC-.02,[.52,.5,.46]);hit(-64.4,-58,-HB,-7.3,HY,CC);{const G=sub(F,0,-7.4);for(const a of[-63,-60]){put('glass',AT(G,a-1.1,.01,HY+1.05),AT(G,a+1.1,.01,HY+1.05),AT(G,a+1.1,.01,HY+2.3),AT(G,a-1.1,.01,HY+2.3),[.27,.1,.48,.9],W,AT(G,a,-5,HY+1));bx('metal',G,a-1.2,a+1.2,0,.4,HY+.98,HY+1.04,SS)}sign(G,-64,-58.4,HY+2.7,HY+3.3,.03,text('售票處 Tickets',{bg:'#51575b',sz:.6}),60)}
   for(let i=0;i<4;i++){const a=-63.4+i*1.3,q={o:xz(a,HB-.95),u:F.u.map(v=>-v),n:F.n.map(v=>-v)};bx('plain',F,a-.5,a+.5,HB-.95,HB-.2,HY,HY+1.9,[.3,.34,.38]);sign(q,-.46,.46,HY+.1,HY+1.85,.01,(k,w,h)=>{k.fillStyle='#2f5f9e';k.fillRect(0,0,w,h);k.fillStyle='#d9dde0';k.fillRect(w*.06,h*.14,w*.88,h*.82);k.fillStyle='#7fc4e8';k.fillRect(w*.15,h*.2,w*.7,h*.3);k.fillStyle='#2a2d30';k.fillRect(w*.15,h*.56,w*.3,h*.04);k.fillRect(w*.2,h*.78,w*.6,h*.1);k.fillStyle='#fff';k.font=`bold ${h*.075}px sans-serif`;k.textAlign='center';k.fillText('自動售票機',w/2,h*.09)},80);hit(a-.55,a+.55,HB-1.05,HB,HY,HY+2)}
   // washrooms between the stairs, clad in the same brown stone
-  bx('ashlar',F,-45,-34,-2.6,2.6,HY,CC-.35,BRN);hit(-45,-34,-2.7,2.7,HY,CC);for(const b of[-1.5,1.5]){bx('plain',F,-45.03,-44.98,b-.5,b+.5,HY,HY+2.2,[.12,.14,.16]);sign(bk(-45.04),b-.3,b+.3,HY+2.35,HY+2.95,.02,text(b<0?'女':'男',{bg:b>0?'#2566ad':'#c23a55',sz:.7}),70)}bx('metal',F,-45.4,-45,-.35,.35,HY,HY+1.25,SS);hit(-45.4,-45,-.4,.4,HY,HY+1.3);
+  bx('ashlar',F,-45,-34,-2.6,2.6,HY,CC-.35,BRN);hit(-45,-34,-2.7,2.7,HY,CC);for(const b of[-1.5,1.5]){HI.wc(bk(-45.02),b,b<0?'ww':'wm',HY)}bx('metal',F,-45.4,-45,-.35,.35,HY,HY+1.25,SS);hit(-45.4,-45,-.4,.4,HY,HY+1.3);
   // drink machines, notices and posters on the brown walls, studded line from both doors to the gates and on to the stairs
   DT.vend(-39.5,-3.34,HY,'B',3);DT.fire(-43.6,-2.86,HY,'B');DT.board(-36,3.1,HY,'b');DT.help(-44,2.78,HY,'b');DT.clock(-49,0,HY+3.4,CC-.3);
   for(const[n,b]of[['p1',-9],['p2',-7.4],['tt',-5],['map',5],['p4',7.4],['p3',9]]){const w=n.length>2||n==='tt'?1.9:1.2;DT.cab(n,H0+.2,b,HY+.85,w,n==='tt'||n==='map'?1.4:1.7,'a',.09,SS,.05)}for(const[n,b]of[['w1',-7.5],['p2',-2.8],['p1',-1],['p3',1],['p4',2.8],['w2',7.5]])DT.cab(n,H1-.2,b,HY+(n[0]==='w'?1.2:.85),n[0]==='w'?4:1.2,n[0]==='w'?1.28:1.7,'A',.09,SS,.05);

@@ -125,7 +125,7 @@ const buildJingwu=({JC,ax,nx,JSK,girder})=>{
   for(const o of[o0,o1])glass([t0,y0,o],[t1,y0,o],[t1,y1,o],[t0,y1,o]);glass([t1,y0,o0],[t1,y0,o1],[t1,y1,o1],[t1,y1,o0]);let y=y0;for(const st of[...stops,y1]){if(st>y)glass([t0,y,o0],[t0,y,o1],[t0,st,o1],[t0,st,o0]);if(st===y1)break;for(const[p,q]of[[o0,oc-LDW],[oc+LDW,o1]]){i.b(t0-.04,t0+.1,st,st+LDH+.35,p,q,0x9aa2a6)}i.b(t0-.04,t0+.1,st+LDH,st+LDH+.35,o0,o1,0x9aa2a6);i.b(t0-.06,t0-.04,st+1,st+1.25,oc+LDW+.12,oc+LDW+.24,0x24282b);y=st+LDH+.35}}
  {const c=P2((LG[0]+LG[1])/2,(LG[2]+LG[3])/2,0);lift({cx:c[0],cz:c[2],ax:ax[0],az:ax[1]},(LG[1]-LG[0])/2,(LG[3]-LG[2])/2,[{y:0,v:.1,side:-1},{y:CY,v:.01,side:-1}]);shaft(LG,1,0,CC,[.1,CY])}
  // ticket line: gates, side fences, hanging signs
- for(const o of[-8.9,-6,-4.4,-2.8,-1.2,1.2,2.8,4.4,6,8.9]){i.b(3.75,4.65,CY,CY+.98,o-.13,o+.13,0xaab1b5);i.b(3.72,4.68,CY+.98,CY+1.02,o-.15,o+.15,0x3a4045);i.b(3.76,3.98,CY+1.02,CY+1.05,o-.1,o+.1,0x2f7fc4);i.b(3.74,3.75,CY+.62,CY+.76,o-.07,o+.07,0x3cc46a);i.b(3.8,4.6,CY+.12,CY+.16,o-.135,o+.135,0x6d7478);ocol(JF,3.8,4.6,o-.2,o+.2,CY,CY+1.2)}
+ for(const o of[-8.9,-6,-4.4,-2.8,-1.2,1.2,2.8,4.4,6,8.9])ocol(JF,3.8,4.6,o-.2,o+.2,CY,CY+1.2);/* drawn in jingwu_props.js */
  for(const[a,b]of[[-13,-9.05]]){i.b(4.14,4.26,CY,CY+1.1,a,b,0xaab1b5);i.b(4.1,4.3,CY+1.1,CY+1.14,a,b,0x6d7478);ocol(JF,4,4.4,a,b,CY,CY+1.3)}
  sign('gate2',3.6,CY+2.75,0,3.6,.56,'t');sign('gate',4.9,CY+2.75,0,4.4,.54,'T');for(const o of[-1.6,1.6])i.rod([4.2,CY+3,o],[4.2,CC,o],.02,SS);i.b(3.6,4.9,CY+3.0,CY+3.05,-1.7,1.7,STL2);
  // station office beside the gates: counter windows to the hall

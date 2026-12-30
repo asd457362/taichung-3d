@@ -4,20 +4,20 @@
 // arched silver roof on slanting struts that comes down to the north, long concrete wings with pinkish railings and climbing plants.
 // Estimated: heights, gates, rooms, stairs, everything inside. Frame F as in metro_kit.js: a along the line away from 舊社, b to the right (east, depot); the street lies at b < -25
 if(MRT&&MSTA[14].far)MFAR(MSTA[14]);else if(MRT){const st=MSTA[14],K=landmarkKit(),{AT,bx,put,rod,lathe,sign,text,hx}=K,F={o:st.o,u:st.u,n:[-st.u[1],st.u[0]],L:130},T=MSTT(K,F),{wall,cross,floor}=T,S0=STNK(K,F),
- {LO,WF,A,xz,nav,WH,GY,PY,CY,AL,DK,CC1,SS,PALE,STL,GL,FL,hit,lid,rail,glaze,so,no,at,bk,m,free,slats,room,post,gates,tick,booth,pillar}=MHLL(K,F,st,{CY:20.4+st.d}),Y4=PY+5.6,PK=[.42,.3,.27],GRA=[.44,.45,.45],GJ=[.36,.37,.37],CON=[.5,.5,.48],W0=-23,A0=-41.5,A1=34.5,A2=47,
+ {HI,LO,WF,A,xz,nav,WH,GY,PY,CY,AL,DK,CC1,SS,PALE,STL,GL,FL,hit,lid,rail,glaze,so,no,at,bk,m,free,slats,room,post,gates,tick,booth,pillar}=MHLL(K,F,st,{CY:20.4+st.d}),Y4=PY+5.6,PK=[.42,.3,.27],GRA=[.44,.45,.45],GJ=[.36,.37,.37],CON=[.5,.5,.48],W0=-23,A0=-41.5,A1=34.5,A2=47,
  RY=a=>16.4-3.9*Math.pow((Math.max(-43,a)+43)/100,2);// upper side of the arched roof
  MTRP.level(K,F,st);
  // ==== plinth, floor of the hall between street and platform 2
- floor([A0,A2,W0,-12.6],PY,[],PY-.05);for(const s of[-1,1]){lid([-41.4,-34,...(s>0?[3.7,12.6]:[-12.6,-3.7])],PY,'floorL',FL,2.4)}
- for(const[r,y]of[[[A0,A1,-12.6,-4.4],0],[[A0,A1,4.4,12.7],0]]){bx('plain',F,r[0],r[1],r[2]<0?-4.5:4.4,r[2]<0?-4.4:4.5,0,PY-1,CC1)}
+ floor([A0,A2,W0,-12.6],PY,[],PY-.05);for(const s of[-1,1]){lid([-41.4,-34,...(s>0?[3.7,12.6]:[-12.6,-3.7])],PY,'mflr',FL,2.4)}
+ for(const[r,y]of[[[A0,A1,-12.6,-4.4],0],[[A0,A1,4.4,12.7],0]]){bx('mcon',F,r[0],r[1],r[2]<0?-4.5:4.4,r[2]<0?-4.4:4.5,0,PY-1,CC1)}
  // ==== rooms of the hall
  const Z=-16.6,CL=PY+4.1;room(A0+.4,-16,Z,-12.7,PY,CL);room(-3,A2-.4,Z,-12.7,PY,CL);
  {const H=no(0,Z);bx('plain',H,16,A0*-1-.4,0,.02,PY+2.55,PY+2.95,hx(0x6fa03a));bx('plain',H,-A2+.4,3,0,.02,PY+2.55,PY+2.95,hx(0x6fa03a));
-  for(const[a,t,c]of[[27,'男','#2566ad'],[30,'女','#c23a55'],[33,'無障礙','#2f7a5a']]){bx('plain',H,-a-.55,-a+.55,0,.03,PY,PY+2.2,DK);sign(H,-a-.4,-a+.4,PY+2.32,PY+2.76,.05,text(t,{bg:c,sz:.7}),70)}
+  HI.wcs(H,[[27,'男','#2566ad'],[30,'女','#c23a55'],[33,'無障礙','#2f7a5a']].map(([x,...r])=>[-x,...r]),PY)
   for(const a of[-36,8,14])bx('plain',H,-a-.5,-a+.5,0,.03,PY,PY+2.15,[.42,.42,.4]);m.fire(4,Z,PY,'b')}
- slats(A0+.3,A2-.3,W0+.4,-12.8,CL-.25);for(let a=A0+4;a<A2-2;a+=8.8){bx('plainL',F,a-.35,a+.35,-19.9,-19.2,PY,CL,[.62,.63,.62]);hit(a-.4,a+.4,-19.95,-19.15,PY,CL)}
+ slats(A0+.3,A2-.3,W0+.4,-12.8,CL-.25);for(let a=A0+4;a<A2-2;a+=8.8){bx('mcl',F,a-.35,a+.35,-19.9,-19.2,PY,CL,[.62,.63,.62]);hit(a-.4,a+.4,-19.95,-19.15,PY,CL)}
  gates(6,-14.6,-14.9,-15.9,-6.6,['出口 1・2','敦富東街'],['月台','2 往高鐵臺中站・1 請上 2 樓']);booth(-6.5,-3.1,-16.4,-13.4);tick(no(-24,Z),4,[-27.4,-20.6,Z-.9,Z]);
- m.board(-31.5,-20.6,PY,'a');m.clock(-10,-18.4,PY+2.6,PY+3.3);for(let i=0;i<3;i++)m.cab(['w1','w2'][i%2],10+i*5,Z-.02,PY+.95,3,1.45,'B',.1,DK,.05);
+ m.board(-31.5,-20.6,PY,'a');m.clock(-10,-18.4,PY+2.6,PY+3.3);for(let i=0;i<3;i++)HI.note(no(10+i*5,Z-.02),['ad1','std','ad2'][i%3],0,PY+.95,i%3===1?.92:2.3,i%3===1?1.35:1.5,.1);
  m.tact(-36,41,-21.4,-20.8,PY+.013);m.tact(-12.3,-11.7,-20.8,-13,PY+.013);m.tact(-36.3,-35.7,W0+.2,-20.8,PY+.013);m.tact(40.7,41.3,W0+.2,-20.8,PY+.013);
  // ==== front on 敦富東街. x runs from the north end (a = A2) to the south
  const W=no(A2,W0),L=A2-A0,X=a=>A2-a,EX=[[36,45.4,1],[-40,-30.6,2]],Y1=PY+4.7,Y2=PY+9.2;
@@ -47,7 +47,7 @@ if(MRT&&MSTA[14].far)MFAR(MSTA[14]);else if(MRT){const st=MSTA[14],K=landmarkKit
  for(const e of[A0,A1]){bx('alu',F,e-.3,e+.3,-4.9,4.9,PY+4.6,Y2+.7,WH);for(const s of[-1,1])bx('alu',F,e-.35,e+.35,s*4.9-.3,s*4.9+.3,0,PY+4.7,WH)}
  const EA=so(A0,12.65);{const LE=A1-A0,br=[[45,52.6,Y4+.2,Y4+3]];wall(EA,LE,0,Y2+.7,[[2,16,PY+.4,PY+3.6],[18,32,PY+.4,PY+3.6],[56,70,PY+.4,PY+3.6],[4,16,Y4+.6,Y4+2.6],[18,30,Y4+.6,Y4+2.6],[56,70,Y4+.6,Y4+2.6]],false,GRA,GJ);hit(A0,A1,12.5,12.85,0,PY+3)}
  // ==== roofs: silver arch in three strips, dark solar panels on it, a strip of glass over the tracks, raised boxes over the crossover
- {const n=LO?10:20,strip=(b0,b1,a0,a1,g)=>{for(let i=0;i<n;i++){const p=a0+(a1-a0)*i/n,q=a0+(a1-a0)*(i+1)/n,y=RY(p),z=RY(q);put('alu',A(p,b0,y),A(q,b0,z),A(q,b1,z),A(p,b1,y),[0,0,(q-p)/2,(b1-b0)/2],[.66,.68,.69],A(p,b0,99));put('plainL',A(p,b0,y-1.25),A(q,b0,z-1.25),A(q,b1,z-1.25),A(p,b1,y-1.25),[0,0,2,8],[.4,.41,.41],A(p,b0,-99));
+ {const n=LO?10:20,strip=(b0,b1,a0,a1,g)=>{for(let i=0;i<n;i++){const p=a0+(a1-a0)*i/n,q=a0+(a1-a0)*(i+1)/n,y=RY(p),z=RY(q);put('alu',A(p,b0,y),A(q,b0,z),A(q,b1,z),A(p,b1,y),[0,0,(q-p)/2,(b1-b0)/2],[.66,.68,.69],A(p,b0,99));put('mcl',A(p,b0,y-1.25),A(q,b0,z-1.25),A(q,b1,z-1.25),A(p,b1,y-1.25),[0,0,2,8],[.4,.41,.41],A(p,b0,-99));
    for(const[b,s]of[[b0,-1],[b1,1]])put('alu',A(p,b,y-1.25),A(q,b,z-1.25),A(q,b,z),A(p,b,y),[0,0,(q-p)/2,.6],WH,A(p,b+s*50,y));
    if(g&&!LO)for(let b=b0+1.6;b+2.1<b1-1;b+=2.3)put('plain',A(p+.12,b,y+.16),A(q-.12,b,z+.16),A(q-.12,b+2.1,z+.16),A(p+.12,b+2.1,y+.16),MKUV,[.03,.045,.09],A(p,b,99))}for(const a of[a0,a1])put('alu',A(a,b0,RY(a)-1.25),A(a,b1,RY(a)-1.25),A(a,b1,RY(a)),A(a,b0,RY(a)),[0,0,(b1-b0)/2,.6],WH,A(a+(a===a0?-50:50),b0,9))};
   strip(-26,-4.6,-43.5,57,true);strip(4.6,14.2,-43.5,A1+1,true);
@@ -59,7 +59,7 @@ if(MRT&&MSTA[14].far)MFAR(MSTA[14]);else if(MRT){const st=MSTA[14],K=landmarkKit
  // ==== crossover on the 2nd floor, exit 3 on the far side of the depot track
  const T0=2,T1=16,LFT=[-1,1].map(s=>s>0?[T1-4.6,T1-2,9,11.6]:[T1-4.6,T1-2,-11.6,-9]);floor([T0,T1,-12.6,12.6],Y4,LFT,.7);slats(T0,T1,-12.6,12.6,Y4+3.9);cross(T0,-12.6,12.6,Y4,Y4+3.9,2.2);cross(T1,-6.6,6.6,Y4,Y4+3.9,2.2);
  for(const s of[-1,1]){rail([T1,s*8],[T1,s*8.4],Y4);rail([T1,s*11.4],[T1,s*12.6],Y4)}for(const y of[Y4+3.9])bx('alu',F,T0-.2,T1+.2,-12.6,12.6,y+.3,y+.5,WH);
- bx('plainL',F,T0,T1,-12.6,-12.45,Y4,Y4+3.9,[.6,.61,.6]);hit(T0,T1,-12.7,-12.4,Y4,Y4+3);for(const[p,q]of[[T0,3.6],[11,T1]]){glaze(p,q,12.55,Y4,Y4+3.9,1,2.2,[Y4+1.1])}
+ bx('mcl',F,T0,T1,-12.6,-12.45,Y4,Y4+3.9,[.6,.61,.6]);hit(T0,T1,-12.7,-12.4,Y4,Y4+3);for(const[p,q]of[[T0,3.6],[11,T1]]){glaze(p,q,12.55,Y4,Y4+3.9,1,2.2,[Y4+1.1])}
  {const N=nav('月台 1','往 北屯總站 Beitun Main'),M=nav('月台 2','往 高鐵臺中站 HSR Taichung');for(const[b,d]of[[7.6,N],[-7.6,M]]){bx('metal',F,T1-1.6,T1-1.3,b-1.9,b+1.9,Y4+2.6,Y4+3.15,DK);sign(bk(T1-1.61,b),-1.85,1.85,Y4+2.62,Y4+3.12,.01,d,60);for(const e of[-1.6,1.6])rod('metal',A(T1-1.45,b+e,Y4+3.15),A(T1-1.45,b+e,Y4+3.9),.025,STL,4)}
   const g=no(7.3,12.2);bx('metal',F,4.4,10.2,12.2,12.5,Y4+2.5,Y4+3.05,DK);sign(g,-2.8,2.8,Y4+2.53,Y4+3.02,.01,nav('出口 3','旱溪西路四段'),60);m.board(8,-11.6,Y4,'B');m.tact(7,7.6,-10,12.4,Y4+.013)}
  {const G=[3.6,11],B2=23.6;floor([G[0],G[1],12.5,B2],Y4,[],.8);for(const a of G){if(a===G[1]){glaze2(a,12.6,19.6)}else glaze2(a,12.6,B2)}
@@ -68,8 +68,8 @@ if(MRT&&MSTA[14].far)MFAR(MSTA[14]);else if(MRT){const st=MSTA[14],K=landmarkKit
   const g=MHLL(K,F,st,{CY:Y4});g.gates(4,5.2,16,G[0]+.1,G[1]-.1,['月台','1 往北屯總站・2 往高鐵臺中站'],['出口 3','旱溪西路四段']);
   // stairs down to the north, lift, long flat roof on white columns
   S0.flight(24,G[1],20,23.2,GY,Y4,[.4,.4,.39],WH);rail([G[0],B2-.05],[G[1],B2-.05],Y4);rail([G[1],19.6],[G[1],20],Y4);rail([G[1],23.2],[G[1],B2],Y4);const SH=[4.2,6.8,20.7,23.3];S0.shaft(...SH,[GY,Y4],1,Y4+2.9);
-  bx('alu',F,-15,27,19,24.2,Y4+3.4,Y4+3.95,WH);lid([-15,27,19,24.2],Y4+3.38,'plainL',[.5,.51,.5],2,-1);for(let a=-13.5;a<27;a+=7.9)for(const b of[19.3,23.9]){rod('plain',A(a,b,GY),A(a,b,Y4+3.4),.2,WH,LO?6:10);hit(a-.25,a+.25,b-.25,b+.25,0,Y4-1.2)}for(let a=-12;a<26;a+=5)bx('lamp',F,a-1,a+1,21.5,21.7,Y4+3.3,Y4+3.37,[1,.97,.9]);
-  for(let a=-16;a<32;a+=3)for(let b=17.4;b<29;b+=3)lid([a,a+3,b,b+3],GY,'pavr',zh(a,b,745)<.14?[.44,.42,.39]:[.38,.37,.355],1.6);for(const a of[-10,-3]){bx('plain',F,a-1.1,a+1.1,25.6,26.1,GY+.4,GY+.48,hx(0x9a7448));for(const e of[-.9,.9])bx('plain',F,a+e-.08,a+e+.08,25.65,26.05,GY,GY+.4,CC1);hit(a-1.1,a+1.1,25.5,26.2,0,.8)}
+  bx('alu',F,-15,27,19,24.2,Y4+3.4,Y4+3.95,WH);lid([-15,27,19,24.2],Y4+3.38,'mcl',[.5,.51,.5],2,-1);for(let a=-13.5;a<27;a+=7.9)for(const b of[19.3,23.9]){rod('plain',A(a,b,GY),A(a,b,Y4+3.4),.2,WH,LO?6:10);hit(a-.25,a+.25,b-.25,b+.25,0,Y4-1.2)}for(let a=-12;a<26;a+=5)bx('mlit',F,a-1,a+1,21.5,21.7,Y4+3.3,Y4+3.37,[1,.97,.9]);
+  for(let a=-16;a<32;a+=3)for(let b=17.4;b<29;b+=3)lid([a,a+3,b,b+3],GY,'pavr',zh(a,b,745)<.14?[.44,.42,.39]:[.38,.37,.355],1.6);for(const a of[-10,-3]){bx('plain',F,a-1.1,a+1.1,25.6,26.1,GY+.4,GY+.48,hx(0x9a7448));for(const e of[-.9,.9])bx('mcon',F,a+e-.08,a+e+.08,25.65,26.05,GY,GY+.4,CC1);hit(a-1.1,a+1.1,25.5,26.2,0,.8)}
   // railing round the square: the yard of the depot is closed
   for(const[p,q]of[[[-16,29],[32,29]],[[-16,16.4],[-16,29]],[[32,16.4],[32,29]],[[-16,16.4],[32,16.4]]])rail(p,q,GY,GY,1.7,false);
   sign(so(20,24.22),-4,4,Y4+3.42,Y4+3.93,.02,nav('捷運北屯總站','出口 3'),60);bx('metal',F,24.4,24.7,20.1,23.1,GY+3,GY+3.55,DK);sign(at(24.71,21.6),-1.4,1.4,GY+3.03,GY+3.52,.01,nav('出口 3','↑ 月台'),60);m.tact(24.6,25,20.2,23,GY+.02)}
