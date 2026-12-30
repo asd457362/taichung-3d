@@ -72,6 +72,8 @@ document.body.prepend(R.domElement);
 const S=new THREE.Scene();
 const cam=new THREE.PerspectiveCamera(60,innerWidth/innerHeight,QP.log?0.3:0.6,QP.far);
 const ANISO=R.capabilities.getMaxAnisotropy();
+// a canvas that gets letters is marked: core/sharp.js draws what carries them again at the full size of the screen
+{const P=CanvasRenderingContext2D.prototype,F=P.fillText;P.fillText=function(...a){this.canvas.letters=true;return F.apply(this,a)}}
 // ---------- pictures: kept in one place only ----------
 // A picture drawn on a canvas stays in memory twice, on the canvas and on the graphics card: 700 MB of canvases for the whole city, and a phone closes a page that takes too much.
 // cvTex(canvas) makes the texture of a finished drawing (one that is drawn again later must use THREE.CanvasTexture): once it is on the card the canvas is emptied.
@@ -88,7 +90,7 @@ const CVMAX=6e4,cvNew=(w,h,full)=>{const c=document.createElement('canvas'),k=c.
   const T=k.setTransform,P=k.putImageData,B=Object.getOwnPropertyDescriptor(CanvasRenderingContext2D.prototype,'shadowBlur');k.setTransform=(a,b,c,d,e,f)=>T.call(k,a/2,b/2,c/2,d/2,e/2,f/2);
   k.putImageData=(im,x,y)=>{const o=document.createElement('canvas');o.width=im.width;o.height=im.height;P.call(o.getContext('2d'),im,0,0);k.drawImage(o,x,y)};Object.defineProperty(k,'shadowBlur',{get:()=>B.get.call(k)*2,set:v=>B.set.call(k,v/2)});return[c,k]};
 // at exactly half the size plain smoothing already averages each 2 × 2 pixels
-const texHalf=(t,max)=>{const c=t.image,w=c.width,h=c.height;if(w*h<=max||c.halved)return;const d=document.createElement('canvas'),k=d.getContext('2d');d.width=Math.max(1,w>>1);d.height=Math.max(1,h>>1);k.imageSmoothingQuality=w%2||h%2?'high':'low';k.drawImage(c,0,0,d.width,d.height);t.image=d;if(c.getContext)c.width=c.height=0},
+const texHalf=(t,max)=>{const c=t.image,w=c.width,h=c.height;if(w*h<=max||c.halved)return;const d=document.createElement('canvas'),k=d.getContext('2d');d.letters=c.letters;d.width=Math.max(1,w>>1);d.height=Math.max(1,h>>1);k.imageSmoothingQuality=w%2||h%2?'high':'low';k.drawImage(c,0,0,d.width,d.height);t.image=d;if(c.getContext)c.width=c.height=0},
  texFree=t=>{t.onUpdate=()=>{t.onUpdate=null;const c=t.source.data;if(t.source.shared||!c||!c.getContext||c.width*c.height<6e4)return;t.source.gone=true;c.width=c.height=0}},
  cvTex=c=>{const t=new THREE.CanvasTexture(c);texFree(t);if(SLIM)TEXQ.push(t);return t},
  texSend=()=>{let px=LOAD.back?1.2e6:6e6;while(TEXQ.length&&px>0){const t=TEXQ.shift();if(!t.image||!t.image.width||t.source.shared)continue;texHalf(t,CVMAX);px-=t.image.width*t.image.height;R.initTexture(t)}};
