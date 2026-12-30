@@ -103,7 +103,7 @@ function isle1(kind,cs,f,c,own,y,capS,capE,trees,small){const[a,b]=cs,L=Math.hyp
   const m=[p[0]+ux*d*r*.75,p[1]+uz*d*r*.75];d<0?DRV.add(DRV.isl,m,p,f,c):DRV.add(DRV.isl,p,m,f,c)}
  if(trees)for(const[o,sp,sc,ph]of trees)for(let s2=ph;s2<L-1;s2+=sp){const t=[a[0]+ux*s2+nx*o,a[1]+uz*s2+nz*o,sc];MEDOK.add(t);if(small)XTREE.add(t);MEDTREE.push(t);if(kind==='C'&&w>1.4&&Math.abs(o-f)>1.7)SOILAT.push(t)}}
 const DITCH=C(0xb7b3a8),EDGER=C(0xc8302a);
-const LSR=lateSeed();await LOAD.each(RD,r=>{LSR.at(r);const y=ROADY[r.t]||.07,py=y+.012,major=MAJOR.has(r.t),wide=r.w>=14&&!r.o&&['primary','trunk'].includes(r.t),fastSlow=r.o&&r.w>=18&&['primary','trunk'].includes(r.t);
+const LSR=lateSeed();await LOAD.each(RD,r=>{LSR.at(r);const y=ROADY[r.t]||.07,py=y+.012,canal=r.n==='榮德路'&&r.w===10/* open channel between the carriageways: island built by zones/beitun/rongde_parks.js */,major=MAJOR.has(r.t),wide=r.w>=14&&!r.o&&['primary','trunk'].includes(r.t),fastSlow=r.o&&r.w>=18&&['primary','trunk'].includes(r.t);
  ribbon(r.p,r.w,y,'asph');
  for(const q of trimmed(r.p)){
   // pass 1: per segment median side (+1/-1) and type
@@ -136,12 +136,12 @@ const LSR=lateSeed();await LOAD.each(RD,r=>{LSR.at(r);const y=ROADY[r.t]||.07,py
       if(r.w>=6)for(let s=3+kh(p[0],p[1])*9;s<l-1;s+=15+kh(s,p[0])*9)GRATE.push([p[0]+ux*s+nx*sd*(r.w/2-.26),p[1]+uz*s+nz*sd*(r.w/2-.26),y-.008,Math.atan2(ux,uz)])}
      if(r.w>=5.5)for(const[s0,s1,c]of[[0,ja?9:0,EDGER],[ja?9:0,Lq-(jb?9:0),lc],[Lq-(jb?9:0),Lq,EDGER]]){const cs=c&&s1-s0>1&&clipSeg(a,b,g.s0,L,Math.max(s0,za),Math.min(s1,Lq-zb));if(cs)for(const[p]of freeRuns(cs,[ol],ok,.6))ribbon(p,.1,py,'plain',c,ol)}}}
    // asphalt between the two carriageways, up to the junction itself: where the island stops, the gap must read as road
-   if(med&&gap>-3&&gap<14){const reach=p=>r.p.reduce((m,v)=>{const d=Math.hypot(v[0]-p[0],v[1]-p[1]);return d<m[0]?[d,jR(v)]:m},[1e9,0])[1]+6,e0=gi?0:reach(a),e1=next?0:reach(b);const ga=[a[0]-ux*e0,a[1]-uz*e0],gb=[b[0]+ux*e1,b[1]+uz*e1];ribbon([ga,gb],Math.max(0,gap/2)+4,y-.004,'asph',WHITE,med*(r.w/2+Math.max(0,gap/4)));if(gap>0)DRV.add(DRV.gap,ga,gb,med*(r.w/2-.5),med*(r.w/2+gap/2+.3))}
+   if(med&&!canal&&gap>-3&&gap<14){const reach=p=>r.p.reduce((m,v)=>{const d=Math.hypot(v[0]-p[0],v[1]-p[1]);return d<m[0]?[d,jR(v)]:m},[1e9,0])[1]+6,e0=gi?0:reach(a),e1=next?0:reach(b);const ga=[a[0]-ux*e0,a[1]-uz*e0],gb=[b[0]+ux*e1,b[1]+uz*e1];ribbon([ga,gb],Math.max(0,gap/2)+4,y-.004,'asph',WHITE,med*(r.w/2+Math.max(0,gap/4)));if(gap>0)DRV.add(DRV.gap,ga,gb,med*(r.w/2-.5),med*(r.w/2+gap/2+.3))}
    // island pieces of this segment, clipped back from the junction ends
    const cs=clipSeg(a,b,g.s0,L,lo,hi),capS=cs&&(g.s0<=lo+.01||!prev||prev.kind!==kind),capE=cs&&(g.s0+L>=hi-.01||!next||next.kind!==kind);
    let face=0;// offset of the island face on the median side (for lane range / inner edge line)
    if(med){const sg=med,c=gap>0?sg*(r.w/2+gap/2):sg*Pd/2,f=kind==='A'?c-sg*Math.max(.3,gap/2):sg*r.w/2,own=ux>0;face=f;
-    if(cs){const T=kind==='C'&&!MOVER(mx,mz,40)?(gap>=10?[[sg*(r.w/2+gap/4),12,1.1,ux>0?4:10]]:[[c,24,gap>=5?1.1:.85,ux>0?6:18]]):null;isle(kind,cs,f,c,own,y,capS,capE,T,r).forEach(cs=>{
+    if(cs&&!canal){const T=kind==='C'&&!MOVER(mx,mz,40)?(gap>=10?[[sg*(r.w/2+gap/4),12,1.1,ux>0?4:10]]:[[c,24,gap>=5?1.1:.85,ux>0?6:18]]):null;isle(kind,cs,f,c,own,y,capS,capE,T,r).forEach(cs=>{
      if(gap>=2.5&&own){const[a2,b2]=cs,L2=Math.hypot(b2[0]-a2[0],b2[1]-a2[1]);for(let s=18;s<L2-2;s+=36)for(const q of[1,-1]){const l=[a2[0]+ux*s+nx*c,a2[1]+uz*s+nz*c,Math.atan2(nx*q,nz*q)];if(MOVER(l[0],l[1]))continue;MEDOK.add(l);LAMPS.push(l)}}})}}
    if(wide&&cs){for(const sd of[-1,1])isle('B',cs,sd*1.1,0,false,y,capS,capE,sd>0?[[0,16,.75,8]]:null,r)}
    else if(!wide&&['primary','trunk','secondary'].includes(r.t)&&!r.o){for(const o of[.15,-.15])line(o,C(0xf2c230))}

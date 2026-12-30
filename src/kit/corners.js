@@ -9,7 +9,7 @@ JN.forEach(j=>{if(j.n<1||!j.ways.some(r=>MAJOR.has(r.t))||inHand(j.p[0],j.p[1]))
   const at=(X,d,o)=>[P0[0]+X.u[0]*d+X.n[0]*o,P0[1]+X.u[1]*d+X.n[1]*o],s=Math.sin(th),hA=A.w/2,hB=B.w/2;
   // where the two kerb lines (offsets hA, hB) meet, as distances along each arm
   const meet=(a,b)=>[(b+a*Math.cos(th))/s,(a+b*Math.cos(th))/s],bend=th<2.7;let kerb,poly;const balls=[];
-  if(!bend&&th<3.6){if(!A.maj||!B.maj)return;kerb=[at(A,R,hA),at(B,R,-hB)];poly=[...kerb,at(B,R,-hB-SW_W),at(A,R,hA+SW_W)]}
+  if(!bend&&th<3.6){if(!A.maj||!B.maj||A.r.n==='榮德路'&&B.r.n==='榮德路'&&A.w===10/* the channel lies there */)return;kerb=[at(A,R,hA),at(B,R,-hB)];poly=[...kerb,at(B,R,-hB-SW_W),at(A,R,hA+SW_W)]}
   else if(!bend){if(!A.maj||!B.maj)return;const[x]=meet(hA,hB),[y]=meet(hA+SW_W,hB+SW_W);if(Math.abs(x)>25||Math.abs(y)>30)return;kerb=[at(A,R,hA),at(A,x,hA),at(B,R,-hB)];poly=[...kerb,at(B,R,-hB-SW_W),at(A,y,hA+SW_W),at(A,R,hA+SW_W)]}
   else{const[dA,dB]=meet(hA,hB),gA=R-dA,gB=R-dB,rad=Math.min(3.2,gA,gB);if(rad<.4)return;const c=at(A,dA,hA),ta=at(A,dA+rad,hA),tb=at(B,dB+rad,-hB),arc=[];for(let k=0;k<=6;k++){const t=k/6,m=1-t;arc.push([m*m*ta[0]+2*m*t*c[0]+t*t*tb[0],m*m*ta[1]+2*m*t*c[1]+t*t*tb[1]])}
    const wa=A.maj?SW_W:0,wb=B.maj?SW_W:0,[yA,yB]=meet(hA+wa,hB+wb);
