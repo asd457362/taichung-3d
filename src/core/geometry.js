@@ -14,6 +14,8 @@ class GBuf{constructor(T=Float32Array){this.a=new T(0);this.length=0}
 class GBuf8 extends GBuf{constructor(T,k){super(T);this.k=k}
  push(){const o=this.length,m=arguments.length,n=o+m,k=this.k;if(n>this.a.length)this.room(n);const a=this.a;for(let i=0;i<m;i++)a[o+i]=Math.round(Math.max(-1,Math.min(1,arguments[i]))*k);this.length=n;return n}
  attr(){const n=this.length/3,o=new this.a.constructor(n*4).fill(this.k),a=this.a;for(let i=0;i<n;i++)for(let j=0;j<3;j++)o[i*4+j]=a[i*3+j];this.end();return new THREE.BufferAttribute(o,4,true)}}
+// picture boards start as one pixel and get their full size the first time something is written on them (half a megabyte each, twice)
+const bigCanvas=(k,t,w,h)=>{const c=k.canvas;if(c.width!==w){c.width=w;c.height=h;t.dispose()}};
 const gBufs8=nm=>({nm,p:new GBuf(),n:new GBuf8(Int8Array,127),u:new GBuf(),c:new GBuf8(Uint8Array,255),i:new GBuf(Uint32Array)});
 const gBufs=nm=>({nm,p:new GBuf(),n:new GBuf(),u:new GBuf(),c:new GBuf(),i:new GBuf(Uint32Array)}),
  gAttr=(b,k)=>new THREE.BufferAttribute(b.end(),k),gIndex=(b,nv)=>{if(nv>65535)return new THREE.BufferAttribute(b.end(),1);const o=new Uint16Array(b.length);o.set(b.a.subarray(0,b.length));b.end();return new THREE.BufferAttribute(o,1)};

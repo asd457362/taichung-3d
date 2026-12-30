@@ -50,7 +50,7 @@ const TPF=(()=>{const root=new THREE.Group();root.userData.dynamic=true;S.add(ro
  for(const tr of trains)for(const st of tr.st)if(!st.m){const r=ELINE.at(tr.P,tr.c,st.s-CARL_*3.5),f={x:r[0],z:r[1],dx:r[2],dz:r[3]},ry=Math.atan2(-f.dz,f.dx),sd=st.side,e=sd*1.56,dy=TDY(f.x,f.z);// frame at the middle of the standing train; +o = right of travel
   const lm=new THREE.MeshBasicMaterial({color:0x4a1512}),n=Math.floor(176/.55),lights=new THREE.InstancedMesh(LG,lm,n);for(let i=0;i<n;i++){const[x,z]=P3(f,-88+i*.55,e+sd*.17);lights.setMatrixAt(i,M4.compose(V.set(x,15.309+dy,z),Q.setFromAxisAngle(UP,ry),SC.set(1,1,1)))}lights.computeBoundingSphere();root.add(lights);
   // indicator boards on a post, both faces
-  const c=document.createElement('canvas');c.width=768;c.height=160;const k=c.getContext('2d'),t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=ANISO;const bm=new THREE.MeshBasicMaterial({map:t}),bg=[];
+  const c=document.createElement('canvas');c.width=c.height=1;const k=c.getContext('2d'),t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=ANISO;const bm=new THREE.MeshBasicMaterial({map:t}),bg=[];
   for(const a0 of[-52,2,50]){const o=e+sd*2.3;let a=a0;for(let q=0;q<40&&atStair(...P3(f,a,o));q++)a+=a0>0&&a0<9?-2:Math.sign(a0)*2;const[x,z]=P3(f,a,o),bx=(w,h,d,y,da)=>{const g=new THREE.BoxGeometry(w,h,d);g.translate(da,y+dy,0);g.rotateY(ry+Math.PI/2);g.translate(x,0,z);housG.push(g)};
    bx(2.5,.6,.16,18.05,0);for(const q of[-1.15,1.15])bx(.07,2.5,.07,16.55,q);for(const q of[0,Math.PI]){const g=new THREE.PlaneGeometry(2.38,.496);g.translate(0,18.05+dy,.085);g.rotateY(ry+Math.PI/2+q);g.translate(x,0,z);bg.push(g)}
    for(const q of[-1.15,1.15]){const[cx,cz]=P3(f,a,o+q);col(cx-.07,cx+.07,cz-.07,cz+.07,15.3+dy,18+dy)}}
@@ -61,7 +61,7 @@ const TPF=(()=>{const root=new THREE.Group();root.userData.dynamic=true;S.add(ro
   out.push({tr,st,f,sd,e,lm,lights,boards,k,t,txt:'',grn,red,id:st.n+st.pf,dy,len:95,wide:7.2})}
  if(METC)for(const tr of trains)for(const st of tr.st)if(st.m&&!tr.gi)out.push(MTRP.place(root,tr,st));
  const hg=mergeG(housG.map(g=>g.toNonIndexed()),['position','normal']);root.add(new THREE.Mesh(hg,frame));
- const write=(p,a,b,hot)=>{const key=a+b+hot;if(p.txt===key)return;p.txt=key;const k=p.k;k.fillStyle='#0a0c0b';k.fillRect(0,0,768,160);k.fillStyle='#e8e5da';k.fillRect(0,0,110,160);k.fillStyle='#15181a';k.textAlign='center';k.textBaseline='middle';k.font='bold 84px Arial';k.fillText(p.st.pf,55,66);k.font='bold 26px "Noto Sans TC",sans-serif';k.fillText('月台',55,130);
+ const write=(p,a,b,hot)=>{const key=a+b+hot;if(p.txt===key)return;p.txt=key;const k=p.k;bigCanvas(k,p.t,768,160);k.fillStyle='#0a0c0b';k.fillRect(0,0,768,160);k.fillStyle='#e8e5da';k.fillRect(0,0,110,160);k.fillStyle='#15181a';k.textAlign='center';k.textBaseline='middle';k.font='bold 84px Arial';k.fillText(p.st.pf,55,66);k.font='bold 26px "Noto Sans TC",sans-serif';k.fillText('月台',55,130);
   k.textAlign='left';k.font='bold 54px "Noto Sans TC","Microsoft JhengHei",sans-serif';k.fillStyle='#ffb02e';k.fillText(a,130,46,620);k.fillStyle=hot?'#ff4a2e':'#5fe37a';k.fillText(b,130,116,620);p.t.needsUpdate=true};
  return{list:out,write}})();
 // ---- sound: door chime, closing buzzer, a low hum on board. Made with oscillators, starts only after a click or key press ----
