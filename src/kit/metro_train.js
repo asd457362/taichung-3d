@@ -57,7 +57,7 @@ const METC=MRT&&(()=>{const{Geo,loft,curve,cell,poly,line,rect,text,own}=VEH.kit
   warn:cel(.3,.4,130,(k,w,h)=>{R(k,0,0,w,h,'#fff',.01);R(k,.01,.01,w-.02,.08,'#d2261c');T(k,'緊急逃生操作',w/2,.052,.042,'#fff');for(let i=0;i<5;i++)R(k,.03,.13+i*.05,.24-(i%2)*.06,.016,'#c97a74')}),
   ac:cel(1.2,.42,80,(k,w,h)=>{R(k,0,0,w,h,'#dfe5e0');for(let x=.03;x<w;x+=.04)R(k,x,.05,.014,h-.1,'#9fb0a5')}),
   bar:cel(1.3,.12,110,(k,w,h)=>{R(k,0,0,w,h,'#b9bec1');for(let x=.02;x<w;x+=.04)R(k,x,0,.012,h,'#8f9598')})};
- const tex=cvTex(cv);tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=Math.min(8,ANISO);
+ const tex=cvTex(cv);cv.letters=false;/* a whole vehicle, not a sign */tex.colorSpace=THREE.SRGBColorSpace;tex.anisotropy=Math.min(8,ANISO);
  const G=TRIN.collector(U.w,F),WX=1.38,CE=3.16,OW=1.47,X0=-HL,X1=10,PAN=0xeceee9,ST=0xc5cacc,LIME=0xa9d62c,PINK=0xdc8db4,GR=0x8d9497,seats=[];
  const g=new G(),pic=(s,x,y,w,h,uv,z=WX-.012,lit=0)=>{const e=s*w/2;g.quad([x+e,y-h/2,s*z],[x-e,y-h/2,s*z],[x-e,y+h/2,s*z],[x+e,y+h/2,s*z],0xffffff,uv,lit)},tube=(P,r,c,n=12)=>g.geo(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(P.map(p=>new THREE.Vector3(...p))),LO?6:n,r,LO?4:6),c),
   bxs=(a,b,y0,y1,u,v,s,c,l)=>g.box(a,b,y0,y1,Math.min(s*u,s*v),Math.max(s*u,s*v),c,l);
