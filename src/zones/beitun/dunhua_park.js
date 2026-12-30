@@ -3,7 +3,7 @@
 // Estimated: sizes read from that picture, heights, kinds and exact spots of the trees, play equipment, colours in daylight. The round court lies at street level here, its sunken floor is shown by a green slope around it. The car park itself is not built.
 if(NSITE&&NSITE.dhp&&AREA.site('zones/beitun/dunhua_park.js')){const LO=QN==='low';
  // land north of 后庄北路 and east of 敦化三街, not built yet
- for(const P of[[[250,-6299],[454,-6301],[522,-6304],[579,-6311],[674,-6326],[760,-6340],[844,-6351],[921,-6350],[922.5,-6270],[930,-6160],[937,-6056],[1000,-6062],[1000,-6500],[250,-6500]],[[939,-6032],[943.6,-5946],[946.6,-5890],[958,-6000],[1000,-6000],[1000,-6034]]])fillPoly(P,.012,'grass',C(0xb4bc84));
+ for(const P of[[[250,-6299],[454,-6301],[522,-6304],[579,-6311],[674,-6326],[760,-6340],[844,-6351],[921,-6350],[921,-6500],[250,-6500]]])fillPoly(P,.012,'grass',C(0xb4bc84));
  // vegetable garden and bare plots along 敦化三街 (aerial view of 2024)
  {const V=[[936,-5630],[958,-5631],[964,-5592],[942,-5590]];fillPoly(V,.03,'grass',C(0xa89a6c));for(const P of[[[913,-5855],[932,-5856],[938,-5800],[912,-5797]],[[925,-5729],[947,-5730],[949,-5711],[925,-5710]]])fillPoly(P,.03,'gravel',C(0xc4a47c));
   let k=0;for(let z=-5628;z<-5593;z+=LO?3.4:1.9)for(let x=937;x<963;x+=LO?2.6:1.3){k++;if(zh(k,1,2541)<.3||!inPoly(x-.6,z,V)||!inPoly(x+.6,z,V)||inPlan(x,z)||roadsAt(x,z,1.6)||Math.floor((x-937)/6.5)%2&&zh(k,2,2541)<.4)continue;LEAFY.push(['bush',x,.03,z,.42,.3+.4*zh(k,3,2541),.42,k,[0x6f9a3c,0x4f8a3a,0x8aa84a][k%3]])}}
