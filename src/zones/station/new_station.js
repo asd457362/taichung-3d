@@ -131,7 +131,8 @@ box(42,153,FASC-.6,FASC,70.6,71.2,WH,'plain');
  const DH=doors.map(([a,b])=>[a,b,0,DOOR]);
  // facades are modelled in Blender (scripts/ns_facade.py → public/models/ns_facades.glb): concrete pilasters, slotted aluminium bands,
  // recessed curtain wall, louvres, shutters, entrance doors. Placed in station coordinates (this block runs inside the station XF).
- {const ox=SDX,oz=SDZ;glb('models/ns_facades.glb').then(gl=>{const put=(name,x,z,ry)=>{const o=gl.scene.getObjectByName(name);if(!o)return;const c=o.clone();c.position.set(x+ox,0,z+oz);c.rotation.set(0,ry,0);
+ // left out where the station is out of sight: its eight pictures alone take 45 MB of a phone's graphics memory
+ if(!AREA.on||AREA.rail||AREA.d(105,-90)<QP.far+300){const ox=SDX,oz=SDZ;glb('models/ns_facades.glb').then(gl=>{const put=(name,x,z,ry)=>{const o=gl.scene.getObjectByName(name);if(!o)return;const c=o.clone();c.position.set(x+ox,0,z+oz);c.rotation.set(0,ry,0);
    const hole=(x0,x1,y0,y1,z0,z1)=>[new THREE.Plane(new THREE.Vector3(-1,0,0),x0+ox),new THREE.Plane(new THREE.Vector3(1,0,0),-x1-ox),new THREE.Plane(new THREE.Vector3(0,1,0),-y1),new THREE.Plane(new THREE.Vector3(0,-1,0),y0),new THREE.Plane(new THREE.Vector3(0,0,-1),z0+oz),new THREE.Plane(new THREE.Vector3(0,0,1),-(z1+oz))];
    const cut=name==='ns_back'?hole(89,141.5,L2+.05,12.3,155,161):name==='ns_end_e'?hole(151,156,3.6,12.4,111.6,151):null;if(cut)R.localClippingEnabled=true;
    c.traverse(m=>{if(m.isMesh){m.castShadow=true;m.receiveShadow=true;if(cut){m.material=m.material.clone();Object.assign(m.material,{clippingPlanes:cut,clipIntersection:true,clipShadows:true})}const mm=m.material;if(mm.transparent){mm.depthWrite=false;mm.side=THREE.DoubleSide}if(mm.map)mm.map.anisotropy=ANISO}});if(name==='ns_back')drop(c,BAYS.map(b=>[b[0]-.06,b[1]+.06,71,76.5]));if(name==='ns_end_w')drop(c,[[92,96,WBAY[0]-.06,WBAY[1]+.06]]);THREE.Object3D.prototype.add.call(S,c)};
