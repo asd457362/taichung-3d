@@ -22,7 +22,7 @@ if(MRT&&MSTA[1].far)MFAR(MSTA[1]);else if(MRT){const K=landmarkKit(),{AT,bx,put,
  slab([-35,34,-15,13]);slab([-34,-22,-20,-15]);slab(WN,[EH,EL]);slab([-35,-30.3,13,25.6],[XL]);slab([20,33,13,17.8]);slab([20,42.3,17.8,24.4]);
  // light grey panels round the edges, storey bands
  const band=(a0,a1,b0,b1,y0=14.5,y1=15.5,c=AL)=>bx('alu',F,Math.min(a0,a1),Math.max(a0,a1),Math.min(b0,b1),Math.max(b0,b1),y0,y1,c);
- for(const[y0,y1]of[[14.5,15.4],[18.7,20.7]]){band(-35.2,34.2,-15.25,-14.95,y0,y1);band(-35.2,34.2,12.95,13.25,y0,y1);band(-35.25,-34.95,-15,13,y0,y1);band(33.95,34.25,-15,13,y0,y1)}
+ for(const[y0,y1]of[[14.5,15.4],[18.7,20.7]]){band(-35.2,34.2,-15.25,-14.95,y0,y1);band(-35.2,34.2,12.95,13.25,y0,y1);for(const[p,q]of[[-35.25,-34.95],[33.95,34.25]])MTRP.gate(bx,'alu',F,p,q,-15,13,y0,y1,AL,18.9)}
  // glass sides of the concourse, purple panes near the exits as in the photos
  glaze(-22,34,-15,CY,18.8,-1);glaze(-30.8,20,13,CY,18.8,1);cross(-35,-15,25.6,CY,18.8);cross(34,-15,13,CY,18.8);glaze(33,34,13,CY,18.8,1,1);
  // ceiling: dark slats and light rows

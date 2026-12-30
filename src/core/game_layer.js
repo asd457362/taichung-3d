@@ -21,7 +21,8 @@ const NIMS=PEOPLE.ims;
 // street walkers in every district: people whose own route is far from the camera walk on a pavement near it instead (out of sight when they change)
 const SWK=(()=>{const r=TS_rng(77),N=QN==='high'?54:QN==='mid'?36:14;
  // is something in the way? (colAt: the collision grid of core/walking.js, which takes in the boxes of newly built houses by itself)
- const boxAt=solidGrid(KERBOX,([x,z])=>[x-.4,x+.4,z-.4,z+.4]),hit=(x,z)=>colAt(x,z).some(n=>{const c=COL[n];return c.y0<1.5&&c.y1>.25&&c.x1-c.x0<200&&x>c.x0-.3&&x<c.x1+.3&&z>c.z0-.3&&z<c.z1+.3})||boxAt(x,z).some(n=>Math.abs(KERBOX[n][0]-x)<.7&&Math.abs(KERBOX[n][1]-z)<.7)||roadsAt(x,z)||inBld(x,z);
+ /* rails at street level west of 大慶 */const RLS=TWEST?[...TWT,ELINE.T1.filter(p=>p[0]<-4600),ELINE.T2.filter(p=>p[0]<-4600)]:[],onRail=(x,z)=>x<-4600&&RLS.some(L=>L.some((b,i)=>{if(!i)return false;const a=L[i-1],ex=b[0]-a[0],ez=b[1]-a[1],t=Math.max(0,Math.min(1,((x-a[0])*ex+(z-a[1])*ez)/(ex*ex+ez*ez||1)));return Math.hypot(a[0]+ex*t-x,a[1]+ez*t-z)<5}));
+ const boxAt=solidGrid(KERBOX,([x,z])=>[x-.4,x+.4,z-.4,z+.4]),hit=(x,z)=>colAt(x,z).some(n=>{const c=COL[n];return c.y0<1.5&&c.y1>.25&&c.x1-c.x0<200&&x>c.x0-.3&&x<c.x1+.3&&z>c.z0-.3&&z<c.z1+.3})||boxAt(x,z).some(n=>Math.abs(KERBOX[n][0]-x)<.7&&Math.abs(KERBOX[n][1]-z)<.7)||roadsAt(x,z)||inBld(x,z)||onRail(x,z);
  // a clear stretch of pavement 45 m or more from the camera (nearer on the first call of a new place)
  const find=(cx,cz,near)=>{for(let t=0;t<14;t++){const a=r()*6.283,d=(near?8:50)+r()*(near?60:55),L=RSEG.get(Math.floor((cx+Math.cos(a)*d)/30)+','+Math.floor((cz+Math.sin(a)*d)/30));if(!L||!L.length)continue;const s=L[Math.floor(r()*L.length)];if(s.r.t==='service'||s.w<5||s.r.b)continue;
   const ex=s.b[0]-s.a[0],ez=s.b[1]-s.a[1],l=Math.hypot(ex,ez);if(l<14)continue;const sd=r()<.5?-1:1,big=MAJOR.has?MAJOR.has(s.r.t):[...MAJOR].includes(s.r.t),o=s.w/2+(big?1.5+r()*1.1:.45+r()*.4),nx=-ez/l*sd*o,nz=ex/l*sd*o,at=u=>[s.a[0]+ex*u/l+nx,s.a[1]+ez*u/l+nz];
@@ -42,7 +43,7 @@ function moveNPC(dt){PEOPLE.begin();if(!PEOPLE.ready)return;const cx=cam.positio
   let y=p[4];if(!y){if(n.y===undefined||(n.yt=(n.yt||0)-dt)<0){n.yt=.25;n.ty=surfaceY(x,z);if(n.y===undefined)n.y=n.ty}n.y+=(n.ty-n.y)*Math.min(1,dt*8);y=n.y}
   PEOPLE.put(n,x,y,z,n.h,idle?PEOPLE.PHONE:(n.ph%1)*PEOPLE.PF)}
  for(const s of STILL){const g=s.g.position;PEOPLE.put(s,g.x,g.y,g.z,s.g.rotation.y+Math.sin(npT*.25+s.ph)*.12,PEOPLE.STAND)}
- PEOPLE.end()}
+ RIDER.draw();PEOPLE.end()}
 
 // minimap (pre-rendered, north = up)
 const MM={x0:-8450,z0:-5700,s:.25},mapC=document.createElement("canvas");mapC.width=Math.round(13450*MM.s);mapC.height=Math.round(7790*MM.s);

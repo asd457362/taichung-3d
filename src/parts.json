@@ -98,6 +98,7 @@
  "kit/hero.js","kit/people.js",
  "kit/garage_cars.js",  "kit/player_vehicles.js",
   "kit/sitting.js",
+  "kit/riders.js",
  "core/chunks.js",
  "core/districts.js",
  "core/lights_pois.js",

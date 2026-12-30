@@ -198,7 +198,8 @@ try {
       const T = __t.TRAINS, Z = __t.SIT, K = T.keys, bad = [], say = (n, ok, x = '') => { if (!ok) bad.push(n + ' ' + x) }
       let time = 2e6; const step = n => { for (let i = 0; i < n; i++) { time += 1 / 30; T.moveTrains(time); T.walk(1 / 30); T.trainHUD(); Z.hud() } }
       const tr = T.list[0]; let n = 0
-      for (const i of [0, 3, 7]) for (const q of Z.seats[i === 3 ? 'mid' : 'cab']) {
+      for (const i of [0, 3, 7]) for (const [qi, q] of Z.seats[i === 3 ? 'mid' : 'cab'].entries()) {
+        if (!T.RIDER.free(tr, i, qi)) { n++; continue } // 有乘客坐著
         const e = i === 7 ? -1 : 1; tr.t = tr.st[0].go + 35; step(1); const c = tr.cars[i]
         Object.assign(T.TRD, {tr, i, a: q[0] * e, o: Math.sign(q[1] * e) * .24}); step(2)
         const [x, z] = T.carP(c, q[0] * e, q[1] * e); __t.yaw(Math.atan2(__t.POS[0] - x, __t.POS[2] - z)); step(1); Z.down()
@@ -238,7 +239,8 @@ const PAIRS = [['捷運高鐵臺中1', '捷運北屯總站1'], ['捷運北屯總
         for (let q = 0; q < 24; q++) { K.KeyW = true; __t.yaw(q * 1.7); step(20); const c = tr.cars[T.TRD.i], [a, o] = T.carL(c, __t.POS[0], __t.POS[2]); if (Math.abs(o) > 1.35 || Math.abs(a) > k.L / 2 + .2 || Math.abs(__t.POS[1] - k.RY - k.F - (c.y || 0)) > .1) { say(id + ' 走出車外', false, [a, o, __t.POS[1]]); break } }
         K.KeyW = false
         // 每個座位都坐得到，看得到車內
-        for (const i of [0, 1]) for (const q of k.seats(i)) {
+        for (const i of [0, 1]) for (const [qi, q] of k.seats(i).entries()) {
+          if (!T.RIDER.free(tr, i, qi)) { seats++; continue } // 有乘客坐著
           const e = i === k.n - 1 ? -1 : 1, c = tr.cars[i]; Object.assign(T.TRD, {tr, i, a: q[0] * e, o: Math.sign(q[1] * e) * .3}); step(1)
           const [x, z] = T.carP(c, q[0] * e, q[1] * e); __t.yaw(Math.atan2(__t.POS[0] - x, __t.POS[2] - z)); step(1); Z.down(); if (!Z.SIT.s) { say('捷運座位坐不到', false, [i, ...q]); continue }
           T.walk(.6); const [a, o] = T.carL(tr.cars[i], Z.cam.position.x, Z.cam.position.z); say('坐著時鏡頭跑出車外', Math.abs(o) < 1.45, [i, a, o]); seats++; Z.up(); step(1); say('站起來沒留在車上', T.TRD.tr === tr)

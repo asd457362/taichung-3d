@@ -64,9 +64,9 @@ const MSTN=(st,o)=>{if(st.far)return MFAR(st);const K=landmarkKit(),up=st.up,fr=
   // frame: rounded corners, thin outside, white reveal
   const ring=(hw,y0,y1,r,k=LO?3:6)=>{const P=[];for(const[cx,cy,t]of[[hw-r,y1-r,0],[-hw+r,y1-r,1],[-hw+r,y0+r,2],[hw-r,y0+r,3]])for(let i=0;i<=k;i++){const q=(t+i/k)*Math.PI/2;P.push([cx+Math.cos(q)*r,cy+Math.sin(q)*r])}return P},O=ring(13.7,PY-2.75,TOP+.45,o.round),I=ring(13.05,PY-.1,TOP-.35,Math.max(.1,o.round-.7));
   for(const e of[-1,1]){const x0=e*(A0-1.2),x1=e*(A0+1.9),L=O.length;for(let i=0;i<L;i++){const j=(i+1)%L,[p,q,u,v]=[O[i],O[j],I[i],I[j]],low=p[1]<PY&&q[1]<PY,c=o.frame;
-    put('plain',A(x1,...p),A(x1,...q),A(x1,...v),A(x1,...u),MKUV,c,A(x1+e*9,0,PY+4));if(p[0]!==q[0]||p[1]!==q[1]){put('plain',A(x0,...p),A(x1,...p),A(x1,...q),A(x0,...q),MKUV,c.map(v=>v*.92),A((x0+x1)/2,p[0]*3,PY+4+(p[1]-PY-4)*3));if(!low)put('plain',A(x0,...u),A(x1,...u),A(x1,...v),A(x0,...v),MKUV,WH,A((x0+x1)/2,0,PY+4))}}
+    {const cap=(p,q,v,u)=>put('plain',A(x1,...p),A(x1,...q),A(x1,...v),A(x1,...u),MKUV,c,A(x1+e*9,0,PY+4));if(low&&Math.abs(p[0]-q[0])>15){/* the sill: low between the tracks' walls */const W=[...[p,q].sort((a,b)=>a[0]-b[0])],y=W[0][1],z=Math.max(u[1],v[1]),D=PY-1.53;cap([W[0][0],y],[-4.75,y],[-4.75,z],[Math.min(u[0],v[0]),z]);cap([4.75,y],[W[1][0],y],[Math.max(u[0],v[0]),z],[4.75,z]);cap([-4.75,y],[4.75,y],[4.75,D],[-4.75,D])}else cap(p,q,v,u)}if(p[0]!==q[0]||p[1]!==q[1]){put('plain',A(x0,...p),A(x1,...p),A(x1,...q),A(x0,...q),MKUV,c.map(v=>v*.92),A((x0+x1)/2,p[0]*3,PY+4+(p[1]-PY-4)*3));if(!low)put('plain',A(x0,...u),A(x1,...u),A(x1,...v),A(x0,...v),MKUV,WH,A((x0+x1)/2,0,PY+4))}}
    // open way for the tracks through the sill of the frame
-   for(const b of[-4.75,4.75])bx('metal',F,Math.min(x1,x1-e*.2),Math.max(x1,x1-e*.2),b-.08,b+.08,PY-.1,PY+1.1,SS);for(const s of[-1,1])put('glz',A(x1-e*.1,s*4.8,PY),A(x1-e*.1,s*12.9,PY),A(x1-e*.1,s*12.9,PY+1.1),A(x1-e*.1,s*4.8,PY+1.1),MKUV,GL,A(x1+e*9,0,PY));bx('plain',F,Math.min(x1,x0),Math.max(x1,x0),-13,13,PY-.35,PY-.05,CC1)}}
+   for(const b of[-4.75,4.75])bx('metal',F,Math.min(x1,x1-e*.2),Math.max(x1,x1-e*.2),b-.08,b+.08,PY-.1,PY+1.1,SS);for(const s of[-1,1])put('glz',A(x1-e*.1,s*4.8,PY),A(x1-e*.1,s*12.9,PY),A(x1-e*.1,s*12.9,PY+1.1),A(x1-e*.1,s*4.8,PY+1.1),MKUV,GL,A(x1+e*9,0,PY));MTRP.gate(bx,'plain',F,Math.min(x1,x0),Math.max(x1,x0),-13,13,PY-.35,PY-.05,CC1,PY-1.5)}}
  // rooms clad in steel at the ends of both platforms
  for(const e of[-1,1])for(const s of[-1,1]){const p=s>0?[8.6,12.5]:[-12.5,-8.6],[a0,a1]=e>0?[A0-7,A0-.3]:[-A0+.3,-A0+7],f=s>0?no((a0+a1)/2,8.6):so((a0+a1)/2,-8.6);bx('metal',F,a0,a1,...p,PY,PY+3.15,[.5,.485,.45]);hit(a0-.1,a1+.1,...p,PY,PY+3.2);for(const d of[-1.6,1.2]){bx('plain',f,d-.5,d+.5,0,.03,PY,PY+2.15,[.42,.42,.4]);bx('metal',f,d+.32,d+.38,.03,.07,PY+.95,PY+1.15,DK)}}
  // ==== 4th floor: hall over the tracks
@@ -79,7 +79,7 @@ const MSTN=(st,o)=>{if(st.far)return MFAR(st);const K=landmarkKit(),up=st.up,fr=
  for(const E of o.ents)MENT(K,fr(E.side),st,E);
  // names on the box
  for(const e of[-1,1]){const f=e>0?at(A0+(up.arch?3.5:1.95),0):bk(-A0-1.95,0);if(!up.arch||e>0)sign(f,8.3,12.6,PY+.15,PY+1,up.arch?.03:-.05,nav('捷運',st.n),60)}
- for(const s of[-1,1]){const I=s>0?'B':'b',v=up.arch?up.foot+14:-A0+24;m.vend(v,s*12.4,PY,I,2);m.fire(A0-9,s*12.45,PY,I);m.help(up.foot+9,s*12.45,PY,I);m.clock(up.foot+3,s*7.8,PY+2.6,PY+3.3);m.tact(-A0+3,A0-3,s*4.75,s*5.05,PY+.013)}
+ for(const s of[-1,1]){const I=s>0?'B':'b',v=up.arch?up.foot+14:-A0+24;m.vend(v,s*12.4,PY,I,2);m.fire(A0-9,s*12.45,PY,I);m.help(up.foot+9,s*12.45,PY,I);m.clock(up.foot+3,s*7.8,PY+2.6,PY+3.3)}
  // no street trees or houses through it
  treeBlock([[-A0-3,-14.5],[A0+3,-14.5],[A0+3,14.5],[-A0-3,14.5]].map(p=>xz(...p)));
  const e=fr(o.ents[0].side),q=[20,18];HZP.push(['捷運'+st.n+'站',o.text,[e.o[0]+q[0]*e.u[0]+q[1]*e.n[0],PY+1,e.o[1]+q[0]*e.u[1]+q[1]*e.n[1]],o.cam,62]);K.done(.35)};
@@ -145,4 +145,4 @@ MFIN=(q,f,x0,x1,y0,y1,st,c,d=.35,w=.07)=>{for(let x=x0;x<=x1+.01;x+=st*(q.LO?2:1
 // ==== the viaduct of the whole line, and nothing taller than a hedge below it on 文心路 and 北屯路
 // one kit for every 500 m, so that what is behind the camera or far away is not drawn
 if(MRT){const L=[landmarkKit()],K={...L[0]},{P,N}=MLIN;let cur=L[0],len=0;const D=P.map((p,i)=>len+=i?Math.hypot(p[0]-P[i-1][0],p[1]-P[i-1][1]):0);for(const f of['put','rod','ext','bx','lathe'])K[f]=(...a)=>cur[f](...a);K.at=i=>{const j=Math.floor(D[i]/500);cur=L[j]||(L[j]=landmarkKit())};
- MTRP.viaduct(K,MLIN);for(const k of L)if(k)k.done(.35);for(let i=1;i<P.length;i++){const p=P[i-1],q=P[i],n=N[i];if(q[1]<-1600)treeBlock([[p[0]-n[1]*5,p[1]+n[0]*5],[q[0]-n[1]*5,q[1]+n[0]*5],[q[0]+n[1]*5,q[1]-n[0]*5],[p[0]+n[1]*5,p[1]-n[0]*5]])}if(MLIN.skip)console.log('metro: no room for piers near',JSON.stringify(MLIN.skip))}
+ MTRP.viaduct(K,MLIN);for(const k of L)if(k)k.done(.35);for(let i=1;i<P.length;i++){const p=P[i-1],q=P[i],n=N[i];if(q[1]<-1600||q[0]<-5230)treeBlock([[p[0]-n[1]*5,p[1]+n[0]*5],[q[0]-n[1]*5,q[1]+n[0]*5],[q[0]+n[1]*5,q[1]-n[0]*5],[p[0]+n[1]*5,p[1]-n[0]*5]])}if(MLIN.skip)console.log('metro: no room for piers near',JSON.stringify(MLIN.skip))}

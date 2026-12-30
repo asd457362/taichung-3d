@@ -10,9 +10,9 @@ if(MRT&&MSTA[15].far)MFAR(MSTA[15]);else if(MRT){const st=MSTA[15],K=landmarkKit
  const C0=-38,C1=36,B0=-13,B1=15,N=[-31.8,-23.8],Z=[-31,-24];slab([C0,C1,B0,B1]);bx('plain',F,C0,C1,B0,B1,CY-.85,CY-.7,[.5,.505,.5]);
  const wn=(a0,a1,b)=>{const s=Math.sign(b),n=Math.max(1,Math.round((a1-a0)/7));side([a0,b],[a1,b],n,true)};wn(C0+.1,Z[0],B1-.1);wn(Z[1],C1-.1,B1-.1);wn(C0+.1,N[0],B0+.1);wn(N[1],C1-.1,B0+.1);for(const a of[C0+.1,C1-.1])side([a,B0+.1],[a,B1-.1],5,true);
  for(const[p,q]of[[C0-.1,Z[0]],[Z[1],C1+.1]]){panel(p,q,[B1+.05,CY-.85],[B1+.4,CY+1.15])}for(const[p,q]of[[C0-.1,N[0]],[N[1],C1+.1]])panel(p,q,[B0-.05,CY-.85],[B0-.4,CY+1.15]);panel(C0-.1,C1+.1,[B1+.05,DY-1],[B1-.5,PY+1.3]);panel(C0-.1,C1+.1,[B0-.05,DY-1],[B0-.35,PY+1.3]);
- for(const[a,s]of[[C0-.1,-1],[C1+.1,1]])for(const[y0,y1]of[[CY-.85,CY+1.1],[DY-1,PY+1.1]])bx('alu',F,Math.min(a,a+s*.25),Math.max(a,a+s*.25),B0,B1,y0,y1,WH);
+ for(const[a,s]of[[C0-.1,-1],[C1+.1,1]])for(const[y0,y1]of[[CY-.85,CY+1.1],[DY-1,PY+1.1]])MTRP.gate(bx,'alu',F,Math.min(a,a+s*.25),Math.max(a,a+s*.25),B0,B1,y0,y1,WH,DY);
  for(const q of cells(C0,C1,B0,B1,[-1,1].flatMap(s=>MTRP.holes(s))))lid(q,DY-.12,'plainL',[.2,.205,.21],2,-1);slats(C0,C1,B0+.2,B1-.2,DY-.36);
- for(const e of[-1,1]){lid(e<0?[C0,-33.2,B0,B1]:[33.2,C1,B0,B1],PY-.02,'plain',CC1,3);for(const s of[-1,1])bx('alu',F,...(e<0?[C0+.3,-33.4]:[33.4,C1-.3]),...(s>0?[6.4,12.6]:[-12.6,-6.4]),PY,PY+2.6,[.62,.64,.64])}lid([C0,C1,12.7,B1],PY-.05,'plain',CC1,3);
+ for(const e of[-1,1]){for(const b of[[B0,-4.75],[4.75,B1]])lid([...(e<0?[C0,-33.2]:[33.2,C1]),...b],PY-.02,'plain',CC1,3);for(const s of[-1,1])bx('alu',F,...(e<0?[C0+.3,-33.4]:[33.4,C1-.3]),...(s>0?[6.4,12.6]:[-12.6,-6.4]),PY,PY+2.6,[.62,.64,.64])}lid([C0,C1,12.7,B1],PY-.05,'plain',CC1,3);
  roof();
  // rooms, toilets, columns
  room(28.5,C1-.3,4,12.7,CY,DY-.4,[.66,.67,.66]);room(28.5,C1-.3,-12.7,-5,CY,DY-.4,[.66,.67,.66]);{const H=bk(28.5,0);for(const[b,n,c]of[[6,'男','#2566ad'],[8.4,'女','#c23a55'],[10.8,'無障礙','#2f7a5a']]){bx('plain',H,b-.55,b+.55,0,.03,CY,CY+2.2,DK);sign(H,b-.4,b+.4,CY+2.35,CY+2.8,.03,text(n,{bg:c,sz:.7}),70)}}
@@ -44,7 +44,7 @@ if(MRT&&MSTA[15].far)MFAR(MSTA[15]);else if(MRT){const st=MSTA[15],K=landmarkKit
  const bed=(a0,a1,b0,b1,sd)=>{if(![[a0,b0],[a1,b0],[a0,b1],[a1,b1]].every(p=>free(...p,.2)))return;bx('ashlar',F,a0,a1,b0,b1,GY,GY+.45,[.45,.44,.42]);hit(a0,a1,b0,b1,0,.9);for(let i=0;i<(LO?14:70);i++){const x=a0+.3+(a1-a0-.6)*zh(i,1,sd),z=b0+.3+(b1-b0-.6)*zh(i,2,sd),r=.25+.2*zh(i,3,sd);bx('plain',F,x-r,x+r,z-r,z+r,GY+.4,GY+.75+.4*zh(i,4,sd),hx(PLT[i%4]))}};
  bed(-20,-4,-15.6,-14.2,762);bed(-45,-31,74.6,75.8,763);bed(12.5,14.5,-33,-26,764);pillar(13,-16);pillar(-13,76);for(const[a,b,r]of[[13,-22,0],[-62,69,1.6],[-12,79,1.6]])if(free(a,b,.4))LAMPS.push([...xz(a,b),r,.62]);
  sign(so(0,B1+.42),-4,4,CY-.55,CY+.55,.02,nav('捷運','九德站 Jiude'),70);sign(no(0,B0-.42),-4,4,CY-.55,CY+.55,.02,nav('捷運','九德站 Jiude'),70);
- for(const s of[-1,1]){const I=s>0?'B':'b';m.vend(-24,s*12.4,PY,I,2);m.help(5,s*12.45,PY,I);m.fire(29,s*12.45,PY,I);m.clock(2,s*7.8,PY+2.6,PY+3.3);m.tact(-31,31,s*4.75,s*5.05,PY+.013)}
+ for(const s of[-1,1]){const I=s>0?'B':'b';m.vend(-24,s*12.4,PY,I,2);m.help(5,s*12.45,PY,I);m.fire(29,s*12.45,PY,I);m.clock(2,s*7.8,PY+2.6,PY+3.3)}
  for(const r of[[C0-3,C1+3,-15,17],[Z[0]-1,Z[1]+1,15,65]])treeBlock([[r[0],r[2]],[r[1],r[2]],[r[1],r[3]],[r[0],r[3]]].map(p=>xz(...p)));
  {const n=(a,b,c,d,y)=>{const p=xz(a,b),q=xz(c,d);NMPATHS.push([p[0],p[1],q[0],q[1],y])};n(-16,-4,24,-4,CY);n(-30,-20,-14,-20,CY);n(-32,-18,8,-22,GY)}
  HZP.push(['捷運九德站','臺中捷運綠線跨在建國路上的車站，二樓是大廳，三樓是月台。二號出口在建國路邊，一號出口要走過跨越臺鐵鐵軌的天橋，到興華街那一側。',[xz(12,-24)[0],8,xz(12,-24)[1]],[46,14,-40],62]);K.done(.35)}

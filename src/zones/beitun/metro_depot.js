@@ -32,7 +32,7 @@ if(MRT){const K=landmarkKit(),{AT,bx,put,rod,sign,text,flat}=K,LO=QN==='low',W1=
   flat('plain',[o,q,[q[0]-G.n[0]*D,q[1]-G.n[1]*D],F2.o],H,3,[.45,.46,.45],1);const f=sides[0][0],x=L*.44;bx('plain',f,x-2,x+8,0,1.1,0,H+4.4,W1);bx('plain',f,x-1.2,x+7.2,1.1,1.16,.6,H-.6,[.05,.2,.26]);for(let y=2;y<H-1;y+=1.6)bx('metal',f,x-1.2,x+7.2,1.16,1.2,y,y+.07,[.5,.55,.56]);
   sign(f,x-1.6,x+7.6,H+.3,H+3.2,1.13,(k,w,h)=>{k.strokeStyle='#1f7a45';k.lineWidth=h*.12;k.beginPath();k.arc(h*.5,h*.5,h*.28,.9,5.4);k.stroke();k.strokeStyle='#79b52c';k.beginPath();k.arc(h*.74,h*.5,h*.28,4,8.6);k.stroke();k.fillStyle='#22343c';k.textAlign='left';k.textBaseline='middle';k.font=`bold ${h*.5}px sans-serif`;k.fillText('台中捷運',h*1.2,h*.53,w-h*1.3)},50)}
  // viaduct that ends in the air over 松竹路一段: the start of the line to 大坑
- if(!MSTA[13].far){const L={...MLINE([],[[4318,-3570.5],[4384,-3546],[4450,-3521]],MLIN.DY),ST:[]};L.DY=()=>-4;MTRP.viaduct(K,L);const i=L.P.length-1;for(const[j,s]of[[0,-1],[i,1]]){const p=L.P[j],u=L.N[j],f={o:p,u:[-u[1],u[0]],n:u};bx('plain',f,-4.7,4.7,s<0?-.2:0,s<0?0:.2,14.3,16.1,CC1)}}
+ if(!MSTA[13].far){const L={...MLINE([],[[4366,-3552.7],[4384,-3546],[4450,-3521]],MLIN.DY),ST:[]};L.DY=()=>-4;MTRP.viaduct(K,L);const i=L.P.length-1;for(const[j,s]of[[0,-1],[i,1]]){const p=L.P[j],u=L.N[j],f={o:p,u:[-u[1],u[0]],n:u};bx('plain',f,-4.7,4.7,s<0?-.2:0,s<0?0:.2,14.3,16.1,CC1)}}
  // lamps on tall masts in the yard
  if(!LO)for(const[x,z]of[[4612,-4160],[4640,-4300],[4622,-4330],[4720,-4305],[4780,-4500],[4600,-4030]]){rod('metal',[x,0,z],[x,18,z],.16,[.6,.62,.62],6);for(let i=0;i<6;i++)bx('plain',{o:[x,z],u:[1,0],n:[0,1]},Math.cos(i)*1.2-.2,Math.cos(i)*1.2+.2,Math.sin(i)*1.2-.2,Math.sin(i)*1.2+.2,17.6,18,DK)}
  treeBlock(WALL);K.done(.35)}

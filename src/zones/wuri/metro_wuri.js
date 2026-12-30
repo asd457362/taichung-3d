@@ -54,7 +54,7 @@ if(MRT&&MSTA[16].far)MFAR(MSTA[16]);else if(MRT){const st=MSTA[16],K=landmarkKit
   // rows of scooters stand here: painted bays on the ground
   for(let a=2;a<26;a+=1.05)if(free(a,86,.8,.2))bx('plain',F,a,a+.06,84.8,87,GY+.02,GY+.035,[.75,.75,.72])}
  if(free(8,-30,.4))LAMPS.push([...xz(8,-30),0,.62]);
- for(const s of[-1,1]){const I=s>0?'B':'b';m.vend(-20,s*12.4,PY,I,2);m.help(16,s*12.45,PY,I);m.fire(29,s*12.45,PY,I);m.clock(14,s*7.8,PY+2.6,PY+3.3);m.tact(-33,33,s*4.75,s*5.05,PY+.013)}
+ for(const s of[-1,1]){const I=s>0?'B':'b';m.vend(-20,s*12.4,PY,I,2);m.help(16,s*12.45,PY,I);m.fire(29,s*12.45,PY,I);m.clock(14,s*7.8,PY+2.6,PY+3.3)}
  for(const r of[[-40,40,-15,15],[G[0]-1,G[1]+1,-21,70]])treeBlock([[r[0],r[2]],[r[1],r[2]],[r[1],r[3]],[r[0],r[3]]].map(p=>xz(...p)));
  {const n=(a,b,c,d,y)=>{const p=xz(a,b),q=xz(c,d);NMPATHS.push([p[0],p[1],q[0],q[1],y])};n(-16,0,32,0,Y4);n(2,82,40,82,GY)}
  HZP.push(['捷運烏日站','臺中捷運綠線在烏日的車站。月台在二樓，大廳反而在三樓，從月台要往上走才出得去。二號出口是建國路邊的銀色方塊，一號出口要走長長的天橋跨過臺鐵鐵軌，到平等路。',[xz(20,-30)[0],12,xz(20,-30)[1]],[64,20,-44],64]);K.done(.35)}

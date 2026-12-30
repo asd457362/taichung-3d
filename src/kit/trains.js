@@ -124,6 +124,7 @@ function trainWalk(dt){const{tr}=TRD,K=tr.k;let c=tr.cars[TRD.i];trainTurn();
  const D=K.doors(TRD.i),q=tr.at?tr.at.side:0,k=D.findIndex(d=>Math.abs(TRD.a+da-d)<.5),out=k>=0&&q&&tr.door[(TRD.i*K.nd+k)*2+(q>0?0:1)]>.7;
  let a=TRD.a+da,o=TRD.o+dO;const[e0,e1]=K.end(TRD.i);a=Math.max(e0,Math.min(e1,a));let lim=K.aisle(TRD.i,a);if(Math.abs(o)>lim+.3&&Math.abs(TRD.o)>lim+.05&&!(out&&o*q>0)){a=TRD.a;lim=K.aisle(TRD.i,a)}// a seat or screen is in the way
  if(out&&o*q>0){if(o*q>1.45){const[x,z]=carP(c,a,q*1.86);pos.set(x,K.PY+c.y,z);trainOff();say('下車：'+(tr.at.n+K.sta).replace('站站','站'));updatePlayer(dt,moving,mvx,mvz,moving?v*mv:0);return}}else o=Math.abs(o)>lim?Math.sign(o)*Math.max(lim,Math.abs(o)-dt*3-Math.abs(dO)):o;
+ if(!(out&&o*q>1.1)){[a,o]=RIDER.push(tr,TRD.i,a,o);a=Math.max(e0,Math.min(e1,a))}
  if(a>K.L/2&&TRD.i>0){TRD.i--;a-=K.L}else if(a<-K.L/2&&TRD.i<K.n-1){TRD.i++;a+=K.L}
  TRD.a=a;TRD.o=o;c=tr.cars[TRD.i];TRD.yw=Math.atan2(-c.dz,c.dx);const[x,z]=carP(c,a,o);pos.set(x,K.RY+K.F+c.y,z);spd=moving?v*mv:0;updatePlayer(dt,moving,mvx,mvz,spd);nearClip(.1);
  if(tp)trainView(dt,c,x,z,1.32);else cam.position.y=pos.y+1.6;trainSway(tr)}
