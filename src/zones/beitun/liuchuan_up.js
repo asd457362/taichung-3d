@@ -1,8 +1,8 @@
 // ---------- open channels in 北屯區: 柳川 between 柳陽東街 and 柳陽西街, 梅川 between 梅川東路 and 梅川西路, 麻園頭溪 north of 文心路 ----------
-// Known: line (OpenStreetMap), width (aerial view of 2024), sloping stone banks, pale bed, teal railing with orange-brown posts, brown railing and stone posts at the bridges (street view of July and December 2025); the same railing along 梅川 (June 2024), cobbled walls along 麻園頭溪 (October 2025).
+// Known: line (OpenStreetMap), width (aerial view of 2024), sloping stone banks, pale bed, teal railing with orange-brown posts, brown railing and stone posts at the bridges (street view of July and December 2025); the same railing along 梅川 (June 2024), grey railing on concrete posts along 榮德路 (October 2025), cobbled walls along 麻園頭溪 (October 2025).
 // Estimated: depth, width of the water, spots of the trees along the edge. The ground is cut round it (core/materials.js).
 if(NMAP&&NMAP.lch&&NMAP.lch.length){const K=landmarkKit(),N=NCHK(K),{put,bx,rod,lathe,AT,flat,wf,hx}=K,LO=QN==='low',D=3,TL=hx(0x3f9a8a),OR=hx(0xb8662f),BR=hx(0x4a3428),ST=[.3,.29,.25],CO=[.36,.35,.31];
- for(const P of NMAP.lch){if(!AREA.near(P))continue;for(const T of[TREES,LAMPS])for(let i=T.length;i--;)if(inPoly(T[i][0],T[i][1],P))T.splice(i,1);
+ const LCS=[TL,OR,BR];for(const P of NMAP.lch){if(!AREA.near(P))continue;const gr=P[0][1]<-5490&&P[0][0]>1000/* 榮德路: grey railing on concrete posts */,[TL,OR,BR]=gr?[hx(0x9fb0b8),hx(0xa8a8a0),hx(0x8f999c)]:LCS;for(const T of[TREES,LAMPS])for(let i=T.length;i--;)if(inPoly(T[i][0],T[i][1],P))T.splice(i,1);
   const m=P.length,W=P.map((a,k)=>{const b=P[(k+1)%m],l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,u=[(b[0]-a[0])/l,(b[1]-a[1])/l];let n=[-u[1],u[0]];const q=[(a[0]+b[0])/2,(a[1]+b[1])/2];if(!inPoly(q[0]+n[0]*.15,q[1]+n[1]*.15,P))n=[-n[0],-n[1]];return{a,b,l,u,n}}),
    ax=(()=>{let s=0,t=0;for(const e of W){const w=Math.atan2(e.u[1],e.u[0])*2;s+=Math.sin(w)*e.l;t+=Math.cos(w)*e.l}const w=Math.atan2(s,t)/2;return[Math.cos(w),Math.sin(w)]})();
   // ends under the bridges are upright, the long sides slope
