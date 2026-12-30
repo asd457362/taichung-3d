@@ -2,6 +2,11 @@
 // Known: outline of the plot, layout of paths, plazas, pond, white pavilion, lift house, car ramp and round court (design picture of the city government, placed on the map by its corners). The car park (193 cars, finished 30 September 2026) was still in its final inspection in December 2026, so its ramp is closed here.
 // Estimated: sizes read from that picture, heights, kinds and exact spots of the trees, play equipment, colours in daylight. The round court lies at street level here, its sunken floor is shown by a green slope around it. The car park itself is not built.
 if(NSITE&&NSITE.dhp&&AREA.site('zones/beitun/dunhua_park.js')){const LO=QN==='low';
+ // land north of the last streets, not built yet
+ fillPoly([[286,-5846],[504,-5852],[506,-6024],[712,-6024],[722,-5956],[806,-5954],[814,-5884],[952,-5890],[958,-6000],[1000,-6000],[1000,-6248],[250,-6248],[250,-5900],[284,-5900]],.012,'grass',C(0xb4bc84));
+ // vegetable garden and bare plots along 敦化三街 (aerial view of 2024)
+ {const V=[[936,-5630],[958,-5631],[964,-5592],[942,-5590]];fillPoly(V,.03,'grass',C(0xa89a6c));for(const P of[[[913,-5855],[932,-5856],[938,-5800],[912,-5797]],[[925,-5729],[947,-5730],[949,-5711],[925,-5710]]])fillPoly(P,.03,'gravel',C(0xc4a47c));
+  let k=0;for(let z=-5628;z<-5593;z+=LO?3.4:1.9)for(let x=937;x<963;x+=LO?2.6:1.3){k++;if(zh(k,1,2541)<.3||!inPoly(x-.6,z,V)||!inPoly(x+.6,z,V)||inPlan(x,z)||roadsAt(x,z,1.6)||Math.floor((x-937)/6.5)%2&&zh(k,2,2541)<.4)continue;LEAFY.push(['bush',x,.03,z,.42,.3+.4*zh(k,3,2541),.42,k,[0x6f9a3c,0x4f8a3a,0x8aa84a][k%3]])}}
  BSITE('dhp','grass',({K,N,Y,G,B,S,AT,put,bx,rod,lathe,ball,sign,text,hx,wf,quad,edges,xz,rect,under,flat})=>{const WH=hx(0xe9e7e0),GY=hx(0x9a9b98),OR=hx(0xd9824a),PV=0xb9b4aa,SG=LO?14:32,P2=6.2832,
    disc=(x,z,r,y,c,m='pave',n=SG)=>fillPoly(G.disc(x,z,r,n),y,m,C(c)),
    // smooth line through points
