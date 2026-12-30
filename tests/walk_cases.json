@@ -1650,7 +1650,7 @@
  {"name": "全聯福利中心 走過停車場", "start": [1520, 0, -4262, 2.266], "frames": 200, "yMin": -0.3, "yMax": 1.2, "minMove": 4, "maxMove": 40, "owner": "北屯區"},
  {"name": "東新公園 走進樹下", "start": [1322, 0, -4070.5, -1.433], "frames": 300, "yMin": -0.3, "yMax": 1.2, "minMove": 6, "maxMove": 50, "owner": "北屯區"},
  {"name": "麻園頭溪 欄杆擋人", "start": [770, 0, -4326, -0.395], "frames": 300, "yMin": -0.3, "yMax": 1.2, "minMove": 0.3, "maxMove": 40, "owner": "北屯區"},
- {"name": "仁愛公園北邊 不會走出去", "start": [1010, 0, -4975, 0.0], "frames": 600, "yMin": -0.3, "yMax": 1.2, "minMove": 0, "maxMove": 45, "owner": "北屯區"},
+ {"name": "仁愛公園北邊 沿衛道中學圍牆往北走", "start": [1010, 0, -4975, 0.0], "frames": 600, "yMin": -0.3, "yMax": 1.2, "minMove": 60, "maxMove": 90, "owner": "北屯區"},
  {"name": "水湳 不會走到還沒蓋的北邊", "start": [1300, 0, -4690, -0.266], "frames": 600, "yMin": -0.3, "yMax": 1.2, "minMove": 0, "maxMove": 90, "owner": "北屯區"},
  {"name": "捷運文心崇德站 出口樓梯上大廳", "start": [1593.05, 0, -3533.03, 1.0337], "frames": 420, "yMin": 10.3, "yMax": 10.55, "minMove": 18, "maxMove": 40, "owner": "捷運"},
  {"name": "捷運文心崇德站 出口電扶梯上大廳", "start": [1595.35, 0, -3536.9, 1.0337], "frames": 420, "yMin": 10.3, "yMax": 10.55, "minMove": 18, "maxMove": 40, "owner": "捷運"},
