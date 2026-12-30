@@ -44,7 +44,7 @@ if(MRT&&MSTA[17].far)MFAR(MSTA[17]);else if(MRT){const st=MSTA[17],K=landmarkKit
   for(let a=-44;a<-26;a+=1.05)if(free(a,-39,.9,.2))bx('plain',F,a,a+.06,-40,-37.8,GY+.02,GY+.035,[.75,.75,.72])}
  // ==== exit 3: straight into the hall of 新烏日 (zones/wuri/tra_xinwuri.js)
  W.bridge(...G3,12.6,18.2,Y4,{H:3.4});bx('metal',F,...G3,17.4,17.55,Y4+2.4,Y4+3.4,DK);sign(no((G3[0]+G3[1])/2,17.39),-3.4,3.4,Y4+2.5,Y4+3.2,.01,nav('出口 3','臺鐵 新烏日站 Xinwuri'),60);sign(so((G3[0]+G3[1])/2,17.56),-3.4,3.4,Y4+2.5,Y4+3.2,.01,nav('捷運','高鐵臺中站 HSR Taichung'),60);
- W.pave([82,134,-17,9],undefined,q=>q[0]>=121||q[3]<=-12.6);pillar(125,-9);if(free(128,2,.4))LAMPS.push([...xz(128,7.5),1.6,.62]);
+ W.pave([82,134,-17,9],undefined,q=>q[0]>=121||q[3]<=-12.6);pillar(125,-14);if(free(128,2,.4))LAMPS.push([...xz(128,7.5),1.6,.62]);
  for(const s of[-1,1]){const I=s>0?'B':'b';m.vend(-20,s*12.4,PY,I,2);m.help(16,s*12.45,PY,I);m.fire(28,s*12.45,PY,I);m.clock(14,s*7.8,PY+2.6,PY+3.3)}
  for(const r of[[-84,122,-16.4,13],[G2[0]-1,G2[1]+1,-49,-12]])treeBlock([[r[0],r[2]],[r[1],r[2]],[r[1],r[3]],[r[0],r[3]]].map(p=>xz(...p)));
  {const n=(a,b,c,d,y)=>{const p=xz(a,b),q=xz(c,d);NMPATHS.push([p[0],p[1],q[0],q[1],y])};n(22,1.4,78,1.4,Y4);n(-54,-2,-16,-2,Y4);n(-20,-50,-8,-49.4,Y4);n(-60,-44,8,-44,GY)}

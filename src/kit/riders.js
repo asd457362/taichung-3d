@@ -18,4 +18,4 @@ const RIDER=(()=>{const LIST=new Map(),SHIRT=[0xf0f0ec,0x9a3f3a,0x3d6ea3,0x5b8a6
    for(const p of TPF.list){const d=Math.hypot(p.f.x-cam.position.x,p.f.z-cam.position.z);if(d>140||Math.abs(p.tr.k.PY+(p.dy||0)+2-cam.position.y)>8||p.st===p.tr.st[p.tr.st.length-1])continue;for(const q of wait(p))if(Math.hypot(q.x-cam.position.x,q.z-cam.position.z)>.7)PEOPLE.put(q.p,q.x,q.y,q.z,q.h,q.row,10)}},
   free:(tr,i,n)=>!of(tr,i).taken.has(n),
   // pushes the walker (a, o) out of poles and people
-  push(tr,i,a,o){const K=tr.k,B=[...(K.m?POLE.metro.map(d=>[i===K.n-1?-d:d,0,.25]):[]),...of(tr,i).up.map(q=>[q.a,q.o,.4])];for(const[A,O,r]of B){const x=a-A,y=o-O,d=Math.hypot(x,y);if(d>=r)continue;if(d<1e-3){a=A+r;continue}a=A+x/d*r;o=O+y/d*r}return[a,o]}}})();
+  push(tr,i,a,o){const K=tr.k,B=[...(K.m?POLE.metro.map(d=>[i===K.n-1?-d:d,0,.25]):[]),...of(tr,i).up.map(q=>[q.a,q.o,.4])];for(const[A,O,r]of B){const x=a-A;let y=o-O;if(Math.hypot(x,y)>=r)continue;y+=(y<0||y===0&&O>0?-1:1)*.05;/* slides past instead of stopping dead in front */const d=Math.hypot(x,y);if(d<r){a=A+x/d*r;o=O+y/d*r}else o=O+y}return[a,o]}}})();
