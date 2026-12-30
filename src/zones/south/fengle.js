@@ -3,17 +3,17 @@
 // leaf cut out of it, the glazed bridge at its south end, the round glass hall over the tracks, single columns on the planted strip. One exit; ticket hall and platforms on the 3rd floor, the way to the other platform on the 4th (the operator's station page).
 // Estimated: heights of the floors, where stairs, lifts and rooms are. Frame F as in metro_kit.js: a north along the line, b east. Platform 1 (to 北屯總站) is on the side of the entrance
 if(MRT&&MSTA[2].far)MFAR(MSTA[2]);else if(MRT){const st=MSTA[2],K=landmarkKit(),{AT,bx,put,rod,lathe,sign,text,hx,ext,flat}=K,LO=QN==='low',F={o:st.o,u:st.u,n:[-st.u[1],st.u[0]],L:66},WF=K.wf(F),A=(a,b,y)=>AT(F,a,b,y),xz=(a,b)=>{const p=A(a,b,0);return[p[0],p[2]]},{nav}=MTRP,
- GY=.13,PY=20.4+st.d,Y2=6.5,Y4=PY+5.6,AL=[.6,.62,.62],DK=[.13,.14,.15],CC1=[.42,.415,.395],SS=[.48,.5,.51],WH=[.8,.81,.8],PALE=[.66,.665,.65],STL=[.16,.18,.19],GL=[.8,.93,.93],FL=[.2,.205,.21],BLU=hx(0x1f5fa8),BLD_=hx(0x0f3a70),GRN=hx(0x7dbb4a),GRJ=hx(0x6aa53c),
- {hit,cells,lid,rail,glaze,flight,escal,shaft}=STNK(K,F),so=(a,b)=>({o:xz(a,b),u:F.u,n:F.n}),no=(a,b)=>({o:xz(a,b),u:F.u.map(v=>-v),n:F.n.map(v=>-v)}),at=(a,b)=>({o:xz(a,b),u:F.n.map(v=>-v),n:F.u}),bk=(a,b)=>({o:xz(a,b),u:F.n,n:F.u.map(v=>-v)}),
+ GY=.13,PY=20.4+st.d,Y2=6.5,Y4=PY+5.6,AL=[.6,.62,.62],DK=[.13,.14,.15],CC1=[.42,.415,.395],SS=[.48,.5,.51],WH=[.8,.81,.8],PALE=[.66,.665,.65],STL=[.16,.18,.19],GL=[.8,.93,.93],FL=[.37,.37,.36],BLU=hx(0x1f5fa8),BLD_=hx(0x0f3a70),GRN=hx(0x7dbb4a),GRJ=hx(0x6aa53c),
+ {HI,hit,cells,lid,rail,glaze,flight,escal,shaft}=STNK(K,F),so=(a,b)=>({o:xz(a,b),u:F.u,n:F.n}),no=(a,b)=>({o:xz(a,b),u:F.u.map(v=>-v),n:F.n.map(v=>-v)}),at=(a,b)=>({o:xz(a,b),u:F.n.map(v=>-v),n:F.u}),bk=(a,b)=>({o:xz(a,b),u:F.n,n:F.u.map(v=>-v)}),
  // upright glass across the frame, at a
  cross=(a,b0,b1,y0,y1,step=2)=>{const n=Math.max(1,Math.round((b1-b0)/step));put('glz',A(a,b0,y0),A(a,b1,y0),A(a,b1,y1),A(a,b0,y1),MKUV,GL,A(a-9,b0,y0));for(let i=0;i<=n;i++){const b=b0+(b1-b0)*i/n;bx('metal',F,a-.06,a+.06,b-.04,b+.04,y0,y1,STL)}for(const y of[y0+.06,(y0+y1)/2,y1-.06])bx('metal',F,a-.05,a+.05,b0,b1,y-.05,y+.05,STL);hit(a-.12,a+.12,b0,b1,y0,y1)},
- floor=(r,y,H=[],t=.85,c=FL)=>{for(const q of cells(...r,H)){lid(q,y,'floorL',c,2.4);lid(q,y-t,'plain',[.42,.43,.43],3,-1)}walkFloor(WF,...r,y,H)},
+ floor=(r,y,H=[],t=.85,c=FL)=>{for(const q of cells(...r,H)){lid(q,y,'mflr',c,2.4);lid(q,y-t,'plain',[.42,.43,.43],3,-1)}walkFloor(WF,...r,y,H)},
  // slatted ceiling with rows of lamps
- slats=(a0,a1,b0,b1,y,c=[.42,.43,.43])=>{lid([a0,a1,b0,b1],y+.2,'plainL',[.2,.205,.21],2,-1);for(let a=a0+.2;a<a1;a+=LO?1.4:.45)bx('plainL',F,a,Math.min(a1,a+.16),b0,b1,y,y+.1,c);for(let b=b0+1.8;b<b1;b+=4)for(let a=a0+2;a<a1-1;a+=5)bx('lamp',F,a-1.1,a+1.1,b-.07,b+.07,y-.05,y,[1,.97,.9])};
+ slats=(a0,a1,b0,b1,y,c=[.42,.43,.43])=>{lid([a0,a1,b0,b1],y+.2,'mcl',[.2,.205,.21],2,-1);for(let a=a0+.2;a<a1;a+=LO?1.4:.45)bx('mcl',F,a,Math.min(a1,a+.16),b0,b1,y,y+.1,c);for(let b=b0+1.8;b<b1;b+=4)for(let a=a0+2;a<a1-1;a+=5)bx('mlit',F,a-1.1,a+1.1,b-.07,b+.07,y-.05,y,[1,.97,.9])};
  MTRP.level(K,F,st);
  // ==== under the station: single columns on the planted strip with wide heads, grey fascia
- for(const a of[-28,-9.5,9.5,28]){lathe('plain',F,a,0,[[1.6,0],[1.6,.3],[1.3,.34],[1.3,PY-5.2],[1.9,PY-3.9]],LO?10:18,CC1);ext('plain',at(a,0),[[-2,PY-4.8],[2,PY-4.8],[11.6,PY-3],[11.6,PY-2.3],[-11.6,PY-2.3],[-11.6,PY-3]],-1.2,1.2,CC1);hit(a-1.35,a+1.35,-1.35,1.35,0,PY-5)}
- bx('plain',F,-34.6,34.4,-12.8,12.8,PY-2.35,PY-1.6,CC1);for(const s of[-1,1]){const p=s>0?[12.6,13.1]:[-13.1,-12.6];for(const[y0,y1]of[[PY-2.4,PY-1.25],[PY-1.2,PY]])bx('alu',F,-34.8,34.6,...p,y0,y1,AL);if(!LO)for(let a=-32;a<34;a+=3.3)bx('plain',F,a-.012,a+.012,...(s>0?[13.08,13.115]:[-13.115,-13.08]),PY-2.4,PY,[.3,.31,.31])}
+ for(const a of[-28,-9.5,9.5,28]){lathe('mcon',F,a,0,[[1.6,0],[1.6,.3],[1.3,.34],[1.3,PY-5.2],[1.9,PY-3.9]],LO?10:18,CC1);ext('mcon',at(a,0),[[-2,PY-4.8],[2,PY-4.8],[11.6,PY-3],[11.6,PY-2.3],[-11.6,PY-2.3],[-11.6,PY-3]],-1.2,1.2,CC1);hit(a-1.35,a+1.35,-1.35,1.35,0,PY-5)}
+ bx('mcon',F,-34.6,34.4,-12.8,12.8,PY-2.35,PY-1.6,CC1);for(const s of[-1,1]){const p=s>0?[12.6,13.1]:[-13.1,-12.6];for(const[y0,y1]of[[PY-2.4,PY-1.25],[PY-1.2,PY]])bx('alu',F,-34.8,34.6,...p,y0,y1,AL);if(!LO)for(let a=-32;a<34;a+=3.3)bx('plain',F,a-.012,a+.012,...(s>0?[13.08,13.115]:[-13.115,-13.08]),PY-2.4,PY,[.3,.31,.31])}
  for(const a of[-34.8,34.4])for(const s of[-1,1])bx('alu',F,a,a+.2,...(s>0?[4.6,13]:[-13,-4.6]),PY-2.4,PY,AL);
  // rooms clad in steel at the north end of both platforms, seen from the street as a silver box
  for(const s of[-1,1]){const p=s>0?[8.6,12.5]:[-12.5,-8.6],f=s>0?no(30,8.6):so(30,-8.6);bx('metal',F,27.2,32.9,...p,PY,PY+3.15,[.5,.485,.45]);hit(27.1,33,...p,PY,PY+3.2);for(const d of[-1.4,.9]){bx('plain',f,d-.5,d+.5,0,.03,PY,PY+2.15,[.42,.42,.4]);bx('metal',f,d+.32,d+.38,.03,.07,PY+.95,PY+1.15,DK)}bx('alu',F,33,36.4,...(s>0?[7.6,13]:[-13,-7.6]),PY-2.4,PY+5.4,AL);const v=so(34.7,s*13.02);bx('plain',s>0?v:no(34.7,-13.02),-.6,.6,0,.05,PY+2.4,PY+3.7,[.3,.32,.32])}
@@ -21,7 +21,7 @@ if(MRT&&MSTA[2].far)MFAR(MSTA[2]);else if(MRT){const st=MSTA[2],K=landmarkKit(),
  // ==== the bridge from the entrance building, with the ticket gates
  const B0=-26.6,B1=-12.4;floor([B0,B1,12.6,26],PY,[],1);for(const a of[B0,B1]){const e=a===B0?-.15:.15,p=[Math.min(a,a+e),Math.max(a,a+e)];bx('alu',F,...p,12.6,26,PY-1.5,PY+.9,AL);bx('alu',F,...p,12.6,26,PY+3.5,PY+4.6,AL);cross(a,12.7,25.9,PY+.9,PY+3.5,2.2);hit(a-.12,a+.12,12.6,26,PY,PY+3);const n=3;for(let i=0;i<n;i++){const b=12.7+13.2*i/n,c=b+13.2/n;rod('metal',A(a,b,i%2?PY+3.5:PY+.9),A(a,c,i%2?PY+.9:PY+3.5),.07,SS,6)}}
  bx('alu',F,B0-.2,B1+.2,12.6,26,PY+4.4,PY+4.7,AL);slats(B0+.1,B1-.1,12.6,26,PY+3.4);
- {const Gb=20.5,gate=a=>{const g=so(a,Gb);bx('metal',g,-.13,.13,-.8,.8,PY,PY+1,SS);bx('plain',g,-.14,.14,-.8,.8,PY+1,PY+1.1,DK);for(const s of[-1,1])put('plain',AT(g,s*.15,0,PY+.35),AT(g,s*.46,0,PY+.55),AT(g,s*.46,0,PY+.85),AT(g,s*.15,0,PY+.95),MKUV,hx(0xc21f2c),AT(g,0,-5,PY+.5));for(const d of[-.81,.81])bx('lamp',g,-.09,.09,d-.01,d+.01,PY+.45,PY+.65,hx(0x3fd06a));hit(a-.17,a+.17,Gb-.82,Gb+.82,PY,PY+1.3)};
+ {const Gb=20.5,gate=a=>{const g=so(a,Gb);HI.gate(g,PY,{no:1})};
   for(let i=0;i<6;i++)gate(-25.6+i*1.05);bx('metal',F,B0,-25.7,Gb-.05,Gb+.05,PY,PY+1.1,SS);hit(B0,-25.75,Gb-.1,Gb+.1,PY,PY+1.3);bx('metal',F,-20.2,B1,Gb-.05,Gb+.05,PY+1,PY+1.1,SS);put('glz',A(-20.2,Gb,PY+.1),A(B1,Gb,PY+.1),A(B1,Gb,PY+1),A(-20.2,Gb,PY+1),MKUV,GL,A(-16,0,PY));hit(-20.2,B1,Gb-.1,Gb+.1,PY,PY+1.3);
   bx('metal',F,-23.8,-16.2,Gb-.35,Gb+.35,PY+2.42,PY+3.03,DK);sign(so(-20,Gb+.36),-3.6,3.6,PY+2.45,PY+3,.01,nav('月台','1 往北屯總站　2 往高鐵臺中站'),60);sign(no(-20,Gb-.36),-3.6,3.6,PY+2.45,PY+3,.01,nav('出口 1','文心南五路一段・南苑公園'),60);
   // where the bridge meets the platform: 2nd platform is up the stairs
@@ -53,7 +53,7 @@ if(MRT&&MSTA[2].far)MFAR(MSTA[2]);else if(MRT){const st=MSTA[2],K=landmarkKit(),
  bx('plain',F,E0,E1,W0,W1,TOPG-.02,TOPG+.25,WH);
  // ---- inside. ground: open between the columns, closed rooms behind and beside the stairs
  {const r=[-60,E1+2,17.4,W1+1.4],PV=[.3,.295,.28],PR=hx(0x8a5a50);for(let a=r[0];a<r[1];a+=3)for(let b=r[2];b<r[3];b+=3)if(![[0,0],[3,0],[0,3],[3,3],[1.5,1.5]].some(([p,q])=>roadsAt(...xz(a+p,b+q),.5)))lid([a,a+3,b,b+3],GY,'pavr',zh(a,b,612)<.12?[.4,.395,.38]:PV,1.6)}
- lid([E0,E1,W0,W1],GY+.006,'floorL',[.26,.26,.255],2.4);
+ lid([E0,E1,W0,W1],GY+.006,'mflr',[.26,.26,.255],2.4);
  const room=(a0,a1,b0,b1,y0,y1)=>{bx('plain',F,a0,a1,b0,b1,y0,y1,PALE);hit(a0,a1,b0,b1,y0,y1)};room(-20.5,E1-.1,37,W1-.1,GY,Y2-.7);room(-7.2,E1-.1,W0+.1,37,GY,Y2-.7);
  {const w=no(-14,37);for(const[x,l,c]of[[-3.5,.9,PALE],[-1.6,.9,PALE],[2.5,1.2,hx(0xa8201c)],[4.6,.9,PALE]]){bx('plain',w,x-l/2-.06,x+l/2+.06,0,.03,GY,GY+2.25,[.42,.43,.42]);bx('plain',w,x-l/2,x+l/2,.03,.05,GY,GY+2.18,c.map(v=>v*1.04))}bx('plain',F,-20.6,-7,36.9,37.02,GY,GY+.2,DK)}
  // up to the landing on the 2nd floor and, turning round, to the ticket hall
@@ -69,10 +69,10 @@ if(MRT&&MSTA[2].far)MFAR(MSTA[2]);else if(MRT){const st=MSTA[2],K=landmarkKit(),
   const HO3=[-18,-7,37.8,45],LG=[-25.7,-23.1,44.9,47.5];floor([E0,E1,W0,W1],PY,[HO3,LG],.85);rail([-18.2,37.8],[-7,37.8],PY);rail([-7,37.8],[-7,45],PY);rail([-18.2,45],[-7,45],PY);rail([-18.2,37.8],[-18.2,38.4],PY);
   slats(E0+.2,-3.4,W0+.1,W1-.2,TOPG-.35);shaft(...LG,[GY,PY],1,TOPG-.2);
   bx('metal',F,-3.4,E1-.3,W0+.2,W1-.2,PY,TOPG,[.47,.465,.45]);hit(-3.5,E1,W0,W1,PY,TOPG);for(let b=W0+1.4;b<W1;b+=1.4)bx('plain',F,-3.42,-3.39,b-.01,b+.01,PY,TOPG,[.25,.25,.24]);
-  {const f=bk(-3.4,W0);for(const[x,t,c]of[[3,'男','#2566ad'],[6,'女','#c23a55'],[9,'無障礙','#2f7a5a']]){bx('plain',f,x-.55,x+.55,0,.03,PY,PY+2.2,DK);sign(f,x-.4,x+.4,PY+2.35,PY+2.8,.03,text(t,{bg:c,sz:.7}),70)}m.vend(-3.45,W0+14.5,PY,'A',3);m.board(-14,34.5,PY,'b');m.fire(-3.45,W0+18.5,PY,'A')}
+  {const f=bk(-3.4,W0);[['wm',3],['ww',6],['wa',9]].forEach(([k,x])=>HI.wc(f,x,k,PY));m.vend(-3.45,W0+14.5,PY,'A',3);m.board(-14,34.5,PY,'b');m.fire(-3.45,W0+18.5,PY,'A')}
   // ticket machines along the park side, inquiry desk by the gates
-  {const f=no(-10,W1-.3);bx('plain',f,-3.4,7,0,.5,PY,PY+.05,DK);bx('lamp',f,-2.6,3.4,0,.12,PY+2.35,PY+2.8,[.75,1,.92]);sign(f,-2.5,3.3,PY+2.38,PY+2.77,.125,text('售票・加值  Tickets',{bg:'#e6f4ee',fg:'#1f6b52',sz:.6}),70);for(let i=0;i<4;i++){const x=-2+i*1.6;bx('plain',f,x-.55,x+.55,0,.5,PY,PY+2,DK);hit(-10-x-.6,-10-x+.6,W1-.85,W1-.2,PY,PY+2);sign(f,x-.48,x+.48,PY+.2,PY+1.95,.51,(k,w,h)=>{k.fillStyle='#e8ebe8';k.fillRect(0,0,w,h);k.fillStyle='#6fa03a';k.fillRect(0,0,w,h*.13);k.fillStyle='#1d3f5a';k.fillRect(w*.12,h*.2,w*.76,h*.3);k.fillStyle='#2a2d30';k.fillRect(w*.15,h*.58,w*.3,h*.05);k.fillRect(w*.2,h*.78,w*.6,h*.1);k.fillStyle='#fff';k.font=`bold ${h*.075}px sans-serif`;k.textAlign='center';k.fillText('售票加值機',w/2,h*.09)},80)}
-   lathe('plainL',F,-14.6,28.6,[[1.7,PY],[1.7,PY+1.05],[1.85,PY+1.05],[1.85,PY+1.12],[0,PY+1.12]],LO?12:24,WH);hit(-16.4,-12.8,26.8,30.4,PY,PY+1.4);sign(so(-14.6,30.5),-1.1,1.1,PY+2.45,PY+2.9,.02,text('詢問處 Information',{bg:'#4a4d4a',sz:.6}),70);sign(no(-14.6,30.45),-1.1,1.1,PY+2.45,PY+2.9,.02,text('詢問處 Information',{bg:'#4a4d4a',sz:.6}),70)}
+  {const f=no(-10,W1-.3);HI.tvm(f,5,PY,{x:.4,step:1.2});hit(-13.7,-7.1,W1-.85,W1-.2,PY,PY+2);
+   lathe('mcl',F,-14.6,28.6,[[1.7,PY],[1.7,PY+1.05],[1.85,PY+1.05],[1.85,PY+1.12],[0,PY+1.12]],LO?12:24,WH);hit(-16.4,-12.8,26.8,30.4,PY,PY+1.4);sign(so(-14.6,30.5),-1.1,1.1,PY+2.45,PY+2.9,.02,text('詢問處 Information',{bg:'#4a4d4a',sz:.6}),70);sign(no(-14.6,30.45),-1.1,1.1,PY+2.45,PY+2.9,.02,text('詢問處 Information',{bg:'#4a4d4a',sz:.6}),70)}
   bx('metal',F,-24.6,-18.6,W0-.2,W0+.1,PY+2.6,PY+3.12,DK);sign(so(-21.6,W0+.11),-2.9,2.9,PY+2.62,PY+3.1,.01,nav('月台','Platforms　剪票口'),60);
   bx('metal',F,-19,-18.7,38.2,44.8,PY+2.5,PY+3.02,DK);sign(bk(-19.01,41.5),-3.1,3.1,PY+2.52,PY+3,.01,nav('出口 1','文心南五路一段・南苑公園'),60);
   m.tact(-25,-24.4,21.6,41.5,PY+.013);m.tact(-24.4,-18.5,41,41.6,PY+.013);m.clock(-20,24.2,PY+2.7,PY+3.4);m.help(-26.3,36,PY,'a');

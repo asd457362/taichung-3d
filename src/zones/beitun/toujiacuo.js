@@ -17,7 +17,7 @@ if(NRX){const OR=[.5,.13,.045],HY=4.4,CC=7.35,RA0=-70,RA1=78,E0=-87,E1=94,RB=11,
   // leaning columns on the edge of the deck, two of them crossed by a pair of struts
   for(let i=0;i<=NB;i+=2){const c=RA0+i*BAY,e=i%4?1:-1,Y=RY(c+e*2.2,RB-.5)-.1;rod('metal',A(c,s*10.05,PY),A(c+e*2.2,s*(RB-.6),Y),.24,GRY,8);bx('plain',F,c-.5,c+.5,...both(9.7,10.45,s),PY-.1,PY+.14,STL);if(i<NB){const n=c+2*BAY,f=-e,V=RY(n+f*2.2,RB-.5)-.1;if(!LO){rod('metal',A(c+e*1.1,s*(10.05+(RB-10.65)*.5),PY+(Y-PY)*.5),A(n+f*2.2,s*(RB-.6),V),.07,GRY,5);rod('metal',A(n+f*1.1,s*(10.05+(RB-10.65)*.5),PY+(V-PY)*.5),A(c+e*2.2,s*(RB-.6),Y),.07,GRY,5)}}}
   for(const t of[-81,-36,9,54])rod('metal',A(t,s*.4,t<-72?17.8:19),A(t,s*.4,Math.max(RY(t,0)-.1,t<-72?17.9:19.05)),.09,SS,5);
-  box('plain',RA0+2,RA1-2,4.7,5.1,s,PY+4.3,PY+4.5,[.4,.42,.42]);for(let a=RA0+5;a<RA1-4;a+=6){box('lamp',a-1.4,a+1.4,4.8,4.98,s,PY+4.24,PY+4.3,[1,.95,.85]);if(a%12<6)rod('metal',A(a,s*4.9,PY+4.5),A(a,s*4.9,RY(a,5)-.1),.03,STL,4)}
+  box('plain',RA0+2,RA1-2,4.7,5.1,s,PY+4.3,PY+4.5,[.4,.42,.42]);for(let a=RA0+5;a<RA1-4;a+=6){box('mlit',a-1.4,a+1.4,4.8,4.98,s,PY+4.24,PY+4.3,[1,.95,.85]);if(a%12<6)rod('metal',A(a,s*4.9,PY+4.5),A(a,s*4.9,RY(a,5)-.1),.03,STL,4)}
   // glass round the hall, orange beam over it
   box('plain',-52,46,10.6,10.95,s,CC+.35,CC+.85,OR)}
  // red panel with the name at the south end of platform 1
@@ -25,7 +25,7 @@ if(NRX){const OR=[.5,.13,.045],HY=4.4,CC=7.35,RA0=-70,RA1=78,E0=-87,E1=94,RB=11,
  // ==== hall
  T.gates(-37.4,1,'出口 1 Exit　頭張東路');T.gates(24.5,-1,'出口 2 Exit　中山路一段');T.counter(-47.6,-39.6,-1,2.8);T.tvm(-45.4,1,3);T.tvm(28.5,1,2);T.wc(-21.5,-14.6,2.7,[.33,.325,.315]);
  {const q=T.up(-21.6,0);bx('metal',q,-.42,.42,0,.4,HY,HY+1.25,SS);bx('plain',q,-.36,.36,.4,.42,HY+.75,HY+1.15,STL);sign(q,-.42,.42,HY+1.4,HY+1.7,.03,text('飲水機',{bg:'#2566ad',sz:.7}),70);hit(-22.05,-21.5,-.45,.45,HY,HY+1.3)}
- for(const a of[-44,-33.2,-24.4,0,16,33])lid([a,a+.9,-10.5,-5.2],HY+.006,'floorL',[.17,.175,.18],2.4),lid([a,a+.9,-5.2,5.2],HY+.006,'floorL',[.17,.175,.18],2.4),a<-49||lid([a,a+.9,5.2,10.5],HY+.006,'floorL',[.17,.175,.18],2.4);
+ for(const a of[-44,-33.2,-24.4,0,16,33])lid([a,a+.9,-10.5,-5.2],HY+.006,'mflr',[.17,.175,.18],2.4),lid([a,a+.9,-5.2,5.2],HY+.006,'mflr',[.17,.175,.18],2.4),a<-49||lid([a,a+.9,5.2,10.5],HY+.006,'mflr',[.17,.175,.18],2.4);
  const WD=[37,39.4];for(const s of[-1,1])for(const[p,q]of s<0?[[-52,WD[0]],[WD[1],46]]:[[-52,46]])glaze(p,q,s*10.55,HY,CC+.3,s,2.4,[HY+1.1]);bx('glz',F,46,46.04,-10.5,10.5,HY,CC+.3,GL);for(let b=-10.5;b<=10.5;b+=2.1)bx('metal',F,45.95,46.09,b-.04,b+.04,HY,CC+.3,STL);bx('metal',F,45.95,46.09,-10.5,10.5,HY+1.06,HY+1.14,STL);hit(45.9,46.1,-10.6,10.6,HY,CC);
  for(const s of[-1,1]){rail([-51.9,s*5.9],[-51.9,s*10.5],HY);D.cab('p'+(s>0?1:3),45.9,s*7.6,HY+.8,1.25,1.8,'A',.07,SS,.04);for(const a of[2,8])T.seat(a,s*1.9,s,6);D.vend(-11.5,s*2.6,HY,s>0?'b':'B',2);D.tact(-51.8,-31.6,.5*s,.82*s,HY+.012)}
  D.board(-31.2,0,HY,'a');D.clock(-33,0,CC-.7,CC-.2);D.fire(-14.5,0,HY,'A');D.help(-41,8.9,HY,'a');D.cab('w1',45.9,0,HY+.9,4,1.28,'A',.09,SS,.05);D.tact(30,38.2,-3.2,-3.52,HY+.012);
@@ -36,7 +36,7 @@ if(NRX){const OR=[.5,.13,.045],HY=4.4,CC=7.35,RA0=-70,RA1=78,E0=-87,E1=94,RB=11,
   for(const s of[-1,1]){rail([S1,s*7.3],[e,s*7.3],PL,PL,1.05);rail([e,s*5.9],[e,s*7.3],PL,PL,1.05);rail([S0,s*7.3],[S1,s*7.3],.13,PL,.95,false);hit(S0,S1,...both(7.25,7.4,s),0,1.6)}}
  for(const b of[-1.8,1.8])rail([S0,b],[S1,b],.13,PL,.95,false);
  // two rows of lights on the soffit
- for(let a=-90;a<-54;a+=3)for(const b of[-1.5,1.5])bx('lamp',F,a-.3,a+.3,b-.3,b+.3,7.53,7.58,[1,.95,.85]);
+ for(let a=-90;a<-54;a+=3)for(const b of[-1.5,1.5])bx('mlit',F,a-.3,a+.3,b-.3,b+.3,7.53,7.58,[1,.95,.85]);
  // pillars in white and grey with red waves; name in orange letters, name in Latin letters, two boards with maps
  {const wave=(k,w,h)=>{k.fillStyle='#e4e5e2';k.fillRect(0,0,w,h);k.fillStyle='#c9cbc8';for(let y=0;y<h;y+=h/26)k.fillRect(0,y,w,1);for(let x=0;x<w;x+=w/7)k.fillRect(x,0,1,h);for(const[c,o,g]of[['#b9202a',.24,.05],['#ffffff',.3,.03],['#b9202a',.35,.025]]){k.strokeStyle=c;k.lineWidth=h*g;k.beginPath();for(let i=0;i<=20;i++)k.lineTo(w*i/20,h*(o+.06*Math.sin(i/20*6.283)));k.stroke()}};
   for(const a of[-79,-92])for(const s of[-1,1])for(const G of[T.up(a-.86,s*4.6),T.dn(a+.86,s*4.6),T.we(a,s*4.6-.86),T.ea(a,s*4.6+.86)])sign(G,-.84,.84,.36,5.4,.03,wave,64);
@@ -45,11 +45,11 @@ if(NRX){const OR=[.5,.13,.045],HY=4.4,CC=7.35,RA0=-70,RA1=78,E0=-87,E1=94,RB=11,
   for(const G of[T.we(-2,-11.02),T.ea(-2,11.02)]){bx('plain',G,-4.6,4.6,0,.1,8.75,9.95,WH);sign(G,-4.5,4.5,8.8,9.9,.12,(k,w,h)=>{k.fillStyle='#f5f5f1';k.fillRect(0,0,w,h);k.fillStyle='#22282c';k.textAlign='center';k.textBaseline='middle';k.font=`bold ${h*.62}px sans-serif`;k.fillText('頭家厝車站 Toujiacuo',w/2,h*.54,w*.94)},70)}
   D.cab('w2',-69,6.9,PL+.7,2.2,1.5,'A',.08,STL,.05);D.cab('p2',-69,-6.9,PL+.7,1.3,1.8,'A',.08,STL,.05)}
  // ==== second stair on the west side, up to a door in the glass
- flight(21.6,36,-13.5,-11.2,.14,HY,[.4,.4,.39],[.33,.35,.36]);bx('plain',F,35.9,40.4,-13.6,-10.5,HY-.4,HY-.012,CC1);lid([35.9,40.4,-13.6,-10.5],HY+.004,'ashlar',[.42,.42,.41],2);walkFloor(WF,35.8,40.4,-13.5,-10.4,HY);rail([36,-13.5],[40.3,-13.5],HY);rail([40.3,-13.5],[40.3,-10.7],HY);
+ flight(21.6,36,-13.5,-11.2,.14,HY,[.4,.4,.39],[.33,.35,.36]);bx('mcon',F,35.9,40.4,-13.6,-10.5,HY-.4,HY-.012,CC1);lid([35.9,40.4,-13.6,-10.5],HY+.004,'ashlar',[.42,.42,.41],2);walkFloor(WF,35.8,40.4,-13.5,-10.4,HY);rail([36,-13.5],[40.3,-13.5],HY);rail([40.3,-13.5],[40.3,-10.7],HY);
  for(const b of[-13.62,-11.08])put('rib',A(22,b,.3),A(36,b,HY),A(36,b,HY+1.1),A(22,b,1.4),[0,0,7,.6],[.42,.44,.45],A(29,b+(b<-12?9:-9),2));for(const b of[-13.2,-11.4])bx('plain',F,39.4,39.7,b-.15,b+.15,0,HY-.4,GRY);hit(39.2,39.9,-13.5,-11.1,0,HY-.5);
  bx('metal',F,36.8,39.6,-10.7,-10.6,CC-.8,CC-.15,STL);sign(T.we(38.2,-10.72),-1.35,1.35,CC-.75,CC-.2,.03,text('頭家厝車站 出口 2',{bg:'#1b1d1f',sz:.6}),70);
  // ==== below the hall: scooters in the south, closed rooms in the north; hedges and trees along the lanes
- T.under([7,44,-7,7.4],HY-.55,[[0,0,0,0,0,0],[0],[0,0,0,0,0,0],[text('機房',{bg:'#51575b'}),0,0]],[.45,.445,.43]);for(let a=-46;a<46;a+=6)for(const s of[-1,1])bx('lamp',F,a-.6,a+.6,...both(8.6,8.8,s),HY-.62,HY-.56,[1,.93,.8]);
+ T.under([7,44,-7,7.4],HY-.55,[[0,0,0,0,0,0],[0],[0,0,0,0,0,0],[text('機房',{bg:'#51575b'}),0,0]],[.45,.445,.43]);for(let a=-46;a<46;a+=6)for(const s of[-1,1])bx('mlit',F,a-.6,a+.6,...both(8.6,8.8,s),HY-.62,HY-.56,[1,.93,.8]);
  T.pave(-100,98,-14,9.2,[.35,.35,.335],(a,b)=>a>7&&a<44&&b>-7&&b<7.4);
  for(const b of[-8.2,-2.2,2.2,7.2])T.park([-45,b],[3,b],Math.PI/2);for(const b of[-7.6,-1.6,1.6,6.8])T.park([49,b],[92,b],Math.PI/2);
  for(const[a,b,t]of[[-47.4,-6,'機車停車場'],[47.2,5,'機車停車場'],[-47.4,3.2,'自行車停車場']]){const G=T.up(a,b),Y=[.78,.5,.03];bx('plain',G,-.2,.2,-.18,.18,.14,1.2,Y);rod('plain',K.AT(G,0,.1,1.02),K.AT(G,2.6,.1,1.02),.05,WH,6);for(const x of[.6,1.4,2.2])bx('plain',G,x-.15,x+.15,.04,.16,.96,1.08,[.6,.03,.03]);bx('metal',G,-1.1,-1.04,-.03,.03,.14,2.9,SS);sign(G,-1.9,-.3,2.1,2.85,.05,text(t,{bg:'#1f5fa8',sz:.62}),64);hit(a-.25,a+.25,b-.25,b+.25,0,1.3)}
