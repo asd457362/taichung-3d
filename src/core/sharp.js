@@ -31,15 +31,19 @@ const SHARP={max:2.25,on:false,rt:null,extra:0,calm:0,
  target(w,h){if(!this.rt){const d=new THREE.DepthTexture(w,h,QN==='high'?THREE.FloatType:THREE.UnsignedIntType),q=this.rt=new THREE.WebGLRenderTarget(w,h,{depthTexture:d});d.minFilter=d.magFilter=THREE.NearestFilter;q.texture.colorSpace=THREE.SRGBColorSpace;q.isXRRenderTarget=true;
    const m=this.quad=new THREE.Mesh(new THREE.PlaneGeometry(2,2),new THREE.ShaderMaterial({uniforms:{t:{value:q.texture},z:{value:d},px:{value:new THREE.Vector2()},aa:{value:0},cr:{value:0}},depthFunc:THREE.AlwaysDepth,toneMapped:false,
     vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}',
-    // the colours are sRGB numbers already. The depth is the farthest of the four pixels around, pushed back by 0.8 %, or its coarse steps would cut into feet, hands and letters.
+    // the colours are sRGB numbers already. The depth is pushed back by 1.5 %, or its coarse steps would cut into feet, hands and letters.
     // cr: a stretched picture gets some of its crispness back
-    fragmentShader:`uniform sampler2D t;uniform highp sampler2D z;uniform vec2 px;uniform float aa,cr;varying vec2 u;${FXAA_GLSL}
-     float Z(float x,float y){return texture2D(z,u+px*vec2(x,y)).r;}
-     void main(){vec3 c=aa>.5?smoothed(t,u,px):texture2D(t,u).rgb;
-      if(cr>0.){vec3 a=texture2D(t,u+px*vec2(-.7,-.7)).rgb,b=texture2D(t,u+px*vec2(.7,.7)).rgb,d=texture2D(t,u+px*vec2(-.7,.7)).rgb,e=texture2D(t,u+px*vec2(.7,-.7)).rgb;c=clamp(c+cr*(c-.25*(a+b+d+e)),min(c,min(min(a,b),min(d,e))),max(c,max(max(a,b),max(d,e))));}
-      gl_FragColor=vec4(c,smoothstep(.78,1.,1.-texture2D(t,u).a));
-      ${QP.log&&GPU.clip?'gl_FragDepth=min(min(Z(-.5,-.5),Z(.5,.5)),min(Z(-.5,.5),Z(.5,-.5)))*.992;':QP.log?'gl_FragDepth=min(1.,max(max(Z(-.5,-.5),Z(.5,.5)),max(Z(-.5,.5),Z(.5,-.5)))+.0010);':'gl_FragDepth=1.-(1.-max(max(Z(-.5,-.5),Z(.5,.5)),max(Z(-.5,.5),Z(.5,-.5))))*.992;'}}`}));
-   m.frustumCulled=false;this.sc=new THREE.Scene();this.sc.add(m);this.oc=new THREE.OrthographicCamera(-1,1,1,-1,0,1)}
+    // One look at the four corners of the pixel serves both the edge smoothing (as smoothed() in core/input.js) and the crispness; an even area is done after that. Every look less counts here: it is the whole screen
+    fragmentShader:`uniform sampler2D t;uniform highp sampler2D z;uniform vec2 px;uniform float aa,cr;varying vec2 u;
+     float L(vec3 c){return dot(c,vec3(.299,.587,.114));}
+     void main(){vec4 M=texture2D(t,u);vec3 m=M.rgb,o=m;gl_FragDepth=${QP.log&&GPU.clip?'texture2D(z,u).r*.985':QP.log?'min(1.,texture2D(z,u).r+.0019)':'1.-(1.-texture2D(z,u).r)*.985'};
+      if(aa>.5||cr>0.){vec3 A=texture2D(t,u+px*vec2(-.5,-.5)).rgb,B=texture2D(t,u+px*vec2(.5,-.5)).rgb,C=texture2D(t,u+px*vec2(-.5,.5)).rgb,D=texture2D(t,u+px*vec2(.5,.5)).rgb;
+       float l=L(m),a=L(A),b=L(B),c=L(C),d=L(D),lo=min(l,min(min(a,b),min(c,d))),hi=max(l,max(max(a,b),max(c,d)));
+       if(hi-lo>=max(.03,hi*.09)){if(aa>.5){vec2 g=vec2(-((a+b)-(c+d)),(a+c)-(b+d));g=clamp(g/(min(abs(g.x),abs(g.y))+max((a+b+c+d)*.03125,.0078)),-8.,8.)*px;
+        vec3 P=.5*(texture2D(t,u-g/6.).rgb+texture2D(t,u+g/6.).rgb),Q=P*.5+.25*(texture2D(t,u-g*.5).rgb+texture2D(t,u+g*.5).rgb);float q=L(Q);o=q<lo||q>hi?P:Q;}
+        o=clamp(o+cr*(o-.25*(A+B+C+D)),min(m,min(min(A,B),min(C,D))),max(m,max(max(A,B),max(C,D))));}}
+      gl_FragColor=vec4(o,smoothstep(.78,1.,1.-M.a));}`}));
+   m.frustumCulled=false;this.sc=new THREE.Scene();this.sc.add(m);this.oc=new THREE.OrthographicCamera(-1,1,1,-1,0,1);R.domElement.style.background='#000'}
   else if(this.rt.width!==w||this.rt.height!==h)this.rt.setSize(w,h);
   this.quad.material.uniforms.px.value.set(1/w,1/h);return this.rt},
  // draws the frame; false when the ordinary way is good enough
@@ -51,8 +55,8 @@ const SHARP={max:2.25,on:false,rt:null,extra:0,calm:0,
   for(const o of own){o.material.colorWrite=o.material.depthWrite=false}// still there for her shadow
   const txt=TXT.list(now);TXT.n=txt.length;TXT.mark(0);R.setRenderTarget(rt);R.render(S,cam);R.setRenderTarget(null);TXT.mark(1);
   for(const o of own){o.material.colorWrite=o.material.depthWrite=true}
-  const ac=R.autoClear,ic=R.info.autoReset;R.info.autoReset=false;R.setViewport(0,0,W/PR,H/PR);this.quad.material.uniforms.aa.value=FXAA&&FXAA.on?1:0;this.quad.material.uniforms.cr.value=QN==='high'&&PR<hr?.45:0;R.render(this.sc,this.oc);
+  const ac=R.autoClear,ic=R.info.autoReset;R.info.autoReset=false;R.setViewport(0,0,W/PR,H/PR);this.quad.material.uniforms.aa.value=FXAA&&FXAA.on?1:0;this.quad.material.uniforms.cr.value=QN==='high'&&PR<hr?.6:0;R.render(this.sc,this.oc);
   if(own.length||txt.length){const ch=S.children,bg=S.background;R.autoClear=false;S.background=null;for(const o of rest)o.visible=false;S.children=own.length?[g,sun,hemi,...txt]:[sun,hemi,...txt];try{R.render(S,cam)}finally{S.children=ch;S.background=bg;for(const o of rest)o.visible=true}}
-  TXT.mark(2);{const C=R.state.buffers.color,g=R.getContext();C.setMask(true);g.colorMask(false,false,false,true);g.clearColor(0,0,0,1);g.clear(g.COLOR_BUFFER_BIT);g.colorMask(true,true,true,true);C.reset()}// the canvas must not stay see-through
+  TXT.mark(2);// the mask stays in the alpha of the canvas: with black behind it (style below) the page shows the same colours
   R.autoClear=ac;R.info.autoReset=ic;R.setViewport(0,0,w,h);return true}};
 
