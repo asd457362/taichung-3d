@@ -2,12 +2,8 @@
 // Known: outlines (OpenStreetMap), roofs, courts, solar panels and paving (aerial view of 2024), wing of 崇德國中 along 崇德路 with its arches, gate and wall, glass tower, portal, stone pylon and gym of 文心國小, drum, gym, canopy and guard house of 普霖斯頓 (street view of 2023 to 2025).
 // Estimated: yard sides, wings that no street passes, planting inside. No interiors.
 if(NSITE&&NSITE.cdj&&AREA.site('zones/beitun/chongde_schools.js')){const LO=QN==='low',
- site=(key,f)=>{if(!NSITE[key])return;const K=landmarkKit(),N=NCHK(K),Y=YKIT(K,N),G=GKIT(K,N),S=NSITE[key],[done,take]=NTAKE(key),{xz,edges,under}=N;G.clear(S,'pave');
-  // open bar: galleries towards the points of `mid`, windows on the other sides
-  const bar=(P,n,h,mid,wall,k,o={})=>{if(!P)return;const H=n*h;solidBlock(P,H);treeBlock(P);under(P);edges(P).forEach((X,j)=>{const p=xz(X,X.L/2,0),inn=mid.some(m=>(m[0]-p[0])*X.n[0]+(m[1]-p[1])*X.n[1]>0&&Math.hypot(m[0]-p[0],m[1]-p[1])<(o.r||50));if(X.L>12&&inn)N.gallery(X,{n,h,d:2.2,wall,room:o.room||wall,rail:'solid',col:.22,k:k+j*40,bay:4.5});else N.plain(X,{n,h,wall,k:k+500+j*30,top:.9})});K.flat('plain',P,H+.1,3,[.55,.55,.52])},
-   // solar panels on the part of a roof given by its middle line and width
-   panels=(P,p,q,w,y,m=2)=>{const F=K.face(p,q,[p[0]+q[1]-p[1],p[1]+p[0]-q[0]]),v=w/m;for(let i=0;i<m;i++){const b=-w/2+v*i+.3,n=Math.max(1,Math.round(F.L/8));for(let j=0;j<n;j++){const a0=F.L*j/n+.3,a1=F.L*(j+1)/n-.3;if(P&&N.rect(F,a0,a1,b,b+v-.6).every(c=>inPoly(...c,P)))Y.solar(F,a0,a1,b,b+v-.6,y,.5)}}},
-   plant=(L,seed,kinds,no=[],tr=[])=>{const add=N.fence(S,tr,no,8,kinds);let k=seed;for(const[x,z,s]of L)if(!inPlan(x,z)&&!tr.some(t=>Math.hypot(x-t.c[0],z-t.c[1])<t.r))add(x,z,k++,s||.95)};
+ site=(key,f)=>{if(!NSITE[key])return;const K=landmarkKit(),N=NCHK(K),Y=YKIT(K,N),G=GKIT(K,N),S=NSITE[key],[done,take]=NTAKE(key);G.clear(S,'pave');
+  const{bar,panels,plant}=BSCHOOL(K,N,Y,S);
   f({...K,...N,K,N,Y,G,S,take,done,bar,panels,plant,tr:WMAP.tracks.filter(t=>inPoly(...t.c,S))});K.done(.25)};
  // ==== 崇德國中
  site('cdj',({K,N,Y,G,S,take,done,bar,panels,plant,tr,bx,rod,sign,text,hx,wf,poly,quad,win,edges,xz,rect,under,flat})=>{const CR=hx(0xe6dcc6),WH=hx(0xf0eee8),GY=hx(0xa9a7a2),BR=hx(0x9a5a44),RD=hx(0x8a3a2c),h=3.8,H=4*h,SERIF=K.SERIF,mid=[[1734,-3878],[1722,-3896],[1745,-3862]],U=take(1768.5,-3862.9),n2=inPoly(1762.4,-3914.9,U||[])?null:take(1762.4,-3914.9),s2=inPoly(1718.8,-3839.7,U||[])?null:take(1718.8,-3839.7),hall=take(1715.7,-3928.3),blds=[U,n2,s2].filter(Boolean);
