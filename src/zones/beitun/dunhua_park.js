@@ -2,8 +2,8 @@
 // Known: outline of the plot, layout of paths, plazas, pond, white pavilion, lift house, car ramp and round court (design picture of the city government, placed on the map by its corners). The car park (193 cars, finished 30 September 2026) was still in its final inspection in December 2026, so its ramp is closed here.
 // Estimated: sizes read from that picture, heights, kinds and exact spots of the trees, play equipment, colours in daylight. The round court lies at street level here, its sunken floor is shown by a green slope around it. The car park itself is not built.
 if(NSITE&&NSITE.dhp&&AREA.site('zones/beitun/dunhua_park.js')){const LO=QN==='low';
- // land north of the last streets, not built yet
- fillPoly([[286,-5846],[504,-5852],[506,-6024],[712,-6024],[722,-5956],[806,-5954],[814,-5884],[952,-5890],[958,-6000],[1000,-6000],[1000,-6248],[250,-6248],[250,-5900],[284,-5900]],.012,'grass',C(0xb4bc84));
+ // land north of 后庄北路 and east of 敦化三街, not built yet
+ for(const P of[[[250,-6299],[454,-6301],[522,-6304],[579,-6311],[674,-6326],[760,-6340],[844,-6351],[921,-6350],[922.5,-6270],[930,-6160],[937,-6056],[1000,-6062],[1000,-6500],[250,-6500]],[[939,-6032],[943.6,-5946],[946.6,-5890],[958,-6000],[1000,-6000],[1000,-6034]]])fillPoly(P,.012,'grass',C(0xb4bc84));
  // vegetable garden and bare plots along 敦化三街 (aerial view of 2024)
  {const V=[[936,-5630],[958,-5631],[964,-5592],[942,-5590]];fillPoly(V,.03,'grass',C(0xa89a6c));for(const P of[[[913,-5855],[932,-5856],[938,-5800],[912,-5797]],[[925,-5729],[947,-5730],[949,-5711],[925,-5710]]])fillPoly(P,.03,'gravel',C(0xc4a47c));
   let k=0;for(let z=-5628;z<-5593;z+=LO?3.4:1.9)for(let x=937;x<963;x+=LO?2.6:1.3){k++;if(zh(k,1,2541)<.3||!inPoly(x-.6,z,V)||!inPoly(x+.6,z,V)||inPlan(x,z)||roadsAt(x,z,1.6)||Math.floor((x-937)/6.5)%2&&zh(k,2,2541)<.4)continue;LEAFY.push(['bush',x,.03,z,.42,.3+.4*zh(k,3,2541),.42,k,[0x6f9a3c,0x4f8a3a,0x8aa84a][k%3]])}}
@@ -68,4 +68,4 @@ if(NSITE&&NSITE.dhp&&AREA.site('zones/beitun/dunhua_park.js')){const LO=QN==='lo
   B.grove(S,8,2521,['camphor','luan','banyan','luan'],[.75,1.05],{paths:W,d:2.8,gap:6,no:keep,thin:.12});
   // low shrubs along the outer edge, open at the ways in
   for(const E of edges(S))for(let a=1;a<E.L;a+=LO?3:1.5){const p=xz(E,a,-1.1),k=5000+(a*8|0);if([[533,-5850,9],[524,-5880,5],[527,-5866,8],[528,-5949,5],[540,-5984,5],[702,-5932,6],[626,-5852,10],[684,-5862,9],[600,-5852,5],[646,-5857,5]].some(g=>Math.hypot(g[0]-p[0],g[1]-p[1])<g[2])||roadsAt(...p,.6)||inPlan(...p))continue;LEAFY.push(['bush',p[0],.05,p[1],.7,.6+zh(k,1,2531)*.2,.7,k,k%5?0x5a8a3c:0xb8788a])}
-  HZP.push(['敦化公園','2026 年剛完工的新公園，地底是兩層停車場。中間是大草坪，旁邊有水池、弧形步道、漣漪廣場和三片圓屋頂的白色涼亭。照市政府的設計圖做，樹和器材是推估的。到 2026 年 12 月停車場還在驗收，所以車道先關著。',[650,2,-5912],[-34,14,26],95])})}
+  HZP.push(['敦化公園','2026 年剛完工的新公園，地底是兩層停車場。中間是大草坪，旁邊有水池、弧形步道、漣漪廣場和三片圓屋頂的白色涼亭。照市政府的設計圖做，樹和器材是推估的。到 2026 年 12 月停車場還在驗收，所以車道先關著。',[650,2,-5912],[-34,14,26],95]);HZP.push(['敦化公園 白色涼亭','敦化公園東邊的白色涼亭，三片圓屋頂高低交疊，下面是可以坐著休息的地方。照市政府的設計圖做，柱子和座椅的位置是推估的。',[684,3,-5916],[-38,12,32],55])})}
